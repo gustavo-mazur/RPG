@@ -1,0 +1,62 @@
+# Identidade visual da ficha de A Convergência RPG
+
+[Prévia de jogo](docs/ficha-digital/design/index.html) · [Galeria editável](docs/ficha-digital/design/componentes.html) · [Ficha de papel](Inserir%20um%20t%C3%ADtulo_20261218_114223_0000.pdf) · [Plano](docs/ficha-digital/plano.md)
+
+Abra os HTMLs no navegador. Funcionam com arquivos locais. A prévia alterna entre Ficha, Combate e Essência e mostra como consultar fórmulas. Os valores de Luna Farias são exemplos fixos. A galeria permite digitar em campos de demonstração. Nada é salvo.
+
+![Ficha, Combate e Essência em três telas de 390 pixels](docs/ficha-digital/design/previa.png)
+
+## Direção visual aprovada
+
+Aplicar a identidade da ficha na entrada, na seleção de personagens, na criação guiada e no modo de jogo. A prévia HTML é uma referência visual com valores fixos. Os controles abaixo fazem parte do plano do aplicativo.
+
+- **Distribuição de atributos** — exibir botões de diminuir e aumentar, valor atual e saldo disponível. Mostrar imediatamente quais cálculos mudaram.
+- **Roda de aspectos** — o toque seleciona um dos seis setores e abre a descrição, os controles de pontos e as habilidades disponíveis. O preenchimento de cada setor acompanha o valor investido. Oferecer a mesma interação pelos rótulos textuais, com o valor e o nome do aspecto.
+
+A identidade vem das duas páginas originais. Preserve o papel claro, as tarjas escuras com cortes diagonais, a impressão lilás, os contornos finos e a combinação entre títulos góticos e valores de leitura rápida. Use os naipes, desenhos e cores com o mesmo significado em todas as telas, inclusive na criação de personagem.
+
+No celular, a ordem de leitura da cena prevalece sobre a posição dos campos na folha A4. Na ficha de jogo, PV, PE e Sobrecarga vêm primeiro. Na criação, aproxime o saldo de pontos dos campos afetados pela escolha.
+
+## Cores e tipografia
+
+Os valores são aproximações digitais da impressão. A referência executável é [tokens.css](docs/ficha-digital/design/tokens.css).
+
+| Função | Variáveis CSS | Aplicação |
+| --- | --- | --- |
+| Papel | `--papel` #F2EEEA, `--papel-claro` #FBF9F6, `--papel-lilas` #EEE9EF | Fundo, campos e grupos |
+| Tinta | `--tinta` #17141A, `--tarja` #211C26 | Texto, molduras e cabeçalhos |
+| Identidade | `--lilas` #B498BE, `--ameixa` #5E3869 | Listras, links, seleção e foco |
+| Sobrecarga | `--sinal` #FFDC36, `--alerta` #F28A25 | Trilha, segmentos e faixa de atenção |
+| Pendência crítica | `--erro` #8E2433 | Indicar o excesso ou problema junto de uma frase explicativa |
+
+- **Rótulos impressos** — os seis nomes abreviados de atributo e os quatro títulos de naipe foram preservados como desenhos vetoriais com texto alternativo. Usar os arquivos da [pasta de rótulos](docs/ficha-digital/design/rotulos/).
+- **Títulos variáveis** — Pirata One em peso regular, carregada localmente por `--fonte-rotulo`. A substituição provisória da Zentras foi aprovada. Se a família completa for disponibilizada, rever a largura dos títulos na roda e em telas estreitas. [Origem da fonte](https://github.com/google/fonts/tree/main/ofl/pirataone) e [licença](docs/ficha-digital/design/fontes/OFL.txt).
+- **Leitura e números** — Arial ou equivalente sem serifa. Nas tarjas, aplicar negrito. Em campos, usar 16 px ou mais, com algarismos tabulares. Manter fórmulas e descrições em texto selecionável.
+
+## Padrões de composição
+
+Carregue [tokens.css](docs/ficha-digital/design/tokens.css) e depois [componentes.css](docs/ficha-digital/design/componentes.css). [previa.css](docs/ficha-digital/design/previa.css) organiza a demonstração de jogo. A galeria traz exemplos de marcação de cada grupo.
+
+| Elemento | Origem e uso |
+| --- | --- |
+| `.painel`, `.tarja`, `.miolo` | Cabeçalho recortado e conteúdo fluido. Use listras lilás nos grupos básicos, textura escura nos detalhes e listras de advertência na Sobrecarga. |
+| `.campo`, `.caixa` | Campo pautado para nomes e textos. Caixa chanfrada para números. A edição usa controles nativos com rótulo. |
+| `.recursos`, `.medidor` | Ícones do coração e do raio da página 1. O saldo atual vem antes do máximo. |
+| `.sobrecarga`, `.trilha` | Um segmento por ponto do limite. Sempre imprimir atual e limite. Ao ultrapassar, a trilha fica cheia e o excedente permanece legível em texto. |
+| `.atributos`, `.aspectos` | Rótulos e roda originais. Combate vermelho e Defesa azul em cima. Adaptação turquesa e Criação violeta ao centro. Manipulação amarela e Introspecção laranja embaixo. Cada aspecto também tem nome e número. |
+| `.pericia` | Nome, hexágonos dos dados e grau. Os dados exibidos na linha representam o treinamento. A composição de um teste inclui também o d20 e o atributo quando aplicável. |
+| `.manifestacao`, `.pautas` | Campos sublinhados e listas da página 2. Dimensionar a altura segundo a descrição e as escolhas. |
+| `.carta` | Espadas para Ataque, ouros para Controle, paus para Efeitos e copas para Utilidade. Preservar a arte e o título do naipe. |
+| `.estatisticas`, `.lista` | Adaptações para defesa, armas, inventário e técnicas. Mostrar o nome do campo junto ao valor. |
+
+## Comportamento no celular
+
+- Espaçamentos de 4, 8, 12, 16 e 24 px. Margem lateral de 12 px na prévia. Alvos interativos de referência com 44 px de altura.
+- Uma coluna na tela estreita. Na prévia, duas colunas a partir de 740 px. Evitar redução proporcional da folha. Em painéis muito estreitos, quebrar a grade de seis atributos em duas linhas.
+- Distinguir seleção, foco e alerta por texto ou contorno além da cor. Usar controle nativo para campos e deixar instruções próximas dos erros.
+- Um campo pendente mostra o dado que falta. Um ajuste manual identifica a origem e o motivo. Exibir o excesso de Sobrecarga sem apagar o valor real.
+- Conferir a distribuição dos controles com jogadores no primeiro teste em tela estreita.
+
+## Origem dos componentes
+
+A pasta [assets](docs/ficha-digital/design/assets/) contém recortes da arte original. Campos, caixas, molduras, a trilha de Sobrecarga e as grades foram reconstruídos em HTML e CSS. A navegação por três áreas, os ícones de navegação e os exemplos de estado são propostas para o meio digital. O PDF permanece intacto.

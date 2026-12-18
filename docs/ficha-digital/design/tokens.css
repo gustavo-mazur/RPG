@@ -1,0 +1,55 @@
+/* A Convergência RPG · linguagem gráfica da ficha de papel */
+@font-face {
+  font-family: "Pirata One";
+  src: url("fontes/PirataOne-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --papel: #f2eeea;
+  --papel-claro: #fbf9f6;
+  --papel-lilas: #eee9ef;
+  --tinta: #17141a;
+  --tinta-fraca: #574e59;
+  --linha: #786c7e;
+  --tarja: #211c26;
+  --lilas: #b498be;
+  --ameixa: #5e3869;
+  --alerta: #f28a25;
+  --sinal: #ffdc36;
+  --erro: #8e2433;
+  --combate: #dd9293;
+  --defesa: #9fbde3;
+  --criacao: #ae91ce;
+  --introspeccao: #f4b47c;
+  --manipulacao: #d7d47d;
+  --adaptacao: #78bfba;
+  --fonte-corpo: Arial, Helvetica, sans-serif;
+  --fonte-titulo: Arial, Helvetica, sans-serif;
+  --fonte-rotulo: "Pirata One", Georgia, serif;
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --alvo: 44px;
+  --recorte: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+}
+
+*, *::before, *::after { box-sizing: border-box }
+body { color: var(--tinta); background: var(--papel); font-family: var(--fonte-corpo); font-variant-numeric: tabular-nums }
+a { color: var(--ameixa); text-underline-offset: .18em }
+input, select, button, textarea { font: inherit; color: inherit; accent-color: var(--ameixa); caret-color: var(--ameixa) }
+button, summary { cursor: pointer }
+:focus-visible { outline: 3px solid var(--ameixa); outline-offset: 3px }
+::selection { color: var(--tinta); background: #d4bfda }
+.rotulo-original { height: 1em; width: auto; max-width: 100%; vertical-align: middle }
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important }
+}

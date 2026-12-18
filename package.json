@@ -1,0 +1,22 @@
+{
+  "name": "a-convergencia",
+  "private": true,
+  "packageManager": "pnpm@10.19.0",
+  "scripts": {
+    "assets": "node scripts/assets.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "dev": "pnpm assets && pnpm --parallel --filter @rpg/api --filter @rpg/web dev",
+    "build": "pnpm assets && pnpm --filter @rpg/web build",
+    "typecheck": "pnpm --filter @rpg/api typecheck && pnpm --filter @rpg/web typecheck",
+    "test": "vitest run packages && pnpm --filter @rpg/api test",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^24",
+    "sharp": "^0.34.5",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

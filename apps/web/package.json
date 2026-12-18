@@ -1,0 +1,35 @@
+{
+  "name": "@rpg/web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev --webpack -H 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start -H 0.0.0.0",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@rpg/ui": "workspace:*",
+    "@rpg/rules": "workspace:*",
+    "@rpg/catalog": "workspace:*",
+    "@rpg/schemas": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "next": "16.5.3",
+    "lucide-react": "^0.577.0",
+    "@tanstack/react-query": "^5",
+    "react-hook-form": "^7",
+    "@hookform/resolvers": "^5",
+    "zod": "^4",
+    "idb-keyval": "^6"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "@tailwindcss/postcss": "^4",
+    "postcss": "^8"
+  }
+}

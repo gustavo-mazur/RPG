@@ -1,0 +1,170 @@
+'use client'
+import { useState, useEffect, type ReactNode } from 'react'
+import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ArrowRight, BookOpen, ChevronRight, Copy, Download, LogOut, Plus, Trash2, X } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { ApiError, type Character, message, request, type User } from './client'
+import { Editor, Shared } from './editor'
+
+type InstallEvent = Event & {prompt:()=>Promise<void>}
+function Install(){
+  const [event,save]=useState<InstallEvent>()
+  const [tips,setTips]=useState(false)
+  const [installed,setInstalled]=useState(false)
+  useEffect(()=>{
+    function ready(e:Event){e.preventDefault();save(e as InstallEvent)}
+    function done(){setInstalled(true);setTips(false)}
+    if(window.matchMedia('(display-mode: standalone)').matches) done()
+    window.addEventListener('beforeinstallprompt',ready)
+    window.addEventListener('appinstalled',done)
+    return ()=>{window.removeEventListener('beforeinstallprompt',ready);window.removeEventListener('appinstalled',done)}
+  },[])
+  if(installed)return null
+  return <>
+    <button className="link-button" onClick={()=>{if(event){void event.prompt();save(undefined)}else setTips(!tips)}}><Download size={16}/> Instalar no celular</button>
+    {tips&&<aside className="help-box">
+      <button aria-label="Fechar" className="icon-btn" onClick={()=>setTips(false)}><X/></button>
+      <b>Adicionar à tela inicial</b>
+      <p>No iPhone, abra no Safari e procure a opção no menu Compartilhar. No Android, abra o menu do Chrome e toque em Instalar aplicativo ou Adicionar à tela inicial.</p>
+      <p>Use o endereço HTTPS da mesa. A ficha precisa de conexão para abrir.</p>
+    </aside>}
+  </>
+}
+
+function Header({children}:{children?:ReactNode}){
+  return <header className="main-bar"><div className="bar-inside"><span className="wordmark">A Convergência</span>{children}</div></header>
+}
+function Auth({token}:{token:string}){
+  const [mode,change]=useState<'login'|'register'|'forgot'|'reset'>(token?'reset':'login')
+  const client=useQueryClient()
+  const [notice,setNotice]=useState('')
+  const [error,setError]=useState('')
+  const needsName=mode==='register', needsEmail=mode!=='reset', needsPassword=mode!=='forgot'
+  const schema=z.object({
+    name:needsName?z.string().trim().min(1,'Informe o nome.').max(100):z.string().optional(),
+    email:needsEmail?z.string().trim().email('Informe um e-mail válido.'):z.string().optional(),
+    password:needsPassword?z.string().min(8,'Use pelo menos 8 caracteres.').max(128):z.string().optional()
+  })
+  const {register,handleSubmit,reset,formState:{errors,isSubmitting}}=useForm({resolver:zodResolver(schema)})
+  const go=(value:typeof mode)=>{reset();change(value);setNotice('');setError('')}
+  const submit=handleSubmit(async(data)=>{
+    setNotice('');setError('')
+    try{
+      if(mode==='forgot'){
+        await request('/auth/forgot','POST',{email:data.email})
+        setNotice('Se o e-mail estiver cadastrado e o envio estiver configurado, você receberá um link de recuperação.')
+      }else if(mode==='reset'){
+        await request('/auth/reset','POST',{token,password:data.password})
+        history.replaceState(null,'','/')
+        go('login');setNotice('Senha atualizada. Entre com a nova senha.')
+      }else{
+        const user=await request<User>('/auth/'+mode,'POST',{email:data.email,password:data.password,...(needsName?{name:data.name}:{})})
+        history.replaceState(null,'','/')
+        client.setQueryData(['me'],user)
+      }
+    }catch(e){setError(mode==='reset'&&e instanceof ApiError&&e.status<500&&e.status!==429?'Este link de recuperação é inválido ou expirou. Volte e peça um novo em Esqueci a senha.':message(e))}
+  })
+  const title={login:'Entrar',register:'Criar conta',forgot:'Recuperar senha',reset:'Definir nova senha'}[mode]
+  return <main className="portal">
+    <div className="portal-cover">
+      <div className="cover-print">
+        <img src="/design/assets/roda.png" className="emblem" alt=""/>
+        <h1>A Convergência</h1>
+        <div className="edition">RPG</div>
+      </div>
+    </div>
+    <div className="entrance">
+      <section className="painel painel-lilas">
+        <h2 className="tarja">Ficha de personagem</h2>
+        <form className="miolo gate" onSubmit={submit} noValidate>
+          <h3>{title}</h3>
+          {needsName&&<label>Nome do jogador<input autoComplete="name" placeholder="Seu nome" {...register('name')}/></label>}
+          {needsEmail&&<label>E-mail<input type="email" autoComplete="email" placeholder="voce@exemplo.com" {...register('email')}/></label>}
+          {needsPassword&&<label>Senha<input type="password" autoComplete={mode==='login'?'current-password':'new-password'} placeholder={mode==='login'?'Sua senha':'Pelo menos 8 caracteres'} {...register('password')}/></label>}
+          {mode==='login'&&<button type="button" className="text-btn recover" onClick={()=>go('forgot')}>Esqueci a senha</button>}
+          {(error||Object.keys(errors).length>0)&&<p role="alert" className="danger">{error||errors.name?.message||errors.email?.message||errors.password?.message}</p>}
+          {notice&&<p role="status">{notice}</p>}
+          <button type="submit" className="primary" disabled={isSubmitting}>{isSubmitting?'Aguarde…':mode==='forgot'?'Enviar link':title}<ArrowRight size={18}/></button>
+          {mode==='login'?<button type="button" className="secondary" onClick={()=>go('register')}>Criar conta</button>:
+            <button type="button" className="text-btn" onClick={()=>{history.replaceState(null,'','/');go('login')}}>Voltar para entrar</button>}
+        </form>
+      </section>
+      <Install/>
+    </div>
+  </main>
+}
+
+function Library({user,open}:{user:User;open:(id:string)=>void}){
+  const client=useQueryClient()
+  const [error,fail]=useState('')
+  const [loading,wait]=useState(false)
+  const result=useQuery({queryKey:['characters',user.id],queryFn:()=>request<Character[]>('/characters')})
+  async function act(task:()=>Promise<void>){
+    fail('');wait(true)
+    try{await task()}catch(e){fail(message(e))}finally{wait(false)}
+  }
+  async function logout(){
+    await request('/auth/logout','POST')
+    client.clear()
+    window.location.assign('/')
+  }
+  return <>
+    <Header><button className="bar-button" onClick={()=>act(logout)}><LogOut size={17}/> Sair</button></Header>
+    <main className="library">
+      <div className="lib-title"><div><h1>Personagens</h1><span>{user.name} · Primeiro playtest</span></div>
+        <button className="primary" disabled={loading} onClick={()=>act(async()=>open((await request<Character>('/characters','POST',{})).id))}><Plus size={18}/>Criar personagem</button>
+      </div>
+      {error&&<p role="alert" className="danger">{error}</p>}
+      {result.isPending?<p>Procurando fichas…</p>:result.error?<button className="secondary" onClick={()=>result.refetch()}>Tentar novamente</button>:
+      !result.data.length?<section className="empty">
+        <img alt="" width={126} src="/design/assets/roda.png"/>
+        <h2>Seu primeiro recruta</h2>
+        <p>Crie um personagem para distribuir atributos, escolher habilidades e definir sua Essência. Você pode voltar ao rascunho a qualquer momento.</p>
+      </section>:<div className="roster">{result.data.map(c=>
+        <section className="painel" key={c.id}>
+          <h2 className="tarja">{c.active?'Nível 1 · '+(c.sheet.rank||'Recruta'):'Rascunho'}</h2>
+          <div className="miolo">
+            <button className="open-sheet" onClick={()=>open(c.id)}>
+              <span><strong>{c.name||'Novo personagem'}</strong>
+              <small>{c.active?'PV '+c.sheet.pv+'   ·   PE '+c.sheet.pe+'   ·   Sobrecarga '+c.sheet.overload:'Continuar criação'}</small></span><ChevronRight size={24}/>
+            </button>
+            <div className="sheet-foot">
+              <button disabled={loading} className="link-button" onClick={()=>act(async()=>open((await request<Character>('/characters/'+c.id+'/duplicate','POST',{})).id))}><Copy size={16}/> Duplicar</button>
+              <button disabled={loading} className="link-button danger" onClick={()=>{if(confirm('Excluir '+(c.name||'este rascunho')+' e todo o seu histórico?'))void act(async()=>{await request('/characters/'+c.id,'DELETE');await result.refetch()})}}><Trash2 size={16}/> Excluir</button>
+            </div>
+          </div>
+        </section>
+      )}</div>}
+      <Install/>
+    </main>
+  </>
+}
+
+function Home(){
+  const [route,setRoute]=useState<string|null>(null)
+  useEffect(()=>{
+    const update=()=>setRoute(window.location.hash.slice(1))
+    update()
+    window.addEventListener('hashchange',update)
+    if(process.env.NODE_ENV==='production'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
+    return ()=>window.removeEventListener('hashchange',update)
+  },[])
+  const shared=route?.startsWith('ler=')?route.slice(4):''
+  const reset=route?.startsWith('reset=')?route.slice(6):''
+  const {data:user,isPending,error,refetch}=useQuery({
+    queryKey:['me'],enabled:route!==null&&!shared,
+    queryFn:async()=>{try{return await request<User>('/auth/me')}catch(e){if(e instanceof ApiError&&e.status===401)return null;throw e}}
+  })
+  if(shared)return <Shared token={shared}/>
+  if(route===null||isPending)return <main className="center-note"><BookOpen/> Abrindo fichas…</main>
+  if(error)return <main className="center-note">{message(error)} <button className="secondary" onClick={()=>refetch()}>Tentar novamente</button></main>
+  if(!user||reset)return <Auth token={reset}/>
+  if(route.startsWith('ficha='))return <Editor key={route} id={route.slice(6)} user={user} back={()=>{location.hash=''}}/>
+  return <Library user={user} open={id=>{location.hash='ficha='+id}}/>
+}
+export default function Page(){
+  const [client]=useState(()=>new QueryClient({defaultOptions:{queries:{retry:false,networkMode:'always',refetchOnWindowFocus:false}}}))
+  return <QueryClientProvider client={client}><Home/></QueryClientProvider>
+}

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Componentes da ficha · A Convergência RPG</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="componentes.css">
+</head>
+<body class="galeria">
+  <main>
+    <header class="capa">
+      <h1>Componentes da ficha</h1>
+      <p>Referência visual do primeiro playtest de A Convergência RPG. Os campos abaixo são exemplos locais, sem cálculo ou gravação.</p>
+      <nav aria-label="Seções da galeria">
+        <a href="index.html">Voltar à ficha</a>
+        <a href="#personagem">01 · Personagem</a>
+        <a href="#essencia">02 · Essência e habilidades</a>
+        <a href="#estados">03 · Estados da ficha</a>
+      </nav>
+    </header>
+    <section id="personagem" aria-labelledby="secao-1">
+      <h2 class="divisoria" id="secao-1"><span>01</span> Personagem</h2>
+      <div class="identidade">
+        <label class="campo">Nome<input value="Luna Farias"></label>
+        <label class="campo">Jogador<input value="Dani"></label>
+        <label class="campo">Patente<input value="Recruta"></label>
+      </div>
+      <p class="ref"><code>.campo</code> Campo de identificação · Editável</p>
+      <div class="mostruario">
+        <div>
+          <section class="painel">
+            <h3 class="tarja">Atributos</h3>
+            <div class="miolo">
+              <div class="atributos">
+                <label><img class="rotulo-original" src="rotulos/for.svg" alt="For"><span class="caixa"><input aria-label="Força" value="2" inputmode="numeric" maxlength="1"></span></label>
+                <label><img class="rotulo-original" src="rotulos/des.svg" alt="Des"><span class="caixa"><input aria-label="Destreza" value="2" inputmode="numeric" maxlength="1"></span></label>
+                <label><img class="rotulo-original" src="rotulos/vig.svg" alt="Vig"><span class="caixa"><input aria-label="Vigor" value="3" inputmode="numeric" maxlength="1"></span></label>
+                <label><img class="rotulo-original" src="rotulos/cog.svg" alt="Cog"><span class="caixa"><input aria-label="Cognição" value="1" inputmode="numeric" maxlength="1"></span></label>
+                <label><img class="rotulo-original" src="rotulos/brio.svg" alt="Brio"><span class="caixa"><input aria-label="Brio" value="1" inputmode="numeric" maxlength="1"></span></label>
+                <label><img class="rotulo-original" src="rotulos/ser.svg" alt="Ser"><span class="caixa"><input aria-label="Ser" value="2" inputmode="numeric" maxlength="1"></span></label>
+              </div>
+            </div>
+          </section>
+          <p class="ref"><code>.atributos</code> Seis valores · Campos <code>.caixa</code></p>
+          <section class="painel painel-lilas">
+            <h3 class="tarja">Aspectos</h3>
+            <div class="miolo">
+              <div class="aspectos">
+                <img class="roda" src="assets/roda.png" alt="">
+                <label>Combate<span class="caixa"><input value="2" inputmode="numeric" maxlength="1"></span></label>
+                <label>Defesa<span class="caixa"><input value="1" inputmode="numeric" maxlength="1"></span></label>
+                <label>Adaptação<span class="caixa"><input value="2" inputmode="numeric" maxlength="1"></span></label>
+                <label>Criação<span class="caixa"><input value="0" inputmode="numeric" maxlength="1"></span></label>
+                <label>Manipulação<span class="caixa"><input value="0" inputmode="numeric" maxlength="1"></span></label>
+                <label>Introspecção<span class="caixa"><input value="1" inputmode="numeric" maxlength="1"></span></label>
+              </div>
+            </div>
+          </section>
+          <p class="ref"><code>.aspectos</code> Roda original · Seis valores editáveis</p>
+        </div>
+        <div>
+          <section class="painel">
+            <h3 class="tarja">Status</h3>
+            <div class="miolo">
+              <div class="recursos">
+                <div class="recurso">
+                  <img src="assets/pv.png" alt="">
+                  <h4>Pontos de Vida<br>PV</h4>
+                  <div class="medidor"><span class="caixa"><input value="12" aria-label="PV atuais" inputmode="numeric"></span> / <span class="caixa" aria-label="PV máximos">17</span></div>
+                  <small>Atual / Máximo</small>
+                </div>
+                <div class="recurso">
+                  <img src="assets/pe.png" alt="">
+                  <h4>Pontos de Esforço<br>PE</h4>
+                  <div class="medidor"><span class="caixa"><input value="8" aria-label="PE atuais" inputmode="numeric"></span> / <span class="caixa" aria-label="PE máximos">8</span></div>
+                  <small>Atual / Máximo</small>
+                </div>
+              </div>
+            </div>
+          </section>
+          <p class="ref"><code>.recursos</code> Saldos editáveis · Máximos de referência</p>
+          <section class="painel sobrecarga">
+            <h3 class="tarja">Sobrecarga</h3>
+            <div class="miolo">
+              <div class="trilha" role="img" aria-label="2 de 5 pontos de Sobrecarga"><i class="marcado"></i><i class="marcado"></i><i></i><i></i><i></i></div>
+              <strong>2 / 5</strong>
+            </div>
+          </section>
+          <p class="ref"><code>.trilha</code> Um segmento por ponto · <code>.marcado</code> indica acúmulo</p>
+          <section class="painel painel-lilas">
+            <h3 class="tarja tarja-metal">Perícias</h3>
+            <div class="miolo">
+              <div class="pericia"><span>Atletismo</span><b>d4</b><b>d6</b><span class="caixa">2</span></div>
+              <div class="pericia"><span>Reflexos</span><b>d4</b><b>d4</b><span class="caixa">1</span></div>
+              <div class="pericia"><span>Resistência</span><b>d4</b><b>d4</b><span class="caixa">1</span></div>
+            </div>
+          </section>
+          <p class="ref"><code>.pericia</code> Nome · Dados · Grau</p>
+        </div>
+      </div>
+    </section>
+    <section id="essencia" aria-labelledby="secao-2">
+      <h2 class="divisoria" id="secao-2"><span>02</span> Essência e habilidades</h2>
+      <div class="mostruario">
+        <div>
+          <section class="painel painel-lilas">
+            <h3 class="tarja tarja-metal">Manifestações de Essência</h3>
+            <div class="miolo">
+              <div class="manifestacao">
+                <label>Manifestação<input value="Pulso"></label>
+                <label>Descrição<textarea rows="2">Uma onda curta de vibração parte das mãos.</textarea></label>
+                <label>Forma<input value="Emanação"></label>
+                <label>Efeito<input value="Movimentação"></label>
+                <label>Tempo<input value="Ação padrão"></label>
+                <label>Alcance<input value="Curto"></label>
+              </div>
+            </div>
+          </section>
+          <p class="ref"><code>.manifestacao</code> Técnica de exemplo · Campos sublinhados</p>
+        </div>
+        <div>
+          <section class="painel">
+            <h3 class="tarja tarja-metal"><img src="assets/habilidades.png" alt=""> Habilidades</h3>
+            <div class="miolo">
+              <h4 class="subtitulo"><img src="assets/gerais.png" alt="">Habilidades gerais</h4>
+              <ul class="pautas"><li>Golpe Poderoso</li><li>Bloqueio Firme</li><li>Aclimatação</li></ul>
+              <h4 class="subtitulo"><img src="assets/esquadrao.png" alt="">Habilidades de esquadrão</h4>
+              <ul class="pautas"><li>Aguardando designação</li></ul>
+            </div>
+          </section>
+          <p class="ref"><code>.subtitulo</code> Símbolos originais · Lista <code>.pautas</code></p>
+        </div>
+      </div>
+      <section class="painel">
+        <h3 class="tarja tarja-metal">Cartas de Modificação</h3>
+        <div class="miolo naipes">
+          <div class="carta"><img src="assets/espadas.png" alt="Espadas"><div><h4><img class="rotulo-original" src="rotulos/ataque.svg" alt="Ataque"></h4><ul class="pautas"><li><input aria-label="Carta de ataque" placeholder="Nome da carta"></li></ul></div></div>
+          <div class="carta"><img src="assets/ouros.png" alt="Ouros"><div><h4><img class="rotulo-original" src="rotulos/controle.svg" alt="Controle"></h4><ul class="pautas"><li><input aria-label="Carta de controle" placeholder="Nome da carta"></li></ul></div></div>
+          <div class="carta"><img src="assets/paus.png" alt="Paus"><div><h4><img class="rotulo-original" src="rotulos/efeitos.svg" alt="Efeitos"></h4><ul class="pautas"><li><input aria-label="Carta de efeitos" placeholder="Nome da carta"></li></ul></div></div>
+          <div class="carta"><img src="assets/copas.png" alt="Copas"><div><h4><img class="rotulo-original" src="rotulos/utilidade.svg" alt="Utilidade"></h4><ul class="pautas"><li><input aria-label="Carta de utilidade" placeholder="Nome da carta"></li></ul></div></div>
+        </div>
+      </section>
+      <p class="ref"><code>.carta</code> Naipe original · Categoria · Lista de cartas</p>
+    </section>
+    <section id="estados" aria-labelledby="secao-3">
+      <h2 class="divisoria" id="secao-3"><span>03</span> Estados da ficha</h2>
+      <div class="mostruario">
+        <div>
+          <section class="painel sobrecarga">
+            <h3 class="tarja">Sobrecarga</h3>
+            <div class="miolo">
+              <div class="trilha" role="img" aria-label="Limite ultrapassado em 1 ponto">
+                <i class="marcado"></i><i class="marcado"></i><i class="marcado"></i>
+              </div>
+              <strong>4 / 3</strong>
+            </div>
+            <p class="aviso">1 ponto acima do limite</p>
+          </section>
+          <p class="ref"><code>.aviso</code> O valor acumulado continua visível.</p>
+          <section class="painel">
+            <h3 class="tarja">Escolha de perícias</h3>
+            <div class="miolo decisao">
+              <b>2 de 1 vagas livres usadas</b>
+              <p class="aviso">Retire uma perícia livre para continuar.</p>
+            </div>
+          </section>
+          <p class="ref">Exemplo de revisão após reduzir Cognição.</p>
+        </div>
+        <div>
+          <section class="painel painel-lilas">
+            <h3 class="tarja tarja-metal">Capacidade do inventário</h3>
+            <div class="miolo decisao">
+              <b>Pendente</b>
+              <p>Falta definir quantos espaços o agente pode carregar.</p>
+            </div>
+          </section>
+          <p class="ref">Dado ausente, sem atribuir zero à carga máxima.</p>
+          <section class="painel painel-lilas">
+            <h3 class="tarja tarja-metal">Capacidade do inventário</h3>
+            <div class="miolo decisao">
+              <b>Ajuste manual · 8 espaços</b>
+              <p>O mestre definiu esse limite para a missão de hoje.</p>
+            </div>
+          </section>
+          <p class="ref">Exemplo fictício de valor e motivo registrados pela mesa.</p>
+        </div>
+      </div>
+    </section>
+    <footer><a href="#personagem">Voltar aos componentes</a> <a href="../../../Inserir%20um%20t%C3%ADtulo_20261218_114223_0000.pdf">Ficha original em PDF</a></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "name": "@rpg/api",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "node --require ts-node/register src/main.ts",
+    "start": "node --require ts-node/register src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --require ts-node/register --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@rpg/schemas": "workspace:*",
+    "@rpg/rules": "workspace:*",
+    "@rpg/catalog": "workspace:*",
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/platform-express": "^11",
+    "express": "^5",
+    "reflect-metadata": "^0.2",
+    "rxjs": "^7",
+    "typeorm": "0.3.31",
+    "better-sqlite3": "12.11.1",
+    "argon2": "^0.44.0",
+    "nodemailer": "^8",
+    "zod": "^4",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.9.3",
+    "@types/node": "^24"
+  },
+  "devDependencies": {
+    "@types/express": "^5",
+    "@types/nodemailer": "^7",
+    "@types/better-sqlite3": "^7"
+  }
+}

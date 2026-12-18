@@ -1,0 +1,11 @@
+{
+  "name": "@rpg/schemas",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@rpg/catalog": "workspace:*",
+    "zod": "^4"
+  },
+  "devDependencies": {}
+}

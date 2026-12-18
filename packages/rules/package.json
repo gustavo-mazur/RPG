@@ -1,0 +1,13 @@
+{
+  "name": "@rpg/rules",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@rpg/catalog": "workspace:*",
+    "@rpg/schemas": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  }
+}

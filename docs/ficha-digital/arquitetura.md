@@ -1,0 +1,105 @@
+# Ficha digital · Arquitetura e implementação
+
+[Plano](plano.md) · [Regras e cálculos](calculos.md) · [Design system](../../DESIGN.md)
+
+**Estado** — em desenvolvimento por etapas. A rodada 7 definiu a arquitetura e a rodada 8 definiu o acesso e a operação. A API e a interface estão implementadas e são cobertas por testes automatizados. O uso e a instalação em celulares reais ainda não foram verificados. Os nomes de tabelas, rotas, mecanismos de salvamento e etapas abaixo são propostas de implementação. A prévia HTML continua independente do aplicativo.
+
+## Rodada 7 aprovada
+
+| Decisão | Escopo |
+| --- | --- |
+| Q35 | Monorepo com pnpm workspaces, mantendo os livros e a documentação nos diretórios atuais. |
+| Q36 | Next.js App Router, TypeScript, Tailwind CSS, React Hook Form, Zod e TanStack Query. API REST em NestJS com TypeORM e SQLite. Vitest e Playwright para testes. |
+| Q37 | Nome, e-mail, senha protegida com Argon2id e sessão por cookie HttpOnly. Selecionar, criar, editar, duplicar e excluir personagens próprios. |
+| Q38 | [Link revogável de leitura](../adr/0005-leitura-por-link.md) para o mestre, sem exigir cadastro. |
+| Q39 | Salvamento automático com estados visíveis, retenção local de alterações pendentes e tratamento de conflitos ao reconectar. |
+| Q40 | [Motor de regras compartilhado](../adr/0004-motor-compartilhado.md). O navegador antecipa o resultado e o servidor valida antes de gravar. |
+| Q41 | [PWA online](../adr/0003-pwa-online.md) instalável, com ícone próprio e janela independente. |
+
+## Rodada 8 aprovada
+
+| Decisão | Escopo e situação |
+| --- | --- |
+| Q42 | Cadastro livre com nome, e-mail e senha. Cada conta acessa somente os próprios personagens: toda rota de ficha filtra pelo dono e devolve 404 para outra conta. Coberto por testes de API. |
+| Q43 | Recuperação por e-mail com link temporário de 30 minutos e serviço de envio configurável por `SMTP_*`. A resposta é igual para e-mails cadastrados ou não. Testado com um servidor SMTP local, sem serviço real. |
+| Q44 | O link de leitura vale até ser revogado e não expõe dados da conta. A leitura aberta se atualiza sozinha, o que é conferido nos testes de ponta a ponta. |
+| Q45 | Cada ficha guarda a versão das regras em que foi criada (`version`, hoje `playtest-1`). A migração para outra versão exige confirmação do jogador e ainda não está implementada. |
+| Q46 | Docker Compose sobe tudo com um comando, no PC do dono, atrás de um túnel Cloudflare ou ngrok. Veja o [guia de operação](operacao.md). |
+| Q47 | Desenvolvimento por etapas conduzido por agentes, com verificação ao fim de cada etapa. |
+
+### Origem, endereço do cliente e túnel
+
+- Alterações só são aceitas com `X-RPG: 1` e origem válida. Vale a origem do `PUBLIC_URL`. Quando a página é aberta por `localhost` ou `127.0.0.1`, vale também a própria origem de loopback, para usar a ficha no PC enquanto o túnel está ativo. Qualquer outra origem recebe 403.
+- O cookie só recebe `Secure` quando a página chegou por HTTPS. O `PUBLIC_URL` não força `Secure` em acessos por loopback.
+- O limite de tentativas por endereço usa o cabeçalho `x-client-ip`, que somente o proxy do Next.js deve preencher a partir do endereço real do visitante. Sem o cabeçalho, a API usa o IP da conexão, que atrás do proxy é o mesmo para todos. O limite por e-mail continua valendo de qualquer forma.
+
+## Organização do código
+
+| Diretório planejado | Responsabilidade |
+| --- | --- |
+| `apps/web` | Telas do jogador, consulta do mestre, instalação e recuperação de edições. |
+| `apps/api` | Autenticação, autorização por ficha, validação, persistência, migrações e histórico. |
+| `packages/catalog` | Identificadores estáveis e definições das 26 perícias, 36 habilidades e 17 efeitos. Incluir origem e página do livro. |
+| `packages/schemas` | Esquemas Zod de entrada e resposta. Separar rascunho, conclusão, ações e leitura compartilhada. |
+| `packages/rules` | Funções de cálculo sem acesso ao banco ou à interface. Receber escolhas, contexto e resultados dos dados. Retornar valores, parcelas, páginas e pendências. |
+| `packages/ui` | Adaptar os [componentes da prévia](design/componentes.html) ao React com os [tokens aprovados](design/tokens.css). |
+
+O catálogo e os esquemas não dependem dos aplicativos. As regras usam o catálogo e os tipos compartilhados. Manter o TypeORM no servidor. Guardar os ajustes do playtest separadamente das definições extraídas do livro.
+
+## Banco de dados proposto
+
+As entidades de jogo pertencem a uma ficha, diretamente ou por sua entidade pai. Usar chaves estrangeiras, restrições de unicidade e migrações versionadas. Manter o arquivo SQLite em armazenamento persistente fora da pasta pública.
+
+| Entidades | Dados e restrições principais |
+| --- | --- |
+| `users`, `sessions` | E-mail normalizado único, nome, hash de senha. Sessão com usuário, identificador protegido, expiração e revogação. |
+| `characters` | Dono, nome, jogador, motivação, patente, esquadrão, nível, estado de criação, edição das regras e revisão da ficha. |
+| `attributes`, `aspects`, `creation_choices` | Uma linha por atributo ou aspecto na ficha. Registrar atributo de PE, atributo de Sobrecarga e aspectos escolhidos no desempate. |
+| `skills`, `abilities` | Perícia única por ficha, origem da vaga e grau. Aquisições de habilidade com alvo e repetição conforme o catálogo. |
+| `essences`, `known_forms`, `known_effects` | Uma Essência por ficha, conceito, descrição, forma e efeito primários. Manter vínculos com as opções aprendidas. |
+| `known_suits`, `cards` | Naipes conhecidos e cartas personalizadas com custo, descrição e estado de conhecimento e transporte. |
+| `manifestations`, `manifestation_effects` | Técnica, forma, tempo, alcance e resolução. Posição de efeito 1 a 3, única por técnica. Permitir o mesmo efeito em mais de uma posição conforme o catálogo. |
+| `items`, `implants`, `proficiencies` | Quantidade, espaços, localização, estado equipado e propriedades de ataque ou proteção. Implantes com tipo e tempo em dias de jogo. |
+| `play_state`, `conditions` | Uma linha de estado por ficha com PV, PE e Sobrecarga atuais e rodada. Efeitos com origem, alvo, duração e modificador. |
+| `adjustments`, `money_entries` | Valor manual associado ao campo e motivo. Movimentações financeiras com valor e sentido. |
+| `actions` | Operação única por ficha e identificador, resumo da entrada, revisão, resultado e variações dos saldos. Uma reversão referencia a ação original. |
+| `share_links` | Ficha, hash do segredo, criação e revogação. Vínculo exclusivo com aquela ficha. |
+
+O máximo de PV, a Defesa e os demais derivados são calculados. Armazenar os saldos atuais separadamente. Duplicar uma ficha deve criar outra identidade sem copiar permissões ou histórico da original.
+
+## API proposta
+
+Prefixo `/api`. Validar a sessão e a propriedade em cada rota privada. Restringir a consulta compartilhada ao conjunto de campos de leitura.
+
+| Método e caminho | Uso |
+| --- | --- |
+| `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Cadastro, entrada, encerramento e restauração da sessão. |
+| `GET /characters`, `POST /characters` | Listar personagens do dono ou iniciar um rascunho. |
+| `GET /characters/:id`, `PATCH /characters/:id` | Abrir ou salvar escolhas com revisão esperada. Devolver os cálculos do servidor. |
+| `POST /characters/:id/complete` | Validar criação, informar pendências e inicializar recursos uma única vez. |
+| `POST /characters/:id/duplicate`, `DELETE /characters/:id` | Duplicar ou excluir após confirmação do dono. Invalidar compartilhamentos na exclusão. |
+| `POST /characters/:id/actions`, `GET /characters/:id/actions` | Resolver ou consultar ações, alterações de recursos e movimentações. |
+| `POST /characters/:id/actions/:actionId/undo` | Desfazer a última alteração elegível sem apagar o histórico. |
+| `POST /characters/:id/shares`, `DELETE /characters/:id/shares/:shareId` | Emitir e revogar a leitura. Mostrar o segredo apenas ao emitir. |
+| `GET /shared/character` | Consultar a ficha com a credencial de leitura, sem acesso aos métodos de escrita. |
+
+Proposta de proteção do link: usar um segredo aleatório no fragmento do endereço e enviá-lo à API em um cabeçalho dedicado. Excluir o segredo dos registros e o conteúdo compartilhado dos caches. Conferir revogação em cada leitura. O link não concede uma sessão do jogador.
+
+## Salvamento e recuperação
+
+1. Recalcular a prévia após cada mudança. Agrupar edições curtas de formulário. Manter cada ação confirmada separada, com identificador único gerado antes do primeiro envio.
+2. Guardar pendências no IndexedDB por conta, ficha e revisão de origem. Mostrar **Salvando** até receber confirmação. Em falha de rede, indicar **Aguardando reconexão**. Em erro de validação, indicar **Falha ao salvar** e o campo a corrigir.
+3. No servidor, conferir o dono e procurar o identificador da operação antes de comparar a revisão. Repetir o mesmo pedido devolve o resultado já gravado. Reutilizar o identificador com conteúdo diferente deve falhar.
+4. Em uma [transação TypeORM](https://typeorm.io/docs/transactions/), conferir a revisão, validar regras, aplicar mudanças, registrar a operação e avançar a revisão. Se a revisão divergir, devolver conflito e pedir revisão das diferenças. Evitar sobrescrever a outra sessão.
+5. Reenviar pendências na ordem por ficha quando houver conexão e sessão válida. Não reaplicar operações já confirmadas. Remover da fila somente o que o servidor confirmou. Mostrar **Alterações salvas** ao concluir.
+6. Separar dados locais por usuário. Ao sair, informar se há pendências e oferecer nova tentativa ou descarte explícito. Não enviar pendências de uma conta sob a identidade de outra.
+
+**Teste decisivo.** Uma manifestação custa 3 PE e a ficha tem 8. O servidor grava 5 PE e a resposta se perde. O celular reenviará o mesmo identificador. O saldo final deve continuar em 5 PE, com um único débito no histórico.
+
+## Instalação e operação
+
+- Publicar a interface e a API na mesma origem HTTPS. Preparar manifesto com nome, ícones próprios de 192 e 512 px, cores do design system, endereço inicial da seleção de personagens e modo independente. Ver o [guia de PWA do Next.js](https://nextjs.org/docs/app/guides/progressive-web-apps).
+- Testar a instalação no Android e a adição à tela inicial no iPhone. Oferecer instruções compatíveis com o navegador. Preservar o acesso normal por URL.
+- Limitar o cache da PWA aos recursos estáticos versionados e à tela de conexão indisponível. Não guardar respostas privadas da API ou da leitura do mestre no cache. Adiar atualizações que recarreguem a página enquanto houver edições pendentes.
+- Usar Argon2id conforme as [recomendações da OWASP para senhas](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Proteger cookies de sessão com HttpOnly, Secure e SameSite, verificar a origem das alterações, limitar tentativas e revogar a sessão ao sair. Ver [gestão de sessões da OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+- Começar com uma instância da API e um volume persistente para o SQLite. Criar cópias consistentes com a [API de backup do SQLite](https://www.sqlite.org/backup.html), por `scripts/backup.mjs`, e restaurar com `scripts/restore.mjs`, que não sobrescreve um banco existente sem `--substituir`. A restauração foi testada em banco separado. A hospedagem decidida é o PC do dono, com túnel, descrita em [operacao.md](operacao.md).

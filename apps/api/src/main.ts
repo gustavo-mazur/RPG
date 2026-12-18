@@ -1,0 +1,39 @@
+import 'reflect-metadata';
+import { Controller, Get, Module } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { AuthController } from './auth';
+import { CharactersController, SharedController } from './characters';
+import { Database } from './db';
+import { Attempts, protect, SignedIn } from './security';
+
+@Controller()
+class HealthController {
+  @Get('health')
+  health() {
+    return { ok: true };
+  }
+}
+
+@Module({
+  controllers: [AuthController, CharactersController, SharedController, HealthController],
+  providers: [Database, Attempts, SignedIn],
+})
+class ApiModule {}
+
+export async function createApp() {
+  const app = await NestFactory.create<NestExpressApplication>(ApiModule, { logger: ['error', 'warn'] });
+  app.disable('x-powered-by');
+  app.setGlobalPrefix('api');
+  app.use(protect);
+  app.useBodyParser('json', { limit: '1mb' });
+  return app;
+}
+
+async function main() {
+  const app = await createApp();
+  app.enableShutdownHooks();
+  await app.listen(Number(process.env.PORT || 3001), process.env.HOST || '127.0.0.1');
+}
+
+if (require.main === module) void main();

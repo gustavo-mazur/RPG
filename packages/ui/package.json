@@ -1,0 +1,19 @@
+{
+  "name": "@rpg/ui",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./src/SheetEditor.tsx",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@rpg/schemas": "workspace:*",
+    "@rpg/rules": "workspace:*",
+    "@rpg/catalog": "workspace:*",
+    "lucide-react": "^0.577.0",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19"
+  }
+}

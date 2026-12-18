@@ -25,3 +25,17 @@ desktop.ini
 
 # Claude Code (configurações locais)
 .claude/settings.local.json
+
+.next/
+*.tsbuildinfo
+*.sqlite*
+*.db*
+.next-cache/
+apps/web/public/design/
+apps/web/public/icon-*.png
+apps/web/app/design.css
+apps/web/next-env.d.ts
+playwright-report/
+test-results/
+tmp/
+data/
