@@ -30,6 +30,7 @@ test.describe('Link de leitura do mestre', () => {
       }
     })
     const first = mestre.waitForResponse(r => r.url().includes('/api/shared/character'))
+    await mestre.clock.install()
     await mestre.goto(link)
     const response = await first
     expect(response.status()).toBe(200)
@@ -87,11 +88,27 @@ test.describe('Link de leitura do mestre', () => {
     }
     expect((await api.get(ficha.id)).revision).toBe(ficha.revision)
 
-    // Atualização automática: o jogador gasta 3 PE e a página do mestre muda sozinha (consulta a cada 10 s).
+    // Atualização automática: o jogador gasta 3 PE e a página do mestre muda sozinha.
     await mestre.evaluate(() => { (window as unknown as { __mesmaPagina: number }).__mesmaPagina = 1 })
     const gasto = await api.act(ficha, { pe: 5 }, 'PE 8 → 5')
     expect(gasto.sheet.pe).toBe(5)
-    await expect(totals(mestre, 'PE')).toHaveText('PE 5/8', { timeout: 20_000 })
+    // Com a aba escondida nada é consultado; ao voltar, a ficha se atualiza na hora.
+    const visibility = (state: string) => mestre.evaluate(value => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value })
+      document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+    }, state)
+    await visibility('hidden')
+    const quiet = polls.length
+    await mestre.clock.runFor(95_000)
+    expect(polls.length).toBe(quiet)
+    await visibility('visible')
+    await expect(totals(mestre, 'PE')).toHaveText('PE 5/8')
+    // Com a aba visível, uma consulta a cada 30 s.
+    await api.act(gasto, { pe: 4 }, 'PE 5 → 4')
+    const before = polls.length
+    await mestre.clock.runFor(31_000)
+    await expect(totals(mestre, 'PE')).toHaveText('PE 4/8')
+    expect(polls.length - before).toBeLessThanOrEqual(2)
     expect(await mestre.evaluate(() => (window as unknown as { __mesmaPagina?: number }).__mesmaPagina)).toBe(1)
     expect(polls.length).toBeGreaterThanOrEqual(2)
 
@@ -101,7 +118,12 @@ test.describe('Link de leitura do mestre', () => {
     expect(await api.call<unknown[]>('GET', `/characters/${ficha.id}/shares`)).toEqual([])
 
     // A página já aberta percebe na próxima consulta e a ficha some.
-    await expect(mestre.getByText('Link inválido ou revogado.')).toBeVisible({ timeout: 20_000 })
+    await mestre.clock.runFor(31_000)
+    await expect(mestre.getByText('Link inválido ou revogado.')).toBeVisible()
+    // Depois de revogado, a página para de consultar.
+    const ended = polls.length
+    await mestre.clock.runFor(95_000)
+    expect(polls.length).toBe(ended)
     await expect(mestre.getByRole('heading', { level: 1, name: 'Vento' })).toHaveCount(0)
 
     // E o endereço deixa de abrir em uma visita nova.

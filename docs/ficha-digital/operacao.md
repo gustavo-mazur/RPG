@@ -89,7 +89,7 @@ Na conta gratuita, o ngrok mostra antes da ficha uma página de aviso em inglês
 
 ### Limites da conta gratuita
 
-Por mês: 1 GB de dados enviados e 20 mil requisições; por minuto, 4 mil requisições. Um domínio fixo, sem tempo máximo de sessão. Fonte: [limites do plano gratuito](https://ngrok.com/docs/pricing-limits/free-plan-limits), consultada em 21/12/2026. Acompanhe o uso no painel do ngrok. Se o limite acabar, o link para até o mês virar; a ficha no PC continua.
+Por mês: 1 GB de dados enviados e 20 mil requisições; por minuto, 4 mil requisições. Um domínio fixo, sem tempo máximo de sessão. Fonte: [limites do plano gratuito](https://ngrok.com/docs/pricing-limits/free-plan-limits), consultada em 21/12/2026. A leitura do mestre consulta a ficha a cada 30 segundos e só com a aba visível: cerca de 120 requisições por hora para cada ficha aberta. Acompanhe o uso no painel do ngrok. Se o limite acabar, o link para até o mês virar; a ficha no PC continua.
 
 ### Outro túnel (cloudflared)
 
