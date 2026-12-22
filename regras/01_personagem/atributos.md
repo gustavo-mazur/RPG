@@ -18,7 +18,7 @@ Os atributos do seu personagem indicam suas capacidades físicas, mentais e espi
 
 ### Força
 
-Atributo que rege sua força física, capacidade de carregar grandes quantidades de peso e rigidez muscular. Sua força base é somada em testes de dano com golpes corpo a corpo.
+Atributo que rege sua força física, capacidade de carregar grandes quantidades de peso e rigidez muscular. Sua força base é somada em testes de dano com golpes corpo a corpo. Em cada arma corpo a corpo, o agente pode escolher Destreza no lugar da Força: o atributo escolhido vale para o teste e é somado ao dano.
 
 ### Destreza
 
@@ -36,17 +36,17 @@ Atributo que rege suas capacidades mentais lógicas. Velocidade de raciocínio, 
 
 ### Brio
 
-Atributo que rege sua força de vontade, carisma e resiliência para lidar com situações sob pressão. Seu Brio define quantos Pontos de Esforço (PE) seu agente terá no começo.
+Atributo que rege sua força de vontade, carisma e resiliência para lidar com situações sob pressão.
 
 ### Ser
 
-Atributo que rege a essência de seu próprio ser. Sua essência é a definição de como seu próprio ser se manifesta na realidade. Seres vivos possuem a capacidade de manipular sua própria essência, e o atributo Ser indica o quão sólida é sua essência e o quão facilmente você consegue manipulá-la. Seu Ser define quantos Naipes de Modificação seu agente conhece.
+Atributo que rege a essência de seu próprio ser. Sua essência é a definição de como seu próprio ser se manifesta na realidade. Seres vivos possuem a capacidade de manipular sua própria essência, e o atributo Ser indica o quão sólida é sua essência e o quão facilmente você consegue manipulá-la. Seu Ser define quantos Naipes de Modificação seu agente conhece, quantos Pontos de Esforço (PE) ele terá no começo e quantos PE ganha por nível. Diferente dos demais atributos, Ser não recebe pontos: seu valor é a média entre Brio, Cognição e o seu maior atributo físico (Força, Destreza ou Vigor), arredondada para cima.
 
 [Página 6](../../livro-completo.md#p-6)
 
 ## Definindo Atributos
 
-Todo agente do ECEE começa com 1 ponto em cada atributo, representando a capacidade média humana em cada atributo. Cada jogador possui 5 pontos para distribuir entre os atributos, podendo chegar ao máximo de 3 pontos em um atributo.
+Todo agente do ECEE começa com 1 ponto em cada atributo, representando a capacidade média humana em cada atributo. No nível 1, cada jogador possui 4 pontos para distribuir entre Força, Destreza, Vigor, Cognição e Brio, podendo chegar ao máximo de 3 pontos em um atributo. O Ser é calculado a partir dos outros atributos.
 
 ## Dados de Atributo
 

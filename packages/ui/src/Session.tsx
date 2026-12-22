@@ -1,51 +1,75 @@
-import { useState } from 'react'
-import { Dices, Undo2 } from 'lucide-react'
+import { useContext, useState } from 'react'
 import { abilities, attributes, skills } from '@rpg/catalog'
-import { abilityOptions, applyResources, grade, gradeDice, has, rollPlan, rollTotal, selectDice, succeeds, terrainMovement, type RollOptions } from '@rpg/rules'
-import { useSheet, title, Panel, Num, Check, Select, Field, Note, Stepper, signed } from './common'
+import { abilityOptions, applyResources, attributeValues, grade, gradeDice, has, meleeAttribute, rollPlan, rollTotal, selectDice, succeeds, terrainMovement, type RollOptions } from '@rpg/rules'
+import { useSheet, title, Panel, Num, Check, Select, Field, Note, Stepper, freshOpen, signed } from './common'
 import { Formulas } from './SheetEditor'
+import { KeptContext, useKept, useTable } from './kept'
+import { useDesktop } from './layout'
+import { Dices, Undo2 } from './icons'
 
-export function Resources(){
-  const {sheet:s,stats:c,update,readOnly,busy,undoReady,onUndo}=useSheet()
-  const [key,setKey]=useState<'pv'|'pe'|'overload'|null>(null)
-  const [value,setValue]=useState(1)
-  const [increase,setIncrease]=useState(false)
-  const names={pv:'PV',pe:'PE',overload:'Sobrecarga'}
+export type Resource='pv'|'pe'|'overload'
+export const resourceNames:Record<Resource,string>={pv:'PV',pe:'PE',overload:'Sobrecarga'}
+export const adjustLabels:Record<Resource,[string,string]>={pv:['Dano','Cura'],pe:['Gasto','Recuperação'],overload:['Redução','Acúmulo']}
+
+/** Ajuste de PV, PE ou Sobrecarga: o mesmo formulário no Status do celular e na lateral do computador. */
+export function useAdjust(){
+  const {sheet:s,update,readOnly,busy}=useSheet()
+  const [form,setForm]=useKept<{key:Resource,value:number,increase:boolean}|null>('adjust',null)
+  const key=form?.key??null, value=form?.value??1, increase=!!form?.increase
   const delta=(increase?1:-1)*value
   const next=key&&!(key==='pe'&&s.pe+delta<0)&&s[key]+delta<=1_000_000?applyResources(s,{[key]:delta}):null
-  const open=(k:typeof key)=>{if(readOnly)return;setKey(k);setValue(1);setIncrease(k==='overload')}
+  return {
+    key,value,increase,next,
+    ready:!!next&&!busy&&!!key&&s[key]!==next[key],
+    preview:key&&next?resourceNames[key]+' '+s[key]+' → '+next[key]:'Saldo insuficiente ou limite excedido.',
+    open:(k:Resource,up=k==='overload')=>{if(!readOnly)setForm({key:k,value:1,increase:up})},
+    close:()=>setForm(null),
+    setValue:(v:number)=>setForm(f=>f&&{...f,value:v}),
+    setIncrease:(up:boolean)=>setForm(f=>f&&{...f,increase:up}),
+    confirm(){
+      if(!key||!next||busy||s[key]===next[key])return
+      update(next,resourceNames[key]+' '+s[key]+' → '+next[key])
+      setForm(null)
+    },
+  }
+}
+
+export function Resources(){
+  const {sheet:s,stats:c,readOnly,busy,undoReady,onUndo}=useSheet()
+  const adjust=useAdjust()
+  const {key,increase}=adjust
   return <>
     <Panel name="Status">
-      <div className="recursos">{(['pv','pe'] as const).map(k=><button key={k} className="recurso se-reset" type="button" disabled={readOnly} onClick={()=>open(k)}>
+      <div className="recursos">{(['pv','pe'] as const).map(k=><button key={k} className="recurso se-reset" type="button" disabled={readOnly} onClick={()=>adjust.open(k)}>
         <img src={'/design/assets/'+k+'.png'} alt=""/>
         <strong>Pontos de {k==='pv'?'Vida':'Esforço'}</strong>
         <span className="medidor"><span className="caixa">{s[k]}</span> / <span className="caixa">{k==='pv'?c.maxPv:c.maxPe}</span></span>
-        <small>{names[k]} atuais / máximos</small>
+        <small>{resourceNames[k]} atuais / máximos</small>
       </button>)}</div>
       {s.pv===0&&<p className="se-alert">Condição crítica · 0 PV</p>}
       {!readOnly&&<p>Toque no recurso para ajustar o saldo.</p>}
     </Panel>
     <section className="painel sobrecarga">
       <h2 className="tarja">Sobrecarga</h2>
-      <button className="miolo se-reset se-over" type="button" disabled={readOnly} onClick={()=>open('overload')}>
+      <button className="miolo se-reset se-over" type="button" disabled={readOnly} onClick={()=>adjust.open('overload')}>
         <span className="trilha">{Array.from({length:Math.max(1,Math.min(20,c.maxOverload))},(_,i)=><i className={i<s.overload?'marcado':''} key={i}/>)}</span>
         <strong>{s.overload} / {c.maxOverload}</strong>
       </button>
     </section>
     {c.excess>0&&<p className="se-alert">Sobrecarga {c.excess} acima do limite.</p>}
-    {!readOnly&&key&&<Panel name={'Alterar '+names[key]}>
-      <div className="se-grid">
-        <button type="button" aria-pressed={!increase} className="se-btn" onClick={()=>setIncrease(false)}>{key==='pv'?'Dano':key==='pe'?'Gasto':'Redução'}</button>
-        <button type="button" aria-pressed={increase} className="se-btn" onClick={()=>setIncrease(true)}>{key==='pv'?'Cura':key==='pe'?'Recuperação':'Acúmulo'}</button>
-      </div>
-      <Num label="Quantidade" value={value} set={setValue} min={1}/>
-      <p aria-live="polite">{next?names[key]+' '+s[key]+' → '+next[key]:'Saldo insuficiente ou limite excedido.'}</p>
-      <div className="se-grid">
-        <button className="se-btn" onClick={()=>open(null)}>Cancelar</button>
-        <button className="se-btn se-primary" disabled={!next||busy||s[key]===next[key]} onClick={()=>{
-          if(next){update(next,names[key]+' '+s[key]+' → '+next[key]);open(null)}
-        }}>Confirmar</button>
-      </div>
+    {!readOnly&&key&&<Panel name={'Alterar '+resourceNames[key]}>
+      <form noValidate onSubmit={e=>{e.preventDefault();adjust.confirm()}} onKeyDown={e=>{if(e.key==='Escape')adjust.close()}}>
+        <div className="se-grid">
+          <button type="button" aria-pressed={!increase} className="se-btn" onClick={()=>adjust.setIncrease(false)}>{adjustLabels[key][0]}</button>
+          <button type="button" aria-pressed={increase} className="se-btn" onClick={()=>adjust.setIncrease(true)}>{adjustLabels[key][1]}</button>
+        </div>
+        <Num label="Quantidade" value={adjust.value} set={adjust.setValue} min={1}/>
+        <p aria-live="polite">{adjust.preview}</p>
+        <div className="se-grid">
+          <button type="button" className="se-btn" onClick={adjust.close}>Cancelar</button>
+          <button type="submit" className="se-btn se-primary" disabled={!adjust.ready}>Confirmar</button>
+        </div>
+      </form>
     </Panel>}
     {!readOnly&&<button className="se-link" disabled={busy||undoReady===false} onClick={onUndo}><Undo2 size={16}/>Desfazer última ação</button>}
     <Formulas/>
@@ -60,27 +84,43 @@ const triggerOptions=[
 ] as const
 const randomDie=(faces:number)=>Math.floor(Math.random()*faces)+1
 
-export function Roll({id,initial,attack=false}:{id:string,initial?:string,attack?:boolean}){
+// `from` é o atributo de partida: se a arma mudar na mochila, a rolagem antiga é descartada.
+export type RollState={from:string,shape:string,attribute:string,opts:RollOptions,values:number[],locked:number[]|null,rerolls:number,physical:boolean,target:number|null,power:string}
+export function rollStart(id:string,initial?:string):RollState{
+  const from=initial||skills.find(v=>v.id===id)!.attributes[0]||'forca'
+  return {from,shape:'',attribute:from,opts:{},values:[],locked:null,rerolls:0,physical:false,target:null,power:'none'}
+}
+/** Há dados rolados ou sendo digitados, ainda sem confirmação. */
+export const pendingRoll=(state:unknown)=>!!state&&((state as RollState).physical||(state as RollState).values.length>0)
+
+export function Roll({id,initial,attack=false,name,damage=''}:{id:string,initial?:string,attack?:boolean,name:string,damage?:string}){
   const {sheet:s,busy,update}=useSheet()
+  const desktop=useDesktop()
+  const {touch}=useTable()
   const skill=skills.find(v=>v.id===id)!
-  const [attribute,setAttribute]=useState(initial||skill.attributes[0]||'forca')
-  const [opts,setOpts]=useState<RollOptions>({})
-  const [values,setValues]=useState<number[]>([])
-  const [locked,setLocked]=useState<number[]|null>(null)
-  const [rerolls,setRerolls]=useState(0)
-  const [physical,setPhysical]=useState(false)
-  const [target,setTarget]=useState<number|null>(null)
+  const start=rollStart(id,initial)
+  const [kept,setKept]=useKept<RollState>(name,start)
+  const state=kept.from===start.from?kept:start
+  const set=(patch:Partial<RollState>)=>{
+    touch(name)
+    setKept(previous=>({...(previous.from===start.from?previous:start),...patch}))
+  }
+  const {attribute,opts,rerolls,physical,target,power}=state
   const [receipt,setReceipt]=useState('')
-  const [power,setPower]=useState('none')
-  const force=attribute===s.overloadAttribute&&s.attributes[attribute]>1
+  const force=attribute===s.overloadAttribute&&attributeValues(s)[attribute]>1
   const plan=rollPlan(s,id,attribute,{...opts,removeLargest:power==='die'})
+  const shape=plan.dice.map(d=>d.faces).join()
+  // A ficha pode mudar os dados do teste depois de rolados; os valores antigos deixam de valer.
+  const stale=state.shape!==shape
+  const values=stale?[]:state.values, locked=stale?null:state.locked
   const pe=power==='pe'?2:0
   const cost=force?(opts.boost||0)+Number(!!opts.keepAttribute)+rerolls:0
   const valid=plan.dice.every((d,i)=>values[i]>0&&values[i]<=d.faces&&Number.isInteger(values[i]))
   const selected=locked??(valid?selectDice(plan,values):plan.mandatory)
   const total=valid&&selected.length===plan.keep?rollTotal(plan,values,selected):null
-  function reset(){setValues([]);setLocked(null);setRerolls(0);setReceipt('')}
-  function options(p:RollOptions){setOpts({...opts,...p});reset()}
+  const cleared={values:[],locked:null,rerolls:0,shape}
+  function reset(patch:Partial<RollState>={}){set({...cleared,...patch});setReceipt('')}
+  function options(p:RollOptions){reset({opts:{...opts,...p}})}
   function adjust(i:number){
     if(plan.mandatory.includes(i))return
     const kept=selected.filter(k=>k!==i)
@@ -92,20 +132,22 @@ export function Roll({id,initial,attack=false}:{id:string,initial?:string,attack
       }
       kept.push(i)
     }
-    setLocked(kept)
+    set({locked:kept})
   }
   function confirm(){
     if(total===null||s.pe<pe||busy)return
     const description=skill.name+' · '+total+' ('+selected.map(i=>values[i]).join(' + ')+(plan.bonus?' '+signed(plan.bonus):'')+')'
     update(applyResources(s,{overload:cost,pe:-pe}),description)
-    reset();setReceipt('Confirmado · '+description);setOpts({});setPower('none')
+    set({...cleared,opts:{},power:'none',physical:false});setReceipt('Confirmado · '+description)
   }
+  const rolled=values.length>0
+  const verdict=attack&&target!==null&&total!==null?(succeeds('attack',total,target)?' · Acerto':' · Falha'):''
   return <div className="se-roll">
-    <p>{skill.description}</p>
-    <Select label="Atributo do teste" value={attribute} options={[...attributes].sort((a,b)=>Number(skill.attributes.includes(b.id))-Number(skill.attributes.includes(a.id))).map(a=>({...a,name:a.name+(skill.attributes.includes(a.id)?' · Base':'')}))} set={v=>{setAttribute(v);reset();setOpts({})}}/>
+    {!(desktop&&attack)&&<p>{skill.description}</p>}
+    <Select label="Atributo do teste" value={attribute} options={[...attributes].sort((a,b)=>Number(skill.attributes.includes(b.id))-Number(skill.attributes.includes(a.id))).map(a=>({...a,name:a.name+(skill.attributes.includes(a.id)?' · Base':'')}))} set={v=>reset({attribute:v,opts:{}})}/>
     {['reflexos','resistencia'].includes(id)&&<Check checked={!!opts.activeDefense} set={activeDefense=>options({activeDefense})}>Defesa ativa</Check>}
     {triggerOptions.filter(([key,aid])=>has(s,aid)&&(key!=='stabilize'||id==='medicina')).map(([key,aid,label])=><Check key={key} checked={!!opts[key]} set={v=>options({[key]:v})}>{label} · {title(abilities,aid)}</Check>)}
-    {attack&&has(s,'golpe-poderoso')&&<Select label="Golpe Poderoso" options={[{id:'none',name:'Sem bônus'},{id:'pe',name:'+1 dado de dano por 2 PE'},{id:'die',name:'+1 dado de dano sem o maior dado de perícia'}]} value={power} set={v=>{setPower(v);reset()}}/>}
+    {attack&&has(s,'golpe-poderoso')&&<Select label="Golpe Poderoso" options={[{id:'none',name:'Sem bônus'},{id:'pe',name:'+1 dado de dano por 2 PE'},{id:'die',name:'+1 dado de dano sem o maior dado de perícia'}]} value={power} set={v=>reset({power:v})}/>}
     {force&&<>
       <Select label="Forçar o dado de atributo" value={String(opts.boost??0)} options={[{id:'0',name:'Sem aumento'},{id:'1',name:'+1 passo · +1 Sobrecarga'},{id:'2',name:'+2 passos · +2 Sobrecarga'}]} set={v=>options({boost:Number(v)})}/>
       <Check checked={!!opts.keepAttribute} set={keepAttribute=>options({keepAttribute})}>Manter atributo · +1 Sobrecarga</Check>
@@ -113,48 +155,60 @@ export function Roll({id,initial,attack=false}:{id:string,initial?:string,attack
     <p>Rolar {plan.dice.map(x=>'d'+x.faces).join(' + ')} · Manter {plan.keep}, incluindo o d20{plan.bonus?' · Bônus '+signed(plan.bonus):''}</p>
     {plan.applied.length>0&&<p>{plan.applied.join(' · ')}</p>}
     <div className="se-grid">
-      <button className="se-btn se-primary" onClick={()=>{reset();setPhysical(false);setValues(plan.dice.map(d=>randomDie(d.faces)))}}><Dices size={18}/>Rolar</button>
-      <button className="se-btn" onClick={()=>{reset();setPhysical(true)}}>Dados físicos</button>
+      <button type="button" className={desktop&&rolled?'se-btn':'se-btn se-primary'} onClick={()=>reset({physical:false,values:plan.dice.map(d=>randomDie(d.faces))})}><Dices size={18}/>{desktop&&rolled?'Rolar de novo':'Rolar'}</button>
+      <button type="button" className="se-btn" onClick={()=>reset({physical:true})}>Dados físicos</button>
     </div>
-    {(physical||values.length>0)&&<>
+    {(physical||rolled)&&<>
       <div className="se-dice">{plan.dice.map((d,i)=><div key={i}>
         <small>{d.source} · d{d.faces}</small>
-        {physical&&<Num label={'Dado '+(i+1)} value={values[i]} max={d.faces} set={v=>{setValues(plan.dice.map((_,k)=>k===i?v:values[k]));setLocked(null)}}/>}
-        <button aria-pressed={selected.includes(i)} disabled={!valid||plan.mandatory.includes(i)} className="se-btn" onClick={()=>adjust(i)}>{values[i]??'—'}</button>
+        {physical&&<Num label={'Dado '+(i+1)} value={values[i]} max={d.faces} set={v=>set({shape,values:plan.dice.map((_,k)=>k===i?v:values[k]),locked:null})}/>}
+        <button type="button" aria-pressed={selected.includes(i)} disabled={!valid||plan.mandatory.includes(i)} className="se-btn" onClick={()=>adjust(i)}>{values[i]??'—'}</button>
       </div>)}</div>
-      {valid&&force&&rerolls<(has(s,'forcar-limites')?2:1)&&<button className="se-link" onClick={()=>{
-        setValues(values.map((v,i)=>i===1?(physical?0:randomDie(plan.dice[i].faces)):v))
-        setLocked(null);setRerolls(rerolls+1)
-      }}>Rerrolar atributo · +1 Sobrecarga</button>}
-      <p>Toque no dado para mudar a seleção. Mantidos {selected.length}/{plan.keep}.</p>
-      {attack&&<Num label="Defesa do alvo" optional value={target} set={v=>setTarget(Number.isNaN(v)?null:v)}/>}
-      <h3>Resultado · {total??'—'} {attack&&target!==null&&total!==null&&(succeeds('attack',total,target)?' · Acerto':' · Falha')}</h3>
+      {valid&&force&&rerolls<(has(s,'forcar-limites')?2:1)&&<button type="button" className="se-link" onClick={()=>
+        set({values:values.map((v,i)=>i===1?(physical?0:randomDie(plan.dice[i].faces)):v),locked:null,rerolls:rerolls+1})
+      }>Rerrolar atributo · +1 Sobrecarga</button>}
+      <p>{desktop?'Clique':'Toque'} no dado para mudar a seleção. Mantidos {selected.length}/{plan.keep}.</p>
+      {attack&&<Num label="Defesa do alvo" optional value={target} set={v=>set({target:Number.isNaN(v)?null:v})}/>}
+      {desktop?<h3 className="d-total" aria-live="polite">Resultado · <b>{total??'—'}</b><span>{verdict}{attack&&damage?' · dano '+damage:''}</span></h3>
+        :<h3>Resultado · {total??'—'} {verdict}</h3>}
       <p>PE {s.pe} → {s.pe-pe} · Sobrecarga {s.overload} → {s.overload+cost}</p>
       <div className="se-grid">
-        <button className="se-btn" onClick={()=>{reset();setPhysical(false)}}>Cancelar</button>
-        <button className="se-btn se-primary" disabled={total===null||busy||s.pe<pe} onClick={()=>{confirm();setPhysical(false)}}>Confirmar</button>
+        <button type="button" className="se-btn" onClick={()=>reset({physical:false})}>Cancelar</button>
+        <button type="button" className="se-btn se-primary" disabled={total===null||busy||s.pe<pe} onClick={confirm}>{desktop?(attack?'Confirmar ataque':'Confirmar teste'):'Confirmar'}</button>
       </div>
     </>}
     {receipt&&<p role="status">{receipt}</p>}
   </div>
 }
 
-export function Tests(){
-  const {sheet:s,readOnly}=useSheet()
+const norm=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+/** Busca e filtro da lista de perícias, iguais nos dois layouts. */
+export function useSkillList(){
+  const {sheet:s}=useSheet()
   const [query,setQuery]=useState('')
   const [trained,setTrained]=useState(false)
-  const norm=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   const list=skills.filter(x=>(!trained||grade(s,x.id))&&norm(x.name).includes(norm(query)))
+  return {query,setQuery,trained,setTrained,list}
+}
+export function SkillRow({id}:{id:string}){
+  const {sheet:s}=useSheet()
+  const level=grade(s,id)
+  const [a,b]=gradeDice(level)
+  return <><span>{title(skills,id)}</span><b>{a?'d'+a:'—'}</b><b>{b?'d'+b:'—'}</b><span className="caixa">{level}</span></>
+}
+
+const useKeptKeys=()=>useContext(KeptContext).all
+
+export function Tests(){
+  const {readOnly}=useSheet()
+  const {query,setQuery,trained,setTrained,list}=useSkillList()
+  const kept=useKeptKeys()
   return <Panel name="Perícias" variant="painel-lilas">
     <label className="se-field">Buscar perícia<input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label>
     <label className="se-check"><input type="checkbox" checked={trained} onChange={e=>setTrained(e.target.checked)}/>Somente treinadas</label>
-    {list.map(x=>{
-      const level=grade(s,x.id)
-      const [a,b]=gradeDice(level)
-      return <details key={x.id}><summary className="pericia"><span>{x.name}</span><b>{a?'d'+a:'—'}</b><b>{b?'d'+b:'—'}</b><span className="caixa">{level}</span></summary>
-        {readOnly?<p>{x.description}</p>:<Roll id={x.id}/>}
-      </details>
-    })}
+    {list.map(x=><details key={x.id} ref={freshOpen(!readOnly&&pendingRoll(kept['test:'+x.id]))}><summary className="pericia"><SkillRow id={x.id}/></summary>
+      {readOnly?<p>{x.description}</p>:<Roll id={x.id} name={'test:'+x.id}/>}
+    </details>)}
     {!list.length&&<p>Nenhuma perícia encontrada.</p>}
   </Panel>
 }
@@ -177,62 +231,108 @@ function Terrain(){
   </details>
 }
 
-export function Combat(){
-  const {sheet:s,stats:c,readOnly}=useSheet()
+// Campo livre para o bônus dos itens enquanto o livro não traz a lista deles.
+export function DefenseModifier(){
+  const {sheet:s,update,readOnly}=useSheet()
+  const desktop=useDesktop()
+  // Na leitura compartilhada do computador não há campo nenhum, só o valor.
+  if(desktop&&readOnly)return <p>Modificador de Defesa · {signed(s.defenseModifier??0)}</p>
+  return <div className="se-defmod">
+    <Num label="Modificador de Defesa" min={-999} max={999} value={s.defenseModifier??0} set={defenseModifier=>update({defenseModifier})}/>
+    <p>Soma direto na Defesa. Armadura e escudo equipados na mochila já entram sozinhos, então não repita o bônus deles aqui.</p>
+  </div>
+}
+
+export function Defense(){
+  const {stats:c}=useSheet()
+  return <Panel name="Defesa">
+    <div className="se-stats">{[['Defesa',c.defense],['Esquiva',signed(c.dodge)],['Bloqueio',c.block],['Movimento',c.movement+' m']].map(([label,v])=><div key={label}>{label}<span className="caixa">{v}</span></div>)}</div>
+    <DefenseModifier/>
+    <Terrain/>
+    <Formulas/>
+  </Panel>
+}
+
+/** Dano com o bônus somado; sem bônus não aparece o "0". */
+export const damageText=(x:{damage?:string,damageBonus:number})=>(x.damage||'?')+(x.damageBonus?' '+signed(x.damageBonus):'')
+
+/** Os dados de um ataque pela arma equipada. */
+export function AttackRoll({id}:{id:string}){
+  const {stats:c}=useSheet()
+  const x=c.attacks.find(v=>v.id===id)!
   return <>
-    <Panel name="Defesa">
-      <div className="se-stats">{[['Defesa',c.defense],['Esquiva',signed(c.dodge)],['Bloqueio',c.block],['Movimento',c.movement+' m']].map(([label,v])=><div key={label}>{label}<span className="caixa">{v}</span></div>)}</div>
-      <Terrain/>
-      <Formulas/>
-    </Panel>
+    <p>{x.damageType} · Crítico {x.critical||'—'} · Alcance {x.range||'—'}</p>
+    {x.melee&&<p>O bônus inclui {title(attributes,meleeAttribute(x))} ({c.attributes[meleeAttribute(x)]}).</p>}
+  </>
+}
+export const attackRollProps=(x:ReturnType<typeof useSheet>['stats']['attacks'][number])=>({
+  name:'attack:'+x.id,id:x.skill||(x.melee?'luta':'pontaria'),initial:x.melee?meleeAttribute(x):x.attribute,attack:true,damage:damageText(x),
+})
+
+export function Combat(){
+  const {stats:c,readOnly}=useSheet()
+  const kept=useKeptKeys()
+  return <>
+    <Defense/>
     <Panel name="Ataques">
       {!c.attacks.length&&<p>Equipe uma arma na mochila para vê-la aqui.</p>}
-      {c.attacks.map(x=><details key={x.id}>
-        <summary>{x.name} · {x.damage||'?'} {signed(x.damageBonus)}</summary>
-        <p>{x.damageType} · Crítico {x.critical||'—'} · Alcance {x.range||'—'}</p>
-        {x.melee&&<p>O bônus inclui Força ({s.attributes.forca}).</p>}
-        {!readOnly&&<Roll id={x.skill||(x.melee?'luta':'pontaria')} initial={x.attribute} attack/>}
+      {c.attacks.map(x=><details key={x.id} ref={freshOpen(!readOnly&&pendingRoll(kept['attack:'+x.id]))}>
+        <summary>{x.name} · {damageText(x)}</summary>
+        <AttackRoll id={x.id}/>
+        {!readOnly&&<Roll {...attackRollProps(x)}/>}
       </details>)}
     </Panel>
   </>
 }
 
-function AbilityUse({id}:{id:string}){
+export type AbilityForm={complexity:number,pick:string,pe:number,strain:number,note:string}
+const emptyUse:AbilityForm={complexity:0,pick:'0',pe:0,strain:0,note:''}
+
+export function AbilityUse({id,name}:{id:string,name:string}){
   const {sheet:s,update,busy}=useSheet()
-  const [complexity,setComplexity]=useState(0)
+  const [form,setForm]=useKept(name,emptyUse)
+  const {complexity,pick,note}=form
+  const set=(patch:Partial<AbilityForm>)=>setForm(previous=>({...previous,...patch}))
   const options=abilityOptions(s,id,complexity)
-  const [pick,setPick]=useState('0')
   const preset=options[Number(pick)]
-  const [manualPe,setPe]=useState(0)
-  const [manualStrain,setStrain]=useState(0)
-  const [note,setNote]=useState('')
-  const pe=preset?.pe??manualPe
-  const strain=preset?.overload??manualStrain
+  const pe=preset?.pe??form.pe
+  const strain=preset?.overload??form.strain
+  const [receipt,setReceipt]=useState('')
+  const desktop=useDesktop()
   return <>
-    {id==='modulador'&&<Num label="Complexidade" value={complexity} set={setComplexity}/>}
-    {options.length>0&&<Select label="Uso" value={pick} options={[...options.map((o,i)=>({id:String(i),name:o.name})),{id:'manual',name:'Ajuste da mesa'}]} set={setPick}/>}
+    {id==='modulador'&&<Num label="Complexidade" value={complexity} set={complexity=>set({complexity})}/>}
+    {options.length>0&&<Select label="Uso" value={pick} options={[...options.map((o,i)=>({id:String(i),name:o.name})),{id:'manual',name:'Ajuste da mesa'}]} set={pick=>set({pick})}/>}
     {!preset&&<>
-      <div className="se-grid"><Num label="Gasto de PE" value={pe} set={setPe}/><Num label="Sobrecarga" value={strain} set={setStrain}/></div>
-      <Field label="Decisão da mesa" value={note} set={setNote}/>
+      <div className="se-grid"><Num label="Gasto de PE" value={pe} set={pe=>set({pe})}/><Num label="Sobrecarga" value={strain} set={strain=>set({strain})}/></div>
+      <Field label="Decisão da mesa" value={note} set={note=>set({note})}/>
     </>}
     <p>PE {s.pe} → {s.pe-pe} · Sobrecarga {s.overload} → {s.overload+strain}</p>
-    <button className="se-btn" disabled={busy||pe>s.pe||(!preset&&!note.trim())} onClick={()=>{
-      update(applyResources(s,{pe:-pe,overload:strain}),title(abilities,id)+' · '+pe+' PE · +'+strain+' Sobrecarga · '+(preset?.name??note))
-      setPe(0);setStrain(0);setNote('')
+    <button type="button" className={desktop?'se-btn se-primary':'se-btn'} disabled={busy||pe>s.pe||(!preset&&!note.trim())} onClick={()=>{
+      const description=title(abilities,id)+' · '+pe+' PE · +'+strain+' Sobrecarga · '+(preset?.name??note)
+      update(applyResources(s,{pe:-pe,overload:strain}),description)
+      set({pe:0,strain:0,note:''})
+      setReceipt('Confirmado · '+description)
     }}>Confirmar uso</button>
+    {desktop&&receipt&&<p role="status">{receipt}</p>}
   </>
 }
 
 export function Learned(){
   const {sheet:s,readOnly}=useSheet()
+  const desktop=useDesktop()
+  const {action,open}=useTable()
+  const kept=useKeptKeys()
   return <Panel name="Habilidades">
     {s.abilities.map((a,i)=>{
       const b=abilities.find(x=>x.id===a.id)!
-      return <details key={i}>
+      const name='ability:'+i+':'+a.id
+      return <details key={i} ref={freshOpen(!readOnly&&!!kept[name])}>
         <summary>{b.name} · p. {b.page}</summary>
         <p>{b.description}</p>
         {a.target&&<p>{title([...s.cards,...s.manifestations],a.target)}</p>}
-        {!readOnly&&<AbilityUse id={b.id}/>}
+        {!readOnly&&(desktop
+          ?<button type="button" className="se-btn" aria-label={'Usar habilidade '+b.name} aria-pressed={action===name} onClick={()=>open(name)}>Usar habilidade</button>
+          :<AbilityUse id={b.id} name={name}/>)}
       </details>
     })}
   </Panel>

@@ -234,7 +234,7 @@ test.describe('Terreno desfavorável', () => {
   test('consulta a redução de 2 a 4 m e a Aclimatação sem gravar nada', async ({ page, api }) => {
     // Aclimatação exige Adaptação 1. Esta ficha troca Introspecção por Adaptação e fica sem cartas nem técnicas.
     const sheet = recruit()
-    sheet.aspects = { ...sheet.aspects, introspeccao: 0, adaptacao: 2 }
+    sheet.aspects = { ...sheet.aspects, introspeccao: 0, adaptacao: 1 }
     sheet.skills = [
       { id: 'luta', source: 'combat', grade: 2 },
       { id: 'reflexos', source: 'defense', grade: 2 },
@@ -405,7 +405,7 @@ test.describe('Rolagens com dados físicos', () => {
   })
 
   test('grau 1 mantém o d20 e apenas um dado a mais', async ({ page, api }) => {
-    const ficha = await api.ready()
+    const ficha = await api.ready({ ...recruit(), attributes: { ...recruit().attributes, forca: 2, destreza: 2 } })
     await openFicha(page, ficha.id)
     await open(page, 'Atletismo')
     await expect(page.getByText('Rolar d20 + d4 + d4 + d4 · Manter 2, incluindo o d20')).toBeVisible()
@@ -434,4 +434,208 @@ test.describe('Rolagens com dados físicos', () => {
       await expect(result(page)).toHaveText(new RegExp('Resultado · ' + expected + '(?!\\d)'))
     }
   })
+})
+
+test.describe('modificador de Defesa', () => {
+  const total = (page: Page) => page.locator('.se-totals').getByRole('button', { name: /^Defesa / })
+
+  test('soma na Defesa em jogo, aceita negativo e continua salvo ao reabrir', async ({ page, api }) => {
+    const ficha = await api.ready(recruit())
+    await openFicha(page, ficha.id)
+    await expect(total(page)).toHaveText('Defesa 13')
+    await page.getByRole('navigation', { name: 'Seções da ficha' }).getByRole('button', { name: 'Combate', exact: true }).tap()
+    const box = page.getByLabel('Modificador de Defesa')
+    await expect(box).toHaveValue('0')
+
+    await box.fill('4')
+    await expect(total(page)).toHaveText('Defesa 17')
+    await total(page).tap()
+    await expect(page.getByRole('region', { name: 'Como foi calculado: Defesa' })).toContainText('Modificador de Defesa · p. 19+4')
+
+    await box.fill('')
+    await box.pressSequentially('-2')
+    await expect(total(page)).toHaveText('Defesa 11')
+    await expect(saved(page)).toBeVisible()
+    await page.reload()
+    await expect(total(page)).toHaveText('Defesa 11')
+  })
+
+  test('também aparece na etapa Equipamentos da criação', async ({ page, api }) => {
+    const ficha = await api.draft(recruit())
+    await openFicha(page, ficha.id)
+    await page.getByRole('button', { name: 'Equipamentos', exact: true }).tap()
+    await page.getByLabel('Modificador de Defesa').fill('2')
+    await expect(total(page)).toHaveText('Defesa 15')
+  })
+})
+
+test.describe('Edição por painel com a ficha em jogo', () => {
+  const panel = (page: Page, name: string) => page.getByRole('group', { name: 'Editando ' + name })
+  const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).tap()
+  const pending = (page: Page) => page.getByRole('region', { name: 'Pendências da ficha' })
+
+  test('edita Atributos sem sair da ficha, com prévia, Cancelar, Salvar e desfazer', async ({ page, api }) => {
+    const ficha = await api.act(await api.ready(), { pv: 10 }, 'Dano')
+    await openFicha(page, ficha.id)
+    await expect(page.getByRole('button', { name: 'Editar ficha' })).toHaveCount(0)
+    await expect(pending(page)).toHaveCount(0)
+
+    await press(page, 'Editar Atributos')
+    const editing = panel(page, 'Atributos')
+    await expect(editing.getByText('Restam 0')).toBeVisible()
+    await press(page, 'Diminuir Vigor')
+    await press(page, 'Aumentar Força')
+    // Vigor 2 leva o máximo de 17 a 13 e conserva os 7 de dano.
+    await expect(totals(page, 'PV')).toHaveText('PV 6/13')
+    await expect(page.getByText('Prévia da edição · não salva')).toBeVisible()
+    // Um painel por vez, e os outros não agem sobre o rascunho.
+    await expect(page.getByRole('button', { name: 'Editar Aspectos' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: /Pontos de Esforço/ })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Desfazer última ação' })).toBeDisabled()
+    await press(page, 'Cancelar')
+    await expect(totals(page, 'PV')).toHaveText('PV 10/17')
+    expect((await api.get(ficha.id)).revision).toBe(ficha.revision)
+
+    await press(page, 'Editar Atributos')
+    await press(page, 'Diminuir Vigor')
+    await press(page, 'Aumentar Força')
+    // Trocar de aba pergunta antes de descartar.
+    page.once('dialog', dialog => void dialog.dismiss())
+    await tab(page, 'Testes').tap()
+    await expect(editing).toBeVisible()
+    await press(page, 'Salvar')
+    await expect(editing).toHaveCount(0)
+    await expect(tab(page, 'Resumo')).toHaveAttribute('aria-current', 'page')
+    await expect(totals(page, 'PV')).toHaveText('PV 6/13')
+    await expect(saved(page)).toBeVisible()
+    expect((await api.get(ficha.id)).sheet).toMatchObject({ pv: 6, attributes: { forca: 2, vigor: 2 } })
+    expect((await api.history(ficha.id))[0].action).toBe('Atributos editados')
+
+    page.once('dialog', dialog => void dialog.accept())
+    await press(page, 'Desfazer última ação')
+    await expect(totals(page, 'PV')).toHaveText('PV 10/17')
+    await expect(saved(page)).toBeVisible()
+    expect((await api.get(ficha.id)).sheet.attributes).toMatchObject({ forca: 1, vigor: 3 })
+  })
+
+  test('a Cognição abre uma vaga, a pendência leva a Perícias e some ao salvar', async ({ page, api }) => {
+    const ficha = await api.ready()
+    await openFicha(page, ficha.id)
+    await press(page, 'Editar Atributos')
+    await press(page, 'Diminuir Destreza')
+    await press(page, 'Aumentar Cognição')
+    await press(page, 'Salvar')
+    await expect(pending(page)).toContainText('Escolha 2 perícia(s) livre(s) pela Cognição.')
+    await expect(pending(page).getByRole('button', { name: 'Corrigir em Perícias' })).toBeInViewport()
+    await expect(saved(page)).toBeVisible()
+    await pending(page).getByRole('button', { name: 'Corrigir em Perícias' }).tap()
+    await expect(tab(page, 'Testes')).toHaveAttribute('aria-current', 'page')
+    const editing = panel(page, 'Perícias')
+    await editing.getByLabel('Escolher · Escolhas livres').selectOption('tatica')
+    await press(page, 'Salvar')
+    await expect(pending(page)).toHaveCount(0)
+    await expect(saved(page)).toBeVisible()
+    expect((await api.get(ficha.id)).sheet.skills).toContainEqual({ id: 'tatica', source: 'free', grade: 1 })
+    expect((await api.history(ficha.id))[0].action).toBe('Perícias editadas')
+  })
+
+  test('troca uma habilidade e um aspecto, cada um em seu painel', async ({ page, api }) => {
+    const ficha = await api.ready()
+    await openFicha(page, ficha.id)
+    await press(page, 'Editar Habilidades')
+    await press(page, 'Retirar Bloqueio Firme')
+    await press(page, 'Salvar')
+    await expect(pending(page)).toContainText('Escolha três habilidades.')
+    await expect(saved(page)).toBeVisible()
+    await press(page, 'Editar Aspectos')
+    await panel(page, 'Aspectos').getByRole('button', { name: /^Defesa/ }).tap()
+    await press(page, 'Diminuir Defesa')
+    await press(page, 'Salvar')
+    await expect(pending(page)).toContainText('Distribua exatamente 5 pontos de aspecto.')
+    await expect(saved(page)).toBeVisible()
+    const gravada = await api.get(ficha.id)
+    expect(gravada.sheet.abilities).toHaveLength(2)
+    expect(gravada.sheet.aspects.defesa).toBe(1)
+    expect((await api.history(ficha.id)).slice(0, 2).map(x => x.action)).toEqual(['Aspectos editados', 'Habilidades editadas'])
+  })
+
+  test('voltar pelo navegador ou pela barra pergunta antes de perder o rascunho', async ({ page, api }) => {
+    const ficha = await api.ready(recruit('Retorno'))
+    await page.goto('/')
+    await page.getByRole('button', { name: /^Retorno/ }).tap()
+    await expect(saved(page)).toBeVisible()
+    await press(page, 'Editar Atributos')
+    await press(page, 'Diminuir Vigor')
+    page.once('dialog', dialog => void dialog.dismiss())
+    await page.goBack()
+    await expect(panel(page, 'Atributos')).toBeVisible()
+    await expect(totals(page, 'PV')).toHaveText('PV 13/13')
+    page.once('dialog', dialog => void dialog.accept())
+    await page.getByRole('button', { name: 'Fichas' }).tap()
+    await expect(page.getByRole('heading', { name: 'Personagens' })).toBeVisible()
+    expect((await api.get(ficha.id)).revision).toBe(ficha.revision)
+  })
+})
+
+test('arma corpo a corpo: Força ou Destreza valem para o teste e o dano', async ({ page, api }) => {
+  const ficha = await api.ready({ ...recruit(), items: [{ id: 'faca', name: 'Faca', description: '', kind: 'weapon',
+    prepared: true, equipped: true, quantity: 1, spaces: 1, melee: true, attribute: 'vigor', damage: '1d6' }] })
+  await openFicha(page, ficha.id)
+  await tab(page, 'Combate').tap()
+  // Um atributo antigo diferente conta como Força.
+  await page.locator('summary').filter({ hasText: 'Faca · 1d6 +1' }).tap()
+  await expect(page.getByText('O bônus inclui Força (1).')).toBeVisible()
+  await expect(page.getByLabel('Atributo do teste')).toHaveValue('forca')
+
+  await tab(page, 'Mochila').tap()
+  await page.locator('summary').filter({ hasText: 'Faca' }).tap()
+  const select = page.getByRole('combobox', { name: /^Atributo/ })
+  await expect(select.locator('option')).toHaveText(['Força', 'Destreza'])
+  await select.selectOption('destreza')
+  await expect(page.getByText('Corpo a corpo · +3 ao dano')).toBeVisible()
+  await expect(saved(page)).toBeVisible()
+  await tab(page, 'Combate').tap()
+  await page.locator('summary').filter({ hasText: 'Faca · 1d6 +3' }).tap()
+  await expect(page.getByText('O bônus inclui Destreza (3).')).toBeVisible()
+  await expect(page.getByLabel('Atributo do teste')).toHaveValue('destreza')
+})
+
+test('a rolagem não confirmada continua lá depois de trocar de aba', async ({ page, api }) => {
+  const ficha = await api.ready()
+  await openFicha(page, ficha.id)
+  await tab(page, 'Testes').tap()
+  await page.locator('summary').filter({ hasText: 'Reflexos' }).tap()
+  await page.getByRole('button', { name: 'Dados físicos' }).tap()
+  for (const [i, v] of ['12', '5', '3', '6'].entries()) await page.getByLabel('Dado ' + (i + 1)).fill(v)
+  await tab(page, 'Resumo').tap()
+  await tab(page, 'Testes').tap()
+  await expect(page.getByRole('heading', { name: /^Resultado · 18/ })).toBeVisible()
+  await expect(page.getByLabel('Dado 4')).toHaveValue('6')
+})
+
+test('ataque sem bônus de dano não mostra zero; Enter confirma e Esc fecha o ajuste', async ({ page, api }) => {
+  const ficha = await api.ready({ ...recruit(), items: [{ id: 'fuzil', name: 'Fuzil', description: '', kind: 'weapon',
+    prepared: true, equipped: true, quantity: 1, spaces: 2, melee: false, skill: 'pontaria', attribute: 'destreza', damage: '2d10' }] })
+  await openFicha(page, ficha.id)
+  await tab(page, 'Combate').tap()
+  await expect(page.locator('summary').filter({ hasText: 'Fuzil' })).toHaveText('Fuzil · 2d10')
+  await tab(page, 'Resumo').tap()
+  await page.getByRole('button', { name: /Pontos de Esforço/ }).tap()
+  await page.getByLabel('Quantidade').press('Escape')
+  await expect(page.getByRole('heading', { name: 'Alterar PE' })).toHaveCount(0)
+  await page.getByRole('button', { name: /Pontos de Esforço/ }).tap()
+  await page.getByLabel('Quantidade').fill('2')
+  await page.getByLabel('Quantidade').press('Enter')
+  await expect(totals(page, 'PE')).toHaveText('PE 6/8')
+  await expect(saved(page)).toBeVisible()
+})
+
+test('cartas e manifestações não pedem justificativa de custo', async ({ page, api }) => {
+  const ficha = await api.ready()
+  await openFicha(page, ficha.id)
+  await tab(page, 'Essência').tap()
+  await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true }))
+  await expect(page.getByLabel('Manifestação', { exact: true })).toHaveValue('Vendaval')
+  await expect(page.getByLabel('Justificativa do custo informado')).toHaveCount(0)
+  await expect(page.getByLabel('Origem do custo')).toHaveCount(0)
 })

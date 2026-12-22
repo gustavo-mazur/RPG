@@ -1,6 +1,6 @@
 import { abilities, effects, ranges, times } from '@rpg/catalog';
 import type { Sheet, Manifestation } from '@rpg/schemas';
-import { attributeDie, gradeDice, grade, has, modifiers } from './calculate';
+import { attributeDie, attributeValues, gradeDice, grade, has, modifiers } from './calculate';
 
 export type RollOptions = {
   activeDefense?: boolean;
@@ -22,7 +22,7 @@ export function rollPlan(s: Sheet, skill: string, attribute: string, opts: RollO
   const level = grade(s, skill);
   const dice = [{ faces: 20, source: 'Situação' }];
   const mandatory = [0];
-  const attr = attributeDie(s.attributes[attribute]);
+  const attr = attributeDie(attributeValues(s)[attribute]);
   const canForce = attribute === s.overloadAttribute && attr !== 0;
   const boost = canForce ? Math.max(0, Math.min(opts.boost ?? 0, 2)) : 0;
   if (attr) {
@@ -77,16 +77,12 @@ export function castCost(s: Sheet, tech: Manifestation, cardIds: string[] = [], 
   if (tech.time === 'duas-rodadas' && (tech.resolution === 'passive' || !tech.complex))
     errors.push('Conjuração prolongada exige uma técnica ativa e complexa.');
   if (tech.subtotal === null) errors.push('Informe o subtotal dos efeitos em PE.');
-  else if (tech.subtotal > 1 && !tech.reason.trim())
-    errors.push('Justifique o subtotal dos efeitos.');
   for (const [i, id] of tech.effects.entries()) {
     if (tech.effects.indexOf(id) === i) continue;
     const effect = effects.find(e => e.id === id);
     if (effect?.replication === 'Não se Aplica') errors.push('Replicação não aplicável a ' + effect.name + '.');
     if (effect?.replication.startsWith('Paga') && !(tech.subtotal && tech.subtotal > 1))
       errors.push('Falta o custo de replicação de ' + effect.name + '.');
-    if (effect?.replication.startsWith('Parcialmente') && !tech.reason.trim())
-      errors.push('Explique a replicação de ' + effect.name + '.');
   }
 
   if (awaken && !s.abilities.some(a => a.id === 'despertar-simples' && a.target === tech.id))
@@ -107,8 +103,8 @@ export function castCost(s: Sheet, tech: Manifestation, cardIds: string[] = [], 
     const surcharge = card.known ? 0 : s.essence.suits.includes(card.suit) ? 1 : 2;
     if (surcharge && !has(s, 'versatilidade')) errors.push('Carta desconhecida requer Versatilidade.');
     const efficient = s.abilities.some(a => a.id === 'eficiencia' && a.target === card.id);
-    if (efficient && (!card.reason?.trim() || card.cost < 1))
-      errors.push('Eficiência exige custo ajustado de pelo menos 1 PE e justificativa em ' + card.name + '.');
+    if (efficient && card.cost < 1)
+      errors.push('Eficiência exige custo ajustado de pelo menos 1 PE em ' + card.name + '.');
     cardCost += Math.max(0, card.cost + surcharge - (awaken ? 2 : 0));
   }
   const total = errors.length || tech.subtotal === null ? null :

@@ -48,7 +48,14 @@ export default defineConfig({
     actionTimeout: 10_000,
     navigationTimeout: 20_000,
   },
-  projects: [{ name: 'celular', use: { browserName: 'chromium' } }],
+  projects: [
+    { name: 'celular', testIgnore: /desktop\.spec\.ts/, use: { browserName: 'chromium' } },
+    // Computador: tela larga e mouse, sem toque.
+    {
+      name: 'desktop', testMatch: /desktop\.spec\.ts/,
+      use: { browserName: 'chromium', ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false },
+    },
+  ],
   webServer: external ? undefined : [
     {
       command: 'node --require ts-node/register src/main.ts',

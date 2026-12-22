@@ -10,7 +10,7 @@ function recruit(): Sheet {
   return {
     ...emptySheet(), name: 'Jade', player: 'Ana',
     attributes: { forca: 2, destreza: 2, vigor: 3, cognicao: 1, brio: 1, ser: 2 },
-    aspects: { combate: 2, defesa: 2, adaptacao: 2, manipulacao: 0, criacao: 0, introspeccao: 0 },
+    aspects: { combate: 1, defesa: 2, adaptacao: 2, manipulacao: 0, criacao: 0, introspeccao: 0 },
     overloadAttribute: 'vigor',
     skills: [
       { id: 'luta', source: 'combat', grade: 2 }, { id: 'reflexos', source: 'defense', grade: 1 },
@@ -18,11 +18,16 @@ function recruit(): Sheet {
       { id: 'acrobacia', source: 'aspect', grade: 2 }, { id: 'atletismo', source: 'aspect', grade: 1 },
       { id: 'pontaria', source: 'aspect', grade: 1 }, { id: 'conjuracao', source: 'free', grade: 1 },
     ],
-    abilities: [{ id: 'golpe-poderoso' }, { id: 'guardiao' }, { id: 'aclimatacao' }],
+    abilities: [{ id: 'atualidade-marcial' }, { id: 'guardiao' }, { id: 'aclimatacao' }],
     essence: { concept: 'Luz', description: '', primaryForm: 'Feixes', primaryEffect: 'dano',
       forms: ['emanacao'], effects: ['dano', 'protecao'], suits: [] },
   };
 }
+
+// Vigor 3 e Brio 3 dão Ser 3, ou seja, 8 PE.
+const withEightPe = (): Sheet => ({
+  ...recruit(), attributes: { forca: 1, destreza: 1, vigor: 3, cognicao: 1, brio: 3, ser: 3 },
+});
 
 const tech: Manifestation = {
   id: 'solar', name: 'Clarão', description: '', form: 'emanacao', effects: ['dano'],
@@ -66,29 +71,76 @@ describe('Rascunho e criação', () => {
     const s = recruit();
     expect(validateCreation(s)).toEqual([]);
     const character = startGame(s);
-    expect(character).toMatchObject({ pv: 17, pe: 8, overload: 0, peAttribute: 'vigor' });
+    expect(character).toMatchObject({ pv: 17, pe: 6, overload: 0, peAttribute: 'ser' });
     expect(character.chosenAspects).toHaveLength(3);
     expect(s.pv).toBe(0);
     expect(calculate(character)).toMatchObject({
-      attributesLeft: 0, aspectsLeft: 0, maxPv: 17, maxPe: 8, maxOverload: 5,
+      attributesLeft: 0, aspectsLeft: 0, maxPv: 17, maxPe: 6, maxOverload: 5,
       defense: 12, dodge: 2, block: 5, movement: 6,
     });
   });
 
-  it('preserva desempates, inclusive um terceiro aspecto de valor zero', () => {
+  it('dá 4 pontos de atributo e não conta o Ser (regra atualizada em 21/12/2026)', () => {
+    const s = recruit();
+    expect(calculate(emptySheet())).toMatchObject({ attributesLeft: 4, attributes: { ser: 1 } });
+    s.attributes.forca = 3;
+    expect(calculate(s).attributesLeft).toBe(-1);
+    expect(validateCreation(s)).toEqual(['Distribua exatamente 4 pontos de atributo.']);
+  });
+
+  it('calcula o Ser pela média de Brio, Cognição e maior físico, ignorando o valor salvo', () => {
+    const ser = (forca: number, destreza: number, vigor: number, cognicao: number, brio: number) =>
+      calculate({ ...recruit(), attributes: { forca, destreza, vigor, cognicao, brio, ser: 3 } }).attributes.ser;
+    expect(ser(1, 1, 3, 1, 1)).toBe(2); // 5/3
+    expect(ser(2, 1, 1, 2, 2)).toBe(2);
+    expect(ser(1, 3, 1, 2, 2)).toBe(3); // 7/3
+    expect(ser(3, 1, 1, 2, 3)).toBe(3); // 8/3
+    expect(ser(3, 1, 1, 3, 3)).toBe(3);
+    const s = { ...recruit(), attributes: { forca: 3, destreza: 1, vigor: 1, cognicao: 3, brio: 1, ser: 1 } };
+    expect(calculate(s)).toMatchObject({ maxPe: 8 });
+    expect(rollPlan(s, 'misticismo', 'ser').dice.map(d => d.faces)).toEqual([20, 6]);
+    s.skills.push({ id: 'artes', source: 'free', grade: 1 }, { id: 'engenharia', source: 'free', grade: 1 });
+    expect(startGame(s).attributes.ser).toBe(3);
+  });
+
+  it('exige 5 pontos de aspecto com máximo 2 (regra atualizada em 18/12/2026)', () => {
+    const errors = (aspects: object) => validateCreation({ ...recruit(), aspects: { ...recruit().aspects, ...aspects } })
+      .filter(e => /pontos/.test(e));
+    expect(errors({})).toEqual([]);
+    expect(errors({ combate: 0 })).toEqual(['Distribua exatamente 5 pontos de aspecto.']);
+    expect(errors({ combate: 2 })).toEqual(['Distribua exatamente 5 pontos de aspecto.']);
+    expect(errors({ defesa: 3, combate: 0 })).toEqual(['Reduza Defesa para no máximo 2 pontos.']);
+    // Um rascunho da regra antiga ainda abre e pode ser corrigido.
+    const old = { ...recruit(), aspects: { ...recruit().aspects, defesa: 3 } };
+    expect(sheetSchema.safeParse(old).success).toBe(true);
+    expect(calculate(old).aspectsLeft).toBe(-1);
+  });
+
+  it('permite transportar o dobro da Introspecção em cartas (regra atualizada em 18/12/2026)', () => {
+    const s = recruit();
+    Object.assign(s.aspects, { adaptacao: 1, introspeccao: 1 });
+    s.essence.suits = ['ataque'];
+    const card = (id: string, known = false) => ({ id, name: id, cost: 2, description: '', known, carried: true, suit: 'ataque' as const });
+    const limit = /cartas/;
+    s.cards = [card('a', true), card('b')];
+    expect(calculate(s)).toMatchObject({ maxCards: 1, maxCarried: 2 });
+    expect(validateCreation(s).filter(e => limit.test(e))).toEqual([]);
+    s.cards.push(card('c'));
+    expect(validateCreation(s).filter(e => limit.test(e))).toEqual(['O número de cartas transportadas supera o dobro da Introspecção.']);
+    s.aspects.introspeccao = 0;
+    expect(calculate(s).maxCarried).toBe(0);
+  });
+
+  it('preserva desempates entre os aspectos de mesmo valor', () => {
     const s = recruit();
     s.attributes.vigor = 2;
     s.attributes.brio = 2;
-    s.attributes.ser = 1;
-    s.attributes.forca = 3;
-    s.abilities[2] = { id: 'incansavel' };
-    Object.assign(s.aspects, { combate: 3, defesa: 3, adaptacao: 0 });
-    expect(calculate(s)).toMatchObject({ maxPe: 6, peOptions: ['brio','vigor'], requiredAspects: ['combate','defesa'] });
-    expect(calculate(s).optionalAspects).toHaveLength(4);
-    expect(validateCreation(s)).toHaveLength(2);
-    s.chosenAspects = ['adaptacao'];
-    s.peAttribute = 'brio';
-    expect(startGame(s).peAttribute).toBe('brio');
+    Object.assign(s.aspects, { combate: 1, defesa: 2, adaptacao: 1, criacao: 1 });
+    expect(calculate(s)).toMatchObject({ maxPe: 6, requiredAspects: ['defesa'] });
+    expect(calculate(s).optionalAspects).toEqual(['combate', 'criacao', 'adaptacao']);
+    expect(validateCreation(s)).toContain('Escolha os três maiores aspectos e confira o desempate.');
+    s.chosenAspects = ['combate', 'adaptacao'];
+    expect(startGame(s).chosenAspects.sort()).toEqual(['adaptacao', 'combate', 'defesa']);
   });
 
   it('exige cinco vagas dos aspectos, livres por Cognição e exatamente duas especializações', () => {
@@ -114,6 +166,17 @@ describe('Rascunho e criação', () => {
   });
 });
 
+describe('Edição de uma ficha pronta', () => {
+  it('mantém dano, PE gastos, Sobrecarga e rodada, e segue os máximos novos', () => {
+    const played = { ...startGame(withEightPe()), pv: 10, pe: 5, overload: 2, round: 4 };
+    const edited = { ...played, attributes: { ...played.attributes, forca: 3, vigor: 2, brio: 2 } };
+    // PV 17 → 13 com 7 de dano; PE 8 → 6 com 3 gastos.
+    expect(startGame(edited, played)).toMatchObject({ pv: 6, pe: 3, overload: 2, round: 4 });
+    expect(startGame(edited, { ...played, pv: 1 }).pv).toBe(0);
+    expect(startGame(edited, { ...played, pv: 17, pe: 12 })).toMatchObject({ pv: 13, pe: 6 });
+  });
+});
+
 describe('Modificadores e sessão', () => {
   it('oferece somente opções adquiridas e mostra o custo de cada alternativa', () => {
     const s = recruit();
@@ -123,6 +186,18 @@ describe('Modificadores e sessão', () => {
     expect(abilityOptions(s, 'estrategista').map(x => x.overload)).toEqual([0, 1, 2, 3]);
     expect(abilityOptions(s, 'modulador')).toEqual([]);
     expect(abilityOptions(s, 'modulador', 3)[0].pe).toBe(4);
+  });
+
+  it('soma o modificador de Defesa, positivo ou negativo, sem mexer na base, na esquiva ou no bloqueio', () => {
+    const s = recruit(), before = calculate(s);
+    expect(s.defenseModifier).toBeUndefined();
+    expect(before.parts.some(p => p.name === 'Modificador de Defesa')).toBe(false);
+    s.items.push({ id:'a', name:'Armadura', kind:'armor', quantity:1, prepared:true, equipped:true, description:'', spaces:1, defense:2 });
+    for (const [value, total] of [[3, 17], [-2, 12], [0, 14]]) {
+      const c = calculate({ ...s, defenseModifier: value });
+      expect(c).toMatchObject({ defense: total, baseDefense: before.baseDefense, dodge: before.dodge, block: before.block });
+    }
+    expect(validateCreation({ ...recruit(), defenseModifier: 3 })).toEqual(validateCreation(recruit()));
   });
 
   it('só aplica ajustes justificados e separa modificadores de defesa e perícia', () => {
@@ -168,7 +243,7 @@ describe('Modificadores e sessão', () => {
     const first = {id:'c',name:'Colete',description:'',prepared:true,equipped:true,quantity:1,spaces:2};
     s.items = [
       { ...first, kind:'armor', defense:2 }, { ...first, id:'b', kind:'armor', defense:3, equipped:false },
-      { ...first, id:'a', kind:'weapon', melee:true, attribute:'destreza', quantity:2, prepared:false },
+      { ...first, id:'a', kind:'weapon', melee:true, attribute:'forca', quantity:2, prepared:false },
     ];
     expect(calculate(s)).toMatchObject({ load:8, prepared:4, carried:4, defense:14, attacks:[{ damageBonus:2 }] });
     s.items[0].equipped = false;
@@ -183,7 +258,7 @@ describe('Modificadores e sessão', () => {
   });
 
   it('limita cura e gastos sem alterar o estado anterior', () => {
-    const s = startGame(recruit());
+    const s = startGame(withEightPe());
     expect(() => applyResources(s, {pe:-9})).toThrow();
     const next = applyResources(s, {pe:-8,pv:-18,money:50});
     expect(applyResources(next, {money:-12,pv:25})).toMatchObject({money:38,pv:17,pe:0});
@@ -226,7 +301,7 @@ describe('Dados e conjuração', () => {
   });
 
   it('calcula tempo, alcance, DT e piso de 1 PE sem descontar na prévia', () => {
-    const s = startGame(recruit());
+    const s = startGame(withEightPe());
     expect(castCost(s, tech)).toMatchObject({ total:5, dt:15, time:2, range:1 });
     expect(castCost(s, { ...tech, time:'duas-rodadas' }).total).toBeNull();
     const active: Manifestation = { ...tech, time:'duas-rodadas', range:'curto', resolution:'direct', complex:true };
@@ -251,7 +326,7 @@ describe('Dados e conjuração', () => {
     s.aspects.introspeccao = 2;
     s.abilities = [{id:'dominio-aprimorado'}, {id:'dominio-aprimorado'}, {id:'versatilidade'}];
     s.cards = [{ id:'x', name:'Onda', cost:2, description:'', known:false, carried:true, suit:'ataque' }];
-    expect(calculate(s)).toMatchObject({maxCards:5,maxCarried:2});
+    expect(calculate(s)).toMatchObject({maxCards:5,maxCarried:4});
     expect(castCost(s,tech,['x']).total).toBe(9);
     s.essence.suits = ['ataque'];
     expect(castCost(s,tech,['x']).total).toBe(8);

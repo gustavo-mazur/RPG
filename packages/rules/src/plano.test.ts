@@ -11,7 +11,7 @@ function recruit(): Sheet {
   return {
     ...emptySheet(), name: 'Jade', player: 'Ana',
     attributes: { forca: 2, destreza: 2, vigor: 3, cognicao: 1, brio: 1, ser: 2 },
-    aspects: { combate: 2, defesa: 2, adaptacao: 2, manipulacao: 0, criacao: 0, introspeccao: 0 },
+    aspects: { combate: 1, defesa: 2, adaptacao: 2, manipulacao: 0, criacao: 0, introspeccao: 0 },
     overloadAttribute: 'vigor',
     skills: [
       { id: 'luta', source: 'combat', grade: 2 }, { id: 'reflexos', source: 'defense', grade: 1 },
@@ -19,11 +19,16 @@ function recruit(): Sheet {
       { id: 'acrobacia', source: 'aspect', grade: 2 }, { id: 'atletismo', source: 'aspect', grade: 1 },
       { id: 'pontaria', source: 'aspect', grade: 1 }, { id: 'conjuracao', source: 'free', grade: 1 },
     ],
-    abilities: [{ id: 'golpe-poderoso' }, { id: 'guardiao' }, { id: 'aclimatacao' }],
+    abilities: [{ id: 'atualidade-marcial' }, { id: 'guardiao' }, { id: 'aclimatacao' }],
     essence: { concept: 'Luz', description: '', primaryForm: 'Feixes', primaryEffect: 'dano',
       forms: ['emanacao'], effects: ['dano', 'protecao'], suits: [] },
   };
 }
+
+// Vigor 3 e Brio 3 dão Ser 3, ou seja, 8 PE.
+const withEightPe = (): Sheet => ({
+  ...recruit(), attributes: { forca: 1, destreza: 1, vigor: 3, cognicao: 1, brio: 3, ser: 3 },
+});
 
 const tech: Manifestation = {
   id: 'solar', name: 'Clarão', description: '', form: 'emanacao', effects: ['dano'],
@@ -36,29 +41,23 @@ const item = (extra: object) => ({
 });
 
 describe('plano.md · Exemplos para testar o desenho', () => {
-  it('1 · Força 2, Destreza 2, Vigor 3, Cognição 1, Brio 1, Ser 2 sem equipamento: PV 17, PE 8, Defesa 12, esquiva +2, bloqueio 5', () => {
+  it('1 · Força 2, Destreza 2, Vigor 3, Cognição 1, Brio 1 e Ser calculado 2, sem equipamento: PV 17, PE 6, Defesa 12, esquiva +2, bloqueio 5', () => {
     const s = recruit();
     expect(validateCreation(s)).toEqual([]);
     expect(calculate(s)).toMatchObject({
-      attributesLeft: 0, maxPv: 17, maxPe: 8, defense: 12, baseDefense: 12, dodge: 2, block: 5,
+      attributesLeft: 0, maxPv: 17, maxPe: 6, defense: 12, baseDefense: 12, dodge: 2, block: 5,
     });
   });
 
-  it('2 · Brio 2, Vigor 2 e Ser 1: 6 PE, escolha entre Brio e Vigor preservada ao reabrir', () => {
+  it('2 · Vigor 3, Brio 3, Cognição 1 e Ser calculado 3: 8 PE pelo Ser, sem escolha de atributo', () => {
     const s = recruit();
-    s.attributes = { forca: 2, destreza: 2, vigor: 2, cognicao: 2, brio: 2, ser: 1 };
-    s.skills.push({ id: 'artes', source: 'free', grade: 1 });
-    expect(calculate(s)).toMatchObject({ maxPe: 6, peOptions: ['brio', 'vigor'], peAttribute: '' });
-    expect(validateCreation(s)).toContainEqual(expect.stringMatching(/atributo de PE/));
-    for (const choice of ['brio', 'vigor']) {
-      const draft = { ...s, peAttribute: choice };
-      expect(calculate(draft).peAttribute).toBe(choice);
-      const started = startGame(draft);
-      const reopened = sheetSchema.parse(JSON.parse(JSON.stringify(started)));
-      expect(calculate(reopened)).toMatchObject({ peAttribute: choice, maxPe: 6 });
-      expect(reopened.peAttribute).toBe(choice);
+    s.attributes = { forca: 1, destreza: 1, vigor: 3, cognicao: 1, brio: 3, ser: 1 };
+    // Fichas da regra anterior podem trazer outro atributo salvo. Ele não conta mais.
+    for (const saved of ['', 'brio', 'vigor', 'ser']) {
+      expect(calculate({ ...s, peAttribute: saved }).maxPe).toBe(8);
+      expect(validateCreation({ ...s, peAttribute: saved })).toEqual([]);
+      expect(startGame({ ...s, peAttribute: saved })).toMatchObject({ pe: 8, peAttribute: 'ser' });
     }
-    expect(calculate({ ...s, peAttribute: 'ser' }).peAttribute).toBe('');
   });
 
   it('3 · Combate 3, Defesa 3, demais em zero: inclui os dois e oferece os quatro empatados', () => {
@@ -74,7 +73,7 @@ describe('plano.md · Exemplos para testar o desenho', () => {
 
   it('4 · Cognição 3 e Luta obrigatória: 10 perícias distintas (8 de grau 1, 2 de grau 2) e Luta não repete', () => {
     const s = recruit();
-    s.attributes = { forca: 1, destreza: 1, vigor: 3, cognicao: 3, brio: 1, ser: 2 };
+    s.attributes = { forca: 1, destreza: 1, vigor: 3, cognicao: 3, brio: 1, ser: 3 };
     s.skills.push({ id: 'artes', source: 'free', grade: 1 }, { id: 'engenharia', source: 'free', grade: 1 });
     expect(s.skills).toHaveLength(10);
     expect(new Set(s.skills.map(x => x.id)).size).toBe(10);
@@ -93,7 +92,7 @@ describe('plano.md · Exemplos para testar o desenho', () => {
     const furtive = rollPlan(s, 'furtividade', 'destreza');
     expect(furtive.dice[0].faces).toBe(20);
     // A tabela do livro não lista Furtividade; Q14 vincula Destreza.
-    expect(calculate({ ...s, aspects: { ...s.aspects, combate: 3, adaptacao: 1, defesa: 2 } }).eligibleSkills)
+    expect(calculate({ ...s, aspects: { ...s.aspects, combate: 2, adaptacao: 1, defesa: 2 } }).eligibleSkills)
       .toContain('furtividade');
   });
 
@@ -137,7 +136,7 @@ describe('plano.md · Exemplos para testar o desenho', () => {
   });
 
   it('10 · Técnica ativa prolongada de custo 5: interrupção custa 3 e falha após concluir custa 5', () => {
-    const s = startGame(recruit());
+    const s = startGame(withEightPe());
     const t: Manifestation = { ...tech, subtotal: 7, reason: 'Mesa', time: 'duas-rodadas', resolution: 'direct', complex: true };
     const { total } = castCost(s, t);
     expect(total).toBe(5);
@@ -185,15 +184,17 @@ describe('calculos.md · Exemplos de teste com valores fictícios', () => {
     expect(result.warnings).not.toContainEqual(expect.stringMatching(/capacidade/));
   });
 
-  it('arma corpo a corpo 1d8 com Força 2 e teste de Destreza: dano 1d8 + 2, uma única entrada e um único bônus', () => {
+  it('arma corpo a corpo 1d8 com Força 2, Destreza 3 e teste de Destreza: dano 1d8 + 3, uma única entrada e um único bônus', () => {
     const s = recruit();
+    s.attributes.destreza = 3;
     s.items = [item({ id: 'w', kind: 'weapon', melee: true, equipped: true, skill: 'luta', attribute: 'destreza', damage: '1d8' })];
     const first = calculate(s);
     const reopened = calculate(sheetSchema.parse(JSON.parse(JSON.stringify(s))));
     for (const r of [first, reopened]) {
       expect(r.attacks).toHaveLength(1);
-      expect(r.attacks[0]).toMatchObject({ damage: '1d8', damageBonus: 2 });
+      expect(r.attacks[0]).toMatchObject({ damage: '1d8', damageBonus: 3 });
     }
+    expect(calculate({ ...s, items: [{ ...s.items[0], attribute: 'forca' }] }).attacks[0].damageBonus).toBe(2);
     s.items[0].melee = false;
     expect(calculate(s).attacks[0].damageBonus).toBe(0);
   });
@@ -242,7 +243,7 @@ describe('calculos.md · Exemplos de teste com valores fictícios', () => {
 });
 
 describe('calculos.md · Casos para a implementação de conjuração', () => {
-  const s = startGame(recruit());
+  const s = startGame(withEightPe());
   it('subtotal 1, ação padrão e alcance curto: 1 PE', () => {
     expect(castCost(s, tech)).toMatchObject({ total: 1, errors: [] });
   });
@@ -268,12 +269,12 @@ describe('calculos.md · Casos para a implementação de conjuração', () => {
     expect(applyResources(s, { pe: -castSpend(cost, true) }).pe).toBe(5);
     expect(applyResources(s, { pe: -castSpend(cost, false) }).pe).toBe(3);
   });
-  it('repetição paga com preço ausente: indica a parcela faltante e aceita o valor com motivo', () => {
+  it('repetição paga com preço ausente: indica a parcela faltante e aceita o valor informado', () => {
     const t = { ...tech, effects: ['protecao', 'protecao'], subtotal: 1 };
     const missing = castCost(s, t);
     expect(missing.total).toBeNull();
     expect(missing.errors).toContainEqual('Falta o custo de replicação de Proteção.');
-    expect(castCost(s, { ...t, subtotal: 3, reason: 'Preço combinado com a mesa' })).toMatchObject({ total: 3, errors: [] });
+    expect(castCost(s, { ...t, subtotal: 3 })).toMatchObject({ total: 3, errors: [] });
   });
 });
 

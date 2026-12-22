@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Check as Done, BookOpen } from 'lucide-react'
+import { useDesktop } from './layout'
 import { attributes, aspects, skills, abilities } from '@rpg/catalog'
-import { attributeDie, calculate } from '@rpg/rules'
+import { aspectLimit, aspectPoints, attributeDie, attributePoints, attributeValues, calculate } from '@rpg/rules'
 import { useSheet, Panel, Field, Select, Check, Stepper, title, toggle, remove, replace } from './common'
+import { AspectWheel, sectors } from './AspectWheel'
+import { Draft } from './Panels'
 
-export function Identity(){
+export function Identity({bare=false}:{bare?:boolean}){
   const {sheet:s, update,active,readOnly}=useSheet()
-  return <Panel name="Identificação" variant="painel-lilas">
-    <div className="se-ident">
+  const fields=<div className="se-ident">
       <label className="campo">Nome<input readOnly={readOnly} value={s.name} maxLength={80} placeholder="Nome do personagem" onChange={e=>update({name:e.target.value})}/></label>
       <Field label="Jogador" value={s.player} set={player=>update({player})}/>
       <div className="se-grid">
@@ -17,44 +19,43 @@ export function Identity(){
       <Field label="Motivação" multi value={s.motivation} hint="O que levou seu agente ao ECEE?" set={motivation=>update({motivation})}/>
       {!active&&<p>Todos começam como recrutas de nível 1. O esquadrão é escolhido após a Missão de Desígnio.</p>}
     </div>
-  </Panel>
+  // Sem moldura quando já está dentro do painel Identidade do computador.
+  return bare?fields:<Panel name="Identificação" variant="painel-lilas">{fields}</Panel>
 }
 
 const glyphs:Record<string,string>={forca:'for',destreza:'des',vigor:'vig',cognicao:'cog',brio:'brio',ser:'ser'}
 export function Attributes(){
   const {sheet:s,active,stats:c,update}=useSheet()
   const adjust=(id:string,n:number)=>{
-    const attrs={...s.attributes,[id]:n}
-    const options=calculate({...s,attributes:attrs}).peOptions
-    update({attributes:attrs,peAttribute:options.length===1?options[0]:options.includes(s.peAttribute)?s.peAttribute:''})
+    const attrs=attributeValues({attributes:{...s.attributes,[id]:n}})
+    update({attributes:attrs})
   }
   return <Panel name="Atributos">
-    {!active&&<div className="se-row"><span>Distribua 5 pontos · Máximo 3</span><b aria-live="polite">Restam {c.attributesLeft}</b></div>}
+    {!active&&<div className="se-row"><span>Distribua {attributePoints} pontos · Máximo 3</span><b aria-live="polite">Restam {Math.max(0,c.attributesLeft)}</b></div>}
+    {!active&&c.attributesLeft<0&&<p role="alert" className="se-alert">Há {-c.attributesLeft} ponto(s) de atributo a mais que os {attributePoints} disponíveis. Retire de algum atributo; nada foi apagado automaticamente.</p>}
     <div className={active?'atributos':'se-attrs'}>
       {attributes.map(a=>{
-        const n=s.attributes[a.id],d=attributeDie(n)
+        const n=c.attributes[a.id],d=attributeDie(n)
         return <div className="se-attr" key={a.id} title={a.name}>
           <img className="rotulo-original" src={'/design/rotulos/'+glyphs[a.id]+'.svg'} alt={a.name}/>
-          {active?<span className="caixa">{n}</span>:<Stepper name={a.name} min={1} max={Math.min(3,n+c.attributesLeft)} value={n} set={v=>adjust(a.id,v)}/>}
+          {active||a.id==='ser'?<span className="caixa">{n}</span>:<Stepper name={a.name} min={1} max={Math.min(3,n+c.attributesLeft)} value={n} set={v=>adjust(a.id,v)}/>}
           <small>{d?'d'+d:'—'}</small>
         </div>
       })}
     </div>
     {!active&&<>
+      <p>Ser não recebe pontos. É a média entre Brio, Cognição e o maior atributo físico, arredondada para cima.</p>
       <Select label="Atributo de Sobrecarga" options={attributes} value={s.overloadAttribute} placeholder="Escolha um atributo" set={overloadAttribute=>update({overloadAttribute})}/>
-      {c.peOptions.length>1?<Select label="Atributo dos PE em empate" options={attributes.filter(a=>c.peOptions.includes(a.id))} placeholder="Escolha para a progressão" value={s.peAttribute} set={peAttribute=>update({peAttribute})}/>:<p>PE calculados com {title(attributes,c.peOptions[0])}.</p>}
+      <p>PE calculados com o Ser: 2 + 2 × {c.attributes.ser}.</p>
     </>}
     <details><summary>O que cada atributo define?</summary>{attributes.map(a=><p key={a.id}><b>{a.name}</b> · {a.description}</p>)}</details>
   </Panel>
 }
 
-const sectors=['combate','defesa','criacao','introspeccao','manipulacao','adaptacao']
-function point(angle:number,r=118){
-  return [127+r*Math.sin(angle*Math.PI/180),127-r*Math.cos(angle*Math.PI/180)].join(' ')
-}
 export function Wheel(){
   const {sheet:s,active,stats:c,update}=useSheet()
   const [current,setCurrent]=useState('combate')
+  const desktop=useDesktop()
   const a=aspects.find(item=>item.id===current)??aspects[0]
   const n=s.aspects[a.id]
   const adjust=(value:number)=>{
@@ -63,25 +64,19 @@ export function Wheel(){
     update({aspects:next,chosenAspects:[...r,...s.chosenAspects.filter(id=>o.includes(id)&&!r.includes(id))].slice(0,3)})
   }
   return <Panel name="Aspectos" variant="painel-lilas">
-    {!active&&<div className="se-row"><span>Toque em um setor para distribuir.</span><b>Restam {c.aspectsLeft}</b></div>}
+    {!active&&<>
+      <div className="se-row"><span>{desktop?'Selecione':'Toque em'} um setor · {aspectPoints} pontos, máx. {aspectLimit}</span><b>Restam {Math.max(0,c.aspectsLeft)}</b></div>
+      {c.aspectsLeft<0&&<p role="alert" className="se-alert">Há {-c.aspectsLeft} ponto(s) a mais que os {aspectPoints} disponíveis. Retire de algum aspecto; nada foi apagado automaticamente.</p>}
+      {aspects.filter(x=>s.aspects[x.id]>aspectLimit).map(x=><p key={x.id} role="alert" className="se-alert">{x.name} passa do máximo de {aspectLimit} pontos no nível 1.</p>)}
+    </>}
     <div className="se-wheel">
-      <svg viewBox="0 0 254 254" role="img" aria-label="Roda dos aspectos">
-        <image href="/design/assets/roda.png" width="254" height="254"/>
-        {sectors.map((id,index)=>{
-          const start=(index-1)*60,end=index*60,r=26+31*s.aspects[id]
-          const area='M '+point(start)+' A 118 118 0 0 1 '+point(end)+' L '+point(end,r)+' A '+r+' '+r+' 0 0 0 '+point(start,r)+' Z'
-          return <g key={id} onClick={()=>setCurrent(id)} style={{cursor:'pointer'}}>
-            <path fill="#faf6f2" opacity=".79" d={area}/>
-            <path fill="transparent" stroke={id===current?'var(--tinta)':'transparent'} strokeWidth={3} d={'M '+point(start)+' A 118 118 0 0 1 '+point(end)+' L '+point(end,26)+' A 26 26 0 0 0 '+point(start,26)+' Z'}/>
-          </g>
-        })}
-      </svg>
+      <AspectWheel values={s.aspects} current={current} pick={setCurrent}/>
       {sectors.map(id=><button key={id} type="button" aria-pressed={current===id} className={'se-sector '+id} onClick={()=>setCurrent(id)}>
         {title(aspects,id)}<span className="caixa">{s.aspects[id]}</span>
       </button>)}
     </div>
     <div className="se-focus" style={{borderColor:'var(--'+a.id+')'}}>
-      <div className="se-row"><h3>{a.name}</h3>{!active&&<Stepper name={a.name} value={n} max={Math.min(3,n+c.aspectsLeft)} set={adjust}/>}</div>
+      <div className="se-row"><h3>{a.name}</h3>{!active&&<Stepper name={a.name} value={n} max={Math.min(aspectLimit,n+c.aspectsLeft)} set={adjust}/>}</div>
       <p>{a.description}</p>
       <strong>Habilidades do aspecto</strong>
       <ul className="se-unlocks">{abilities.filter(x=>x.aspect===a.id).map(b=><li key={b.id} className={n>=b.level?'':'se-muted'}>{b.level} · {b.name}{s.abilities.some(v=>v.id===b.id)?' ✓':''}</li>)}</ul>
@@ -126,6 +121,8 @@ export function PickSkills(){
 }
 export function PickAbilities(){
   const {sheet:s,update}=useSheet()
+  // Com a ficha em jogo (painel em edição) o vínculo é cadastrado na aba Essência, não numa etapa.
+  const where=useContext(Draft)?.draft?'na aba':'na etapa'
   const [group,setGroup]=useState('available')
   const chosen=s.abilities
   return <Panel name={'Habilidades · '+chosen.length+' de 3'}>
@@ -133,7 +130,7 @@ export function PickAbilities(){
       const ability=abilities.find(v=>v.id===x.id)
       return <div key={i} className="se-cluster">
         <div className="se-row"><b><Done size={16}/> {ability?.name}</b><button className="se-link" aria-label={"Retirar "+ability?.name} onClick={()=>update({abilities:remove(chosen,i)})}>Retirar</button></div>
-        {['afinidade','eficiencia','despertar-simples'].includes(x.id)&&<Select label="Carta ou manifestação vinculada" placeholder="Cadastrar e vincular na etapa Essência" options={x.id==="despertar-simples"?s.manifestations:s.cards.filter(card=>card.known)} value={x.target} set={target=>update({abilities:replace(chosen,i,{target})})}/>}
+        {['afinidade','eficiencia','despertar-simples'].includes(x.id)&&<Select label="Carta ou manifestação vinculada" placeholder={'Cadastrar e vincular '+where+' Essência'} options={x.id==="despertar-simples"?s.manifestations:s.cards.filter(card=>card.known)} value={x.target} set={target=>update({abilities:replace(chosen,i,{target})})}/>}
       </div>
     })}
     <Select label="Filtrar por aspecto" value={group} options={[{id:'available',name:'Com nível suficiente'},{id:'all',name:'Todos os aspectos'},...aspects]} set={setGroup}/>

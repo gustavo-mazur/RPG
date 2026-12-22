@@ -19,7 +19,7 @@ Jogador responsável pela edição do personagem e pela concessão ou revogaçã
 Permissão revogável para consultar uma ficha específica sem poder alterar os dados do personagem.
 
 **Ajuste manual**  
-Valor informado com justificativa para suprir uma regra ainda indefinida no playtest.
+Valor informado com justificativa para suprir uma regra ainda indefinida no playtest. Os custos em PE de manifestações e cartas são informados sem justificativa.
 
 **Agente**  
 Personagem que integra o ECEE. No primeiro playtest, começa como recruta sem esquadrão designado.
@@ -55,7 +55,7 @@ Reserva usada para habilidades e manifestações. O máximo representa a capacid
 _Evitar_ “PM” para esse recurso.
 
 **Atributo de PE**  
-Atributo que determina a reserva inicial e serve de referência para a progressão. Corresponde ao maior entre Brio, Vigor e Ser, com escolha do jogador em caso de empate.
+O Ser. Determina a reserva inicial e o ganho por nível.
 
 **Atributo de Sobrecarga**  
 Um dos seis atributos, escolhido na criação, que permite forçar os próprios limites.

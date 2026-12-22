@@ -3,7 +3,7 @@ type: regra
 layer: B
 ordem: 12
 paginas: [18]
-tags: [Brio, Vigor, Ser, reserva inicial, gasto, PE por nível]
+tags: [Ser, reserva inicial, gasto, PE por nível]
 ---
 
 # Pontos de Esforço (PE)
@@ -16,13 +16,13 @@ tags: [Brio, Vigor, Ser, reserva inicial, gasto, PE por nível]
 
 Os Pontos de Esforço representam a capacidade do personagem de se esforçar com atividades complexas. Eles são utilizados para ativar habilidades, aprimorar ações e realizar manifestações de Essência.
 
-Os atributos Brio, Vigor e Ser estão diretamente relacionado à capacidade de esforço do personagem e participam do cálculo de sua reserva inicial.
+O atributo Ser está diretamente relacionado à capacidade de esforço do personagem e define sua reserva inicial.
 
-**PE Iniciais = 2 + 2 X Brio ou Vigor ou Ser**
+**PE Iniciais = 2 + 2 X Ser**
 
-O atributo usado no cálculo deve ser o maior dentre as três opções, e uma vez definido, o atributo será usado no cálculo de PE por turno.
+O Ser também define quantos PE o personagem ganha a cada nível.
 
-**PE Por Nível = Atributo Escolhido Inicialmente**
+**PE Por Nível = Ser**
 
 Os PE podem ser gastos em diferentes tipos de habilidade, não sendo um recurso exclusivo das manifestações de Essência. Cada habilidade determina seu próprio custo e momento de utilização.
 

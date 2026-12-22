@@ -15,7 +15,7 @@
 - O jogador edita várias fichas e pode compartilhar a leitura com o mestre. A aplicação funcionará online. Ver [ADR 0001](../adr/0001-ficha-online.md).
 - Criação guiada e modo de jogo para celular, ambos baseados na identidade visual do PDF. A primeira entrega cobre o nível 1. Evolução é uma etapa posterior.
 - Cálculo automático, rolagens digitais opcionais, dados físicos e consumo de recursos por confirmação.
-- Quando faltar uma regra, admitir ajuste identificado com motivo visível. Ver [ADR 0002](../adr/0002-regras-incompletas.md).
+- Quando faltar uma regra, admitir ajuste identificado com motivo visível. Ver [ADR 0002](../adr/0002-regras-incompletas.md). Os custos em PE de manifestações e cartas não pedem justificativa (21/12/2026).
 - Antes do Next.js, extrair os componentes em HTML e CSS e revisar a [identidade visual](../../DESIGN.md). A fonte gótica provisória foi aceita.
 
 ## Decisões de interface aprovadas
@@ -26,7 +26,7 @@
 
 ## Criação de nível 1
 
-As [decisões Q11 a Q16](calculos.md) definem a escolha do atributo de PE, os empates entre aspectos, as vagas de perícia e o cálculo de Sobrecarga. A interface deve indicar o que exige escolha do jogador e refletir o resultado também na revisão.
+As [decisões Q11 a Q16](calculos.md) definem o cálculo dos PE, os empates entre aspectos, as vagas de perícia e o cálculo de Sobrecarga. A interface deve indicar o que exige escolha do jogador e refletir o resultado também na revisão.
 
 ## Rolagens e combate
 
@@ -49,6 +49,8 @@ Na criação, o jogador vê as escolhas que faltam e pode voltar a qualquer etap
 3. **Perícias e habilidades** — mostrar vagas obrigatórias, por aspecto e livres. Identificar a origem de cada escolha e as duas especializações iniciais. Explicar requisitos de habilidades e indicar o que falta para adquiri-las.
 4. **Essência e cartas** — registrar conceito, forma primária, efeito primário e descrição. Manter os naipes da ficha com nome e símbolo. Montar manifestações por componentes e mostrar o custo calculado, suas parcelas ou os valores pendentes.
 5. **Equipamento e revisão** — montar ataques, equipar proteção, revisar capacidades e conferir todas as pendências. Permitir salvar um rascunho incompleto.
+
+Com a ficha pronta, cada painel de Atributos, Aspectos, Perícias e Habilidades tem o próprio botão **Editar**, sem voltar às etapas de criação. Ver a [edição por painel](arquitetura.md#edição-por-painel-em-jogo).
 
 Durante a sessão, a proposta é abrir diretamente a ficha de jogo e manter PV, PE e Sobrecarga acessíveis. Tocar em um valor revela a fórmula, cada modificador e a página do livro. Editar uma técnica ou consultar uma habilidade não consome recursos.
 
@@ -104,8 +106,8 @@ As etapas 0 a 5 estão implementadas. Da etapa 6 faltam as verificações em apa
 
 | Cenário | Resultado esperado conforme as regras citadas na matriz |
 | --- | --- |
-| Nível 1, Força 2, Destreza 2, Vigor 3, Cognição 1, Brio 1 e Ser 2. Sem equipamento. | Soma 11. PV 17, PE 8 pela p. 18 e Defesa 12. Com Reflexos e Resistência em grau 1, esquiva +2 e bloqueio 5. |
-| Brio 2, Vigor 2 e Ser 1 | Exibir 6 PE. Permitir escolher Brio ou Vigor para progressão e preservar a escolha ao reabrir. |
+| Nível 1, Força 2, Destreza 2, Vigor 3, Cognição 1, Brio 1 e Ser calculado 2. Sem equipamento. | Soma 9 sem o Ser. PV 17, PE 6 pela p. 18 e Defesa 12. Com Reflexos e Resistência em grau 1, esquiva +2 e bloqueio 5. |
+| Vigor 3, Brio 3, Cognição 1 e Ser calculado 3 | Exibir 8 PE pelo Ser, sem pedir escolha de atributo. |
 | Combate 3, Defesa 3, demais aspectos em zero | Incluir Combate e Defesa. Deixar o jogador escolher um dos quatro empatados para a terceira vaga. |
 | Cognição 3 e Luta já escolhida como obrigatória | Exigir 10 perícias distintas, com 8 de grau 1 e 2 de grau 2. Impedir nova seleção de Luta em qualquer outra vaga. |
 | Combate e Adaptação entre os três aspectos | Oferecer Acrobacia uma única vez. Sugerir Destreza para um teste de Furtividade. |

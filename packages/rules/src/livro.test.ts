@@ -35,7 +35,7 @@ describe('Catálogo contra regras/', () => {
       page = Number(pageOf(line) ?? page);
       if (line.startsWith('## ')) current = '';
       if (line.startsWith('### ')) { current = slug(line.slice(4)); found[current] = { page, text: '' }; continue; }
-      if (current && line.trim() && !pageOf(line)) found[current].text = line.trim();
+      if (current && line.trim() && !line.startsWith('>') && !pageOf(line)) found[current].text = line.trim();
     }
     expect(attributes.map(a => a.id)).toEqual(['forca', 'destreza', 'vigor', 'cognicao', 'brio', 'ser']);
     for (const a of attributes) expect(found[a.id], a.id).toEqual({ page: a.page, text: a.description });
@@ -49,7 +49,7 @@ describe('Catálogo contra regras/', () => {
       page = Number(pageOf(line) ?? page);
       if (line.startsWith('## ')) current = '';
       if (line.startsWith('### ')) { current = slug(line.slice(4)); found[current] = { page, text: '' }; continue; }
-      if (current && line.trim() && !pageOf(line)) found[current].text = line.trim();
+      if (current && line.trim() && !line.startsWith('>') && !pageOf(line)) found[current].text = line.trim();
     }
     expect(aspects.map(a => a.id)).toEqual(['combate', 'defesa', 'introspeccao', 'manipulacao', 'criacao', 'adaptacao']);
     for (const a of aspects) expect(found[a.id], a.id).toEqual({ page: a.page, text: a.description });
@@ -157,7 +157,7 @@ describe('Catálogo contra regras/', () => {
 
   it('mantém os quatro naipes da ficha (Q26)', () => {
     expect(suits.map(s => [s.id, s.name, s.symbol])).toEqual([
-      ['ataque', 'Ataque', '♠'], ['controle', 'Controle', '♦'], ['efeitos', 'Efeitos', '♣'], ['utilidade', 'Utilidade', '♥'],
+      ['ataque', 'Ataque', '♠'], ['controle', 'Controle', '♥'], ['efeitos', 'Efeitos', '♣'], ['utilidade', 'Utilidade', '♦'],
     ]);
   });
 });

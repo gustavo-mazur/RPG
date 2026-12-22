@@ -16,7 +16,7 @@ export function emptySheet(): SheetJson {
 }
 
 /**
- * Recruta válido (livro, cap. de criação). Vigor 3 dá PV 17 e PE 8; Destreza 3 dá Defesa 13.
+ * Recruta válido (livro, cap. de criação). Vigor 3 dá PV 17. Ser 2 dá PE 6, e o ajuste leva a PE 8; Destreza 3 dá Defesa 13.
  * Reflexos em grau 2 usa d6 (Destreza 3) e os dados de perícia d4 e d6.
  * A manifestação Vendaval custa 3 PE; com a carta Impulso (2 PE) passa a custar 5 PE.
  */
@@ -24,9 +24,10 @@ export function recruit(name = 'Vento'): SheetJson {
   const s = emptySheet()
   return {
     ...s, name, player: 'Jogadora de teste',
-    attributes: { forca: 2, destreza: 3, vigor: 3, cognicao: 1, brio: 1, ser: 1 },
-    aspects: { combate: 2, defesa: 2, criacao: 0, introspeccao: 2, manipulacao: 0, adaptacao: 0 },
-    peAttribute: 'vigor', overloadAttribute: 'vigor',
+    attributes: { forca: 1, destreza: 3, vigor: 3, cognicao: 1, brio: 1, ser: 1 },
+    aspects: { combate: 2, defesa: 2, criacao: 0, introspeccao: 1, manipulacao: 0, adaptacao: 0 },
+    adjustments: [{ target: 'pe', value: 2, reason: 'Treino extra' }],
+    peAttribute: 'ser', overloadAttribute: 'vigor',
     skills: [
       { id: 'luta', source: 'combat', grade: 2 },
       { id: 'reflexos', source: 'defense', grade: 2 },

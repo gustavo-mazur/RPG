@@ -46,6 +46,10 @@
 
 O catálogo e os esquemas não dependem dos aplicativos. As regras usam o catálogo e os tipos compartilhados. Manter o TypeORM no servidor. Guardar os ajustes do playtest separadamente das definições extraídas do livro.
 
+## Arranjo para computador
+
+A interface tem dois arranjos, o de celular (até 1023 px) e o de computador (a partir de 1024 px), descritos no [design system](../../DESIGN.md#comportamento-no-computador). `useDesktop` consulta `matchMedia` e renderiza um deles. O servidor sempre entrega o de celular, o que evita erro de hidratação. O rascunho de edição e as ações não confirmadas ficam no `SheetEditor`, acima dos dois arranjos, e por isso sobrevivem à troca de seção e ao redimensionamento. Não sobrevivem a recarregar a página. A API não mudou.
+
 ## Banco de dados proposto
 
 As entidades de jogo pertencem a uma ficha, diretamente ou por sua entidade pai. Usar chaves estrangeiras, restrições de unicidade e migrações versionadas. Manter o arquivo SQLite em armazenamento persistente fora da pasta pública.
@@ -54,7 +58,7 @@ As entidades de jogo pertencem a uma ficha, diretamente ou por sua entidade pai.
 | --- | --- |
 | `users`, `sessions` | E-mail normalizado único, nome, hash de senha. Sessão com usuário, identificador protegido, expiração e revogação. |
 | `characters` | Dono, nome, jogador, motivação, patente, esquadrão, nível, estado de criação, edição das regras e revisão da ficha. |
-| `attributes`, `aspects`, `creation_choices` | Uma linha por atributo ou aspecto na ficha. Registrar atributo de PE, atributo de Sobrecarga e aspectos escolhidos no desempate. |
+| `attributes`, `aspects`, `creation_choices` | Uma linha por atributo ou aspecto na ficha. Registrar atributo de Sobrecarga e aspectos escolhidos no desempate. |
 | `skills`, `abilities` | Perícia única por ficha, origem da vaga e grau. Aquisições de habilidade com alvo e repetição conforme o catálogo. |
 | `essences`, `known_forms`, `known_effects` | Uma Essência por ficha, conceito, descrição, forma e efeito primários. Manter vínculos com as opções aprendidas. |
 | `known_suits`, `cards` | Naipes conhecidos e cartas personalizadas com custo, descrição e estado de conhecimento e transporte. |
@@ -76,9 +80,10 @@ Prefixo `/api`. Validar a sessão e a propriedade em cada rota privada. Restring
 | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Cadastro, entrada, encerramento e restauração da sessão. |
 | `GET /characters`, `POST /characters` | Listar personagens do dono ou iniciar um rascunho. |
 | `GET /characters/:id`, `PATCH /characters/:id` | Abrir ou salvar escolhas com revisão esperada. Devolver os cálculos do servidor. |
-| `POST /characters/:id/complete` | Validar criação, informar pendências e inicializar recursos uma única vez. |
+| `POST /characters/:id/complete` | Validar criação, informar pendências e inicializar recursos uma única vez. Ao concluir a edição de uma ficha pronta, manter o dano, os PE gastos, a Sobrecarga e a rodada. |
+| `POST /characters/:id/reopen/cancel` | Só para fichas que ficaram reabertas pela edição antiga, nas etapas de criação: restaura a versão anterior. Elas também podem ser concluídas. A rota `/reopen` foi removida. |
 | `POST /characters/:id/duplicate`, `DELETE /characters/:id` | Duplicar ou excluir após confirmação do dono. Invalidar compartilhamentos na exclusão. |
-| `POST /characters/:id/actions`, `GET /characters/:id/actions` | Resolver ou consultar ações, alterações de recursos e movimentações. |
+| `POST /characters/:id/actions`, `GET /characters/:id/actions` | Resolver ou consultar ações, alterações de recursos e movimentações. O campo opcional `section` (`attributes`, `aspects`, `skills` ou `abilities`) edita um painel da ficha em jogo e não se combina com `cast`. |
 | `POST /characters/:id/actions/:actionId/undo` | Desfazer a última alteração elegível sem apagar o histórico. |
 | `POST /characters/:id/shares`, `DELETE /characters/:id/shares/:shareId` | Emitir e revogar a leitura. Mostrar o segredo apenas ao emitir. |
 | `GET /shared/character` | Consultar a ficha com a credencial de leitura, sem acesso aos métodos de escrita. |
@@ -95,6 +100,10 @@ Proposta de proteção do link: usar um segredo aleatório no fragmento do ender
 6. Separar dados locais por usuário. Ao sair, informar se há pendências e oferecer nova tentativa ou descarte explícito. Não enviar pendências de uma conta sob a identidade de outra.
 
 **Teste decisivo.** Uma manifestação custa 3 PE e a ficha tem 8. O servidor grava 5 PE e a resposta se perde. O celular reenviará o mesmo identificador. O saldo final deve continuar em 5 PE, com um único débito no histórico.
+
+## Edição por painel em jogo
+
+Atributos, Aspectos, Perícias e Habilidades são editados um de cada vez, na própria aba. A tela guarda um rascunho local, mostra a prévia dos valores derivados e só grava em **Salvar**. A função `applySection` (`packages/rules/src/section.ts`), usada pela interface e pelo servidor, copia apenas os campos da seção, recalcula o Ser e conserva o dano sofrido e os PE gastos quando o máximo muda. O servidor exige que a ficha enviada seja igual a esse resultado e recusa excesso novo ou maior nos limites do próprio painel. O que a mudança quebra em outra parte é salvo e aparece como pendência, sem remover escolhas. Cada gravação é uma ação no histórico e pode ser desfeita. Edições e ações comuns continuam sem poder alterar as escolhas de criação.
 
 ## Instalação e operação
 

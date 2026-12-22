@@ -14,9 +14,9 @@ export const defenseSkills = ['determinacao', 'reflexos', 'resistencia'];
 
 export const suits = [
   { id: 'ataque', name: 'Ataque', symbol: '♠' },
-  { id: 'controle', name: 'Controle', symbol: '♦' },
+  { id: 'controle', name: 'Controle', symbol: '♥' },
   { id: 'efeitos', name: 'Efeitos', symbol: '♣' },
-  { id: 'utilidade', name: 'Utilidade', symbol: '♥' },
+  { id: 'utilidade', name: 'Utilidade', symbol: '♦' },
 ];
 
 export const times = [
