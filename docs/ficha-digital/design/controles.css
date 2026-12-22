@@ -1,0 +1,32 @@
+/* Caixa de marcação, seta de select e marcador de details com os desenhos da ficha.
+   Incluir depois de icones.css e tokens.css. Os controles continuam nativos (teclado, leitor de tela e
+   foco de tokens.css); em cores forçadas o navegador volta a desenhá-los. */
+@media not (forced-colors: active) {
+  input[type="checkbox"] {
+    appearance: none;
+    flex: none;
+    width: 19px;
+    height: 19px;
+    margin: 0;
+    vertical-align: middle;
+    background: var(--ico-caixa) center / 100% no-repeat;
+    cursor: pointer;
+  }
+  input[type="checkbox"]:checked { background-image: var(--ico-caixa-marcada) }
+  input[type="checkbox"]:disabled { background-image: var(--ico-caixa-desabilitada); cursor: default }
+  input[type="checkbox"]:checked:disabled { background-image: var(--ico-caixa-marcada-desabilitada) }
+
+  /* Os :not() sobem a especificidade acima do atalho `background` dos campos. */
+  select:not([multiple]):not([size]) {
+    appearance: none;
+    padding-inline-end: 32px;
+    background-image: var(--ico-seta-select);
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  select:not([multiple]):not([size]):disabled { background-image: var(--ico-seta-select-desabilitada) }
+
+  /* Onde ::marker não aceita imagem, fica o triângulo do navegador. */
+  summary::marker { content: var(--ico-details-fechado) "  " }
+  details[open] > summary::marker { content: var(--ico-details-aberto) "  " }
+}

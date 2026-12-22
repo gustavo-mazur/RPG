@@ -3,7 +3,10 @@ import './design.css'
 import './base.css'
 export const metadata: Metadata = {
   title: 'A Convergência RPG', description:'Crie seu agente e acompanhe a sessão no celular.',
-  icons:{icon:'/icon-192.png',apple:'/icon-192.png'},
+  icons:{
+    icon:[{url:'/favicon.ico',sizes:'32x32'},{url:'/favicon.svg',type:'image/svg+xml'}],
+    apple:'/apple-touch-icon.png'
+  },
   appleWebApp:{capable:true,title:'Convergência'}
 }
 export const viewport: Viewport = {themeColor:'#211c26',width:'device-width',initialScale:1}

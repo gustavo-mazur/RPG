@@ -13,7 +13,7 @@ Aplicar a identidade da ficha na entrada, na seleção de personagens, na criaç
 - **Distribuição de atributos** — exibir botões de diminuir e aumentar, valor atual e saldo disponível. Mostrar imediatamente quais cálculos mudaram.
 - **Roda de aspectos** — o toque seleciona um dos seis setores e abre a descrição, os controles de pontos e as habilidades disponíveis. O preenchimento de cada setor acompanha o valor investido. Oferecer a mesma interação pelos rótulos textuais, com o valor e o nome do aspecto.
 
-A identidade vem das duas páginas originais. Preserve o papel claro, as tarjas escuras com cortes diagonais, a impressão lilás, os contornos finos e a combinação entre títulos góticos e valores de leitura rápida. Use os naipes, desenhos e cores com o mesmo significado em todas as telas, inclusive na criação de personagem.
+A identidade vem das duas páginas originais. Preserve o papel claro, as tarjas escuras com cortes diagonais, a impressão lilás, os contornos finos e a combinação entre títulos góticos e valores de leitura rápida. Os ícones e desenhos são autorais (ver [Ícones](#ícones)); use os naipes, desenhos e cores com o mesmo significado em todas as telas, inclusive na criação de personagem.
 
 No celular, a ordem de leitura da cena prevalece sobre a posição dos campos na folha A4. Na ficha de jogo, PV, PE e Sobrecarga vêm primeiro. Na criação, aproxime o saldo de pontos dos campos afetados pela escolha.
 
@@ -29,7 +29,7 @@ Os valores são aproximações digitais da impressão. A referência executável
 | Sobrecarga | `--sinal` #FFDC36, `--alerta` #F28A25 | Trilha, segmentos e faixa de atenção |
 | Pendência crítica | `--erro` #8E2433 | Indicar o excesso ou problema junto de uma frase explicativa |
 
-- **Rótulos impressos** — os seis nomes abreviados de atributo e os quatro títulos de naipe foram preservados como desenhos vetoriais com texto alternativo. Usar os arquivos da [pasta de rótulos](docs/ficha-digital/design/rotulos/).
+- **Siglas e títulos de naipe** — os seis nomes abreviados de atributo e os quatro títulos de naipe são letras autorais em vetor, com texto alternativo (`Rotulo`).
 - **Títulos variáveis** — Pirata One em peso regular, carregada localmente por `--fonte-rotulo`. A substituição provisória da Zentras foi aprovada. Se a família completa for disponibilizada, rever a largura dos títulos na roda e em telas estreitas. [Origem da fonte](https://github.com/google/fonts/tree/main/ofl/pirataone) e [licença](docs/ficha-digital/design/fontes/OFL.txt).
 - **Leitura e números** — Arial ou equivalente sem serifa. Nas tarjas, aplicar negrito. Em campos, usar 16 px ou mais, com algarismos tabulares. Manter fórmulas e descrições em texto selecionável.
 
@@ -41,12 +41,12 @@ Carregue [tokens.css](docs/ficha-digital/design/tokens.css) e depois [componente
 | --- | --- |
 | `.painel`, `.tarja`, `.miolo` | Cabeçalho recortado e conteúdo fluido. Use listras lilás nos grupos básicos, textura escura nos detalhes e listras de advertência na Sobrecarga. |
 | `.campo`, `.caixa` | Campo pautado para nomes e textos. Caixa chanfrada para números. A edição usa controles nativos com rótulo. |
-| `.recursos`, `.medidor` | Ícones do coração e do raio da página 1. O saldo atual vem antes do máximo. |
-| `.sobrecarga`, `.trilha` | Um segmento por ponto do limite. Sempre imprimir atual e limite. Ao ultrapassar, a trilha fica cheia e o excedente permanece legível em texto. |
-| `.atributos`, `.aspectos` | Rótulos e roda originais. Combate vermelho e Defesa azul em cima. Adaptação turquesa e Criação violeta ao centro. Manipulação amarela e Introspecção laranja embaixo. Cada aspecto também tem nome e número. |
-| `.pericia` | Nome, hexágonos dos dados e grau. Os dados exibidos na linha representam o treinamento. A composição de um teste inclui também o d20 e o atributo quando aplicável. |
+| `.recursos`, `.medidor` | Coração (PV) e raio (PE) autorais, cheios conforme atual e máximo. Com 0 PV o coração parte. O saldo atual vem antes do máximo. |
+| `.sobrecarga`, `.trilha` | Um segmento por ponto do limite, do amarelo (`--sinal`) ao laranja (`--alerta`). Sempre imprimir atual e limite. Ao ultrapassar, a trilha fica cheia e o excedente permanece legível em texto. |
+| `.atributos`, `.aspectos` | Siglas autorais desenhadas em vetor. Na ficha, a roda é desenhada em código (`AspectWheel.tsx`): cada setor tem um anel por ponto possível no nível 1, todos iguais, e cada ponto preenche um anel inteiro. Combate vermelho e Defesa azul em cima. Adaptação turquesa e Criação violeta ao centro. Manipulação amarela e Introspecção laranja embaixo. Cada aspecto também tem nome e número. |
+| `.pericia` | Nome, hexágonos dos dados e grau. O marcador antes do nome fica em contorno, meio ou cheio conforme o grau 0, 1 ou 2. Os dados exibidos na linha representam o treinamento. A composição de um teste inclui também o d20 e o atributo quando aplicável. |
 | `.manifestacao`, `.pautas` | Campos sublinhados e listas da página 2. Dimensionar a altura segundo a descrição e as escolhas. |
-| `.carta` | Espadas para Ataque, ouros para Controle, paus para Efeitos e copas para Utilidade. Preservar a arte e o título do naipe. |
+| `.carta` | Espadas para Ataque, copas para Controle, paus para Efeitos e ouros para Utilidade. Usar o ás autoral e o título do naipe: cheio quando o naipe é conhecido, em contorno quando não é. |
 | `.estatisticas`, `.lista` | Adaptações para defesa, armas, inventário e técnicas. Mostrar o nome do campo junto ao valor. |
 
 ## Comportamento no celular
@@ -57,6 +57,21 @@ Carregue [tokens.css](docs/ficha-digital/design/tokens.css) e depois [componente
 - Um campo pendente mostra o dado que falta. Um ajuste manual identifica a origem e o motivo. Exibir o excesso de Sobrecarga sem apagar o valor real.
 - Conferir a distribuição dos controles com jogadores no primeiro teste em tela estreita.
 
+## Ícones
+
+Todos os ícones e elementos gráficos são autorais. Nada vem de biblioteca de ícones nem de recortes do PDF. A geometria existe num só lugar, [geometria.mjs](packages/ui/src/icones/geometria.mjs); não redesenhe nem copie caminhos para outro arquivo.
+
+| Onde | Como usar |
+| --- | --- |
+| Aplicativo | Componentes de [packages/ui/src/icones](packages/ui/src/icones/index.tsx): SVG inline em `currentColor`. São decorativos por padrão; passe `titulo` quando o desenho for o único portador da informação. Botão só com ícone continua nomeado pelo `aria-label`. |
+| Galerias e CSS | `pnpm icones` grava [docs/ficha-digital/design/icones](docs/ficha-digital/design/icones/) e `icones.css`. Os testes falham se divergirem do gerador. |
+| PWA e navegador | `pnpm assets` desenha os PNG, o favicon e o apple-touch-icon. |
+| Conferência | `pnpm icones:conferir` fotografa o catálogo e as galerias em `tmp/icones-conferencia`. |
+
+- **Tamanho** — PV e PE usam a grade 20 até 24 px. A roda perde os anéis abaixo de 48 px.
+- **PV** — na grade 32 a superfície do preenchimento é inclinada, para não se confundir com o batimento.
+- **Controles** — [controles.css](docs/ficha-digital/design/controles.css) troca o desenho da caixa de marcação, da seta do select e do marcador de details sem substituir o controle nativo. Em cores forçadas valem os desenhos do navegador.
+
 ## Origem dos componentes
 
-A pasta [assets](docs/ficha-digital/design/assets/) contém recortes da arte original. Campos, caixas, molduras, a trilha de Sobrecarga e as grades foram reconstruídos em HTML e CSS. A navegação por três áreas, os ícones de navegação e os exemplos de estado são propostas para o meio digital. O PDF permanece intacto.
+Campos, caixas, molduras, a trilha de Sobrecarga das galerias e as grades foram reconstruídos em HTML e CSS. A navegação, os ícones e os exemplos de estado são propostas para o meio digital. O PDF permanece intacto. A pasta [assets](docs/ficha-digital/design/assets/) e a pasta `rotulos` ainda guardam os recortes antigos usados por telas do aplicativo; saem quando a troca terminar.

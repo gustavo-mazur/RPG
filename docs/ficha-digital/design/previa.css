@@ -10,7 +10,7 @@
   margin-inline: auto;
 }
 .cabecalho {
-  background: var(--tarja) url("assets/trilho.png") center / auto 100% repeat-x;
+  background: var(--tarja) url("icones/textura-trilho-metal.svg") center / auto 100% repeat-x;
   color: var(--papel-claro);
   border-bottom: 3px solid var(--tinta);
 }

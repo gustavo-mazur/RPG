@@ -4,6 +4,8 @@
   "packageManager": "pnpm@10.19.0",
   "scripts": {
     "assets": "node scripts/assets.mjs",
+    "icones": "node scripts/icones.mjs",
+    "icones:conferir": "node scripts/conferir-icones.mjs",
     "backup": "node scripts/backup.mjs",
     "restore": "node scripts/restore.mjs",
     "dev": "pnpm assets && pnpm --parallel --filter @rpg/api --filter @rpg/web dev",
