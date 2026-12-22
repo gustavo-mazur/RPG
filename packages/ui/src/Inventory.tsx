@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { attributes, skills } from '@rpg/catalog'
-import { advanceRound, advanceScene } from '@rpg/rules'
+import { advanceRound, advanceScene, meleeAttribute } from '@rpg/rules'
 import type { Item, Condition } from '@rpg/schemas'
 import { freshOpen, Panel, Check, Num, Field, Add, Delete, Select, useSheet, replace, remove, targets, uid, signed, title } from './common'
 
@@ -26,10 +26,13 @@ function Gear({item:x,i}:{item:Item,i:number}){
     </div>
     {x.kind==='weapon'&&<>
       <Field label="Categoria" value={x.category} set={category=>edit({category})}/>
-      <Check checked={!!x.melee} set={melee=>edit({melee})}>Corpo a corpo · +{s.attributes.forca} ao dano</Check>
+      <Check checked={!!x.melee} set={melee=>edit({melee})}>Corpo a corpo · +{s.attributes[meleeAttribute(x)]} ao dano</Check>
       <div className="se-grid">
         <Select label="Perícia" placeholder="Escolher" options={skills} value={x.skill} set={skill=>edit({skill})}/>
-        <Select label="Atributo" placeholder="Escolher" options={attributes} value={x.attribute} set={attribute=>edit({attribute})}/>
+        {x.melee
+          // Corpo a corpo: o atributo vale para o teste e o dano. Um valor antigo diferente conta como Força.
+          ?<Select label="Atributo" options={attributes.filter(a=>a.id==='forca'||a.id==='destreza')} value={meleeAttribute(x)} set={attribute=>edit({attribute})}/>
+          :<Select label="Atributo" placeholder="Escolher" options={attributes} value={x.attribute} set={attribute=>edit({attribute})}/>}
         <Field label="Dano base" value={x.damage} set={damage=>edit({damage})}/>
         <Field label="Tipo de dano" value={x.damageType} set={damageType=>edit({damageType})}/>
         <Field label="Crítico" value={x.critical} set={critical=>edit({critical})}/>

@@ -43,10 +43,10 @@ Carregue [tokens.css](docs/ficha-digital/design/tokens.css) e depois [componente
 | `.campo`, `.caixa` | Campo pautado para nomes e textos. Caixa chanfrada para números. A edição usa controles nativos com rótulo. |
 | `.recursos`, `.medidor` | Ícones do coração e do raio da página 1. O saldo atual vem antes do máximo. |
 | `.sobrecarga`, `.trilha` | Um segmento por ponto do limite. Sempre imprimir atual e limite. Ao ultrapassar, a trilha fica cheia e o excedente permanece legível em texto. |
-| `.atributos`, `.aspectos` | Rótulos e roda originais. Combate vermelho e Defesa azul em cima. Adaptação turquesa e Criação violeta ao centro. Manipulação amarela e Introspecção laranja embaixo. Cada aspecto também tem nome e número. |
+| `.atributos`, `.aspectos` | Rótulos originais. Na ficha, a roda é desenhada em código (`AspectWheel.tsx`): cada setor tem um anel por ponto possível no nível 1, todos iguais, e cada ponto preenche um anel inteiro. Combate vermelho e Defesa azul em cima. Adaptação turquesa e Criação violeta ao centro. Manipulação amarela e Introspecção laranja embaixo. Cada aspecto também tem nome e número. |
 | `.pericia` | Nome, hexágonos dos dados e grau. Os dados exibidos na linha representam o treinamento. A composição de um teste inclui também o d20 e o atributo quando aplicável. |
 | `.manifestacao`, `.pautas` | Campos sublinhados e listas da página 2. Dimensionar a altura segundo a descrição e as escolhas. |
-| `.carta` | Espadas para Ataque, ouros para Controle, paus para Efeitos e copas para Utilidade. Preservar a arte e o título do naipe. |
+| `.carta` | Espadas para Ataque, copas para Controle, paus para Efeitos e ouros para Utilidade. Preservar a arte e o título do naipe. |
 | `.estatisticas`, `.lista` | Adaptações para defesa, armas, inventário e técnicas. Mostrar o nome do campo junto ao valor. |
 
 ## Comportamento no celular

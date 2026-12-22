@@ -26,7 +26,7 @@ function crowded(): SheetJson {
     implants: [{ id: 'olho', name: 'Implante ocular de espectro ampliado', description: 'Visão térmica e noturna. '.repeat(6), cybernetic: true, days: 9, installed: true }],
     conditions: [{ id: 'atordoado', name: 'Atordoado pela explosão', description: 'Efeito de teste', origin: 'Granada de fragmentação', target: 'defense', value: -2, duration: 'round', remaining: 2 }],
     adjustments: [{ target: 'defense', value: 1, reason: 'Posição elevada concedida pelo mestre' }],
-    proficiencies: ['Armas de fogo pesadas', 'Armaduras leves e médias'], capacity: 12, money: 1234.5,
+    proficiencies: ['Armas de fogo pesadas', 'Armaduras leves e médias'], capacity: 12, money: 1234.5, defenseModifier: 3,
   }
 }
 
@@ -131,6 +131,16 @@ for (const width of widths) {
         await expect(nav.getByRole('button', { name, exact: true })).toHaveAttribute('aria-current', 'page')
         await openDetails(page)
         expect.soft(await overflow(page, width), 'aba ' + name).toBeNull()
+      }
+
+      // Painéis em edição.
+      for (const [aba, name] of [['Resumo', 'Atributos'], ['Resumo', 'Aspectos'], ['Resumo', 'Habilidades'], ['Testes', 'Perícias']]) {
+        await nav.getByRole('button', { name: aba, exact: true }).tap()
+        await page.getByRole('button', { name: 'Editar ' + name, exact: true }).tap()
+        await expect(page.getByRole('group', { name: 'Editando ' + name })).toBeVisible()
+        await openDetails(page)
+        expect.soft(await overflow(page, width), 'editando ' + name).toBeNull()
+        await page.getByRole('button', { name: 'Cancelar', exact: true }).tap()
       }
 
       // Painel de alterar recurso.

@@ -32,6 +32,8 @@ O aspecto de defesa representa seus conhecimentos e práticas relacionados à pr
 
 O aspecto de Introspecção representa seus conhecimentos e capacidades de compreender e manipular a essência. Conhecer a si mesmo te faz entender melhor sua própria essência, e quanto melhor compreendê-la, mais forte ela será, e mais facilmente poderá manipular e transformar sua essência a sua vontade. Sua Introspecção te concede melhores formas de manipulação e conjuração, fazendo assim com que você tenha acesso a mais Cartas de Modificação de Essência, presentes no Baralho de Modificações. Você conhece e pode levar consigo um número de Cartas de Modificação igual ao seu nível de Introspecção. Quanto melhor seu nível de Introspecção, melhores serão suas capacidades de manipulação de essência, e melhores serão as habilidades e cartas que terá acesso.
 
+> **Atualização do autor (18/12/2026):** o personagem pode transportar um número de Cartas de Modificação igual ao dobro da sua Introspecção. O número de cartas conhecidas não muda. Esta regra substitui o limite de transporte do parágrafo acima, que mantém o texto do PDF.
+
 ### Manipulação
 
 O aspecto de Manipulação representa seus conhecimentos e capacidades de manipulação social e capacidade de leitura de campo, estratégia e operações complexas. Sua manipulação te concede melhores formas de ler as pessoas, suas intenções, além de melhorar suas capacidades de infiltração, investigação e outras formas de operações complexas que dependam de uma acuidade mais profunda. Quanto melhor seu nível de Manipulação, melhores serão suas capacidades de manipular o ambiente, e melhores serão as habilidades que terá acesso.
@@ -49,6 +51,8 @@ O aspecto de Adaptação representa seus conhecimentos e capacidades de se adapt
 ## Definindo Aspectos
 
 Todo agente do ECEE começa com 0 pontos em todos os aspectos, e você recebe 6 pontos para distribuir entre os aspectos, podendo chegar ao máximo de 3 pontos em um aspecto no nível 1.
+
+> **Atualização do autor (18/12/2026):** no nível 1 são 5 pontos para distribuir, com o máximo de 2 pontos em um aspecto. Esta regra substitui os valores do parágrafo acima, que mantém o texto do PDF.
 
 Ao subir de nível recebe 2 pontos a mais para distribuir entre os aspectos.
 

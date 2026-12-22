@@ -6,7 +6,10 @@ import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { EntityManager, Not } from 'typeorm';
 import { z } from 'zod';
-import { advanceRound, calculate, castCost, castSpend, emptySheet, startGame, validateCreation } from '@rpg/rules';
+import {
+  advanceRound, applySection, calculate, castCost, castSpend, emptySheet, sectionErrors, sectionIds, sectionNames,
+  startGame, validateCreation, type Section,
+} from '@rpg/rules';
 import { sheetSchema, type Sheet } from '@rpg/schemas';
 import { Database } from './db';
 import { Character, CharacterView, Operation, Share } from './entities';
@@ -21,10 +24,13 @@ const cast = z.strictObject({
 });
 const gameAction = edit.extend({
   action: z.string().trim().min(1).max(2000), cast: cast.optional(),
-});
+  // Edição de um painel da ficha em jogo. Só os campos da seção podem mudar.
+  section: z.enum(sectionIds as [Section, ...Section[]]).optional(),
+}).refine(data => !(data.section && data.cast), 'Conjurar e editar um painel são ações separadas.');
 type Mutation =
   | { kind: 'edit'; data: z.infer<typeof edit> }
   | { kind: 'action'; data: z.infer<typeof gameAction> }
+  | { kind: 'cancel'; data: z.infer<typeof operation> }
   | { kind: 'complete'; data: z.infer<typeof operation> }
   | { kind: 'undo'; data: z.infer<typeof operation>; actionId: string };
 
@@ -54,6 +60,15 @@ function validateCast(previous: Sheet, sheet: Sheet, info: z.infer<typeof cast>)
   }
 }
 
+// O resultado enviado precisa ser exatamente o que as regras produzem com os campos daquela seção.
+function validateSection(previous: Sheet, sheet: Sheet, section: Section) {
+  if (!isDeepStrictEqual(applySection(previous, section, sheet), sheet)) {
+    throw new BadRequestException('A edição do painel não corresponde ao recálculo da ficha.');
+  }
+  const issues = sectionErrors(previous, sheet, section);
+  if (issues.length) throw new BadRequestException({ message: issues[0], issues });
+}
+
 function validateBalances(previous: Sheet, next: Sheet, editing: boolean) {
   const creation = ['level', 'attributes', 'aspects', 'peAttribute', 'overloadAttribute',
     'chosenAspects', 'skills', 'abilities'] as const;
@@ -73,6 +88,15 @@ function validateBalances(previous: Sheet, next: Sheet, editing: boolean) {
   }
 }
 
+// Compatibilidade: fichas que ficaram reabertas pela antiga edição nas etapas de criação. A última
+// operação registrada, fora as edições, é a reabertura, e ela ainda pode ser concluída ou cancelada.
+async function reopening(em: EntityManager, characterId: string) {
+  const [last] = await em.find(Operation, {
+    where: { characterId, kind: Not('edit') }, order: { revision: 'DESC' }, take: 1,
+  });
+  return last?.kind === 'reopen' ? last.before : null;
+}
+
 async function mutate(em: EntityManager, owner: string, id: string, change: Mutation) {
   const current = await owned(em, owner, id);
   const { operationId, revision } = change.data;
@@ -90,12 +114,20 @@ async function mutate(em: EntityManager, owner: string, id: string, change: Muta
   let action: string;
   let sheet: Sheet;
   let undoes: string | null = null;
+  let active = current.active || change.kind === 'complete';
   if (change.kind === 'complete') {
     if (current.active) throw new ConflictException('A criação já foi concluída.');
     const issues = validateCreation(current.sheet);
     if (issues.length) throw new BadRequestException({ message: issues[0], issues });
-    sheet = parse(sheetSchema, startGame(current.sheet));
-    action = 'Criação concluída';
+    const played = await reopening(em, id);
+    sheet = parse(sheetSchema, startGame(current.sheet, played ?? undefined));
+    action = played ? 'Edição da ficha concluída' : 'Criação concluída';
+  } else if (change.kind === 'cancel') {
+    const played = current.active ? null : await reopening(em, id);
+    if (!played) throw new ConflictException('Não há edição para cancelar.');
+    sheet = played;
+    active = true;
+    action = 'Edição da ficha cancelada';
   } else if (change.kind === 'undo') {
     const target = await em.findOneBy(Operation, {
       characterId: id, id: change.actionId, revision, kind: 'action',
@@ -106,19 +138,26 @@ async function mutate(em: EntityManager, owner: string, id: string, change: Muta
     undoes = target.id;
   } else {
     sheet = change.data.sheet;
-    if (current.active) validateBalances(current.sheet, sheet, change.kind === 'edit');
     if (change.kind === 'action') {
       if (!current.active) throw new BadRequestException('Conclua a ficha antes de jogar.');
-      if (change.data.cast) validateCast(current.sheet, sheet, change.data.cast);
-      action = change.data.action;
+      const { section } = change.data;
+      if (section) {
+        validateSection(current.sheet, sheet, section);
+        action = sectionNames[section];
+      } else {
+        validateBalances(current.sheet, sheet, false);
+        if (change.data.cast) validateCast(current.sheet, sheet, change.data.cast);
+        action = change.data.action;
+      }
     } else {
+      if (current.active) validateBalances(current.sheet, sheet, true);
       action = 'Ficha editada';
     }
   }
 
   const updatedAt = new Date().toISOString();
   const next = {
-    sheet, revision: revision + 1, updatedAt, active: current.active || change.kind === 'complete',
+    sheet, revision: revision + 1, updatedAt, active,
   };
   const saved = await em.update(Character, { id, owner, revision }, next);
   if (saved.affected !== 1) throw new ConflictException('A ficha mudou em outra sessão.');
@@ -191,6 +230,12 @@ export class CharactersController {
     return this.db.write(em => mutate(em, owner.id, id, { kind: 'complete', data }));
   }
 
+  @Post(':id/reopen/cancel')
+  cancel(@Account() owner: Owner, @Param('id') id: string, @Body() body: unknown) {
+    const data = parse(operation, body);
+    return this.db.write(em => mutate(em, owner.id, id, { kind: 'cancel', data }));
+  }
+
   @Post(':id/actions')
   action(@Account() owner: Owner, @Param('id') id: string, @Body() body: unknown) {
     const data = parse(gameAction, body);
@@ -205,8 +250,9 @@ export class CharactersController {
         select: { id: true, action: true, createdAt: true, revision: true, kind: true },
         where: { characterId: id, kind: Not('edit') }, order: { revision: 'DESC' },
       });
-      return logs.map(({ id, action, createdAt, kind, revision }) => ({
+      return logs.map(({ id, action, createdAt, kind, revision }, i) => ({
         id, action, createdAt, canUndo: kind === 'action' && row.revision === revision,
+        editing: i === 0 && kind === 'reopen',
       }));
     });
   }

@@ -28,7 +28,8 @@ export const manifestationSchema = z.strictObject({
   id, name: label, description: text, form: pending(forms),
   effects: z.array(choice(effects)).max(3), time: pending(times), range: pending(ranges),
   resolution: z.enum(['passive', 'direct', 'trajectory']), complex: z.boolean(),
-  subtotal: count.positive().nullable(), reason: text, damage: label,
+  // `reason` não é mais pedido nem exibido. Continua aceito para abrir fichas salvas com ele.
+  subtotal: count.positive().nullable(), reason: text.optional(), damage: label,
 });
 
 export const itemSchema = z.strictObject({
@@ -54,6 +55,7 @@ export const conditionSchema = z.strictObject({
 export const sheetSchema = z.strictObject({
   name: label, player: label, motivation: text, rank: label, squad: label, level: z.literal(1),
   attributes: scores(attributes, 1), aspects: scores(aspects, 0),
+  // Os PE sempre usam o Ser. O campo só existe para abrir fichas salvas pela regra anterior.
   peAttribute: z.enum(['', 'brio', 'vigor', 'ser'] as string[]),
   overloadAttribute: pending(attributes), chosenAspects: distinct(aspects),
   skills: byId(z.strictObject({
@@ -68,6 +70,8 @@ export const sheetSchema = z.strictObject({
   cards: byId(cardSchema), manifestations: byId(manifestationSchema), items: byId(itemSchema),
   implants: byId(implantSchema), conditions: byId(conditionSchema),
   adjustments: z.array(z.strictObject({ target, value: int, reason: text })).max(500),
+  // Opcional: fichas salvas antes deste campo continuam válidas.
+  defenseModifier: int.optional(),
   capacity: z.number().min(0).max(1_000_000).nullable(), proficiencies: z.array(label).max(500),
   pv: count, pe: count, overload: count, money: cash, round: count,
 });

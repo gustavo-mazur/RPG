@@ -14,6 +14,19 @@ export function emptySheet(): Sheet {
   };
 }
 
+// Regra atualizada pelo autor em 18/12/2026. O PDF do playtest (p. 10) trazia 6 pontos e máximo 3.
+export const aspectPoints = 5;
+export const aspectLimit = 2;
+
+// Regra atualizada pelo autor em 21/12/2026. O PDF (p. 6) trazia 5 pontos, e o Ser também os recebia.
+export const attributePoints = 4;
+
+// Ser = média entre Brio, Cognição e o maior atributo físico, arredondada para cima.
+export function attributeValues(s: Pick<Sheet, 'attributes'>): Sheet['attributes'] {
+  const a = s.attributes;
+  return { ...a, ser: Math.ceil((a.brio + a.cognicao + Math.max(a.forca, a.destreza, a.vigor)) / 3) };
+}
+
 export const has = (s: Sheet, id: string) => s.abilities.some(a => a.id === id);
 export const grade = (s: Sheet, id: string) => s.skills.find(x => x.id === id)?.grade ?? 0;
 export const attributeDie = (value: number) => [0, 0, 4, 6, 8, 10][value] ?? 0;
@@ -21,6 +34,10 @@ export const gradeDice = (value: number) => [
   [], [4,4], [4,6], [6,6], [6,8], [8,8], [8,10], [10,10], [10,12],
 ][value] ?? [];
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+// Regra atualizada pelo autor em 21/12/2026. O PDF (p. 4) somava sempre a Força ao dano corpo a corpo.
+// Na arma corpo a corpo o atributo escolhido vale para o teste e o dano. Sem escolha, usa a Força.
+export const meleeAttribute = (weapon: { attribute?: string }) => weapon.attribute === 'destreza' ? 'destreza' : 'forca';
 
 export function aspectChoices(s: Sheet) {
   const scores = s.aspects;
@@ -60,15 +77,14 @@ export function calculate(s: Sheet) {
   const add = (target: string, name: string, value: number, page: number) =>
     parts.push({ target, name, value, page });
   const total = (key: string) => sum(parts.filter(x => x.target === key).map(x => x.value));
-  const a = s.attributes;
-  const peValue = Math.max(a.vigor, a.brio, a.ser);
-  const peOptions = ['brio', 'vigor', 'ser'].filter(id => a[id] === peValue);
-  const peAttribute = peOptions.length === 1 ? peOptions[0] : peOptions.includes(s.peAttribute) ? s.peAttribute : '';
+  const a = attributeValues(s);
+  const spent = sum(Object.keys(a).filter(id => id !== 'ser').map(id => a[id] - 1));
 
   add('pv', 'Base', 5, 17);
   add('pv', '4 × Vigor', 4 * a.vigor, 17);
   add('pe', 'Base', 2, 18);
-  add('pe', '2 × ' + (attributes.find(t => t.id === peAttribute)?.name ?? 'maior atributo elegível'), 2 * peValue, 18);
+  // Regra atualizada pelo autor em 21/12/2026. O PDF (p. 18) usava o maior entre Brio, Vigor e Ser.
+  add('pe', '2 × Ser', 2 * a.ser, 18);
   add('defense', 'Base', 10, 19);
   add('defense', 'Destreza', a.destreza, 19);
   add('movement', 'Deslocamento', 6, 21);
@@ -78,6 +94,7 @@ export function calculate(s: Sheet) {
     const item = protection[0];
     if (item) add('defense', item.name, item.defense ?? 0, 19);
   }
+  if (s.defenseModifier) add('defense', 'Modificador de Defesa', s.defenseModifier, 19);
 
   for (const [target, id, ability, name] of [
     ['block', 'resistencia', 'bloqueio-firme', 'Bloqueio Firme'],
@@ -116,16 +133,17 @@ export function calculate(s: Sheet) {
   const count = (id: string) => s.abilities.filter(a => a.id === id).length;
   const maxCards = s.aspects.introspeccao + count('afinidade') +
     count('dominio-aprimorado') + Number(has(s, 'dominio-aprimorado'));
-  const maxCarried = s.aspects.introspeccao;
+  // Regra atualizada pelo autor em 18/12/2026. O PDF (p. 9) igualava as transportadas à Introspecção.
+  const maxCarried = 2 * s.aspects.introspeccao;
   const attacks = s.items.filter(i => i.kind === 'weapon' && i.equipped).map(weapon => ({
-    ...weapon, damageBonus: (weapon.melee ? a.forca : 0) + total('damage'),
+    ...weapon, damageBonus: (weapon.melee ? a[meleeAttribute(weapon)] : 0) + total('damage'),
   }));
   return {
     maxPv: Math.max(0, total('pv')), maxPe: Math.max(0, total('pe')), maxOverload,
     baseDefense: 10 + a.destreza, defense: total('defense'), dodge: total('dodge'),
     block: total('block'), movement: Math.max(0, total('movement')), excess,
-    attributesLeft: 11 - sum(Object.values(a)), aspectsLeft: 6 - sum(Object.values(s.aspects)),
-    peAttribute, peOptions, ...aspectChoices(s), maxCards, maxCarried, attacks,
+    attributes: a, attributesLeft: attributePoints - spent, aspectsLeft: aspectPoints - sum(Object.values(s.aspects)),
+    ...aspectChoices(s), maxCards, maxCarried, attacks,
     prepared, carried, load, parts, warnings,
   };
 }

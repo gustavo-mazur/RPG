@@ -1,12 +1,12 @@
 // Texto do primeiro playtest. A chave page refere-se à página impressa.
 
 export const attributes = [
-  {id: "forca", name: "Força", description: "Atributo que rege sua força física, capacidade de carregar grandes quantidades de peso e rigidez muscular. Sua força base é somada em testes de dano com golpes corpo a corpo.", page: 4},
+  {id: "forca", name: "Força", description: "Atributo que rege sua força física, capacidade de carregar grandes quantidades de peso e rigidez muscular. Sua força base é somada em testes de dano com golpes corpo a corpo. Em cada arma corpo a corpo, o agente pode escolher Destreza no lugar da Força: o atributo escolhido vale para o teste e é somado ao dano.", page: 4},
   {id: "destreza", name: "Destreza", description: "Atributo que rege sua agilidade, capacidade de manusear objetos delicados ou complexos, tempo de reação, e sutileza ao se movimentar. Sua Destreza base é somada na sua defesa base.", page: 4},
   {id: "vigor", name: "Vigor", description: "Atributo que rege sua robustez física. O tanto que consegue se esforçar sem ficar cansado, capacidade de lidar com a dor física, saúde física, fôlego e tudo mais que dependa de resistência física. Seu vigor define seus Pontos de Vida (PV) iniciais e o quanto de PV ganha por nível.", page: 4},
   {id: "cognicao", name: "Cognição", description: "Atributo que rege suas capacidades mentais lógicas. Velocidade de raciocínio, capacidade de armazenar e compreender conhecimentos diversos e complexos, raciocínio lógico e etc. Sua Cognição define a quantidade de perícias iniciais que seu personagem pode ter.", page: 5},
-  {id: "brio", name: "Brio", description: "Atributo que rege sua força de vontade, carisma e resiliência para lidar com situações sob pressão. Seu Brio define quantos Pontos de Esforço (PE) seu agente terá no começo.", page: 5},
-  {id: "ser", name: "Ser", description: "Atributo que rege a essência de seu próprio ser. Sua essência é a definição de como seu próprio ser se manifesta na realidade. Seres vivos possuem a capacidade de manipular sua própria essência, e o atributo Ser indica o quão sólida é sua essência e o quão facilmente você consegue manipulá-la. Seu Ser define quantos Naipes de Modificação seu agente conhece.", page: 5}
+  {id: "brio", name: "Brio", description: "Atributo que rege sua força de vontade, carisma e resiliência para lidar com situações sob pressão.", page: 5},
+  {id: "ser", name: "Ser", description: "Atributo que rege a essência de seu próprio ser. Sua essência é a definição de como seu próprio ser se manifesta na realidade. Seres vivos possuem a capacidade de manipular sua própria essência, e o atributo Ser indica o quão sólida é sua essência e o quão facilmente você consegue manipulá-la. Seu Ser define quantos Naipes de Modificação seu agente conhece, quantos Pontos de Esforço (PE) ele terá no começo e quantos PE ganha por nível. Diferente dos demais atributos, Ser não recebe pontos: seu valor é a média entre Brio, Cognição e o seu maior atributo físico (Força, Destreza ou Vigor), arredondada para cima.", page: 5}
 ];
 
 export const aspects = [

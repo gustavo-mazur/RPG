@@ -5,7 +5,7 @@ import type { Sheet, Manifestation } from '@rpg/schemas'
 import { applyResources, castCost } from '@rpg/rules'
 import { freshOpen, useSheet, Panel, Select, Field, Check, Num, Add, Delete, Note, remove, replace, toggle, signed, title, uid } from './common'
 
-const suitArt=['espadas','ouros','paus','copas']
+const suitArt=['espadas','copas','paus','ouros']
 
 function Casting({tech:t}:{tech:Manifestation}){
   const {sheet:s,update,busy}=useSheet()
@@ -56,7 +56,6 @@ function Technique({tech:t,i}:{tech:Manifestation,i:number}){
     </div>
     <Check checked={t.complex} set={complex=>edit({complex})}>Técnica complexa</Check>
     <Num label="Subtotal de efeitos, incluindo 1 PE inicial" optional min={1} value={t.subtotal} set={v=>edit({subtotal:Number.isNaN(v)?null:v})}/>
-    <Field label="Justificativa do custo informado" value={t.reason} set={reason=>edit({reason})}/>
     <p>Custo: efeitos {t.subtotal??'pendente'} · tempo {signed(c.time)} · alcance {signed(c.range)} · total {c.total??'pendente'} PE{c.dt!==null?' · DT '+c.dt:''}</p>
     <Note notes={c.errors}/>
     {active&&!readOnly&&<><button className="se-btn" onClick={()=>setCast(!cast)}><Sparkles size={16}/>{cast?'Cancelar':'Conjurar'}</button>{cast&&<Casting tech={t}/>}</>}
@@ -71,7 +70,7 @@ export function Essence(){
   const techniques=<Panel name="Manifestações" variant="painel-lilas">
     {s.manifestations.map((t,i)=><Technique key={t.id} tech={t} i={i}/>)}
     {(!e.forms.length||!e.effects.length)&&<p>Indique as formas e efeitos conhecidos na seção Essência para montar uma técnica.</p>}
-    <Add name="Nova manifestação" run={()=>update({manifestations:[...s.manifestations,{id:uid(),name:'',description:'',form:e.forms[0]??'',effects:e.effects.slice(0,1),time:'padrao',range:'curto',resolution:'direct',complex:false,subtotal:null,reason:'',damage:''}]})}/>
+    <Add name="Nova manifestação" run={()=>update({manifestations:[...s.manifestations,{id:uid(),name:'',description:'',form:e.forms[0]??'',effects:e.effects.slice(0,1),time:'padrao',range:'curto',resolution:'direct',complex:false,subtotal:null,damage:''}]})}/>
   </Panel>
   return <>
     {active&&techniques}
@@ -101,7 +100,6 @@ export function Essence(){
             <Field label="Nome da carta" value={card.name} set={name=>patch({name})}/>
             <Field label="Descrição" multi value={card.description} set={description=>patch({description})}/>
             <Num label="Custo em PE" optional value={card.cost} set={v=>patch({cost:Number.isNaN(v)?null:v})}/>
-            <Field label="Origem do custo" value={card.reason} set={reason=>patch({reason})}/>
             <div className="se-grid">
               <Check label={"Conhecida: "+(card.name||"carta nova")} checked={card.known} set={known=>patch({known})}>Conhecida</Check>
               <Check label={"Transportada: "+(card.name||"carta nova")} checked={card.carried} set={carried=>patch({carried})}>Transportada</Check>

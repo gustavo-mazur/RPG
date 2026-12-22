@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Dices, Undo2 } from 'lucide-react'
 import { abilities, attributes, skills } from '@rpg/catalog'
-import { abilityOptions, applyResources, grade, gradeDice, has, rollPlan, rollTotal, selectDice, succeeds, terrainMovement, type RollOptions } from '@rpg/rules'
+import { abilityOptions, applyResources, attributeValues, grade, gradeDice, has, meleeAttribute, rollPlan, rollTotal, selectDice, succeeds, terrainMovement, type RollOptions } from '@rpg/rules'
 import { useSheet, title, Panel, Num, Check, Select, Field, Note, Stepper, signed } from './common'
 import { Formulas } from './SheetEditor'
 
@@ -72,7 +72,7 @@ export function Roll({id,initial,attack=false}:{id:string,initial?:string,attack
   const [target,setTarget]=useState<number|null>(null)
   const [receipt,setReceipt]=useState('')
   const [power,setPower]=useState('none')
-  const force=attribute===s.overloadAttribute&&s.attributes[attribute]>1
+  const force=attribute===s.overloadAttribute&&attributeValues(s)[attribute]>1
   const plan=rollPlan(s,id,attribute,{...opts,removeLargest:power==='die'})
   const pe=power==='pe'?2:0
   const cost=force?(opts.boost||0)+Number(!!opts.keepAttribute)+rerolls:0
@@ -177,11 +177,21 @@ function Terrain(){
   </details>
 }
 
+// Campo livre para o bônus dos itens enquanto o livro não traz a lista deles.
+export function DefenseModifier(){
+  const {sheet:s,update}=useSheet()
+  return <>
+    <Num label="Modificador de Defesa" min={-999} max={999} value={s.defenseModifier??0} set={defenseModifier=>update({defenseModifier})}/>
+    <p>Soma direto na Defesa. Armadura e escudo equipados na mochila já entram sozinhos, então não repita o bônus deles aqui.</p>
+  </>
+}
+
 export function Combat(){
   const {sheet:s,stats:c,readOnly}=useSheet()
   return <>
     <Panel name="Defesa">
       <div className="se-stats">{[['Defesa',c.defense],['Esquiva',signed(c.dodge)],['Bloqueio',c.block],['Movimento',c.movement+' m']].map(([label,v])=><div key={label}>{label}<span className="caixa">{v}</span></div>)}</div>
+      <DefenseModifier/>
       <Terrain/>
       <Formulas/>
     </Panel>
@@ -190,8 +200,8 @@ export function Combat(){
       {c.attacks.map(x=><details key={x.id}>
         <summary>{x.name} · {x.damage||'?'} {signed(x.damageBonus)}</summary>
         <p>{x.damageType} · Crítico {x.critical||'—'} · Alcance {x.range||'—'}</p>
-        {x.melee&&<p>O bônus inclui Força ({s.attributes.forca}).</p>}
-        {!readOnly&&<Roll id={x.skill||(x.melee?'luta':'pontaria')} initial={x.attribute} attack/>}
+        {x.melee&&<p>O bônus inclui {title(attributes,meleeAttribute(x))} ({s.attributes[meleeAttribute(x)]}).</p>}
+        {!readOnly&&<Roll id={x.skill||(x.melee?'luta':'pontaria')} initial={x.melee?meleeAttribute(x):x.attribute} attack/>}
       </details>)}
     </Panel>
   </>

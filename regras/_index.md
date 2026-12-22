@@ -35,7 +35,7 @@ Busque pelo nome de uma perícia, habilidade ou efeito e abra o assunto da mesma
 | Assunto | Termos de busca | Páginas |
 | --- | --- | --- |
 | [Pontos de Vida (PV)](03_recursos/pv.md) | Vigor, dano, PV iniciais, PV por nível, incapacitação | 17 |
-| [Pontos de Esforço (PE)](03_recursos/pe.md) | Brio, Vigor, Ser, reserva inicial, gasto, PE por nível | 18 |
+| [Pontos de Esforço (PE)](03_recursos/pe.md) | Ser, reserva inicial, gasto, PE por nível | 18 |
 | [Defesa, esquiva e bloqueio](03_recursos/defesa.md) | Defesa Base, passiva, ativa, Reflexos, Resistência, redução de dano | 19–20 |
 | [Deslocamento e condições](03_recursos/movimento.md) | terreno, movimento, efeitos temporários | 21 |
 | [Inventário e equipamentos](03_recursos/inventario.md) | espaços, itens preparados, itens carregados | 35 |

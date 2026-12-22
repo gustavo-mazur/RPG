@@ -65,10 +65,10 @@ const probes: Record<string, { estado: string; prova: () => boolean }> = {
     const s = { ...base(), abilities: [{ id: 'afinidade', target: 'c' }, { id: 'afinidade', target: 'd' }] };
     return calculate(s).maxCards === 3 + 2;
   } },
-  'eficiencia': { estado: 'Contínua · custo ajustado ≥ 1 PE com justificativa', prova: () => {
+  'eficiencia': { estado: 'Contínua · custo ajustado ≥ 1 PE', prova: () => {
     const s = { ...withAbility('eficiencia', 'c'), cards: [card({ cost: 0 })] };
     return castCost(s, tech, ['c']).errors.some(e => /Eficiência/.test(e)) &&
-      castCost({ ...s, cards: [card({ cost: 1, reason: 'Reduzida' })] }, tech, ['c']).errors.length === 0;
+      castCost({ ...s, cards: [card({ cost: 1 })] }, tech, ['c']).errors.length === 0;
   } },
   'versatilidade': { estado: 'Condicional · +1 PE carta desconhecida, +2 se o naipe também', prova: () => {
     const s = { ...withAbility('versatilidade'), cards: [card({ known: false })] };

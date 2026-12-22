@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { ApiError, type Character, message, request, type User } from './client'
-import { Editor, Shared } from './editor'
+import { Editor, Shared, unsaved } from './editor'
 
 type InstallEvent = Event & {prompt:()=>Promise<void>}
 function Install(){
@@ -145,7 +145,17 @@ function Library({user,open}:{user:User;open:(id:string)=>void}){
 function Home(){
   const [route,setRoute]=useState<string|null>(null)
   useEffect(()=>{
-    const update=()=>setRoute(window.location.hash.slice(1))
+    let shown=window.location.hash.slice(1)
+    const update=()=>{
+      const next=window.location.hash.slice(1)
+      // Voltar pelo navegador não descarta um painel em edição sem perguntar.
+      if(unsaved.current&&next!==shown){
+        if(!window.confirm('Descartar a edição sem salvar?')){history.replaceState(null,'','#'+shown);return}
+        unsaved.current=false
+      }
+      shown=next
+      setRoute(next)
+    }
     update()
     window.addEventListener('hashchange',update)
     if(process.env.NODE_ENV==='production'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})

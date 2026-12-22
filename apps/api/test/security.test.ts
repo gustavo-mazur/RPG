@@ -50,7 +50,8 @@ test('Outra conta não acessa nenhuma rota da ficha', async t => {
 
   const attempts: [string, string, unknown?][] = [
     [path, 'GET'], [path, 'PATCH', { ...op(1), sheet: { ...sheet, name: 'Invasor' } }],
-    [path, 'DELETE'], [path + '/complete', 'POST', op(1)], [path + '/duplicate', 'POST', {}],
+    [path, 'DELETE'], [path + '/complete', 'POST', op(1)],
+    [path + '/reopen/cancel', 'POST', op(1)], [path + '/duplicate', 'POST', {}],
     [path + '/actions', 'GET'], [path + '/actions', 'POST', { ...op(1), action: 'x', sheet }],
     [path + '/actions/' + randomUUID() + '/undo', 'POST', op(1)],
     [path + '/shares', 'GET'], [path + '/shares', 'POST', {}],

@@ -4,13 +4,17 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Check, Copy, History, Menu, RefreshCw, Share2, Undo2, X } from 'lucide-react'
 import { get, set, del } from 'idb-keyval'
 import type { Sheet } from '@rpg/schemas'
+import type { Section } from '@rpg/rules'
 import SheetEditor from '@rpg/ui'
 import { ApiError, request, message, type Cast, type Character, type User, type Entry } from './client'
 
-type Change = {sheet?:Sheet;action?:string;cast?:Cast;operationId:string;revision:number;path:string}
+type Change = {sheet?:Sheet;action?:string;cast?:Cast;section?:Section;operationId:string;revision:number;path:string}
 type Props = {id:string;user:User;back:()=>void}
-type Log = Entry & {canUndo:boolean}
+type Log = Entry & {canUndo:boolean;editing:boolean}
 const when=(s:string)=>new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})
+
+// Painel em edição com mudanças não salvas. A página consulta antes de trocar de endereço.
+export const unsaved={current:false}
 
 export function Shared({token}:{token:string}){
   const {data,error,isPending}=useQuery({queryKey:['shared',token],queryFn:()=>request<Character>('/shared/character','GET',undefined,token),refetchInterval:10000,refetchOnWindowFocus:true})
@@ -67,6 +71,8 @@ export function Editor({id,user,back}:Props){
   // Há uma ação (ou conclusão, ou desfazer) na fila: enquanto não for gravada, a ficha não aceita edição.
   const [acting,lock]=useState(false)
   const [blocked,block]=useState(false)
+  // Há um painel da ficha em edição, ainda sem salvar.
+  const [drafting,draft]=useState(false)
   const [loaded,ready]=useState(false)
   const queue=useRef<Change[]>([])
   const inFlight=useRef(false)
@@ -75,7 +81,7 @@ export function Editor({id,user,back}:Props){
   const conflict=useRef(false)
   const live=useRef(false)
   const url=path+'/actions'
-  const logs=useQuery({queryKey:['log',id,record?.revision],queryFn:()=>request<Log[]>(url),enabled:!!record&&(menu||record.active)})
+  const logs=useQuery({queryKey:['log',id,record?.revision],queryFn:()=>request<Log[]>(url),enabled:!!record})
   const [storageWarning,storageError]=useState(false)
   const writes=useRef<Promise<unknown>>(Promise.resolve())
   function persist(){
@@ -122,7 +128,9 @@ export function Editor({id,user,back}:Props){
         const [c,local]=await Promise.all([request<Character>(path),get<Change[]>(key).catch(()=>{storageError(true);return undefined})])
         if(canceled)return
         revision.current=c.revision
-        queue.current=local??[]
+        // A antiga rota /reopen não existe mais: um pedido guardado por uma versão anterior é descartado.
+        queue.current=(local??[]).filter(v=>v.path!=='/reopen')
+        if(local&&queue.current.length!==local.length)persist()
         display(c)
         setSheet(queue.current.findLast(v=>!!v.sheet)?.sheet??c.sheet)
         count(queue.current.length)
@@ -134,7 +142,7 @@ export function Editor({id,user,back}:Props){
     }
     void load()
     const resume=()=>{if(queue.current.length)void send()}
-    const protect=(event:BeforeUnloadEvent)=>{if(queue.current.length){event.preventDefault();event.returnValue=true}}
+    const protect=(event:BeforeUnloadEvent)=>{if(queue.current.length||unsaved.current){event.preventDefault();event.returnValue=true}}
     window.addEventListener('online',resume)
     window.addEventListener('beforeunload',protect)
     return ()=>{
@@ -146,21 +154,22 @@ export function Editor({id,user,back}:Props){
     }
   },[key,path])
 
-  function add(suffix:string,edit?:Sheet,action?:string,cast?:Cast){
-    if(blocked||conflict.current||(suffix&&queue.current.length))return
+  function add(suffix:string,edit?:Sheet,action?:string,cast?:Cast,section?:Section){
+    if(blocked||conflict.current||(suffix&&queue.current.length))return false
     // Enquanto uma ação está na fila, uma edição comum partiria da ficha anterior à ação e a desfaria ao ser enviada.
-    if(!suffix&&queue.current.some(v=>v.path))return
+    if(!suffix&&queue.current.some(v=>v.path))return false
     const q=queue.current
     // Uma ação confirmada conserva o mesmo identificador em todas as tentativas.
     // Só é seguro agrupar edições que ainda não foram enviadas.
     if(!suffix&&q.length>1&&!q[q.length-1].path)q.pop()
-    q.push({path:suffix,revision:revision.current+q.length,operationId:crypto.randomUUID(),sheet:edit,action,cast})
+    q.push({path:suffix,revision:revision.current+q.length,operationId:crypto.randomUUID(),sheet:edit,action,cast,section})
     if(edit)setSheet(edit)
     persist()
     report('Salvando…')
     clearTimeout(timer.current)
     if(suffix)void send()
     else timer.current=window.setTimeout(send,450)
+    return true
   }
   const busy=!!pending||blocked
   async function undo(){
@@ -172,7 +181,12 @@ export function Editor({id,user,back}:Props){
     if(!last?.canUndo){warn('Nenhuma ação disponível para desfazer.');return}
     if(confirm('Desfazer “'+last.action+'”?'))add('/actions/'+last.id+'/undo')
   }
+  const editing=!!record&&!record.active&&!!logs.data?.[0]?.editing
   const leave=async()=>{
+    if(unsaved.current){
+      if(!confirm('Descartar a edição sem salvar?'))return
+      unsaved.current=false
+    }
     if(!loaded||!pending){back();return}
     if(!inFlight.current)await send()
     if(!queue.current.length||confirm('Ainda há mudanças sem confirmação. Voltar à lista e retomar depois?'))back()
@@ -206,11 +220,17 @@ export function Editor({id,user,back}:Props){
         {menu&&<section className="painel editor-menu"><h2 className="tarja">Ficha · {record.version}</h2><div className="miolo">
           <Share path={path}/>
           <h3><History size={19}/> Histórico</h3>
-          {logs.data?.[0]?.canUndo&&<button className="link-button" disabled={busy} onClick={undo}><Undo2 size={16}/>Desfazer última ação</button>}
+          {logs.data?.[0]?.canUndo&&<button className="link-button" disabled={busy||drafting} onClick={undo}><Undo2 size={16}/>Desfazer última ação</button>}
           {logs.data?.length?logs.data.map(op=><p key={op.id}>{op.action}<br/><small>{when(op.createdAt)}</small></p>):<p>Nenhuma ação registrada.</p>}
         </div></section>}
-        <SheetEditor key={String(record.active)} sheet={sheet} active={record.active} readOnly={conflict.current} locked={acting} undoReady={!logs.isPending} busy={busy}
-          onChange={(v,action,cast)=>add(action?'/actions':'',v,action,cast)}
+        {editing&&<section className="help-box">
+          <b>Editando uma ficha pronta</b>
+          <p>Mude o que precisar e toque em Concluir edição na etapa 7, Revisão. O dano, os PE gastos e a Sobrecarga são mantidos.</p>
+          <button className="secondary" disabled={busy} onClick={()=>{if(confirm('Cancelar a edição e voltar à ficha como estava antes?'))add('/reopen/cancel')}}><Undo2 size={16}/> Cancelar edição</button>
+        </section>}
+        <SheetEditor key={String(record.active)} sheet={sheet} active={record.active} editing={editing} readOnly={conflict.current} locked={acting} undoReady={!logs.isPending} busy={busy}
+          onChange={(v,action,cast,section)=>add(action?'/actions':'',v,action,cast,section)}
+          onDraft={(open,dirty)=>{unsaved.current=dirty;draft(open)}}
           onComplete={()=>add('/complete')} onUndo={undo}/>
       </>}
     </main>

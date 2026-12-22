@@ -7,10 +7,10 @@ import { mkdtemp, rm, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Sheet } from '@rpg/schemas';
-import { emptySheet } from '@rpg/rules';
+import { applySection, emptySheet, validateCreation } from '@rpg/rules';
 import { createApp } from '../src/main';
 import { Database } from '../src/db';
-import { Session, Share, User } from '../src/entities';
+import { Character, Operation, Session, Share, User } from '../src/entities';
 import { digest } from '../src/security';
 
 const password = 'senha-de-teste';
@@ -69,8 +69,8 @@ function recruit(): Sheet {
   const s = emptySheet();
   return {
     ...s, name: 'Vento', player: owner.name, peAttribute: 'vigor', overloadAttribute: 'vigor',
-    attributes: { ...s.attributes, vigor: 3, destreza: 2, forca: 2, ser: 2 },
-    aspects: { ...s.aspects, combate: 2, defesa: 2, adaptacao: 2 },
+    attributes: { ...s.attributes, vigor: 3, brio: 3 },
+    aspects: { ...s.aspects, combate: 2, defesa: 1, adaptacao: 2 },
     skills: [
       { id: 'luta', source: 'combat', grade: 2 },
       { id: 'reflexos', source: 'defense', grade: 2 },
@@ -214,6 +214,86 @@ test('Conta, ficha, histórico, recuperação e leitura pelo mestre', async t =>
     ...op(0), action: 'Forçar limites', sheet: { ...copy.sheet, overload: 9 },
   }, cookie);
   assert.equal(overload.content.sheet.overload, 9);
+
+  // Edição por painel: só a seção muda, o servidor recalcula e recusa o que não corresponder.
+  const panel = '/characters/' + (await call('/characters', 'POST', {}, cookie)).content.id;
+  const low = { ...recruit(), attributes: { ...recruit().attributes, vigor: 2, destreza: 2 },
+    adjustments: [{ target: 'pv', value: 4, reason: 'Treino' }] };
+  await call(panel, 'PATCH', { ...op(0), sheet: low }, cookie);
+  const ready = (await call(panel + '/complete', 'POST', op(1), cookie)).content;
+  assert.deepEqual([ready.sheet.pv, ready.sheet.pe], [17, 6]);
+  const hurt = (await call(panel + '/actions', 'POST', {
+    ...op(2), action: 'Dano', sheet: { ...ready.sheet, pv: 10, pe: 3, overload: 2 },
+  }, cookie)).content.sheet;
+
+  const raised = { ...hurt, attributes: { ...hurt.attributes, vigor: 3, destreza: 1 } };
+  const next = applySection(hurt, 'attributes', raised);
+  const change = { ...op(3), action: 'Nome enviado pelo cliente', section: 'attributes', sheet: next };
+  await call(panel, 'PATCH', { ...op(3), sheet: next }, cookie, 400);
+  await call(panel + '/actions', 'POST', { ...op(3), action: 'Atributos', sheet: next }, cookie, 400);
+  await call(panel, 'PATCH', change, cookie, 400);
+  const refused = async (patch: object) =>
+    (await call(panel + '/actions', 'POST', { ...change, ...op(3), ...patch }, cookie, 400)).content;
+  await refused({ sheet: { ...next, pv: 21 } });
+  await refused({ sheet: { ...next, pe: 8 } });
+  await refused({ sheet: { ...next, money: 500 } });
+  await refused({ sheet: { ...next, name: 'Outra' } });
+  await refused({ sheet: { ...next, abilities: [] } });
+  await refused({ section: 'identity' });
+  await refused({ cast: { id: 'vento', cardIds: [], awaken: false, interrupted: false } });
+  const over = applySection(hurt, 'attributes', { ...hurt, attributes: { ...hurt.attributes, vigor: 3 } });
+  assert.match((await refused({ sheet: over })).message, /pontos de atributo/);
+
+  const edited = (await call(panel + '/actions', 'POST', change, cookie)).content;
+  assert.deepEqual(edited.sheet, next);
+  assert.deepEqual([edited.sheet.pv, edited.sheet.pe, edited.sheet.overload, edited.active], [14, 5, 2, true]);
+  assert.deepEqual((await call(panel + '/actions', 'POST', change, cookie)).content, edited);
+  await call(panel + '/actions', 'POST', { ...change, section: 'aspects' }, cookie, 409);
+  const history = (await call(panel + '/actions', 'GET', undefined, cookie)).content;
+  assert.equal(history.filter((x: any) => x.id === change.operationId).length, 1);
+  assert.deepEqual([history[0].action, history[0].canUndo], ['Atributos editados', true]);
+  const reverted = (await call(panel + '/actions/' + change.operationId + '/undo', 'POST', op(4), cookie)).content;
+  assert.deepEqual(reverted.sheet, hurt);
+
+  // Quebrar o requisito de outra parte salva e deixa a pendência.
+  const weaker = applySection(hurt, 'aspects', { ...hurt, aspects: { ...hurt.aspects, defesa: 0, criacao: 1 } });
+  const broken = (await call(panel + '/actions', 'POST', {
+    ...op(5), action: 'Aspectos editados', section: 'aspects', sheet: weaker,
+  }, cookie)).content;
+  assert.equal(broken.sheet.abilities.length, 3);
+  assert.ok(validateCreation(broken.sheet).includes('Aspecto insuficiente para Bloqueio Firme.'));
+
+  // Ficha que ficou reaberta pela edição antiga: ainda pode ser cancelada ou concluída.
+  const legacy = async () => {
+    const before = (await call(panel, 'GET', undefined, cookie)).content;
+    const revision = before.revision + 1;
+    await app.get(Database).write(async em => {
+      await em.update(Character, { id: before.id }, { active: false, revision });
+      await em.insert(Operation, {
+        characterId: before.id, id: randomUUID(), digest: 'legado', revision, kind: 'reopen',
+        action: 'Ficha aberta para edição', createdAt: new Date().toISOString(), undoes: null,
+        before: before.sheet, result: before,
+      });
+    });
+    return { sheet: before.sheet as Sheet, revision };
+  };
+  await call(panel + '/reopen', 'POST', op(6), cookie, 404);
+  await call(panel + '/reopen/cancel', 'POST', op(6), cookie, 409);
+  const first_ = await legacy();
+  assert.equal((await call(panel + '/actions', 'GET', undefined, cookie)).content[0].editing, true);
+  const swapped = { ...first_.sheet, aspects: hurt.aspects, attributes: { ...first_.sheet.attributes, brio: 2, destreza: 3 } };
+  await call(panel, 'PATCH', { ...op(first_.revision), sheet: swapped }, cookie);
+  const canceled = (await call(panel + '/reopen/cancel', 'POST', op(first_.revision + 1), cookie)).content;
+  assert.equal(canceled.active, true);
+  assert.deepEqual(canceled.sheet, first_.sheet);
+  const second = await legacy();
+  await call(panel, 'PATCH', { ...op(second.revision), sheet: swapped }, cookie);
+  const redone = (await call(panel + '/complete', 'POST', op(second.revision + 1), cookie)).content;
+  assert.equal(redone.active, true);
+  assert.equal(redone.sheet.attributes.destreza, 3);
+  assert.deepEqual([redone.sheet.pv, redone.sheet.overload], [10, 2]);
+  await call(panel + '/reopen/cancel', 'POST', op(second.revision + 2), cookie, 409);
+
   await call(shares + '/' + share.id, 'DELETE', undefined, cookie);
   await call('/shared/character', 'GET', undefined, '', 404, bearer);
   const another = (await call(shares, 'POST', {}, cookie)).content;

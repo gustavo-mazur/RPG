@@ -142,8 +142,9 @@ test.describe('Excluir ficha', () => {
     const draft = await api.draft()
     await openLibrary(page)
     const cards = page.locator('section.painel').filter({ has: page.locator('strong', { hasText: 'Novo personagem' }) })
+    // count() não espera a lista carregar.
+    await expect(cards.first()).toBeVisible()
     const before = await cards.count()
-    expect(before).toBeGreaterThan(0)
     const dialogs: string[] = []
     page.once('dialog', dialog => { dialogs.push(dialog.message()); void dialog.dismiss() })
     await cards.first().getByRole('button', { name: 'Excluir' }).tap()

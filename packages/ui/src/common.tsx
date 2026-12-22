@@ -1,19 +1,23 @@
 import {createContext, useContext, useState, type ReactNode} from 'react'
 import { Plus, Minus, Trash2 } from 'lucide-react'
 import type { Sheet } from '@rpg/schemas'
-import { calculate } from '@rpg/rules'
+import { calculate, type Section } from '@rpg/rules'
 import { skills } from '@rpg/catalog'
 
 export type EditorProps = {
   sheet: Sheet
   active: boolean
+  editing?: boolean
   readOnly: boolean
   busy: boolean
   // Uma ação está sendo gravada: os campos ficam bloqueados, mas os painéis continuam montados.
   locked?: boolean
   // O histórico carregado corresponde à revisão atual; sem isso não se sabe qual é a última ação.
   undoReady?: boolean
-  onChange: (sheet: Sheet, action?:string,cast?:{id:string,cardIds:string[],awaken:boolean,interrupted:boolean}) => void
+  // Devolve false quando a mudança não pôde entrar na fila de salvamento.
+  onChange: (sheet: Sheet, action?:string,cast?:{id:string,cardIds:string[],awaken:boolean,interrupted:boolean},section?:Section) => boolean|void
+  // Há um painel em edição (`open`) e ele tem mudanças não salvas (`dirty`).
+  onDraft?: (open:boolean,dirty:boolean) => void
   onComplete: () => void
   onUndo: () => void
 }
@@ -37,8 +41,11 @@ export const targets:Option[] = [
   {id:'defense',name:'Defesa'},{id:'dodge',name:'Esquiva'},{id:'block',name:'Bloqueio'},
   {id:'movement',name:'Deslocamento'},{id:'damage',name:'Dano'},...skills
 ]
+// Botão do painel (ex.: Editar), oferecido por quem envolve o painel.
+export const PanelAction = createContext<ReactNode>(null)
 export function Panel({name,children,variant=''}:{name:string,children:ReactNode,variant?:string}){
-  return <section className={'painel '+variant}><h2 className="tarja">{name}</h2><div className="miolo">{children}</div></section>
+  const action=useContext(PanelAction)
+  return <section className={'painel '+variant}><h2 className="tarja">{name}</h2><div className="miolo">{action}<PanelAction.Provider value={null}>{children}</PanelAction.Provider></div></section>
 }
 export function Field({label,value,set,multi=false,hint='',max=120}:{label:string,value?:string,set:(v:string)=>void,multi?:boolean,hint?:string,max?:number}){
   const {readOnly}=useSheet()

@@ -97,7 +97,7 @@ Os atributos do seu personagem indicam suas capacidades físicas, mentais e espi
 
 ### Força
 
-Atributo que rege sua força física, capacidade de carregar grandes quantidades de peso e rigidez muscular. Sua força base é somada em testes de dano com golpes corpo a corpo.
+Atributo que rege sua força física, capacidade de carregar grandes quantidades de peso e rigidez muscular. Sua força base é somada em testes de dano com golpes corpo a corpo. Em cada arma corpo a corpo, o agente pode escolher Destreza no lugar da Força: o atributo escolhido vale para o teste e é somado ao dano.
 
 ### Destreza
 
@@ -117,11 +117,11 @@ Atributo que rege suas capacidades mentais lógicas. Velocidade de raciocínio, 
 
 ### Brio
 
-Atributo que rege sua força de vontade, carisma e resiliência para lidar com situações sob pressão. Seu Brio define quantos Pontos de Esforço (PE) seu agente terá no começo.
+Atributo que rege sua força de vontade, carisma e resiliência para lidar com situações sob pressão.
 
 ### Ser
 
-Atributo que rege a essência de seu próprio ser. Sua essência é a definição de como seu próprio ser se manifesta na realidade. Seres vivos possuem a capacidade de manipular sua própria essência, e o atributo Ser indica o quão sólida é sua essência e o quão facilmente você consegue manipulá-la. Seu Ser define quantos Naipes de Modificação seu agente conhece.
+Atributo que rege a essência de seu próprio ser. Sua essência é a definição de como seu próprio ser se manifesta na realidade. Seres vivos possuem a capacidade de manipular sua própria essência, e o atributo Ser indica o quão sólida é sua essência e o quão facilmente você consegue manipulá-la. Seu Ser define quantos Naipes de Modificação seu agente conhece, quantos Pontos de Esforço (PE) ele terá no começo e quantos PE ganha por nível. Diferente dos demais atributos, Ser não recebe pontos: seu valor é a média entre Brio, Cognição e o seu maior atributo físico (Força, Destreza ou Vigor), arredondada para cima.
 
 <a id="p-6"></a>
 
@@ -129,7 +129,7 @@ Atributo que rege a essência de seu próprio ser. Sua essência é a definiçã
 
 ## Definindo Atributos
 
-Todo agente do ECEE começa com 1 ponto em cada atributo, representando a capacidade média humana em cada atributo. Cada jogador possui 5 pontos para distribuir entre os atributos, podendo chegar ao máximo de 3 pontos em um atributo.
+Todo agente do ECEE começa com 1 ponto em cada atributo, representando a capacidade média humana em cada atributo. No nível 1, cada jogador possui 4 pontos para distribuir entre Força, Destreza, Vigor, Cognição e Brio, podendo chegar ao máximo de 3 pontos em um atributo. O Ser é calculado a partir dos outros atributos.
 
 ## Dados de Atributo
 
@@ -185,6 +185,8 @@ O aspecto de defesa representa seus conhecimentos e práticas relacionados à pr
 
 O aspecto de Introspecção representa seus conhecimentos e capacidades de compreender e manipular a essência. Conhecer a si mesmo te faz entender melhor sua própria essência, e quanto melhor compreendê-la, mais forte ela será, e mais facilmente poderá manipular e transformar sua essência a sua vontade. Sua Introspecção te concede melhores formas de manipulação e conjuração, fazendo assim com que você tenha acesso a mais Cartas de Modificação de Essência, presentes no Baralho de Modificações. Você conhece e pode levar consigo um número de Cartas de Modificação igual ao seu nível de Introspecção. Quanto melhor seu nível de Introspecção, melhores serão suas capacidades de manipulação de essência, e melhores serão as habilidades e cartas que terá acesso.
 
+> **Atualização do autor (18/12/2026):** o personagem pode transportar um número de Cartas de Modificação igual ao dobro da sua Introspecção. O número de cartas conhecidas não muda. Esta regra substitui o limite de transporte do parágrafo acima, que mantém o texto do PDF.
+
 ### Manipulação
 
 O aspecto de Manipulação representa seus conhecimentos e capacidades de manipulação social e capacidade de leitura de campo, estratégia e operações complexas. Sua manipulação te concede melhores formas de ler as pessoas, suas intenções, além de melhorar suas capacidades de infiltração, investigação e outras formas de operações complexas que dependam de uma acuidade mais profunda. Quanto melhor seu nível de Manipulação, melhores serão suas capacidades de manipular o ambiente, e melhores serão as habilidades que terá acesso.
@@ -204,6 +206,8 @@ O aspecto de Adaptação representa seus conhecimentos e capacidades de se adapt
 ## Definindo Aspectos
 
 Todo agente do ECEE começa com 0 pontos em todos os aspectos, e você recebe 6 pontos para distribuir entre os aspectos, podendo chegar ao máximo de 3 pontos em um aspecto no nível 1.
+
+> **Atualização do autor (18/12/2026):** no nível 1 são 5 pontos para distribuir, com o máximo de 2 pontos em um aspecto. Esta regra substitui os valores do parágrafo acima, que mantém o texto do PDF.
 
 Ao subir de nível recebe 2 pontos a mais para distribuir entre os aspectos.
 
@@ -362,13 +366,13 @@ Perder todos os Pontos de Vida representa uma condição crítica. As consequên
 
 Os Pontos de Esforço representam a capacidade do personagem de se esforçar com atividades complexas. Eles são utilizados para ativar habilidades, aprimorar ações e realizar manifestações de Essência.
 
-Os atributos Brio, Vigor e Ser estão diretamente relacionado à capacidade de esforço do personagem e participam do cálculo de sua reserva inicial.
+O atributo Ser está diretamente relacionado à capacidade de esforço do personagem e define sua reserva inicial.
 
-**PE Iniciais = 2 + 2 X Brio ou Vigor ou Ser**
+**PE Iniciais = 2 + 2 X Ser**
 
-O atributo usado no cálculo deve ser o maior dentre as três opções, e uma vez definido, o atributo será usado no cálculo de PE por turno.
+O Ser também define quantos PE o personagem ganha a cada nível.
 
-**PE Por Nível = Atributo Escolhido Inicialmente**
+**PE Por Nível = Ser**
 
 Os PE podem ser gastos em diferentes tipos de habilidade, não sendo um recurso exclusivo das manifestações de Essência. Cada habilidade determina seu próprio custo e momento de utilização.
 
