@@ -57,6 +57,25 @@ Carregue [tokens.css](docs/ficha-digital/design/tokens.css) e depois [componente
 - Um campo pendente mostra o dado que falta. Um ajuste manual identifica a origem e o motivo. Exibir o excesso de Sobrecarga sem apagar o valor real.
 - Conferir a distribuição dos controles com jogadores no primeiro teste em tela estreita.
 
+## Comportamento no computador
+
+A partir de 1024 px de largura a ficha usa outro arranjo, com as mesmas regras, componentes e tokens. Até 1023 px, inclusive com zoom que reduz a largura útil, vale o arranjo do celular. A tela de entrada é a mesma nos dois.
+
+| Largura | Arranjo |
+| --- | --- |
+| 1024 a 1279 px | Lateral fixa e conteúdo. A Mesa abre por cima, pelo botão da lateral ou ao iniciar uma ação, e fecha com Esc. |
+| 1280 px ou mais | Lateral, conteúdo e Mesa fixos. |
+| 1700 px ou mais | O conteúdo ganha uma terceira coluna onde couber. |
+
+- **Lateral** · nome, PV, PE, Sobrecarga com − e +, Defesa e as cinco seções. Na criação, as sete etapas com o que falta em cada uma.
+- **Mesa** · rolagem, conjuração e uso de habilidade, rodada, condições e últimas ações com Desfazer. Uma ação não confirmada continua ali ao trocar de seção ou redimensionar a janela.
+- **Edição** · um painel por vez, no próprio lugar. Com um rascunho aberto, os botões de recurso, rolagem e rodada ficam desabilitados, com o motivo escrito na lateral.
+- **Atalhos** · 1 a 5 trocam de seção, `/` busca perícia e Esc fecha. Não disparam em campo de texto, com diálogo aberto ou com modificador pressionado. A caixa "Atalhos de teclado" desliga e a escolha fica no aparelho.
+- **Leitura pelo mestre** · mesmo arranjo, sem controles que alterem a ficha e sem histórico.
+- **Mouse** · realce ao passar o ponteiro apenas onde existe ponteiro fino, foco sempre visível e sem animação com `prefers-reduced-motion`.
+
+O CSS fica em [desktop.css](packages/ui/src/desktop.css), separado do CSS do celular. A escolha entre os arranjos é feita em código (`layout.ts`), com um só em tela por vez. Os ícones usados pelos dois arranjos novos saem de [icons.ts](packages/ui/src/icons.ts).
+
 ## Origem dos componentes
 
 A pasta [assets](docs/ficha-digital/design/assets/) contém recortes da arte original. Campos, caixas, molduras, a trilha de Sobrecarga e as grades foram reconstruídos em HTML e CSS. A navegação por três áreas, os ícones de navegação e os exemplos de estado são propostas para o meio digital. O PDF permanece intacto.

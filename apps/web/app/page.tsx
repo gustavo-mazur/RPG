@@ -5,11 +5,14 @@ import { ArrowRight, BookOpen, ChevronRight, Copy, Download, LogOut, Plus, Trash
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { calculate } from '@rpg/rules'
+import { AspectWheel } from '@rpg/ui/src/AspectWheel'
+import { useDesktop } from '@rpg/ui/src/layout'
 import { ApiError, type Character, message, request, type User } from './client'
 import { Editor, Shared, unsaved } from './editor'
 
 type InstallEvent = Event & {prompt:()=>Promise<void>}
-function Install(){
+function Install({label='Instalar no celular'}:{label?:string}){
   const [event,save]=useState<InstallEvent>()
   const [tips,setTips]=useState(false)
   const [installed,setInstalled]=useState(false)
@@ -23,7 +26,7 @@ function Install(){
   },[])
   if(installed)return null
   return <>
-    <button className="link-button" onClick={()=>{if(event){void event.prompt();save(undefined)}else setTips(!tips)}}><Download size={16}/> Instalar no celular</button>
+    <button className="link-button" onClick={()=>{if(event){void event.prompt();save(undefined)}else setTips(!tips)}}><Download size={16}/> {label}</button>
     {tips&&<aside className="help-box">
       <button aria-label="Fechar" className="icon-btn" onClick={()=>setTips(false)}><X/></button>
       <b>Adicionar à tela inicial</b>
@@ -33,8 +36,8 @@ function Install(){
   </>
 }
 
-function Header({children}:{children?:ReactNode}){
-  return <header className="main-bar"><div className="bar-inside"><span className="wordmark">A Convergência</span>{children}</div></header>
+function Header({children,wide=false}:{children?:ReactNode;wide?:boolean}){
+  return <header className={'main-bar'+(wide?' d-barra':'')}><div className="bar-inside"><span className="wordmark">A Convergência</span>{children}</div></header>
 }
 function Auth({token}:{token:string}){
   const [mode,change]=useState<'login'|'register'|'forgot'|'reset'>(token?'reset':'login')
@@ -110,10 +113,33 @@ function Library({user,open}:{user:User;open:(id:string)=>void}){
     client.clear()
     window.location.assign('/')
   }
+  const desktop=useDesktop()
+  const drafts=result.data?.filter(c=>!c.active)??[], playing=result.data?.filter(c=>c.active)??[]
+  // No computador o cartão leva a roda de aspectos e os máximos calculados pelas regras.
+  const summary=(c:Character)=>{
+    if(!c.active)return 'Continuar criação'
+    if(!desktop)return 'PV '+c.sheet.pv+'   ·   PE '+c.sheet.pe+'   ·   Sobrecarga '+c.sheet.overload
+    const max=calculate(c.sheet)
+    return <>PV <b>{c.sheet.pv}</b> / {max.maxPv} · PE <b>{c.sheet.pe}</b> / {max.maxPe} · Sobrecarga <b>{c.sheet.overload}</b> / {max.maxOverload}<br/>{c.sheet.squad||'Sem esquadrão'}</>
+  }
+  const card=(c:Character)=><section className="painel" key={c.id}>
+    <h2 className="tarja">{c.active?'Nível 1 · '+(c.sheet.rank||'Recruta'):'Rascunho'}</h2>
+    <div className="miolo">
+      <button className="open-sheet" onClick={()=>open(c.id)}>
+        {desktop&&<span className="d-roda-mini" aria-hidden="true"><AspectWheel values={c.sheet.aspects} current="" pick={()=>{}}/></span>}
+        <span><strong>{c.name||'Novo personagem'}</strong>
+        <small>{summary(c)}</small></span><ChevronRight size={24}/>
+      </button>
+      <div className="sheet-foot">
+        <button disabled={loading} className="link-button" onClick={()=>act(async()=>open((await request<Character>('/characters/'+c.id+'/duplicate','POST',{})).id))}><Copy size={16}/> Duplicar</button>
+        <button disabled={loading} className="link-button danger" onClick={()=>{if(confirm('Excluir '+(c.name||'este rascunho')+' e todo o seu histórico?'))void act(async()=>{await request('/characters/'+c.id,'DELETE');await result.refetch()})}}><Trash2 size={16}/> Excluir</button>
+      </div>
+    </div>
+  </section>
   return <>
-    <Header><button className="bar-button" onClick={()=>act(logout)}><LogOut size={17}/> Sair</button></Header>
-    <main className="library">
-      <div className="lib-title"><div><h1>Personagens</h1><span>{user.name} · Primeiro playtest</span></div>
+    <Header wide={desktop}>{desktop&&<span className="d-conta-nome">{user.name}</span>}<button className="bar-button" onClick={()=>act(logout)}><LogOut size={17}/> Sair</button></Header>
+    <main className={'library'+(desktop?' d-lista':'')}>
+      <div className="lib-title"><div><h1>Personagens</h1><span>{desktop&&result.data?.length?playing.length+' em jogo · '+drafts.length+(drafts.length===1?' rascunho':' rascunhos'):user.name+' · Primeiro playtest'}</span></div>
         <button className="primary" disabled={loading} onClick={()=>act(async()=>open((await request<Character>('/characters','POST',{})).id))}><Plus size={18}/>Criar personagem</button>
       </div>
       {error&&<p role="alert" className="danger">{error}</p>}
@@ -122,22 +148,11 @@ function Library({user,open}:{user:User;open:(id:string)=>void}){
         <img alt="" width={126} src="/design/assets/roda.png"/>
         <h2>Seu primeiro recruta</h2>
         <p>Crie um personagem para distribuir atributos, escolher habilidades e definir sua Essência. Você pode voltar ao rascunho a qualquer momento.</p>
-      </section>:<div className="roster">{result.data.map(c=>
-        <section className="painel" key={c.id}>
-          <h2 className="tarja">{c.active?'Nível 1 · '+(c.sheet.rank||'Recruta'):'Rascunho'}</h2>
-          <div className="miolo">
-            <button className="open-sheet" onClick={()=>open(c.id)}>
-              <span><strong>{c.name||'Novo personagem'}</strong>
-              <small>{c.active?'PV '+c.sheet.pv+'   ·   PE '+c.sheet.pe+'   ·   Sobrecarga '+c.sheet.overload:'Continuar criação'}</small></span><ChevronRight size={24}/>
-            </button>
-            <div className="sheet-foot">
-              <button disabled={loading} className="link-button" onClick={()=>act(async()=>open((await request<Character>('/characters/'+c.id+'/duplicate','POST',{})).id))}><Copy size={16}/> Duplicar</button>
-              <button disabled={loading} className="link-button danger" onClick={()=>{if(confirm('Excluir '+(c.name||'este rascunho')+' e todo o seu histórico?'))void act(async()=>{await request('/characters/'+c.id,'DELETE');await result.refetch()})}}><Trash2 size={16}/> Excluir</button>
-            </div>
-          </div>
-        </section>
-      )}</div>}
-      <Install/>
+      </section>:!desktop?<div className="roster">{result.data.map(card)}</div>:<>
+        {playing.length>0&&<div className="roster">{playing.map(card)}</div>}
+        {drafts.length>0&&<><h2 className="d-sub">Rascunhos</h2><div className="roster">{drafts.map(card)}</div></>}
+      </>}
+      <Install label={desktop?'Instalar aplicativo':undefined}/>
     </main>
   </>
 }

@@ -46,6 +46,10 @@
 
 O catálogo e os esquemas não dependem dos aplicativos. As regras usam o catálogo e os tipos compartilhados. Manter o TypeORM no servidor. Guardar os ajustes do playtest separadamente das definições extraídas do livro.
 
+## Arranjo para computador
+
+A interface tem dois arranjos, o de celular (até 1023 px) e o de computador (a partir de 1024 px), descritos no [design system](../../DESIGN.md#comportamento-no-computador). `useDesktop` consulta `matchMedia` e renderiza um deles. O servidor sempre entrega o de celular, o que evita erro de hidratação. O rascunho de edição e as ações não confirmadas ficam no `SheetEditor`, acima dos dois arranjos, e por isso sobrevivem à troca de seção e ao redimensionamento. Não sobrevivem a recarregar a página. A API não mudou.
+
 ## Banco de dados proposto
 
 As entidades de jogo pertencem a uma ficha, diretamente ou por sua entidade pai. Usar chaves estrangeiras, restrições de unicidade e migrações versionadas. Manter o arquivo SQLite em armazenamento persistente fora da pasta pública.

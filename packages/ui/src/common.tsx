@@ -3,6 +3,7 @@ import { Plus, Minus, Trash2 } from 'lucide-react'
 import type { Sheet } from '@rpg/schemas'
 import { calculate, type Section } from '@rpg/rules'
 import { skills } from '@rpg/catalog'
+import { useDesktop } from './layout'
 
 export type EditorProps = {
   sheet: Sheet
@@ -20,6 +21,10 @@ export type EditorProps = {
   onDraft?: (open:boolean,dirty:boolean) => void
   onComplete: () => void
   onUndo: () => void
+  // Histórico recente, do mais novo ao mais antigo. A leitura compartilhada não o recebe.
+  log?: {id:string,action:string,createdAt:string}[]
+  // Compartilhar ou Histórico, abertos pela barra do computador dentro da coluna da direita.
+  extra?: {title:string,content:ReactNode,close:()=>void}
 }
 type State = EditorProps & {
   stats: ReturnType<typeof calculate>
@@ -45,7 +50,9 @@ export const targets:Option[] = [
 export const PanelAction = createContext<ReactNode>(null)
 export function Panel({name,children,variant=''}:{name:string,children:ReactNode,variant?:string}){
   const action=useContext(PanelAction)
-  return <section className={'painel '+variant}><h2 className="tarja">{name}</h2><div className="miolo">{action}<PanelAction.Provider value={null}>{children}</PanelAction.Provider></div></section>
+  // No computador o botão fica junto da tarja; o miolo recorta o que sai dele.
+  const desktop=useDesktop()
+  return <section className={'painel '+variant}><h2 className="tarja">{name}</h2>{desktop&&action}<div className="miolo">{!desktop&&action}<PanelAction.Provider value={null}>{children}</PanelAction.Provider></div></section>
 }
 export function Field({label,value,set,multi=false,hint='',max=120}:{label:string,value?:string,set:(v:string)=>void,multi?:boolean,hint?:string,max?:number}){
   const {readOnly}=useSheet()
@@ -54,11 +61,11 @@ export function Field({label,value,set,multi=false,hint='',max=120}:{label:strin
       <input readOnly={readOnly} value={value??''} placeholder={hint} maxLength={max} onChange={e=>set(e.target.value)}/>}
   </label>
 }
-export function Num({label,value,set,min=0,max=9999,optional=false,decimal=false}:{label:string,value?:number|null,set:(n:number)=>void,min?:number,max?:number,optional?:boolean,decimal?:boolean}){
+export function Num({label,value,set,min=0,max=9999,optional=false,decimal=false,focus=false}:{label:string,value?:number|null,set:(n:number)=>void,min?:number,max?:number,optional?:boolean,decimal?:boolean,focus?:boolean}){
   const {readOnly}=useSheet()
   const [blank,setBlank]=useState(false)
   return <label className="se-field">{label}
-    <input readOnly={readOnly} type="number" placeholder={optional?'Pendente':'0'} inputMode={decimal?'decimal':min<0?'text':'numeric'} step={decimal?'0.01':1} min={min} max={max}
+    <input readOnly={readOnly} autoFocus={focus} onFocus={focus?e=>e.target.select():undefined} type="number" placeholder={optional?'Pendente':'0'} inputMode={decimal?'decimal':min<0?'text':'numeric'} step={decimal?'0.01':1} min={min} max={max}
       value={blank?'':value??''} onBlur={()=>setBlank(false)} onChange={e=>{
         const v=e.target.value;setBlank(!v)
         if (!v) set(optional?NaN:min>0?min:0)

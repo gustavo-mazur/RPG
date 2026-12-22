@@ -600,6 +600,36 @@ test('arma corpo a corpo: Força ou Destreza valem para o teste e o dano', async
   await expect(page.getByLabel('Atributo do teste')).toHaveValue('destreza')
 })
 
+test('a rolagem não confirmada continua lá depois de trocar de aba', async ({ page, api }) => {
+  const ficha = await api.ready()
+  await openFicha(page, ficha.id)
+  await tab(page, 'Testes').tap()
+  await page.locator('summary').filter({ hasText: 'Reflexos' }).tap()
+  await page.getByRole('button', { name: 'Dados físicos' }).tap()
+  for (const [i, v] of ['12', '5', '3', '6'].entries()) await page.getByLabel('Dado ' + (i + 1)).fill(v)
+  await tab(page, 'Resumo').tap()
+  await tab(page, 'Testes').tap()
+  await expect(page.getByRole('heading', { name: /^Resultado · 18/ })).toBeVisible()
+  await expect(page.getByLabel('Dado 4')).toHaveValue('6')
+})
+
+test('ataque sem bônus de dano não mostra zero; Enter confirma e Esc fecha o ajuste', async ({ page, api }) => {
+  const ficha = await api.ready({ ...recruit(), items: [{ id: 'fuzil', name: 'Fuzil', description: '', kind: 'weapon',
+    prepared: true, equipped: true, quantity: 1, spaces: 2, melee: false, skill: 'pontaria', attribute: 'destreza', damage: '2d10' }] })
+  await openFicha(page, ficha.id)
+  await tab(page, 'Combate').tap()
+  await expect(page.locator('summary').filter({ hasText: 'Fuzil' })).toHaveText('Fuzil · 2d10')
+  await tab(page, 'Resumo').tap()
+  await page.getByRole('button', { name: /Pontos de Esforço/ }).tap()
+  await page.getByLabel('Quantidade').press('Escape')
+  await expect(page.getByRole('heading', { name: 'Alterar PE' })).toHaveCount(0)
+  await page.getByRole('button', { name: /Pontos de Esforço/ }).tap()
+  await page.getByLabel('Quantidade').fill('2')
+  await page.getByLabel('Quantidade').press('Enter')
+  await expect(totals(page, 'PE')).toHaveText('PE 6/8')
+  await expect(saved(page)).toBeVisible()
+})
+
 test('cartas e manifestações não pedem justificativa de custo', async ({ page, api }) => {
   const ficha = await api.ready()
   await openFicha(page, ficha.id)

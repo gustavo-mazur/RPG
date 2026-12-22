@@ -1,6 +1,5 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
-import { Backpack, ChevronLeft, ChevronRight, Dices, Shield, Sparkles, UserRound } from 'lucide-react'
 import { abilities, aspects, attributes, skills } from '@rpg/catalog'
 import { applySection, calculate, sectionNames, validateCreation, type Place, type Section } from '@rpg/rules'
 import { sheetSchema, type Sheet } from '@rpg/schemas'
@@ -10,27 +9,52 @@ import { Draft, Editable, Pending } from './Panels'
 import { Essence } from './Essence'
 import { Inventory, Conditions, Adjustments } from './Inventory'
 import { Resources, Tests, Combat, DefenseModifier, Learned } from './Session'
+import { KeptContext, TableContext } from './kept'
+import { useDesktop } from './layout'
+import { ChevronLeft, ChevronRight } from './icons'
+import { steps, tabs, tabIcons } from './sections'
+import { DesktopSheet } from './Desktop'
 import './sheet.css'
+import './desktop.css'
 
-const steps=['Identidade','Atributos e aspectos','Perícias','Habilidades','Essência e cartas','Equipamentos','Revisão']
-const tabs=['Resumo','Testes','Combate','Essência','Mochila']
-const icons=[UserRound,Dices,Shield,Sparkles,Backpack]
+/** As fórmulas dos valores derivados, iguais em todos os lugares onde aparecem. */
+export function useFormulas(){
+  const {sheet:s,stats:c}=useSheet()
+  return [
+    {id:'pv',label:'PV',total:c.maxPv,text:'5 + 4 × Vigor ('+s.attributes.vigor+') · p. 17'},
+    {id:'pe',label:'PE',total:c.maxPe,text:'2 + 2 × Ser ('+c.attributes.ser+') · p. 18'},
+    {id:'defense',label:'Defesa',total:c.defense,text:'10 + Destreza ('+s.attributes.destreza+') + equipamentos + modificador · p. 19'},
+    {id:'overload',label:'Sobrecarga',total:c.maxOverload,text:(title(attributes,s.overloadAttribute)||'Atributo a escolher')+' '+(s.abilities.some(x=>x.id==='limite-expandido')?'× 2 ':'')+'+ Adaptação ('+s.aspects.adaptacao+') − implantes · pp. 22–23'},
+    {id:'ser',label:'Ser',total:c.attributes.ser,text:'(Brio ('+s.attributes.brio+') + Cognição ('+s.attributes.cognicao+') + maior atributo físico ('+Math.max(s.attributes.forca,s.attributes.destreza,s.attributes.vigor)+')) ÷ 3, arredondado para cima'},
+  ]
+}
 
 export function Formulas(){
-  const {sheet:s,stats:c}=useSheet()
+  const {stats:c}=useSheet()
+  const rows=useFormulas()
+  const ser=rows[rows.length-1]
   return <details className="se-formulas">
     <summary>Como os valores foram calculados?</summary>
-    <p><b>Ser</b> · (Brio ({s.attributes.brio}) + Cognição ({s.attributes.cognicao}) + maior atributo físico ({Math.max(s.attributes.forca,s.attributes.destreza,s.attributes.vigor)})) ÷ 3, arredondado para cima = {c.attributes.ser}</p>
-    <p><b>PV</b> · 5 + 4 × Vigor ({s.attributes.vigor}) · p. 17</p>
-    <p><b>PE</b> · 2 + 2 × Ser ({c.attributes.ser}) · p. 18</p>
-    <p><b>Defesa</b> · 10 + Destreza ({s.attributes.destreza}) + equipamentos + modificador · p. 19</p>
-    <p><b>Sobrecarga</b> · {title(attributes,s.overloadAttribute)||'Atributo a escolher'} {s.abilities.some(x=>x.id==='limite-expandido')?'× 2 ':''}+ Adaptação ({s.aspects.adaptacao}) − implantes · pp. 22–23</p>
+    <p><b>Ser</b> · {ser.text} = {ser.total}</p>
+    {rows.slice(0,-1).map(x=><p key={x.id}><b>{x.label}</b> · {x.text}</p>)}
     {c.parts.map((p,i)=><div className="se-row" key={i}><span>{title(targets,p.target)} · {p.name}{p.page>0?' · p. '+p.page:''}</span><b>{signed(p.value)}</b></div>)}
     <Note notes={c.warnings}/>
   </details>
 }
 
-function Review(){
+export type Total='pv'|'pe'|'defense'|'overload'
+/** Parcelas de um total, abertas ao tocar no valor. */
+export function Explanation({id,total,close}:{id:Total,total:number,close:()=>void}){
+  const {active,stats:c}=useSheet()
+  return <div id="se-explain" className="se-focus" role="region" aria-label={'Como foi calculado: '+{pv:'PV',pe:'PE',defense:'Defesa',overload:'Sobrecarga'}[id]}>
+    <div className="se-row"><h3>{title(targets,id)}</h3><button type="button" className="se-link" onClick={close}>Fechar</button></div>
+    {c.parts.filter(p=>p.target===id).map((p,i)=><div className="se-row" key={i}><span>{p.name}{p.page>0?' · p. '+p.page:''}</span><b>{signed(p.value)}</b></div>)}
+    <div className="se-row"><span>Total</span><b>{total}</b></div>
+    {id==='overload'&&active&&c.excess>0&&<p className="se-alert">Sobrecarga {c.excess} acima do limite.</p>}
+  </div>
+}
+
+export function Review(){
   const {sheet:s,stats:c,go,onComplete,busy,editing}=useSheet()
   const errors=validateCreation(s)
   const groups=[
@@ -52,7 +76,7 @@ function Review(){
 
 function Guide({preview}:{preview:boolean}){
   const {sheet:s,active,stats:c}=useSheet()
-  const [open,setOpen]=useState<'pv'|'pe'|'defense'|'overload'|null>(null)
+  const [open,setOpen]=useState<Total|null>(null)
   const items=[
     {id:'pv',label:'PV',value:(active?s.pv+'/':'')+c.maxPv,total:c.maxPv,art:'pv'},
     {id:'pe',label:'PE',value:(active?s.pe+'/':'')+c.maxPe,total:c.maxPe,art:'pe'},
@@ -60,7 +84,6 @@ function Guide({preview}:{preview:boolean}){
     {id:'overload',label:'Sobrecarga',value:(active?s.overload+'/':'')+c.maxOverload,total:c.maxOverload,art:''}
   ] as const
   const shown=items.find(x=>x.id===open)
-  const parts=c.parts.filter(p=>p.target===open)
   return <>
     <div className="se-totals" aria-live="polite">
       {items.map(x=><button key={x.id} type="button" aria-expanded={open===x.id} aria-controls="se-explain" onClick={()=>setOpen(open===x.id?null:x.id)} className={x.id==='overload'&&active&&c.excess?'se-alert':''}>
@@ -68,23 +91,24 @@ function Guide({preview}:{preview:boolean}){
       </button>)}
       {preview&&<strong className="se-preview">Prévia da edição · não salva</strong>}
     </div>
-    {shown&&<div id="se-explain" className="se-focus" role="region" aria-label={'Como foi calculado: '+shown.label}>
-      <div className="se-row"><h3>{title(targets,shown.id)}</h3><button type="button" className="se-link" onClick={()=>setOpen(null)}>Fechar</button></div>
-      {parts.map((p,i)=><div className="se-row" key={i}><span>{p.name}{p.page>0?' · p. '+p.page:''}</span><b>{signed(p.value)}</b></div>)}
-      <div className="se-row"><span>Total</span><b>{shown.total}</b></div>
-      {shown.id==='overload'&&c.excess>0&&<p className="se-alert">Sobrecarga {c.excess} acima do limite.</p>}
-    </div>}
+    {shown&&<Explanation id={shown.id} total={shown.total} close={()=>setOpen(null)}/>}
   </>
 }
 
 export default function SheetEditor(props:EditorProps){
-  const {readOnly,busy,onChange,onDraft}=props
+  const {readOnly,busy,onChange,onDraft,extra}=props
   const saved=props.sheet
   const active=props.active || readOnly
+  const desktop=useDesktop()
   const [step,setStep]=useState(0)
   const [tab,setTab]=useState(0)
   const [error,setError]=useState('')
   const [draft,setDraft]=useState<{section:Section,values:Sheet}>()
+  // Ações em andamento ficam aqui para sobreviver à troca de seção e de layout.
+  const [kept,setKept]=useState<Record<string,unknown>>({})
+  const [action,setAction]=useState<string>()
+  const [opened,setOpened]=useState(false)
+  const [opener,setOpener]=useState<HTMLElement|null>(null)
   // Com um painel em edição, a tela inteira mostra a prévia recalculada.
   const sheet=useMemo(()=>draft?applySection(saved,draft.section,draft.values):saved,[saved,draft])
   const dirty=!!draft&&JSON.stringify(sheet)!==JSON.stringify(applySection(saved,draft.section,saved))
@@ -95,7 +119,13 @@ export default function SheetEditor(props:EditorProps){
     return ()=>onDraft?.(false,false)
   },[open,dirty])
   const section=draft?.section
-  useEffect(()=>{if(section)document.getElementById('se-'+section)?.scrollIntoView()},[section])
+  useEffect(()=>{
+    const panel=section&&document.getElementById('se-'+section)
+    if(!panel)return
+    // No computador só rola quando o painel está fora da tela.
+    const box=panel.getBoundingClientRect()
+    if(!desktop||box.top<52||box.top>window.innerHeight*.6)panel.scrollIntoView()
+  },[section])
   const cancel=()=>{setDraft(undefined);setError('')}
   const go=(i:number)=>{
     if(active){
@@ -110,7 +140,7 @@ export default function SheetEditor(props:EditorProps){
   }
   const editing={
     draft:section,saved,preview:sheet,cancel,
-    open:(next:Section)=>{setDraft({section:next,values:saved});setError('')},
+    open:(next:Section)=>{setDraft({section:next,values:saved});setKept(all=>({...all,adjust:null}));setError('')},
     save:()=>{
       if(!draft||busy||readOnly)return
       if(dirty&&onChange(sheet,sectionNames[draft.section],undefined,draft.section)===false)return
@@ -125,6 +155,22 @@ export default function SheetEditor(props:EditorProps){
     setTab(place==='skills'?1:0)
     editing.open(place as Section)
   }
+  const table={
+    action,
+    open:(key:string)=>{
+      setOpener(document.activeElement as HTMLElement|null)
+      setAction(key);setOpened(true)
+      requestAnimationFrame(()=>document.getElementById('d-acao')?.focus())
+    },
+    touch:(key:string)=>{setAction(key);setOpened(true)},
+    close:()=>{
+      setAction(undefined);setOpened(false)
+      // Fixa, a Mesa mantém Compartilhar ou Histórico abertos; eles têm o próprio Fechar.
+      if(!window.matchMedia('(min-width: 1280px)').matches)extra?.close()
+      if(opener?.isConnected)opener.focus()
+    },
+  }
+  const store={all:kept,set:(key:string,next:(previous:unknown)=>unknown)=>setKept(all=>({...all,[key]:next(all[key])}))}
   return <Store.Provider value={{...props,sheet,active,stats,go,update:(patch,action,cast)=>{
     // No rascunho nada é gravado: ações de outros painéis são ignoradas e campos só mudam a prévia.
     if(readOnly||props.locked||(action&&(busy||draft)))return
@@ -136,7 +182,8 @@ export default function SheetEditor(props:EditorProps){
     setError('')
     if(draft)setDraft({section:draft.section,values:result.data})
     else onChange(result.data,action,cast)
-  }}}><Draft.Provider value={editing}>
+  }}}><Draft.Provider value={editing}><KeptContext.Provider value={store}><TableContext.Provider value={table}>
+    {desktop?<DesktopSheet tab={tab} step={step} opened={opened} fix={fix} error={error}/>:
     <div className="se">
       <header className="se-head">
         <h1>{active?sheet.name||'Personagem':steps[step]}</h1>
@@ -144,7 +191,7 @@ export default function SheetEditor(props:EditorProps){
       </header>
       {error&&<p role="alert" className="se-alert">{error}</p>}
       {active?<nav className="se-tabs" aria-label="Seções da ficha">{tabs.map((label,i)=>{
-        const Icon=icons[i]
+        const Icon=tabIcons[i]
         return <button type="button" key={i} aria-current={i===tab?'page':undefined} onClick={()=>go(i)}><Icon size={19}/>{label}</button>
       })}</nav>:<nav className="se-progress" aria-label="Etapas de criação">{steps.map((name,i)=><button key={i} type="button" aria-label={name} title={name} className={i<step?'se-past':''} aria-current={step===i?'step':undefined} onClick={()=>go(i)}>{i+1}</button>)}</nav>}
       <Guide preview={open}/>
@@ -176,7 +223,6 @@ export default function SheetEditor(props:EditorProps){
           {step<6&&<button className="se-btn se-primary" type="button" onClick={()=>go(step+1)}>Continuar<ChevronRight size={18}/></button>}
         </nav>
       </>}
-    </div>
-  </Draft.Provider></Store.Provider>
+    </div>}
+  </TableContext.Provider></KeptContext.Provider></Draft.Provider></Store.Provider>
 }
-

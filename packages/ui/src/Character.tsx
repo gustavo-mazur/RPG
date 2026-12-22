@@ -1,15 +1,15 @@
 import { useContext, useState } from 'react'
 import { Check as Done, BookOpen } from 'lucide-react'
+import { useDesktop } from './layout'
 import { attributes, aspects, skills, abilities } from '@rpg/catalog'
 import { aspectLimit, aspectPoints, attributeDie, attributePoints, attributeValues, calculate } from '@rpg/rules'
 import { useSheet, Panel, Field, Select, Check, Stepper, title, toggle, remove, replace } from './common'
 import { AspectWheel, sectors } from './AspectWheel'
 import { Draft } from './Panels'
 
-export function Identity(){
+export function Identity({bare=false}:{bare?:boolean}){
   const {sheet:s, update,active,readOnly}=useSheet()
-  return <Panel name="Identificação" variant="painel-lilas">
-    <div className="se-ident">
+  const fields=<div className="se-ident">
       <label className="campo">Nome<input readOnly={readOnly} value={s.name} maxLength={80} placeholder="Nome do personagem" onChange={e=>update({name:e.target.value})}/></label>
       <Field label="Jogador" value={s.player} set={player=>update({player})}/>
       <div className="se-grid">
@@ -19,7 +19,8 @@ export function Identity(){
       <Field label="Motivação" multi value={s.motivation} hint="O que levou seu agente ao ECEE?" set={motivation=>update({motivation})}/>
       {!active&&<p>Todos começam como recrutas de nível 1. O esquadrão é escolhido após a Missão de Desígnio.</p>}
     </div>
-  </Panel>
+  // Sem moldura quando já está dentro do painel Identidade do computador.
+  return bare?fields:<Panel name="Identificação" variant="painel-lilas">{fields}</Panel>
 }
 
 const glyphs:Record<string,string>={forca:'for',destreza:'des',vigor:'vig',cognicao:'cog',brio:'brio',ser:'ser'}
@@ -54,6 +55,7 @@ export function Attributes(){
 export function Wheel(){
   const {sheet:s,active,stats:c,update}=useSheet()
   const [current,setCurrent]=useState('combate')
+  const desktop=useDesktop()
   const a=aspects.find(item=>item.id===current)??aspects[0]
   const n=s.aspects[a.id]
   const adjust=(value:number)=>{
@@ -63,7 +65,7 @@ export function Wheel(){
   }
   return <Panel name="Aspectos" variant="painel-lilas">
     {!active&&<>
-      <div className="se-row"><span>Toque em um setor · {aspectPoints} pontos, máx. {aspectLimit}</span><b>Restam {Math.max(0,c.aspectsLeft)}</b></div>
+      <div className="se-row"><span>{desktop?'Selecione':'Toque em'} um setor · {aspectPoints} pontos, máx. {aspectLimit}</span><b>Restam {Math.max(0,c.aspectsLeft)}</b></div>
       {c.aspectsLeft<0&&<p role="alert" className="se-alert">Há {-c.aspectsLeft} ponto(s) a mais que os {aspectPoints} disponíveis. Retire de algum aspecto; nada foi apagado automaticamente.</p>}
       {aspects.filter(x=>s.aspects[x.id]>aspectLimit).map(x=><p key={x.id} role="alert" className="se-alert">{x.name} passa do máximo de {aspectLimit} pontos no nível 1.</p>)}
     </>}
