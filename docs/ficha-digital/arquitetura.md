@@ -24,7 +24,7 @@
 | Q43 | Recuperação por e-mail com link temporário de 30 minutos e serviço de envio configurável por `SMTP_*`. A resposta é igual para e-mails cadastrados ou não. Testado com um servidor SMTP local, sem serviço real. |
 | Q44 | O link de leitura vale até ser revogado e não expõe dados da conta. A leitura aberta se atualiza sozinha a cada 30 segundos, com a aba visível, e ao voltar para a aba, o que é conferido nos testes de ponta a ponta. |
 | Q45 | Cada ficha guarda a versão das regras em que foi criada (`version`, hoje `playtest-1`). A migração para outra versão exige confirmação do jogador e ainda não está implementada. |
-| Q46 | Docker Compose sobe tudo com um comando, no PC do dono, atrás de um túnel Cloudflare ou ngrok. Veja o [guia de operação](operacao.md). |
+| Q46 | Docker Compose sobe tudo com um comando, no PC do dono, com o link fixo do ngrok. Veja o [guia de operação](operacao.md). |
 | Q47 | Desenvolvimento por etapas conduzido por agentes, com verificação ao fim de cada etapa. |
 
 ### Origem, endereço do cliente e túnel

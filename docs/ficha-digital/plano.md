@@ -83,7 +83,7 @@ O dono do projeto aprovou as decisões abaixo. O [registro técnico](arquitetura
 | Q43 | Recuperação de senha por e-mail, com link temporário e serviço de envio configurável. |
 | Q44 | Link de leitura para o mestre válido até ser revogado, com atualização automática enquanto estiver aberto. |
 | Q45 | Regras versionadas. Cada ficha guarda a versão em que foi criada, e a migração para outra versão exige confirmação. |
-| Q46 | Docker Compose com um único comando. Hospedagem no PC do dono, com túnel Cloudflare ou ngrok. |
+| Q46 | Docker Compose com um único comando. Hospedagem no PC do dono, com o link fixo do ngrok. |
 | Q47 | Desenvolvimento por etapas, conduzido por agentes. |
 
 ## Etapas e critérios de entrega

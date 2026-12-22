@@ -24,7 +24,7 @@ O `.env` guarda as configurações que não devem ir para o Git. Ele fica na pas
 | `COMPOSE_PROFILES` | Escreva `link` para o link público subir junto com a ficha. Sem essa linha, a ficha sobe só no seu PC. |
 | `NGROK_AUTHTOKEN` | A senha da sua conta do ngrok para programas (painel do ngrok, em "Your Authtoken"). Não mostre a ninguém e não cole em conversas. |
 | `NGROK_URL` | Seu endereço fixo, por exemplo `https://seu-dominio.ngrok-free.dev`. |
-| `PUBLIC_URL` | Só para os links do e-mail de recuperação de senha. Sem barra no final. **Deixe vazio** se você não configurou o envio de e-mail: a ficha aceita o endereço do link sozinha. Veja o aviso mais abaixo. |
+| `PUBLIC_URL` | O endereço público da ficha: só ele e o próprio PC conseguem salvar. Também entra nos links do e-mail de recuperação de senha. Sem barra no final. Use o mesmo valor de `NGROK_URL`, ou deixe vazio: a ficha aceita o endereço do link sozinha. Veja o aviso mais abaixo. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Dados do serviço que envia o e-mail de recuperação de senha (o provedor de e-mail informa esses valores). Se ficarem vazios, a ficha funciona normalmente, mas ninguém recebe e-mail de recuperação. |
 
 Depois de salvar o `.env`, aplique a mudança com `docker compose up -d`. Isso só recria o que mudou.
@@ -91,21 +91,11 @@ Na conta gratuita, o ngrok mostra antes da ficha uma página de aviso em inglês
 
 Por mês: 1 GB de dados enviados e 20 mil requisições; por minuto, 4 mil requisições. Um domínio fixo, sem tempo máximo de sessão. Fonte: [limites do plano gratuito](https://ngrok.com/docs/pricing-limits/free-plan-limits), consultada em 21/12/2026. A leitura do mestre consulta a ficha a cada 30 segundos e só com a aba visível: cerca de 120 requisições por hora para cada ficha aberta. Acompanhe o uso no painel do ngrok. Se o limite acabar, o link para até o mês virar; a ficha no PC continua.
 
-### Outro túnel (cloudflared)
-
-Também dá para abrir um túnel avulso, com a ficha ligada:
-
-```powershell
-cloudflared tunnel --url http://127.0.0.1:3000
-```
-
-O endereço `trycloudflare.com` muda toda vez que o túnel é reaberto e só funciona enquanto o programa estiver rodando.
-
 ## O que acontece com o `PUBLIC_URL`
 
-Com `PUBLIC_URL` vazio, a ficha aceita alterações vindas do próprio endereço em que foi aberta (ngrok, cloudflared ou `127.0.0.1`).
+Com `PUBLIC_URL` vazio, a ficha aceita alterações vindas do próprio endereço em que foi aberta (o link do ngrok ou `127.0.0.1`).
 
-Se você preencher o `PUBLIC_URL`, a ficha passa a aceitar alterações **somente** desse endereço e do próprio PC. Quem usar outro túnel consegue abrir a página, mas não entrar nem salvar. O e-mail de recuperação de senha precisa dele: use então o mesmo valor de `NGROK_URL` e passe a todos apenas esse link. Depois rode `docker compose up -d`.
+Se você preencher o `PUBLIC_URL`, a ficha passa a aceitar alterações **somente** desse endereço e do próprio PC. Quem abrir por outro endereço vê a página, mas não consegue entrar nem salvar. O e-mail de recuperação de senha precisa dele: use então o mesmo valor de `NGROK_URL` e passe a todos apenas esse link. Depois rode `docker compose up -d`.
 
 Cada jogador precisa entrar de novo ao mudar de endereço, porque o navegador guarda o login por endereço. Links de leitura enviados ao mestre com um endereço antigo também deixam de abrir.
 
