@@ -189,6 +189,8 @@
 .se-dice { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px,1fr)); gap: 7px; margin-top: 8px }
 .se-dice > div { display: grid; align-content: end; text-align: center }
 .se-dice button { font-size: 19px }
+/* Só para leitor de tela. */
+.se-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .se-dice .se-fixo[aria-pressed=true]:disabled { opacity: 1; cursor: default }
 .se .pericia { padding-block: 9px; color: var(--tinta) }
 .se .pericia::-webkit-details-marker { display: none }

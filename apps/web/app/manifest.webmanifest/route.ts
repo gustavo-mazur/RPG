@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next'
-export default function manifest(): MetadataRoute.Manifest {
+// Rota própria em vez de app/manifest.ts: o link gerado pelo Next não leva cookies (ver layout.tsx).
+export const dynamic = 'force-static'
+function manifest(): MetadataRoute.Manifest {
   return {
     id:'/',name:'A Convergência RPG',short_name:'Convergência',
     description:'Personagens e fichas de jogo do primeiro playtest.',
@@ -11,4 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {src:'/icon-mono-512.png',sizes:'512x512',type:'image/png',purpose:'monochrome'}
     ]
   }
+}
+export function GET() {
+  return new Response(JSON.stringify(manifest()), {headers:{'Content-Type':'application/manifest+json'}})
 }

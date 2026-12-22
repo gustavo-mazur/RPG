@@ -164,7 +164,7 @@ export function Roll({id,initial,attack=false,name,damage=''}:{id:string,initial
         // O dado obrigatório fica com aparência de mantido; o motivo vai no texto e na descrição do botão.
         const fixed=plan.mandatory.includes(i)
         return <div key={i}>
-        <small id={diceId+i}>{d.source} · d{d.faces}{fixed&&' · sempre mantido'}</small>
+        <small id={diceId+i}>{d.source} · d{d.faces}{fixed&&<span className={d.faces===20?'se-sr':undefined}> · sempre mantido</span>}</small>
         {physical&&<Num label={'Dado '+(i+1)} value={values[i]} max={d.faces} set={v=>set({shape,values:plan.dice.map((_,k)=>k===i?v:values[k]),locked:null})}/>}
         <button type="button" aria-pressed={selected.includes(i)} disabled={!valid||fixed} aria-describedby={fixed?diceId+i:undefined} className={fixed?'se-btn se-fixo':'se-btn'} onClick={()=>adjust(i)}>{values[i]??'—'}</button>
       </div>})}</div>

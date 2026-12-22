@@ -2,14 +2,14 @@
 
 [Plano](plano.md) · [Arquitetura](arquitetura.md)
 
-Este guia explica, sem pressa, como ligar a ficha no seu computador, deixá-la acessível aos jogadores por um túnel e guardar cópias de segurança. Os comandos são digitados no **PowerShell**, dentro da pasta do projeto (`Documents\RPG`).
+Este guia explica, sem pressa, como ligar a ficha no seu computador, deixá-la acessível aos jogadores por um link e guardar cópias de segurança. Os comandos são digitados no **PowerShell**, dentro da pasta do projeto (`Documents\RPG`).
 
 Para abrir o PowerShell na pasta certa: abra a pasta no Explorador de Arquivos, clique na barra de endereço, digite `powershell` e aperte Enter.
 
 ## O que você precisa ter instalado
 
 - **Docker Desktop**, aberto e funcionando (o ícone da baleia não pode estar com aviso de erro).
-- **cloudflared** ou **ngrok**, um dos dois, para abrir o túnel. Confira com `cloudflared --version` ou `ngrok version`.
+- Uma conta no **ngrok** (a gratuita serve), para o link público. O ngrok roda dentro do Docker; não precisa instalar nada no Windows.
 
 ## Configurar o arquivo `.env`
 
@@ -21,7 +21,10 @@ O `.env` guarda as configurações que não devem ir para o Git. Ele fica na pas
 
 | Campo | Para que serve |
 | --- | --- |
-| `PUBLIC_URL` | O endereço do túnel, por exemplo `https://mesa.exemplo.com`. Sem barra no final. Usado nos links do e-mail de recuperação e para aceitar o endereço público. Se você não configurou o envio de e-mail, pode deixar vazio: a ficha aceita o endereço do túnel sozinha, e não é preciso trocar nada quando ele mudar. |
+| `COMPOSE_PROFILES` | Escreva `link` para o link público subir junto com a ficha. Sem essa linha, a ficha sobe só no seu PC. |
+| `NGROK_AUTHTOKEN` | A senha da sua conta do ngrok para programas (painel do ngrok, em "Your Authtoken"). Não mostre a ninguém e não cole em conversas. |
+| `NGROK_URL` | Seu endereço fixo, por exemplo `https://seu-dominio.ngrok-free.dev`. |
+| `PUBLIC_URL` | Só para os links do e-mail de recuperação de senha. Sem barra no final. **Deixe vazio** se você não configurou o envio de e-mail: a ficha aceita o endereço do link sozinha. Veja o aviso mais abaixo. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Dados do serviço que envia o e-mail de recuperação de senha (o provedor de e-mail informa esses valores). Se ficarem vazios, a ficha funciona normalmente, mas ninguém recebe e-mail de recuperação. |
 
 Depois de salvar o `.env`, aplique a mudança com `docker compose up -d`. Isso só recria o que mudou.
@@ -53,47 +56,58 @@ Isso desliga a ficha e mantém os dados. Para ligar de novo, use `docker compose
 > [!CAUTION]
 > Não use `docker compose down -v`, nem `docker volume rm convergencia_fichas`. Esses comandos **apagam todas as fichas**. O comando `docker compose down` sem `-v` é seguro.
 
-## Abrir o túnel
+## O link público (ngrok)
 
-O túnel dá um endereço `https` na internet que leva até a porta 3000 do seu PC. Ele só funciona enquanto a janela do túnel estiver aberta. A ficha tem de estar ligada antes.
+Com as três linhas do ngrok preenchidas no `.env`, um único comando liga a ficha **e** o link:
 
-### Com cloudflared
+```powershell
+docker compose up -d
+```
+
+Para ver o link:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\link.ps1
+```
+
+O endereço é sempre o mesmo, mesmo depois de reiniciar o PC. O link só funciona com o PC ligado, sem suspender, e com o Docker Desktop aberto.
+
+- **Parar tudo:** `docker compose stop`.
+- **Fechar só o link** e continuar usando a ficha no PC: `docker compose stop ngrok`. Para abrir de novo: `docker compose up -d`.
+- **Não quer mais o link:** rode `docker compose stop ngrok` e apague a linha `COMPOSE_PROFILES=link` do `.env`.
+- **Depois de ligar o PC:** se o Docker Desktop não abrir sozinho, abra-o. A ficha e o link voltam sem nenhum comando, a não ser que você os tenha parado com `docker compose stop`; nesse caso use `docker compose up -d`.
+
+Quem tem o link chega à tela de entrada da ficha, e qualquer pessoa pode criar uma conta. Passe o link só aos jogadores.
+
+### Descobrir o endereço fixo da conta
+
+Só na primeira vez: deixe `NGROK_URL=` vazio, rode `docker compose up -d`, veja o link com o script acima, copie-o para `NGROK_URL` e rode `docker compose up -d` outra vez.
+
+### O que o jogador vê na primeira visita
+
+Na conta gratuita, o ngrok mostra antes da ficha uma página de aviso em inglês ("You are about to visit..."). O jogador toca em **Visit Site** e a ficha abre. O aviso volta depois de 7 dias, em outro aparelho ou navegador, ou se os dados do navegador forem apagados. Só um plano pago do ngrok tira essa página. Links de leitura (`/#ler=...`) continuam funcionando: depois do **Visit Site** a ficha do link abre. No app instalado o aviso pode reaparecer, e o jogador só precisa tocar em **Visit Site** de novo. A página de aviso também mostra o IP público da internet do seu PC.
+
+### Limites da conta gratuita
+
+Por mês: 1 GB de dados enviados e 20 mil requisições; por minuto, 4 mil requisições. Um domínio fixo, sem tempo máximo de sessão. Fonte: [limites do plano gratuito](https://ngrok.com/docs/pricing-limits/free-plan-limits), consultada em 21/12/2026. Acompanhe o uso no painel do ngrok. Se o limite acabar, o link para até o mês virar; a ficha no PC continua.
+
+### Outro túnel (cloudflared)
+
+Também dá para abrir um túnel avulso, com a ficha ligada:
 
 ```powershell
 cloudflared tunnel --url http://127.0.0.1:3000
 ```
 
-O programa mostra um endereço parecido com `https://nome-aleatorio.trycloudflare.com`. Esse é o endereço para passar aos jogadores. Nesta forma rápida o endereço **muda toda vez** que você abre o túnel.
+O endereço `trycloudflare.com` muda toda vez que o túnel é reaberto e só funciona enquanto o programa estiver rodando.
 
-### Com ngrok
+## O que acontece com o `PUBLIC_URL`
 
-```powershell
-ngrok http 127.0.0.1:3000
-```
+Com `PUBLIC_URL` vazio, a ficha aceita alterações vindas do próprio endereço em que foi aberta (ngrok, cloudflared ou `127.0.0.1`).
 
-Procure a linha `Forwarding` com o endereço `https://...`. Em contas gratuitas, o ngrok oferece um domínio fixo no painel do site deles. Com ele, use `ngrok http 127.0.0.1:3000 --url=SEU-DOMINIO`.
+Se você preencher o `PUBLIC_URL`, a ficha passa a aceitar alterações **somente** desse endereço e do próprio PC. Quem usar outro túnel consegue abrir a página, mas não entrar nem salvar. O e-mail de recuperação de senha precisa dele: use então o mesmo valor de `NGROK_URL` e passe a todos apenas esse link. Depois rode `docker compose up -d`.
 
-Feche a janela do túnel (ou aperte `Ctrl+C`) quando terminar a sessão.
-
-## O que acontece com o `PUBLIC_URL` quando o endereço muda
-
-Quando preenchido, o `PUBLIC_URL` precisa ser igual ao endereço que os jogadores usam. Ele é usado em dois lugares:
-
-- **Links de recuperação de senha:** o e-mail leva o jogador ao endereço escrito em `PUBLIC_URL`. Se o túnel mudou e o `PUBLIC_URL` ficou antigo, o link do e-mail abre uma página que não existe mais.
-- **Proteção contra outros sites:** a ficha só aceita salvar alterações vindas do endereço público configurado (ou do endereço do próprio PC, `127.0.0.1`).
-
-Por isso, se você preencheu o `PUBLIC_URL`, **cada vez que o endereço do túnel mudar**:
-
-1. Abra o `.env` e troque `PUBLIC_URL` pelo endereço novo.
-2. Rode `docker compose up -d`.
-3. Passe o endereço novo aos jogadores.
-
-Nada disso afeta as fichas guardadas. Cada jogador precisa entrar de novo ao mudar de endereço, porque o navegador guarda o login por endereço. Links de leitura enviados ao mestre com o endereço antigo também deixam de abrir e devem ser reenviados com o endereço novo.
-
-Para evitar essa troca constante, use um endereço fixo: um domínio gratuito do ngrok ou um túnel nomeado do Cloudflare (exige um domínio seu). Com endereço fixo, o `PUBLIC_URL` é configurado uma vez só.
-
-> [!NOTE]
-> Usar a ficha no próprio PC por `http://127.0.0.1:3000` continua funcionando mesmo com o túnel aberto e com `PUBLIC_URL` preenchido.
+Cada jogador precisa entrar de novo ao mudar de endereço, porque o navegador guarda o login por endereço. Links de leitura enviados ao mestre com um endereço antigo também deixam de abrir.
 
 ## Cópia de segurança
 
@@ -135,5 +149,6 @@ Sem `--substituir`, o script avisa que o banco já existe e não muda nada.
 | --- | --- |
 | `docker compose` diz que não consegue conectar | Abra o Docker Desktop e espere ele terminar de iniciar. |
 | A página `127.0.0.1:3000` não abre | Rode `docker compose ps`. Se algo estiver parado, use `docker compose up -d`. Veja os motivos com `docker compose logs --tail 50`. |
-| Jogadores recebem "Origem da solicitação inválida" | O `PUBLIC_URL` não bate com o endereço do túnel. Corrija e rode `docker compose up -d`. |
+| Jogadores recebem "Origem da solicitação inválida" | O `PUBLIC_URL` não bate com o endereço usado. Esvazie-o (ou corrija) e rode `docker compose up -d`. |
+| O link não abre ou o script diz "Sem link agora" | Rode `docker compose logs --tail 20 ngrok`. O motivo aparece ali (token errado, limite do plano ou domínio já em uso por outro programa ngrok aberto). |
 | O e-mail de recuperação não chega | Confira os campos `SMTP_*` e o `PUBLIC_URL`. Veja `docker compose logs api`. A resposta da tela é sempre a mesma, exista a conta ou não. |

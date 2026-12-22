@@ -81,6 +81,10 @@ test.describe('PWA', () => {
   })
 
   test('o manifesto declara um aplicativo instalável', async ({ page }) => {
+    // Um só link, com cookies: atrás do ngrok gratuito, sem eles viria a página de aviso.
+    await page.goto('/')
+    await expect(page.locator('link[rel=manifest]')).toHaveCount(1)
+    await expect(page.locator('link[rel=manifest]')).toHaveAttribute('crossorigin', 'use-credentials')
     const response = await page.request.get('/manifest.webmanifest')
     expect(response.ok()).toBe(true)
     const manifest = await response.json()

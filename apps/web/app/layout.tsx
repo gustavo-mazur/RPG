@@ -11,5 +11,8 @@ export const metadata: Metadata = {
 }
 export const viewport: Viewport = {themeColor:'#211c26',width:'device-width',initialScale:1}
 export default function Layout({children}:{children:React.ReactNode}){
-  return <html lang="pt-BR"><body>{children}</body></html>
+  return <html lang="pt-BR">
+    {/* Com cookies: sem eles o ngrok gratuito devolve a página de aviso no lugar do manifesto. */}
+    <head><link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials"/></head>
+    <body>{children}</body></html>
 }

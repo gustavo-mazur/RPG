@@ -387,7 +387,9 @@ test.describe('Rolagens com dados físicos', () => {
     const d20 = dice(page).getByRole('button', { name: '12', exact: true })
     await expect(d20).toHaveAttribute('aria-pressed', 'true')
     await expect(d20).toHaveCSS('opacity', '1')
-    await expect(d20).toHaveAccessibleDescription(/sempre mantido/)
+    await expect(d20).toHaveAccessibleDescription('Situação · d20 · sempre mantido')
+    // Na tela o rótulo é curto; "sempre mantido" fica só para leitor de tela.
+    await expect(dice(page).getByText('sempre mantido')).toHaveCSS('width', '1px')
 
     // Um resultado fora do dado invalida a soma.
     await page.getByLabel('Dado 3').fill('0')
