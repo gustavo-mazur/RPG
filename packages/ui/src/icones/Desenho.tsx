@@ -37,6 +37,12 @@ const props = (attrs: Record<string, string>) => Object.fromEntries(Object.entri
 const elemento = (no: No | string, key: number): ReactNode =>
   typeof no === 'string' ? no : createElement(no.tag, { ...props(no.attrs), key }, ...no.filhos.map(elemento))
 
+function escalar(medida: number | string, fator: number) {
+  if (typeof medida === 'number') return +(medida * fator).toFixed(2)
+  const [, valor, unidade] = medida.match(/^([\d.]+)([a-z%]*)$/) ?? []
+  return valor ? +(Number(valor) * fator).toFixed(3) + unidade : `calc(${medida} * ${+fator.toFixed(4)})`
+}
+
 export function Desenho({ xml, titulo, tamanho = '1em', className, style }: PropsParametrico & { xml: string }) {
   const svg = ler(xml)
   const { viewBox, fill } = svg.attrs
@@ -44,8 +50,7 @@ export function Desenho({ xml, titulo, tamanho = '1em', className, style }: Prop
   const proporcao = w / h
   const gerado = svg.filhos.find((f): f is No => typeof f !== 'string' && f.tag === 'title')
   const nome = titulo === true ? gerado?.filhos.join('') : titulo || undefined
-  const largura = typeof tamanho === 'number' ? +(tamanho * proporcao).toFixed(2)
-    : proporcao === 1 ? tamanho : `calc(${tamanho} * ${+proporcao.toFixed(4)})`
+  const largura = proporcao === 1 ? tamanho : escalar(tamanho, proporcao)
   return createElement('svg',
     {
       xmlns: 'http://www.w3.org/2000/svg', viewBox, fill, width: largura, height: tamanho, className, style, focusable: 'false',

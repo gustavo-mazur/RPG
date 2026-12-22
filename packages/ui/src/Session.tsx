@@ -1,11 +1,11 @@
-import { useContext, useState } from 'react'
+import { useContext, useId, useState } from 'react'
 import { abilities, attributes, skills } from '@rpg/catalog'
 import { abilityOptions, applyResources, attributeValues, grade, gradeDice, has, meleeAttribute, rollPlan, rollTotal, selectDice, succeeds, terrainMovement, type RollOptions } from '@rpg/rules'
 import { useSheet, title, Panel, Num, Check, Select, Field, Note, Stepper, freshOpen, signed } from './common'
 import { Formulas } from './SheetEditor'
 import { KeptContext, useKept, useTable } from './kept'
 import { useDesktop } from './layout'
-import { Dices, Undo2 } from './icons'
+import { Icone, Marcador, Pe, Pv, TrilhaSobrecarga, type Grau } from './icones'
 
 export type Resource='pv'|'pe'|'overload'
 export const resourceNames:Record<Resource,string>={pv:'PV',pe:'PE',overload:'Sobrecarga'}
@@ -41,7 +41,7 @@ export function Resources(){
   return <>
     <Panel name="Status">
       <div className="recursos">{(['pv','pe'] as const).map(k=><button key={k} className="recurso se-reset" type="button" disabled={readOnly} onClick={()=>adjust.open(k)}>
-        <img src={'/design/assets/'+k+'.png'} alt=""/>
+        {k==='pv'?<Pv atual={s.pv} maximo={c.maxPv}/>:<Pe atual={s.pe} maximo={c.maxPe}/>}
         <strong>Pontos de {k==='pv'?'Vida':'Esforço'}</strong>
         <span className="medidor"><span className="caixa">{s[k]}</span> / <span className="caixa">{k==='pv'?c.maxPv:c.maxPe}</span></span>
         <small>{resourceNames[k]} atuais / máximos</small>
@@ -52,7 +52,7 @@ export function Resources(){
     <section className="painel sobrecarga">
       <h2 className="tarja">Sobrecarga</h2>
       <button className="miolo se-reset se-over" type="button" disabled={readOnly} onClick={()=>adjust.open('overload')}>
-        <span className="trilha">{Array.from({length:Math.max(1,Math.min(20,c.maxOverload))},(_,i)=><i className={i<s.overload?'marcado':''} key={i}/>)}</span>
+        <TrilhaSobrecarga atual={s.overload} limite={c.maxOverload} className="trilha-sobrecarga"/>
         <strong>{s.overload} / {c.maxOverload}</strong>
       </button>
     </section>
@@ -71,7 +71,7 @@ export function Resources(){
         </div>
       </form>
     </Panel>}
-    {!readOnly&&<button className="se-link" disabled={busy||undoReady===false} onClick={onUndo}><Undo2 size={16}/>Desfazer última ação</button>}
+    {!readOnly&&<button className="se-link" disabled={busy||undoReady===false} onClick={onUndo}><Icone nome="desfazer" tamanho={16}/>Desfazer última ação</button>}
     <Formulas/>
   </>
 }
@@ -107,6 +107,7 @@ export function Roll({id,initial,attack=false,name,damage=''}:{id:string,initial
   }
   const {attribute,opts,rerolls,physical,target,power}=state
   const [receipt,setReceipt]=useState('')
+  const diceId=useId()
   const force=attribute===s.overloadAttribute&&attributeValues(s)[attribute]>1
   const plan=rollPlan(s,id,attribute,{...opts,removeLargest:power==='die'})
   const shape=plan.dice.map(d=>d.faces).join()
@@ -155,15 +156,18 @@ export function Roll({id,initial,attack=false,name,damage=''}:{id:string,initial
     <p>Rolar {plan.dice.map(x=>'d'+x.faces).join(' + ')} · Manter {plan.keep}, incluindo o d20{plan.bonus?' · Bônus '+signed(plan.bonus):''}</p>
     {plan.applied.length>0&&<p>{plan.applied.join(' · ')}</p>}
     <div className="se-grid">
-      <button type="button" className={desktop&&rolled?'se-btn':'se-btn se-primary'} onClick={()=>reset({physical:false,values:plan.dice.map(d=>randomDie(d.faces))})}><Dices size={18}/>{desktop&&rolled?'Rolar de novo':'Rolar'}</button>
+      <button type="button" className={desktop&&rolled?'se-btn':'se-btn se-primary'} onClick={()=>reset({physical:false,values:plan.dice.map(d=>randomDie(d.faces))})}><Icone nome="ico-dados" tamanho={18}/>{desktop&&rolled?'Rolar de novo':'Rolar'}</button>
       <button type="button" className="se-btn" onClick={()=>reset({physical:true})}>Dados físicos</button>
     </div>
     {(physical||rolled)&&<>
-      <div className="se-dice">{plan.dice.map((d,i)=><div key={i}>
-        <small>{d.source} · d{d.faces}</small>
+      <div className="se-dice">{plan.dice.map((d,i)=>{
+        // O dado obrigatório fica com aparência de mantido; o motivo vai no texto e na descrição do botão.
+        const fixed=plan.mandatory.includes(i)
+        return <div key={i}>
+        <small id={diceId+i}>{d.source} · d{d.faces}{fixed&&' · sempre mantido'}</small>
         {physical&&<Num label={'Dado '+(i+1)} value={values[i]} max={d.faces} set={v=>set({shape,values:plan.dice.map((_,k)=>k===i?v:values[k]),locked:null})}/>}
-        <button type="button" aria-pressed={selected.includes(i)} disabled={!valid||plan.mandatory.includes(i)} className="se-btn" onClick={()=>adjust(i)}>{values[i]??'—'}</button>
-      </div>)}</div>
+        <button type="button" aria-pressed={selected.includes(i)} disabled={!valid||fixed} aria-describedby={fixed?diceId+i:undefined} className={fixed?'se-btn se-fixo':'se-btn'} onClick={()=>adjust(i)}>{values[i]??'—'}</button>
+      </div>})}</div>
       {valid&&force&&rerolls<(has(s,'forcar-limites')?2:1)&&<button type="button" className="se-link" onClick={()=>
         set({values:values.map((v,i)=>i===1?(physical?0:randomDie(plan.dice[i].faces)):v),locked:null,rerolls:rerolls+1})
       }>Rerrolar atributo · +1 Sobrecarga</button>}
@@ -194,7 +198,7 @@ export function SkillRow({id}:{id:string}){
   const {sheet:s}=useSheet()
   const level=grade(s,id)
   const [a,b]=gradeDice(level)
-  return <><span>{title(skills,id)}</span><b>{a?'d'+a:'—'}</b><b>{b?'d'+b:'—'}</b><span className="caixa">{level}</span></>
+  return <><Marcador grau={level as Grau} tamanho={21}/><span>{title(skills,id)}</span><b>{a?'d'+a:'—'}</b><b>{b?'d'+b:'—'}</b><span className="caixa">{level}</span></>
 }
 
 const useKeptKeys=()=>useContext(KeptContext).all

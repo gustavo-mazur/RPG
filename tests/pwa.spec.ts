@@ -86,7 +86,8 @@ test.describe('PWA', () => {
     const manifest = await response.json()
     expect(manifest).toMatchObject({ name: 'A Convergência RPG', start_url: '/', display: 'standalone', scope: '/' })
     const sizes = manifest.icons.map((icon: { sizes: string }) => icon.sizes).sort()
-    expect(sizes).toEqual(['192x192', '512x512'])
+    expect(sizes).toEqual(['192x192', '512x512', '512x512', '512x512'])
+    expect(manifest.icons.map((icon: { purpose?: string }) => icon.purpose ?? 'any')).toEqual(['any', 'any', 'maskable', 'monochrome'])
     for (const icon of manifest.icons) {
       const image = await page.request.get(icon.src)
       expect(image.ok(), icon.src).toBe(true)

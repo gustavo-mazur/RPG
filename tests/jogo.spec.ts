@@ -383,6 +383,11 @@ test.describe('Rolagens com dados físicos', () => {
 
     // O d20 é obrigatório e não pode sair da seleção.
     await expect(dice(page).getByRole('button', { name: '12', exact: true })).toBeDisabled()
+    // Mantido e não clicável: aparece como os outros escolhidos, sem o cinza de desabilitado, e diz o motivo.
+    const d20 = dice(page).getByRole('button', { name: '12', exact: true })
+    await expect(d20).toHaveAttribute('aria-pressed', 'true')
+    await expect(d20).toHaveCSS('opacity', '1')
+    await expect(d20).toHaveAccessibleDescription(/sempre mantido/)
 
     // Um resultado fora do dado invalida a soma.
     await page.getByLabel('Dado 3').fill('0')

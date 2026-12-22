@@ -10,7 +10,7 @@ import { useAdjust, adjustLabels, resourceNames, Roll, rollStart, pendingRoll, u
 import { Explanation, Review, useFormulas, type Total } from './SheetEditor'
 import { KeptContext, useTable } from './kept'
 import { useWide } from './layout'
-import { Check, ChevronLeft, ChevronRight, Gauge, Minus, Plus, Shield, Undo2, X } from './icons'
+import { Icone, Pe, Pv, TrilhaSobrecarga } from './icones'
 import { steps, tabs, tabIcons } from './sections'
 
 type Props={tab:number,step:number,opened:boolean,fix:(place:Place)=>void,error:string}
@@ -59,9 +59,8 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
       {draft&&<p className="d-aviso" role="status"><b>Prévia da edição, não salva.</b> Salve ou cancele para registrar dano, PE, Sobrecarga, rolagem ou rodada.</p>}
       {active?<>
         <nav className="d-nav" aria-label="Seções da ficha">{tabs.map((label,i)=>{
-          const Icon=tabIcons[i]
           return <button type="button" key={label} aria-current={i===tab?'page':undefined} aria-keyshortcuts={shortcuts?String(i+1):undefined} onClick={()=>go(i)}>
-            <Icon size={19}/>{label}{shortcuts&&<kbd aria-hidden="true">{i+1}</kbd>}
+            <Icone nome={tabIcons[i]} tamanho={19}/>{label}{shortcuts&&<kbd aria-hidden="true">{i+1}</kbd>}
           </button>
         })}</nav>
         {!wide&&<button type="button" className="se-btn d-abrir" aria-expanded={mesa} onClick={()=>mesa?table.close():table.open(table.action??'')}>Mesa · Rodada {s.round}</button>}
@@ -96,8 +95,8 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
           {step===6&&<Review/>}
         </div></fieldset>
         <nav className="d-acoes" aria-label="Avançar e voltar">
-          {step>0?<button className="se-btn" type="button" onClick={()=>go(step-1)}><ChevronLeft size={18}/>{steps[step-1]}</button>:<span/>}
-          {step<6&&<button className="se-btn se-primary" type="button" onClick={()=>go(step+1)}>Continuar para {steps[step+1]}<ChevronRight size={18}/></button>}
+          {step>0?<button className="se-btn" type="button" onClick={()=>go(step-1)}><Icone nome="chevron-esquerda" tamanho={18}/>{steps[step-1]}</button>:<span/>}
+          {step<6&&<button className="se-btn se-primary" type="button" onClick={()=>go(step+1)}>Continuar para {steps[step+1]}<Icone nome="chevron-direita" tamanho={18}/></button>}
         </nav>
       </>}
     </div>
@@ -113,10 +112,10 @@ function Vitals(){
   const [explain,setExplain]=useState<Total|null>(null)
   const blocked=!!draft||!!locked
   const rows=[
-    {id:'pv',label:'PV',value:s.pv,max:c.maxPv,minus:'Registrar dano',plus:'Registrar cura',art:<img src="/design/assets/pv.png" alt=""/>},
-    {id:'pe',label:'PE',value:s.pe,max:c.maxPe,minus:'Gastar PE',plus:'Recuperar PE',art:<img src="/design/assets/pe.png" alt=""/>},
-    {id:'overload',label:'Sobrecarga',value:s.overload,max:c.maxOverload,minus:'Reduzir Sobrecarga',plus:'Acumular Sobrecarga',art:<Gauge size={22}/>},
-    {id:'defense',label:'Defesa',value:c.defense,max:null,minus:'',plus:'',art:<Shield size={22}/>},
+    {id:'pv',label:'PV',value:s.pv,max:c.maxPv,minus:'Registrar dano',plus:'Registrar cura',art:<Pv atual={s.pv} maximo={c.maxPv} tamanho={24}/>},
+    {id:'pe',label:'PE',value:s.pe,max:c.maxPe,minus:'Gastar PE',plus:'Recuperar PE',art:<Pe atual={s.pe} maximo={c.maxPe} tamanho={24}/>},
+    {id:'overload',label:'Sobrecarga',value:s.overload,max:c.maxOverload,minus:'Reduzir Sobrecarga',plus:'Acumular Sobrecarga',art:<Icone nome="ico-sobrecarga" tamanho={22}/>},
+    {id:'defense',label:'Defesa',value:c.defense,max:null,minus:'',plus:'',art:<Icone nome="ico-defesa" tamanho={22}/>},
   ] as const
   // O foco volta para a lateral quando o ajuste fecha.
   const back=(selector:string)=>requestAnimationFrame(()=>document.querySelector<HTMLElement>('.d-vitais '+selector)?.focus())
@@ -132,9 +131,9 @@ function Vitals(){
         </button>
         {row.minus&&!readOnly&&[false,true].map(up=><button key={String(up)} type="button" className="d-pm" data-abrir={row.id+(up?'+':'-')} disabled={blocked}
           aria-label={up?row.plus:row.minus} title={up?row.plus:row.minus} aria-expanded={!!form&&adjust.increase===up} onClick={()=>adjust.open(row.id as Resource,up)}>
-          {up?<Plus size={16}/>:<Minus size={16}/>}
+          <Icone nome={up?'adicionar':'diminuir'} tamanho={16}/>
         </button>)}
-        {row.id==='overload'&&<span className="trilha" aria-hidden="true">{Array.from({length:Math.max(1,Math.min(20,c.maxOverload))},(_,i)=><i className={i<s.overload?'marcado':''} key={i}/>)}</span>}
+        {row.id==='overload'&&<TrilhaSobrecarga atual={s.overload} limite={c.maxOverload} className="trilha-sobrecarga"/>}
         {form&&<form className="d-ajuste" noValidate key={form+adjust.increase} aria-label={'Alterar '+resourceNames[form]}
           onSubmit={e=>{e.preventDefault();adjust.confirm();back('[data-recurso="'+row.id+'"] .d-valor')}}
           onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel()}}}>
@@ -248,7 +247,7 @@ function StepNav({step}:{step:number}){
     const missing=i<6?issues.filter(x=>stepOf[x.place]===i).length:0
     return <button type="button" key={name} aria-current={step===i?'step':undefined} onClick={()=>go(i)}>
       <span className="d-numero">{i+1}</span> <span>{name}</span>
-      {missing>0?<span className="d-extra falta"> falta {missing}</span>:i<5&&<span className="d-extra"><Check size={16}/><span className="d-sr"> completa</span></span>}
+      {missing>0?<span className="d-extra falta"> falta {missing}</span>:i<5&&<span className="d-extra"><Icone nome="confirmado" tamanho={16}/><span className="d-sr"> completa</span></span>}
     </button>
   })}</nav>
 }
@@ -340,14 +339,14 @@ function Mesa({step,wide,readOnly}:{step:number,wide:boolean,readOnly:boolean}){
     return date.toLocaleString('pt-BR',today?{hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit'})
   }
   return <aside className="d-mesa" role={wide?undefined:'dialog'} aria-label={active?'Mesa':'Valores da ficha'}>
-    {!wide&&<button type="button" id="d-fechar" className="se-link d-fechar" onClick={close}><X size={15}/>Fechar Mesa</button>}
+    {!wide&&<button type="button" id="d-fechar" className="se-link d-fechar" onClick={close}><Icone nome="fechar" tamanho={15}/>Fechar Mesa</button>}
     {extra&&<section className="bloco" aria-label={extra.title}>
-      <div className="d-cabeca"><h2>{extra.title}</h2><button type="button" className="se-link" aria-label={'Fechar '+extra.title} onClick={extra.close}><X size={15}/>Fechar</button></div>
+      <div className="d-cabeca"><h2>{extra.title}</h2><button type="button" className="se-link" aria-label={'Fechar '+extra.title} onClick={extra.close}><Icone nome="fechar" tamanho={15}/>Fechar</button></div>
       {extra.content}
     </section>}
     {active?<>
       {current&&<section className="bloco" aria-label="Ação em andamento">
-        <div className="d-cabeca"><h2 id="d-acao" tabIndex={-1}>{current.title}</h2>{wide&&<button type="button" className="se-link" onClick={close}><X size={15}/>Fechar</button>}</div>
+        <div className="d-cabeca"><h2 id="d-acao" tabIndex={-1}>{current.title}</h2>{wide&&<button type="button" className="se-link" onClick={close}><Icone nome="fechar" tamanho={15}/>Fechar</button>}</div>
         {draft&&<p className="d-aviso">Salve ou cancele a edição de {sectionLabels[draft]} para continuar.</p>}
         <fieldset disabled={!!draft||!!locked}>{current.body}</fieldset>
       </section>}
@@ -358,7 +357,7 @@ function Mesa({step,wide,readOnly}:{step:number,wide:boolean,readOnly:boolean}){
       <Round locked={!!draft||!!locked}/>
       {log&&<section className="bloco" aria-label="Últimas ações">
         <div className="d-cabeca"><h2>Últimas ações</h2>
-          {!readOnly&&<button type="button" className="se-link" aria-label="Desfazer última ação" disabled={busy||undoReady===false||!!draft} onClick={onUndo}><Undo2 size={15}/>Desfazer</button>}
+          {!readOnly&&<button type="button" className="se-link" aria-label="Desfazer última ação" disabled={busy||undoReady===false||!!draft} onClick={onUndo}><Icone nome="desfazer" tamanho={15}/>Desfazer</button>}
         </div>
         {extra?.title!=='Histórico'&&<ul className="d-log">{log.slice(0,6).map(x=><li key={x.id}><span>{x.action}</span><small><time dateTime={x.createdAt}>{time(x.createdAt)}</time></small></li>)}</ul>}
         {!log.length&&<p>Nenhuma ação registrada.</p>}

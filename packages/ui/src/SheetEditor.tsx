@@ -11,7 +11,7 @@ import { Inventory, Conditions, Adjustments } from './Inventory'
 import { Resources, Tests, Combat, DefenseModifier, Learned } from './Session'
 import { KeptContext, TableContext } from './kept'
 import { useDesktop } from './layout'
-import { ChevronLeft, ChevronRight } from './icons'
+import { Icone, Pe, Pv } from './icones'
 import { steps, tabs, tabIcons } from './sections'
 import { DesktopSheet } from './Desktop'
 import './sheet.css'
@@ -78,16 +78,16 @@ function Guide({preview}:{preview:boolean}){
   const {sheet:s,active,stats:c}=useSheet()
   const [open,setOpen]=useState<Total|null>(null)
   const items=[
-    {id:'pv',label:'PV',value:(active?s.pv+'/':'')+c.maxPv,total:c.maxPv,art:'pv'},
-    {id:'pe',label:'PE',value:(active?s.pe+'/':'')+c.maxPe,total:c.maxPe,art:'pe'},
-    {id:'defense',label:'Defesa',value:String(c.defense),total:c.defense,art:''},
-    {id:'overload',label:'Sobrecarga',value:(active?s.overload+'/':'')+c.maxOverload,total:c.maxOverload,art:''}
+    {id:'pv',label:'PV',value:(active?s.pv+'/':'')+c.maxPv,total:c.maxPv,art:<Pv atual={active?s.pv:c.maxPv} maximo={c.maxPv} tamanho={17}/>},
+    {id:'pe',label:'PE',value:(active?s.pe+'/':'')+c.maxPe,total:c.maxPe,art:<Pe atual={active?s.pe:c.maxPe} maximo={c.maxPe} tamanho={17}/>},
+    {id:'defense',label:'Defesa',value:String(c.defense),total:c.defense,art:null},
+    {id:'overload',label:'Sobrecarga',value:(active?s.overload+'/':'')+c.maxOverload,total:c.maxOverload,art:null}
   ] as const
   const shown=items.find(x=>x.id===open)
   return <>
     <div className="se-totals" aria-live="polite">
       {items.map(x=><button key={x.id} type="button" aria-expanded={open===x.id} aria-controls="se-explain" onClick={()=>setOpen(open===x.id?null:x.id)} className={x.id==='overload'&&active&&c.excess?'se-alert':''}>
-        {x.art&&<img src={'/design/assets/'+x.art+'.png'} alt=""/>}{x.label} <b>{x.value}</b>
+        {x.art}{x.label} <b>{x.value}</b>
       </button>)}
       {preview&&<strong className="se-preview">Prévia da edição · não salva</strong>}
     </div>
@@ -191,8 +191,7 @@ export default function SheetEditor(props:EditorProps){
       </header>
       {error&&<p role="alert" className="se-alert">{error}</p>}
       {active?<nav className="se-tabs" aria-label="Seções da ficha">{tabs.map((label,i)=>{
-        const Icon=tabIcons[i]
-        return <button type="button" key={i} aria-current={i===tab?'page':undefined} onClick={()=>go(i)}><Icon size={19}/>{label}</button>
+        return <button type="button" key={i} aria-current={i===tab?'page':undefined} onClick={()=>go(i)}><Icone nome={tabIcons[i]} tamanho={19}/>{label}</button>
       })}</nav>:<nav className="se-progress" aria-label="Etapas de criação">{steps.map((name,i)=><button key={i} type="button" aria-label={name} title={name} className={i<step?'se-past':''} aria-current={step===i?'step':undefined} onClick={()=>go(i)}>{i+1}</button>)}</nav>}
       <Guide preview={open}/>
       {active?<fieldset disabled={!!props.locked}><div className="se-stack" key={'tab'+tab}>
@@ -219,8 +218,8 @@ export default function SheetEditor(props:EditorProps){
           {step===6&&<Review/>}
         </div></fieldset>
         <nav className="se-actions">
-          {step>0&&<button className="se-btn" type="button" onClick={()=>go(step-1)}><ChevronLeft size={18}/>Voltar</button>}
-          {step<6&&<button className="se-btn se-primary" type="button" onClick={()=>go(step+1)}>Continuar<ChevronRight size={18}/></button>}
+          {step>0&&<button className="se-btn" type="button" onClick={()=>go(step-1)}><Icone nome="chevron-esquerda" tamanho={18}/>Voltar</button>}
+          {step<6&&<button className="se-btn se-primary" type="button" onClick={()=>go(step+1)}>Continuar<Icone nome="chevron-direita" tamanho={18}/></button>}
         </nav>
       </>}
     </div>}

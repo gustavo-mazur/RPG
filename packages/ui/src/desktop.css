@@ -4,7 +4,7 @@
   :root{ --barra:52px; --lado:232px; --mesa:312px; --vao:20px }
 
   .main-bar.d-barra{ position:sticky; top:0; z-index:10; height:var(--barra);
-    background:linear-gradient(90deg,var(--tarja) calc(100% - 540px),transparent calc(100% - 260px)), url(/design/assets/trilho.png) right center/auto 100% no-repeat var(--tarja) }
+    background:linear-gradient(90deg,var(--tarja) calc(100% - 540px),transparent calc(100% - 260px)), url(/design/icones/textura-trilho-metal.svg) right center/auto 100% no-repeat var(--tarja) }
   .d-barra .bar-inside{ width:100%; height:100%; min-height:0; padding-inline:16px; justify-content:flex-start }
   .d-barra .wordmark{ margin-right:auto }
   .d-barra .save-status{ margin-right:12px }
@@ -32,8 +32,7 @@
   .d-vitais{ border-block:2px solid var(--tinta); display:grid }
   .d-vital{ display:grid; grid-template-columns:24px minmax(0,1fr) 36px 36px; align-items:center; column-gap:6px; padding:7px 0 }
   .d-vital + .d-vital{ border-top:1px solid #b7adbc }
-  .d-vital > img,.d-vital > svg{ grid-column:1; width:22px; height:22px; object-fit:contain }
-  .d-vital > img{ mix-blend-mode:multiply; filter:brightness(1.2) contrast(1.3) }
+  .d-vital > svg{ grid-column:1; width:24px; height:24px }
   .se .d-valor{ grid-column:2; border:0; background:transparent; padding:2px 0; text-align:left; line-height:1.15; color:var(--tinta) }
   .d-valor small{ display:block; font-size:12px; font-weight:700; color:var(--tinta) }
   .d-valor b{ font-size:20px }
@@ -42,8 +41,7 @@
   .d-pm{ width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--tinta); background:var(--papel-claro); color:var(--tinta); padding:0 }
   .d-pm[aria-expanded=true]{ background:var(--ameixa); color:white }
   .d-pm:disabled{ opacity:.45; background:transparent; color:var(--tinta) }
-  .d-vital .trilha{ grid-column:2/-1; margin:5px 8px 1px; padding:2px; border-width:1px; outline-width:1px }
-  .d-vital .trilha i{ height:9px }
+  .d-vital > .trilha-sobrecarga{ grid-column:2/-1; width:100%; height:auto; margin:4px 0 1px }
   .d-ajuste{ grid-column:1/-1; background:var(--papel-claro); border:2px solid var(--ameixa); padding:9px; margin-top:7px }
   .d-ajuste .se-field{ margin:0 }
   .d-ajuste .se-field input{ font:700 18px var(--fonte-corpo); min-height:40px }
@@ -128,14 +126,14 @@
   .d-pericias > button[aria-pressed=true]{ background:#dfd3e3 }
   .d-pericias > button.pendente{ box-shadow:inset 4px 0 var(--ameixa) }
   .d-pericias .sem{ color:var(--tinta-fraca) }
-  .d-pericias .pericia > span:first-child{ overflow-wrap:normal }
+  .d-pericias .pericia > span:first-of-type{ overflow-wrap:normal }
   .d-pericias details{ margin:0; border:0 }
 
   /* essência e mochila */
   .d-essencia .se-suits{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px }
   .d-essencia .se-suits .se-btn{ width:100% }
-  .d-essencia .carta{ grid-template-columns:44px minmax(0,1fr); gap:8px }
-  .d-essencia .carta h3 img{ max-width:100% }
+  .d-essencia .carta{ grid-template-columns:56px minmax(0,1fr); gap:8px }
+  .d-essencia .carta h3 svg{ max-width:100%; height:auto; max-height:1em }
   .d-mochila > .se-stack,.d-meio .d-mochila{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start }
   .d-mochila > :first-child{ grid-column:1/-1 }
   .d-mochila .se-bags{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 24px; align-items:start }

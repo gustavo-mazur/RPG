@@ -1,13 +1,13 @@
 'use client'
 import { useState, useEffect, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, BookOpen, ChevronRight, Copy, Download, LogOut, Plus, Trash2, X } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { calculate } from '@rpg/rules'
 import { AspectWheel } from '@rpg/ui/src/AspectWheel'
 import { useDesktop } from '@rpg/ui/src/layout'
+import { Emblema, Icone } from '@rpg/ui/src/icones'
 import { ApiError, type Character, message, request, type User } from './client'
 import { Editor, Shared, unsaved } from './editor'
 
@@ -26,9 +26,9 @@ function Install({label='Instalar no celular'}:{label?:string}){
   },[])
   if(installed)return null
   return <>
-    <button className="link-button" onClick={()=>{if(event){void event.prompt();save(undefined)}else setTips(!tips)}}><Download size={16}/> {label}</button>
+    <button className="link-button" onClick={()=>{if(event){void event.prompt();save(undefined)}else setTips(!tips)}}><Icone nome="instalar" tamanho={16}/> {label}</button>
     {tips&&<aside className="help-box">
-      <button aria-label="Fechar" className="icon-btn" onClick={()=>setTips(false)}><X/></button>
+      <button aria-label="Fechar" className="icon-btn" onClick={()=>setTips(false)}><Icone nome="fechar" tamanho={24}/></button>
       <b>Adicionar à tela inicial</b>
       <p>No iPhone, abra no Safari e procure a opção no menu Compartilhar. No Android, abra o menu do Chrome e toque em Instalar aplicativo ou Adicionar à tela inicial.</p>
       <p>Use o endereço HTTPS da mesa. A ficha precisa de conexão para abrir.</p>
@@ -73,7 +73,7 @@ function Auth({token}:{token:string}){
   return <main className="portal">
     <div className="portal-cover">
       <div className="cover-print">
-        <img src="/design/assets/roda.png" className="emblem" alt=""/>
+        <Emblema className="emblem" tamanho={154}/>
         <h1>A Convergência</h1>
         <div className="edition">RPG</div>
       </div>
@@ -89,7 +89,7 @@ function Auth({token}:{token:string}){
           {mode==='login'&&<button type="button" className="text-btn recover" onClick={()=>go('forgot')}>Esqueci a senha</button>}
           {(error||Object.keys(errors).length>0)&&<p role="alert" className="danger">{error||errors.name?.message||errors.email?.message||errors.password?.message}</p>}
           {notice&&<p role="status">{notice}</p>}
-          <button type="submit" className="primary" disabled={isSubmitting}>{isSubmitting?'Aguarde…':mode==='forgot'?'Enviar link':title}<ArrowRight size={18}/></button>
+          <button type="submit" className="primary" disabled={isSubmitting}>{isSubmitting?'Aguarde…':mode==='forgot'?'Enviar link':title}<Icone nome="seta-direita" tamanho={18}/></button>
           {mode==='login'?<button type="button" className="secondary" onClick={()=>go('register')}>Criar conta</button>:
             <button type="button" className="text-btn" onClick={()=>{history.replaceState(null,'','/');go('login')}}>Voltar para entrar</button>}
         </form>
@@ -128,24 +128,24 @@ function Library({user,open}:{user:User;open:(id:string)=>void}){
       <button className="open-sheet" onClick={()=>open(c.id)}>
         {desktop&&<span className="d-roda-mini" aria-hidden="true"><AspectWheel values={c.sheet.aspects} current="" pick={()=>{}}/></span>}
         <span><strong>{c.name||'Novo personagem'}</strong>
-        <small>{summary(c)}</small></span><ChevronRight size={24}/>
+        <small>{summary(c)}</small></span><Icone nome="chevron-direita" tamanho={24}/>
       </button>
       <div className="sheet-foot">
-        <button disabled={loading} className="link-button" onClick={()=>act(async()=>open((await request<Character>('/characters/'+c.id+'/duplicate','POST',{})).id))}><Copy size={16}/> Duplicar</button>
-        <button disabled={loading} className="link-button danger" onClick={()=>{if(confirm('Excluir '+(c.name||'este rascunho')+' e todo o seu histórico?'))void act(async()=>{await request('/characters/'+c.id,'DELETE');await result.refetch()})}}><Trash2 size={16}/> Excluir</button>
+        <button disabled={loading} className="link-button" onClick={()=>act(async()=>open((await request<Character>('/characters/'+c.id+'/duplicate','POST',{})).id))}><Icone nome="copiar" tamanho={16}/> Duplicar</button>
+        <button disabled={loading} className="link-button danger" onClick={()=>{if(confirm('Excluir '+(c.name||'este rascunho')+' e todo o seu histórico?'))void act(async()=>{await request('/characters/'+c.id,'DELETE');await result.refetch()})}}><Icone nome="excluir" tamanho={16}/> Excluir</button>
       </div>
     </div>
   </section>
   return <>
-    <Header wide={desktop}>{desktop&&<span className="d-conta-nome">{user.name}</span>}<button className="bar-button" onClick={()=>act(logout)}><LogOut size={17}/> Sair</button></Header>
+    <Header wide={desktop}>{desktop&&<span className="d-conta-nome">{user.name}</span>}<button className="bar-button" onClick={()=>act(logout)}><Icone nome="sair" tamanho={17}/> Sair</button></Header>
     <main className={'library'+(desktop?' d-lista':'')}>
       <div className="lib-title"><div><h1>Personagens</h1><span>{desktop&&result.data?.length?playing.length+' em jogo · '+drafts.length+(drafts.length===1?' rascunho':' rascunhos'):user.name+' · Primeiro playtest'}</span></div>
-        <button className="primary" disabled={loading} onClick={()=>act(async()=>open((await request<Character>('/characters','POST',{})).id))}><Plus size={18}/>Criar personagem</button>
+        <button className="primary" disabled={loading} onClick={()=>act(async()=>open((await request<Character>('/characters','POST',{})).id))}><Icone nome="adicionar" tamanho={18}/>Criar personagem</button>
       </div>
       {error&&<p role="alert" className="danger">{error}</p>}
       {result.isPending?<p>Procurando fichas…</p>:result.error?<button className="secondary" onClick={()=>result.refetch()}>Tentar novamente</button>:
       !result.data.length?<section className="empty">
-        <img alt="" width={126} src="/design/assets/roda.png"/>
+        <Emblema tamanho={126}/>
         <h2>Seu primeiro recruta</h2>
         <p>Crie um personagem para distribuir atributos, escolher habilidades e definir sua Essência. Você pode voltar ao rascunho a qualquer momento.</p>
       </section>:!desktop?<div className="roster">{result.data.map(card)}</div>:<>
@@ -183,7 +183,7 @@ function Home(){
     queryFn:async()=>{try{return await request<User>('/auth/me')}catch(e){if(e instanceof ApiError&&e.status===401)return null;throw e}}
   })
   if(shared)return <Shared token={shared}/>
-  if(route===null||isPending)return <main className="center-note"><BookOpen/> Abrindo fichas…</main>
+  if(route===null||isPending)return <main className="center-note"><Icone nome="livro-aberto" tamanho={24}/> Abrindo fichas…</main>
   if(error)return <main className="center-note">{message(error)} <button className="secondary" onClick={()=>refetch()}>Tentar novamente</button></main>
   if(!user||reset)return <Auth token={reset}/>
   if(route.startsWith('ficha='))return <Editor key={route} id={route.slice(6)} user={user} back={()=>{location.hash=''}}/>

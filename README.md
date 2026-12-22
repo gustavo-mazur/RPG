@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/ficha-digital/design/assets/roda.png" alt="Roda dos seis aspectos de A Convergência" width="180">
+<img src="docs/ficha-digital/design/icones/marca-emblema-roda.svg" alt="Roda dos seis aspectos de A Convergência" width="180">
 
 # A Convergência RPG
 

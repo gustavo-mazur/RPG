@@ -3,8 +3,8 @@ import { useKept } from './kept'
 import { attributes, skills } from '@rpg/catalog'
 import { advanceRound, advanceScene, meleeAttribute } from '@rpg/rules'
 import type { Item, Condition } from '@rpg/schemas'
+import { Icone } from './icones'
 import { freshOpen, Panel, Check, Num, Field, Add, Delete, Select, useSheet, replace, remove, targets, uid, signed, title } from './common'
-import { Plus } from './icons'
 
 const kinds=[{id:'item',name:'Item'},{id:'weapon',name:'Arma'},{id:'armor',name:'Armadura'},{id:'shield',name:'Escudo'},{id:'kit',name:'Kit de primeiros socorros'}] as const
 function Gear({item:x,i}:{item:Item,i:number}){
@@ -187,7 +187,7 @@ export function Round({locked}:{locked:boolean}){
       {s.conditions.map((x,i)=><ConditionItem key={x.id} item={x} i={i} brief/>)}
       {!s.conditions.length&&<p className="se-muted">Nenhuma condição.</p>}
       {!readOnly&&<div className="d-dupla">
-        <button type="button" className="se-link" onClick={()=>update({conditions:addCondition(s.conditions)})}><Plus size={15}/>Condição</button>
+        <button type="button" className="se-link" onClick={()=>update({conditions:addCondition(s.conditions)})}><Icone nome="adicionar" tamanho={15}/>Condição</button>
         <button type="button" className="se-link" disabled={busy} onClick={()=>update(advanceScene(s),'Avançar cena')}>Nova cena</button>
       </div>}
     </fieldset>

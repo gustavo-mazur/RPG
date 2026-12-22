@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Check, Copy, History, Menu, RefreshCw, Share2, Undo2, X } from 'lucide-react'
+import { Icone, Salvar } from '@rpg/ui/src/icones'
 import { get, set, del } from 'idb-keyval'
 import type { Sheet } from '@rpg/schemas'
 import type { Section } from '@rpg/rules'
@@ -51,10 +51,10 @@ function Share({path,issued,show}:{path:string;issued:Issued;show:(value:Issued)
   return <section className="share">
     <h3>Compartilhar com o mestre</h3>
     <p>Quem tiver o link poderá ler esta ficha até você revogá-lo. Copie o link assim que gerar.</p>
-    <button className="secondary" disabled={busy} onClick={()=>change()}><Share2 size={17}/> Gerar link de leitura</button>
+    <button className="secondary" disabled={busy} onClick={()=>change()}><Icone nome="compartilhar" tamanho={17}/> Gerar link de leitura</button>
     {issued&&<div className="copy-row">
       <input aria-label="Link de leitura" readOnly onFocus={e=>e.target.select()} value={issued.url}/>
-      <button className="primary" onClick={async()=>{try{await navigator.clipboard.writeText(issued.url);report('Link copiado.')}catch{report('Selecione o endereço e copie o texto.')}}}><Copy size={16}/> Copiar</button>
+      <button className="primary" onClick={async()=>{try{await navigator.clipboard.writeText(issued.url);report('Link copiado.')}catch{report('Selecione o endereço e copie o texto.')}}}><Icone nome="copiar" tamanho={16}/> Copiar</button>
     </div>}
     {error&&<p role="alert">{message(error)}</p>}
     {status&&<p role="status">{status}</p>}
@@ -216,20 +216,20 @@ export function Editor({id,user,back}:Props){
   }:undefined
   return <>
     <header className={'main-bar'+(desktop?' d-barra':'')}><div className="bar-inside">
-      <button className="bar-button" onClick={leave}><ArrowLeft size={18}/> Fichas</button>
+      <button className="bar-button" onClick={leave}><Icone nome="voltar" tamanho={18}/> Fichas</button>
       {desktop&&<span className="wordmark">A Convergência</span>}
-      <span className="save-status" role="status">{loaded&&!busy&&<Check size={15}/>}{status}</span>
+      <span className="save-status" role="status">{loaded&&<Salvar estado={!busy?'salvo':status==='Salvando…'?'salvando':'falhou'} tamanho={15}/>}{status}</span>
       {desktop?<>
-        <button className="bar-button" aria-expanded={side==='share'} disabled={!record} onClick={()=>toggle(side==='share'?false:'share')}><Share2 size={17}/> Compartilhar</button>
-        <button className="bar-button" aria-expanded={side==='log'} disabled={!record} onClick={()=>toggle(side==='log'?false:'log')}><History size={17}/> Histórico</button>
-      </>:<button aria-label="Menu da ficha" className="bar-button" aria-expanded={!!menu} onClick={()=>toggle(menu?false:'all')}>{menu?<X/>:<Menu/>}</button>}
+        <button className="bar-button" aria-expanded={side==='share'} disabled={!record} onClick={()=>toggle(side==='share'?false:'share')}><Icone nome="compartilhar" tamanho={17}/> Compartilhar</button>
+        <button className="bar-button" aria-expanded={side==='log'} disabled={!record} onClick={()=>toggle(side==='log'?false:'log')}><Icone nome="historico" tamanho={17}/> Histórico</button>
+      </>:<button aria-label="Menu da ficha" className="bar-button" aria-expanded={!!menu} onClick={()=>toggle(menu?false:'all')}><Icone nome={menu?'fechar':'menu'} tamanho={24}/></button>}
     </div></header>
     <main className={'workspace'+(desktop?' d-area':'')}>
       {storageWarning&&<p className="danger">Armazenamento local indisponível. Aguarde o salvamento antes de sair.</p>}
       {(issue||retries)&&<section className="failure">
         <p role="alert">{issue||'Alterações pendentes. Tentaremos novamente ao recuperar a conexão.'}</p>
         {!loaded&&<button className="secondary" onClick={()=>location.reload()}>Recarregar</button>}
-        {retries&&<button className="secondary" onClick={send}><RefreshCw size={16}/> Tentar novamente</button>}
+        {retries&&<button className="secondary" onClick={send}><Icone nome="tentar-novamente" tamanho={16}/> Tentar novamente</button>}
         {conflict.current&&<><p>Revise a ficha antes de descartar a cópia local.</p>
           <button className="secondary" onClick={()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(sheet,null,2)],{type:'application/json'}));a.download='ficha-local.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}>Baixar cópia local</button>
           <button className="secondary" onClick={discard}>Usar versão do servidor</button></>}
@@ -238,14 +238,14 @@ export function Editor({id,user,back}:Props){
       {record&&sheet&&<>
         {!desktop&&menu&&<section className="painel editor-menu"><h2 className="tarja">Ficha · {record.version}</h2><div className="miolo">
           <Share path={path} issued={issued} show={show}/>
-          <h3><History size={19}/> Histórico</h3>
-          {logs.data?.[0]?.canUndo&&<button className="link-button" disabled={busy||drafting} onClick={undo}><Undo2 size={16}/>Desfazer última ação</button>}
+          <h3><Icone nome="historico" tamanho={19}/> Histórico</h3>
+          {logs.data?.[0]?.canUndo&&<button className="link-button" disabled={busy||drafting} onClick={undo}><Icone nome="desfazer" tamanho={16}/>Desfazer última ação</button>}
           {entries(logs.data)}
         </div></section>}
         {editing&&<section className="help-box">
           <b>Editando uma ficha pronta</b>
           <p>Mude o que precisar e {desktop?'clique':'toque'} em Concluir edição na etapa 7, Revisão. O dano, os PE gastos e a Sobrecarga são mantidos.</p>
-          <button className="secondary" disabled={busy} onClick={()=>{if(confirm('Cancelar a edição e voltar à ficha como estava antes?'))add('/reopen/cancel')}}><Undo2 size={16}/> Cancelar edição</button>
+          <button className="secondary" disabled={busy} onClick={()=>{if(confirm('Cancelar a edição e voltar à ficha como estava antes?'))add('/reopen/cancel')}}><Icone nome="desfazer" tamanho={16}/> Cancelar edição</button>
         </section>}
         <SheetEditor key={String(record.active)} sheet={sheet} active={record.active} editing={editing} readOnly={conflict.current} locked={acting} undoReady={!logs.isPending} busy={busy}
           onChange={(v,action,cast,section)=>add(action?'/actions':'',v,action,cast,section)}

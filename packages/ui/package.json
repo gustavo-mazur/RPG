@@ -9,7 +9,6 @@
     "@rpg/schemas": "workspace:*",
     "@rpg/rules": "workspace:*",
     "@rpg/catalog": "workspace:*",
-    "lucide-react": "^0.577.0",
     "zod": "^4"
   },
   "devDependencies": {

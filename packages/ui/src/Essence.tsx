@@ -5,9 +5,9 @@ import { applyResources, castCost } from '@rpg/rules'
 import { freshOpen, useSheet, Panel, Select, Field, Check, Num, Add, Delete, Note, remove, replace, toggle, signed, title, uid } from './common'
 import { KeptContext, useKept, useTable } from './kept'
 import { useDesktop } from './layout'
-import { Sparkles } from './icons'
+import { Carta, Icone, Rotulo, type Naipe, type Palavra } from './icones'
 
-const suitArt=['espadas','copas','paus','ouros']
+const suitArt:Naipe[]=['espadas','copas','paus','ouros']
 
 type CastForm={cards:string[],awake:boolean,outcome:string}
 const emptyCast:CastForm={cards:[],awake:false,outcome:'Sucesso'}
@@ -78,7 +78,7 @@ function Technique({tech:t,i}:{tech:Manifestation,i:number}){
   return <details ref={freshOpen(!t.name||(cast&&!readOnly))} className="se-detail">
     <summary>{t.name||'Nova manifestação'} · {c.total??'?'} PE</summary>
     <TechniqueFields tech={t} i={i}/>
-    {active&&!readOnly&&<><button className="se-btn" onClick={()=>{setCast(!cast);if(!cast)touch('cast:'+t.id)}}><Sparkles size={16}/>{cast?'Cancelar':'Conjurar'}</button>{cast&&<Casting tech={t}/>}</>}
+    {active&&!readOnly&&<><button className="se-btn" onClick={()=>{setCast(!cast);if(!cast)touch('cast:'+t.id)}}><Icone nome="ico-essencia" tamanho={16}/>{cast?'Cancelar':'Conjurar'}</button>{cast&&<Casting tech={t}/>}</>}
     <Delete name="manifestação" run={()=>update({manifestations:remove(s.manifestations,i)})}/>
   </details>
 }
@@ -97,7 +97,7 @@ export function ManifestationRows({edit=false}:{edit?:boolean}){
       const facts=[t.damage,ranges.find(x=>x.id===t.range)?.name,times.find(x=>x.id===t.time)?.name].filter(Boolean).join(' · ')
       return <li key={t.id} className={action===name?'aberta':''}>
         <div><b>{label} · {cost.total??'?'} PE</b><small>{facts}{pendingCast(all[name])&&<em className="d-pendente">Em andamento</em>}</small></div>
-        {active&&!readOnly&&<button type="button" className="se-btn" aria-label={'Conjurar '+label} aria-pressed={action===name} onClick={()=>open(name)}><Sparkles size={16}/>Conjurar</button>}
+        {active&&!readOnly&&<button type="button" className="se-btn" aria-label={'Conjurar '+label} aria-pressed={action===name} onClick={()=>open(name)}><Icone nome="ico-essencia" tamanho={16}/>Conjurar</button>}
         {edit&&<details ref={freshOpen(!t.name)}>
           <summary>{readOnly?'Ver técnica':'Editar técnica'}<span className="d-sr"> {label}</span></summary>
           <TechniqueFields tech={t} i={i}/>
@@ -133,8 +133,8 @@ export function Essence(){
     <Panel name="Cartas de Modificação">
       <p>{s.cards.filter(x=>x.known).length}/{stats.maxCards} conhecidas · {s.cards.filter(x=>x.carried).length}/{stats.maxCarried} transportadas</p>
       <div className="se-suits">{suits.map((suit,i)=><div key={suit.id} className="se-cluster">
-        <div className="carta"><img src={'/design/assets/'+suitArt[i]+'.png'} alt={suitArt[i]}/><div>
-          <h3><img className="rotulo-original" src={'/design/rotulos/'+suit.id+'.svg'} alt={suit.name}/></h3>
+        <div className="carta"><Carta naipe={suitArt[i]} conhecida={e.suits.includes(suit.id)} titulo={suitArt[i][0].toUpperCase()+suitArt[i].slice(1)+', naipe '+(e.suits.includes(suit.id)?'conhecido':'desconhecido')}/><div>
+          <h3><Rotulo palavra={suit.name as Palavra} className="rotulo-original"/></h3>
           <Check label={"Naipe conhecido: "+suit.name} checked={e.suits.includes(suit.id)} set={()=>edit({suits:toggle(e.suits,suit.id)})}>Naipe conhecido</Check>
         </div></div>
         {s.cards.map((card,j)=>{

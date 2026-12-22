@@ -42,7 +42,7 @@ Carregue [tokens.css](docs/ficha-digital/design/tokens.css) e depois [componente
 | `.painel`, `.tarja`, `.miolo` | Cabeçalho recortado e conteúdo fluido. Use listras lilás nos grupos básicos, textura escura nos detalhes e listras de advertência na Sobrecarga. |
 | `.campo`, `.caixa` | Campo pautado para nomes e textos. Caixa chanfrada para números. A edição usa controles nativos com rótulo. |
 | `.recursos`, `.medidor` | Coração (PV) e raio (PE) autorais, cheios conforme atual e máximo. Com 0 PV o coração parte. O saldo atual vem antes do máximo. |
-| `.sobrecarga`, `.trilha` | Um segmento por ponto do limite, do amarelo (`--sinal`) ao laranja (`--alerta`). Sempre imprimir atual e limite. Ao ultrapassar, a trilha fica cheia e o excedente permanece legível em texto. |
+| `.sobrecarga`, trilha | Um segmento por ponto do limite, do amarelo (`--sinal`) ao laranja (`--alerta`). Sempre imprimir atual e limite. Ao ultrapassar, a trilha fica cheia e o excedente permanece legível em texto. |
 | `.atributos`, `.aspectos` | Siglas autorais desenhadas em vetor. Na ficha, a roda é desenhada em código (`AspectWheel.tsx`): cada setor tem um anel por ponto possível no nível 1, todos iguais, e cada ponto preenche um anel inteiro. Combate vermelho e Defesa azul em cima. Adaptação turquesa e Criação violeta ao centro. Manipulação amarela e Introspecção laranja embaixo. Cada aspecto também tem nome e número. |
 | `.pericia` | Nome, hexágonos dos dados e grau. O marcador antes do nome fica em contorno, meio ou cheio conforme o grau 0, 1 ou 2. Os dados exibidos na linha representam o treinamento. A composição de um teste inclui também o d20 e o atributo quando aplicável. |
 | `.manifestacao`, `.pautas` | Campos sublinhados e listas da página 2. Dimensionar a altura segundo a descrição e as escolhas. |
@@ -74,7 +74,7 @@ A partir de 1024 px de largura a ficha usa outro arranjo, com as mesmas regras, 
 - **Leitura pelo mestre** · mesmo arranjo, sem controles que alterem a ficha e sem histórico.
 - **Mouse** · realce ao passar o ponteiro apenas onde existe ponteiro fino, foco sempre visível e sem animação com `prefers-reduced-motion`.
 
-O CSS fica em [desktop.css](packages/ui/src/desktop.css), separado do CSS do celular. A escolha entre os arranjos é feita em código (`layout.ts`), com um só em tela por vez. Os ícones usados pelos dois arranjos novos saem de [icons.ts](packages/ui/src/icons.ts).
+O CSS fica em [desktop.css](packages/ui/src/desktop.css), separado do CSS do celular. A escolha entre os arranjos é feita em código (`layout.ts`), com um só em tela por vez. Os dois arranjos usam os mesmos ícones.
 
 ## Ícones
 
@@ -88,9 +88,14 @@ Todos os ícones e elementos gráficos são autorais. Nada vem de biblioteca de 
 | Conferência | `pnpm icones:conferir` fotografa o catálogo e as galerias em `tmp/icones-conferencia`. |
 
 - **Tamanho** — PV e PE usam a grade 20 até 24 px. A roda perde os anéis abaixo de 48 px.
+- **Lateral** — `ico-defesa` (escudo meio cheio) e `ico-sobrecarga` (medidor com zona de excesso). O escudo com espada fica só na aba Combate.
+- **Trilha** — um desenho por tela, `TrilhaSobrecarga`, com um segmento por ponto do limite.
+- **Carta** — cheia ou em contorno segundo "Naipe conhecido".
+- **Perícia** — o marcador acompanha o grau.
+- **d20 obrigatório** — com os dados na mesa, aparece mantido como os escolhidos, não é clicável e diz "sempre mantido".
 - **PV** — na grade 32 a superfície do preenchimento é inclinada, para não se confundir com o batimento.
 - **Controles** — [controles.css](docs/ficha-digital/design/controles.css) troca o desenho da caixa de marcação, da seta do select e do marcador de details sem substituir o controle nativo. Em cores forçadas valem os desenhos do navegador.
 
 ## Origem dos componentes
 
-Campos, caixas, molduras, a trilha de Sobrecarga das galerias e as grades foram reconstruídos em HTML e CSS. A navegação, os ícones e os exemplos de estado são propostas para o meio digital. O PDF permanece intacto. A pasta [assets](docs/ficha-digital/design/assets/) e a pasta `rotulos` ainda guardam os recortes antigos usados por telas do aplicativo; saem quando a troca terminar.
+Campos, caixas, molduras, e as grades foram reconstruídos em HTML e CSS. A navegação, os ícones e os exemplos de estado são propostas para o meio digital. O PDF permanece intacto.

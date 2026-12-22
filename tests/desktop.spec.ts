@@ -456,3 +456,21 @@ for (const width of [1024, 1280, 1440, 1920]) {
     await check('lista')
   })
 }
+
+test('PV e PE da lateral acompanham o saldo e o coração parte com 0 PV', async ({ page, api }) => {
+  let ficha = await api.ready()
+  await openFicha(page, ficha.id)
+  const art = (id: 'pv' | 'pe') => page.locator(`.d-vital[data-recurso=${id}] > svg`)
+  const full = await art('pv').innerHTML()
+  ficha = await api.act(ficha, { pv: 8 }, 'Metade')
+  await page.reload()
+  await vida(page).toHaveText(reads('PV', 8, 17))
+  expect(await art('pv').innerHTML()).not.toBe(full)
+  await expect(art('pe').locator('path[fill="currentColor"]')).toHaveCount(1)
+  await api.act(ficha, { pv: 0, pe: 0 }, 'Queda')
+  await page.reload()
+  await vida(page).toHaveText(reads('PV', 0, 17))
+  await expect(art('pv').locator('path[d="M10 5L8 10H12L10 17"]')).toHaveCount(1)
+  // Vazio, o preenchimento vira um ponto, sem área.
+  await expect(art('pe').locator('path[fill="currentColor"]')).toHaveAttribute('d', /^M([\d.]+ [\d.]+)(L\1)+Z$/)
+})

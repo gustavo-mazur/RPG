@@ -2,15 +2,17 @@
 // Rodar depois de mexer em packages/ui/src/icones/geometria.mjs: `pnpm icones`.
 import {mkdirSync,rmSync,writeFileSync} from 'node:fs'
 import {fileURLToPath,pathToFileURL} from 'node:url'
-import {catalogo,checkbox,cores,detalhes,pericia,recurso} from '../packages/ui/src/icones/geometria.mjs'
+import {catalogo,checkbox,cores,detalhes,recurso,sobrecarga} from '../packages/ui/src/icones/geometria.mjs'
 
 const design=new URL('../docs/ficha-digital/design/',import.meta.url)
-const usados=/^(rotulo-|naipe-|selo-|recurso-p[ve]$|marca-emblema-roda$|textura-trilho-metal$)/
+const usados=/^(rotulo-|naipe-|selo-|recurso-p[ve]$|marcador-pericia|marca-emblema-roda$|textura-trilho-metal$)/
 
 export function arquivos(){
   const lista=catalogo().filter(({id})=>usados.test(id)).map(({id,xml})=>[id+'.svg',xml+'\n'])
   // PV do exemplo das galerias (12 de 17).
   lista.push(['exemplo-pv.svg',recurso({atual:12,maximo:17})+'\n'])
+  // Sobrecarga das galerias: 2 de 5 e 4 de 3.
+  lista.push(['trilha-sobrecarga.svg',sobrecarga({atual:2,limite:5})+'\n'],['trilha-sobrecarga--excedida.svg',sobrecarga({atual:4,limite:3})+'\n'])
   return Object.fromEntries(lista)
 }
 
@@ -31,10 +33,7 @@ export function folha(){
     'seta-select':url(seta,cores.tinta,12),
     'seta-select-desabilitada':url(seta,desabilitada,12),
     'details-fechado':url(detalhes(),ameixa,12),
-    'details-aberto':url(detalhes({aberto:true}),cores.tinta,12),
-    'pericia-0':url(pericia({grau:0}),cores.tinta,19,21),
-    'pericia-1':url(pericia({grau:1}),cores.tinta,19,21),
-    'pericia-2':url(pericia({grau:2}),cores.tinta,19,21),
+    'details-aberto':url(detalhes({aberto:true}),cores.tinta,12)
   }
   return '/* Gerado por scripts/icones.mjs. Não editar à mão. */\n:root {\n'+
     Object.entries(variaveis).map(([k,v])=>`  --ico-${k}: ${v};`).join('\n')+'\n}\n'

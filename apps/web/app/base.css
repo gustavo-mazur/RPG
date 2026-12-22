@@ -18,13 +18,13 @@ button svg { flex-shrink: 0 }
 }
 .portal::before, .portal::after {
   content:""; position:fixed; pointer-events:none; inset:0 0 auto; height:10px;
-  background:var(--tarja) url(/design/assets/trilho.png) right center / auto 100%;
+  background:var(--tarja) url(/design/icones/textura-trilho-metal.svg) right center / auto 100%;
   border-bottom: solid 2px var(--tinta)
 }
 .portal::after{ inset:auto 0 0; transform:rotate(180deg) }
 .portal-cover { text-align:center; display:grid; place-items:center; width:100% }
 .cover-print { width:100% }
-.emblem { display:block; width:clamp(88px, 15vh, 154px); margin:0 auto 12px; filter:drop-shadow(0 3px 4px #2c183531) }
+.emblem { display:block; height:auto; width:clamp(88px, 15vh, 154px); margin:0 auto 12px; filter:drop-shadow(0 3px 4px #2c183531) }
 .portal h1 { font:400 clamp(40px,11vw,64px)/1.15 var(--fonte-rotulo); margin:0; text-wrap:balance }
 .edition { display:flex; align-items:center; justify-content:center; font:700 14px/1.4 var(--fonte-titulo); letter-spacing:.35em; gap:16px; padding-left:.35em; margin-top:6px }
 .edition::before, .edition::after { content:""; background:var(--tinta); width:70px; height:1px }
@@ -55,7 +55,7 @@ button svg { flex-shrink: 0 }
 .danger, .danger.link-button { color:var(--erro) }
 .help-box { margin:0 auto; width:min(100%,430px); text-align:left; padding:16px; font-size:15px; border:1px solid var(--linha); background:var(--papel-claro) }
 .help-box .icon-btn { float:right; margin:-8px -10px 0 2px }
-.main-bar { background:var(--tarja) url(/design/assets/trilho.png) right center/auto 100%; color:var(--papel-claro); border-bottom:2px solid var(--tinta) }
+.main-bar { background:var(--tarja) url(/design/icones/textura-trilho-metal.svg) right center/auto 100%; color:var(--papel-claro); border-bottom:2px solid var(--tinta) }
 .bar-inside { margin:auto; width:min(100% - 12px,var(--page-width)); min-height:52px; display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:14px }
 .bar-inside :focus-visible { outline-color:var(--sinal); outline-offset:-2px }
 .bar-button { min-width:44px; padding:8px; font-size:14px; color:inherit }

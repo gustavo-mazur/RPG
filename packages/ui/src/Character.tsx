@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react'
-import { Check as Done, BookOpen } from 'lucide-react'
+import { Icone, Rotulo, type Palavra } from './icones'
 import { useDesktop } from './layout'
 import { attributes, aspects, skills, abilities } from '@rpg/catalog'
 import { aspectLimit, aspectPoints, attributeDie, attributePoints, attributeValues, calculate } from '@rpg/rules'
@@ -23,7 +23,7 @@ export function Identity({bare=false}:{bare?:boolean}){
   return bare?fields:<Panel name="Identificação" variant="painel-lilas">{fields}</Panel>
 }
 
-const glyphs:Record<string,string>={forca:'for',destreza:'des',vigor:'vig',cognicao:'cog',brio:'brio',ser:'ser'}
+const glyphs:Record<string,Palavra>={forca:'For',destreza:'Des',vigor:'Vig',cognicao:'Cog',brio:'Brio',ser:'Ser'}
 export function Attributes(){
   const {sheet:s,active,stats:c,update}=useSheet()
   const adjust=(id:string,n:number)=>{
@@ -37,7 +37,7 @@ export function Attributes(){
       {attributes.map(a=>{
         const n=c.attributes[a.id],d=attributeDie(n)
         return <div className="se-attr" key={a.id} title={a.name}>
-          <img className="rotulo-original" src={'/design/rotulos/'+glyphs[a.id]+'.svg'} alt={a.name}/>
+          <Rotulo palavra={glyphs[a.id]} className="rotulo-original"/>
           {active||a.id==='ser'?<span className="caixa">{n}</span>:<Stepper name={a.name} min={1} max={Math.min(3,n+c.attributesLeft)} value={n} set={v=>adjust(a.id,v)}/>}
           <small>{d?'d'+d:'—'}</small>
         </div>
@@ -79,7 +79,7 @@ export function Wheel(){
       <div className="se-row"><h3>{a.name}</h3>{!active&&<Stepper name={a.name} value={n} max={Math.min(aspectLimit,n+c.aspectsLeft)} set={adjust}/>}</div>
       <p>{a.description}</p>
       <strong>Habilidades do aspecto</strong>
-      <ul className="se-unlocks">{abilities.filter(x=>x.aspect===a.id).map(b=><li key={b.id} className={n>=b.level?'':'se-muted'}>{b.level} · {b.name}{s.abilities.some(v=>v.id===b.id)?' ✓':''}</li>)}</ul>
+      <ul className="se-unlocks">{abilities.filter(x=>x.aspect===a.id).map(b=><li key={b.id} className={n>=b.level?'':'se-muted'}>{b.level} · {b.name}{s.abilities.some(v=>v.id===b.id)&&<> <Icone nome="confirmado" titulo="aprendida"/></>}</li>)}</ul>
     </div>
   </Panel>
 }
@@ -129,7 +129,7 @@ export function PickAbilities(){
     {chosen.map((x,i)=>{
       const ability=abilities.find(v=>v.id===x.id)
       return <div key={i} className="se-cluster">
-        <div className="se-row"><b><Done size={16}/> {ability?.name}</b><button className="se-link" aria-label={"Retirar "+ability?.name} onClick={()=>update({abilities:remove(chosen,i)})}>Retirar</button></div>
+        <div className="se-row"><b><Icone nome="confirmado" tamanho={16}/> {ability?.name}</b><button className="se-link" aria-label={"Retirar "+ability?.name} onClick={()=>update({abilities:remove(chosen,i)})}>Retirar</button></div>
         {['afinidade','eficiencia','despertar-simples'].includes(x.id)&&<Select label="Carta ou manifestação vinculada" placeholder={'Cadastrar e vincular '+where+' Essência'} options={x.id==="despertar-simples"?s.manifestations:s.cards.filter(card=>card.known)} value={x.target} set={target=>update({abilities:replace(chosen,i,{target})})}/>}
       </div>
     })}
@@ -138,9 +138,9 @@ export function PickAbilities(){
       const learned=chosen.some(x=>x.id===b.id)
       const unavailable=s.aspects[b.aspect]<b.level
       return <details key={b.id}>
-        <summary>{b.name} {learned&&'✓'}<small>{title(aspects,b.aspect)} · Nível {b.level} · p. {b.page}</small></summary>
+        <summary>{b.name} {learned&&<Icone nome="confirmado" titulo="aprendida"/>}<small>{title(aspects,b.aspect)} · Nível {b.level} · p. {b.page}</small></summary>
         <p>{b.description}</p>
-        {unavailable?<p className="se-alert">Requisito (p. 27): {title(aspects,b.aspect)} nível {b.level}. Você tem {s.aspects[b.aspect]}; faltam {b.level-s.aspects[b.aspect]} ponto(s) no aspecto.</p>:<>{chosen.length>=3&&!learned&&<p>Você já escolheu as 3 habilidades iniciais. Retire uma para aprender esta.</p>}<button className="se-btn" disabled={chosen.length>=3||learned&&!b.repeatable} onClick={()=>update({abilities:[...chosen,{id:b.id}]})}><BookOpen size={17}/>{learned?(b.repeatable?'Aprender novamente':'Aprendida'):'Aprender'}</button></>}
+        {unavailable?<p className="se-alert">Requisito (p. 27): {title(aspects,b.aspect)} nível {b.level}. Você tem {s.aspects[b.aspect]}; faltam {b.level-s.aspects[b.aspect]} ponto(s) no aspecto.</p>:<>{chosen.length>=3&&!learned&&<p>Você já escolheu as 3 habilidades iniciais. Retire uma para aprender esta.</p>}<button className="se-btn" disabled={chosen.length>=3||learned&&!b.repeatable} onClick={()=>update({abilities:[...chosen,{id:b.id}]})}><Icone nome="livro-aberto" tamanho={17}/>{learned?(b.repeatable?'Aprender novamente':'Aprendida'):'Aprender'}</button></>}
       </details>
     })}
   </Panel>

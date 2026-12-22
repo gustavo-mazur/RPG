@@ -145,12 +145,10 @@
   border-image: linear-gradient(transparent 48%, var(--tinta) 94%) 1;
 }
 .recurso + .recurso { margin-left: 5px }
-.recurso > img {
-  width: auto;
+.recurso > :is(svg, img) {
+  width: clamp(46px, 16cqi, 75px);
   height: clamp(46px, 16cqi, 75px);
   justify-self: center;
-  filter: brightness(1.17) contrast(1.2);
-  mix-blend-mode: multiply;
 }
 .recurso :is(h3,h4) { margin: 0; font: 700 clamp(14px, 4.2cqi, 19px)/1.15 var(--fonte-titulo) }
 .recurso small { font-size: .77rem; margin: 0 auto; padding-inline: 5px; background: var(--superficie, var(--papel)) }
@@ -167,19 +165,7 @@
   background: repeating-linear-gradient(-48deg, black 0 7px, transparent 7px 13px), linear-gradient(100deg, var(--sinal), var(--alerta));
 }
 .sobrecarga .miolo { display: flex; align-items: center; gap: 16px; padding-inline: 7cqi 4cqi }
-.trilha {
-  flex: 1;
-  display: flex;
-  position: relative;
-  gap: 2px;
-  padding: 3px;
-  transform: skew(-29deg);
-  border: 2px solid var(--tinta);
-  background: var(--papel-claro);
-  outline: 2px solid var(--alerta);
-}
-.trilha i { flex: 1; height: 19px; background: #d7d6d6; border: 1px solid var(--tinta) }
-.trilha .marcado { background: linear-gradient(90deg, var(--sinal), var(--alerta)) }
+.trilha-sobrecarga { flex: 1; width: 100%; min-width: 0; height: auto }
 .sobrecarga strong { font: 700 1rem var(--fonte-titulo); white-space: nowrap }
 
 /* Lado superior, centro e lado inferior seguem as posições da página 1. */
@@ -210,21 +196,8 @@
   gap: 5px;
   padding-block: 4px;
 }
-.pericia::before {
-  content: "";
-  width: 19px;
-  height: 21px;
-  background: var(--ico-pericia-0) center / contain no-repeat;
-}
-/* O marcador indica o grau; sem data-grau fica em contorno. */
-.pericia[data-grau="1"]::before { background-image: var(--ico-pericia-1) }
-.pericia[data-grau="2"]::before { background-image: var(--ico-pericia-2) }
-@media (forced-colors: active) {
-  .pericia::before { background: CanvasText; mask: var(--ico-pericia-0) center / contain no-repeat }
-  .pericia[data-grau="1"]::before { mask-image: var(--ico-pericia-1) }
-  .pericia[data-grau="2"]::before { mask-image: var(--ico-pericia-2) }
-}
-.pericia > span:first-child {
+.pericia > :is(svg, img) { width: 19px; height: 21px }
+.pericia > span:first-of-type {
   font: 400 clamp(19px, 5.6cqi, 25px)/1.2 var(--fonte-rotulo);
   border-bottom: 1px solid var(--linha);
   overflow-wrap: anywhere;
@@ -253,7 +226,7 @@
   margin: 0;
   font: 400 1.55rem/1.2 var(--fonte-rotulo);
 }
-.subtitulo > img { width: auto; height: 1.02em; mix-blend-mode: multiply; filter: brightness(1.17) contrast(1.2) }
+.subtitulo > img { width: auto; height: 1.02em }
 .pautas { padding: 0; margin: 8px 0 15px; list-style: none }
 .pautas li { position: relative; margin-left: 23px; padding: 6px 0; border-bottom: 1px solid var(--linha) }
 .pautas li::before { content: ""; position: absolute; border: 1px solid var(--tinta); width: 13px; height: 13px; border-radius: 50%; top: calc(50% - 6px); left: -23px }
@@ -262,7 +235,7 @@
 .pautas input::placeholder { color: var(--tinta-fraca); opacity: 1 }
 .naipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 24px }
 .carta { display: grid; grid-template-columns: 27% minmax(0, 1fr); gap: 12px; align-items: center; min-width: 0 }
-.carta > img { width: 100%; max-width: 85px; justify-self: center; mix-blend-mode: multiply }
+.carta > :is(svg, img) { width: 100%; height: auto; max-width: 85px; justify-self: center }
 .carta :is(h3,h4) { margin: 0; font: 400 26px/1.2 var(--fonte-rotulo) }
 .carta .pautas { margin-bottom: 0 }
 .carta input { font-size: 1rem }

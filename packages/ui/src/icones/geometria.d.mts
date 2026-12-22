@@ -5,6 +5,7 @@ export type NomeFixo =
   | 'adicionar' | 'diminuir' | 'excluir' | 'livro-aberto'
 export type NomeAba = 'nav-resumo' | 'ico-dados' | 'nav-combate' | 'ico-essencia' | 'nav-mochila'
 export type NomeSelo = 'selo-habilidades' | 'selo-habilidades-gerais' | 'selo-habilidades-esquadrao'
+export type NomeLateral = 'ico-defesa' | 'ico-sobrecarga'
 export type Naipe = 'espadas' | 'copas' | 'paus' | 'ouros'
 export type Palavra = 'For' | 'Des' | 'Vig' | 'Cog' | 'Brio' | 'Ser' | 'Ataque' | 'Controle' | 'Efeitos' | 'Utilidade'
 export type Faces = 4 | 6 | 8 | 10 | 12 | 20
@@ -20,6 +21,7 @@ export const aspectos: Aspecto[]
 export const acoes: Record<NomeFixo, string>
 export const abas: Record<NomeAba, string>
 export const selos: Record<NomeSelo, string>
+export const lateral: Record<NomeLateral, string>
 export function seta(op?: { direcao?: 'direita' | 'baixo' | 'esquerda' | 'cima', chevron?: boolean }): string
 export function salvar(op?: { estado?: EstadoSalvar }): string
 export function dado(op?: { faces?: number, valor?: number | null, selecionado?: boolean }): string

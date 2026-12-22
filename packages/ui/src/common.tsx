@@ -1,5 +1,5 @@
 import {createContext, useContext, useState, type ReactNode} from 'react'
-import { Plus, Minus, Trash2 } from 'lucide-react'
+import { Icone } from './icones'
 import type { Sheet } from '@rpg/schemas'
 import { calculate, type Section } from '@rpg/rules'
 import { skills } from '@rpg/catalog'
@@ -86,20 +86,20 @@ export function Check({children,checked,set,disabled=false,label}:{children:Reac
 }
 export function Stepper({name,value,min=0,max=3,set}:{name:string,value:number,min?:number,max?:number,set:(v:number)=>void}){
   return <div className="se-stepper">
-    <button type="button" aria-label={'Diminuir '+name} disabled={value<=min} onClick={()=>set(value-1)}><Minus size={17}/></button>
+    <button type="button" aria-label={'Diminuir '+name} disabled={value<=min} onClick={()=>set(value-1)}><Icone nome="diminuir" tamanho={17}/></button>
     <output aria-label={name}>{value}</output>
-    <button type="button" aria-label={'Aumentar '+name} disabled={value>=max} onClick={()=>set(value+1)}><Plus size={17}/></button>
+    <button type="button" aria-label={'Aumentar '+name} disabled={value>=max} onClick={()=>set(value+1)}><Icone nome="adicionar" tamanho={17}/></button>
   </div>
 }
 export function Add({name,run}:{name:string,run:()=>void}){
   const {readOnly}=useSheet()
   if(readOnly)return null
-  return <button type="button" className="se-btn" onClick={run}><Plus size={17}/>{name}</button>
+  return <button type="button" className="se-btn" onClick={run}><Icone nome="adicionar" tamanho={17}/>{name}</button>
 }
 export function Delete({name,run}:{name:string,run:()=>void}){
   const {readOnly}=useSheet()
   if(readOnly)return null
-  return <button type="button" className="se-btn se-remove" onClick={()=>{if(window.confirm('Remover '+name+'?'))run()}}><Trash2 size={16}/>Remover {name}</button>
+  return <button type="button" className="se-btn se-remove" onClick={()=>{if(window.confirm('Remover '+name+'?'))run()}}><Icone nome="excluir" tamanho={16}/>Remover {name}</button>
 }
 export function Note({notes}:{notes:string[]}){
   if(!notes.length)return null

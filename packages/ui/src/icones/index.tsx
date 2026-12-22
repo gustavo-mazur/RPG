@@ -1,18 +1,18 @@
 // Ícones autorais da ficha. A geometria está em geometria.mjs; aqui ficam os componentes e seus parâmetros.
 import { Desenho, type PropsIcone, type PropsParametrico } from './Desenho'
 import {
-  abas, acoes, carta, dado, pericia, recurso, roda, rotulo, salvar, selos, simbolo, sobrecarga,
-  type EstadoSalvar, type Faces, type Grau, type Indice, type Naipe, type NomeAba, type NomeFixo, type NomeSelo,
+  abas, acoes, lateral, carta, dado, pericia, recurso, roda, rotulo, salvar, selos, simbolo, sobrecarga,
+  type EstadoSalvar, type Faces, type Grau, type Indice, type Naipe, type NomeAba, type NomeLateral, type NomeFixo, type NomeSelo,
   type OpcoesRecurso, type OpcoesRoda, type Palavra,
 } from './geometria.mjs'
 
 export type { PropsIcone, PropsParametrico }
 export type { Faces, Grau, Naipe, Palavra }
-export type NomeIcone = NomeFixo | NomeAba | NomeSelo
+export type NomeIcone = NomeFixo | NomeAba | NomeLateral | NomeSelo
 
-const fixos: Record<NomeIcone, string> = { ...acoes, ...abas, ...selos }
+const fixos: Record<NomeIcone, string> = { ...acoes, ...abas, ...lateral, ...selos }
 
-/** Ações, abas e selos. Decorativo, a menos que receba `titulo`. */
+/** Ações, abas, lateral e selos. Decorativo, a menos que receba `titulo`. */
 export function Icone({ nome, titulo, ...p }: PropsIcone & { nome: NomeIcone, titulo?: string }) {
   return <Desenho {...p} titulo={titulo} xml={fixos[nome]} />
 }

@@ -99,6 +99,14 @@ export const abas={
  'nav-mochila':icone(traco('M5 10Q5 6 9 5H15Q19 6 19 10V19L17 21H7L5 19ZM9 5V2H15V5M5 10L9 13H15L19 10M5 13H2V19H5M19 13H22V19H19',1.75)+tinta('M10 12H14V17H10Z'))
 }
 
+// Lateral do computador: Defesa (escudo meio cheio, sem a espada da aba Combate) e
+// Sobrecarga (medidor chanfrado com a zona de excesso e o ponteiro entrando nela).
+export const lateral={
+  'ico-defesa':icone(traco('M12 2L21 5V12L17 18L12 22L7 18L3 12V5Z',1.9)+tinta('M12 5.5L18 7.5V11.5L15 16L12 18.5Z')),
+  'ico-sobrecarga':icone(traco('M2 20V11L8 5H16L22 11V20Z',1.9)+tinta('M14.5 5H16L22 11V12.5H19L14.5 8Z')+
+    tinta('M8 18L9.5 14L17.5 8L13 18Z'))
+}
+
 // Recorte por uma linha d'água, inclusive nas contraformas. Sem IDs de clipPath.
 const poligono = pts => pts.length<3?'':'M'+pts.map(([x,y])=>n(x)+' '+n(y)).join('L')+'Z'
 // Com `m`, a superfície é inclinada: passa em y no centro da grade 32 e sobe `m` por unidade.
@@ -361,6 +369,8 @@ export function catalogo(){
     add('ico-dados--d'+faces,dado({faces}),[16,19],60)
     add('ico-dados--d'+faces+'-selecionado',dado({faces,selecionado:true,valor:faces}),[16,19,32],60)
   }
+  familia='Lateral'
+  for(const [id,x] of Object.entries(lateral))add(id,x,[19,22],60)
   familia='Recursos'
   for(const tipo of ['pv','pe']){
     const id='recurso-'+tipo

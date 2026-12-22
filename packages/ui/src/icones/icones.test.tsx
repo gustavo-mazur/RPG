@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { abas, acoes, aspectos, carta, catalogo, recurso, selos } from './geometria.mjs'
+import { abas, acoes, aspectos, lateral, carta, catalogo, recurso, selos } from './geometria.mjs'
 import {
   Carta, Dado, Emblema, Icone, Marcador, Pe, Pv, Rotulo, Salvar, Simbolo, TrilhaSobrecarga,
   type Faces, type Grau, type Naipe, type NomeIcone, type Palavra,
@@ -10,7 +10,7 @@ import {
 import { arquivos, folha } from '../../../../scripts/icones.mjs'
 
 const html = (e: ReactElement) => renderToStaticMarkup(e)
-const fixos = Object.keys({ ...acoes, ...abas, ...selos }) as NomeIcone[]
+const fixos = Object.keys({ ...acoes, ...abas, ...lateral, ...selos }) as NomeIcone[]
 const naipes: Naipe[] = ['espadas', 'copas', 'paus', 'ouros']
 const palavras: Palavra[] = ['For', 'Des', 'Vig', 'Cog', 'Brio', 'Ser', 'Ataque', 'Controle', 'Efeitos', 'Utilidade']
 const faces: Faces[] = [4, 6, 8, 10, 12, 20]
@@ -53,7 +53,7 @@ describe('ícones autorais', () => {
   it('segue a cor do texto e a proporção do desenho no tamanho pedido', () => {
     expect(html(<Icone nome="menu" tamanho={19} />)).toMatch(/fill="currentColor" width="19" height="19"/)
     expect(html(<Carta naipe="paus" tamanho={150} />)).toMatch(/width="100" height="150"/)
-    expect(html(<Rotulo palavra="Ser" tamanho="23px" />)).toMatch(/width="calc\(23px \* [\d.]+\)" height="23px"/)
+    expect(html(<Rotulo palavra="Ser" tamanho="23px" />)).toMatch(/width="[\d.]+px" height="23px"/)
     expect(html(<Icone nome="sair" />)).toMatch(/width="1em" height="1em"/)
   })
 
@@ -127,6 +127,7 @@ describe('ícones autorais', () => {
     for (const [nome, conteudo] of Object.entries(gerados))
       expect(readFileSync(new URL(nome, pasta), 'utf8').replaceAll('\r', ''), nome).toBe(conteudo)
     expect(readFileSync(new URL('../icones.css', pasta), 'utf8').replaceAll('\r', '')).toBe(folha())
-    for (const { id, xml } of catalogo()) if (gerados[id + '.svg']) expect(gerados[id + '.svg']).toBe(xml + '\n')
+    for (const { id, xml } of catalogo())
+      if (gerados[id + '.svg'] && !id.startsWith('trilha')) expect(gerados[id + '.svg']).toBe(xml + '\n')
   })
 })

@@ -1,11 +1,12 @@
-import {cpSync,readFileSync,writeFileSync} from 'node:fs'
+import {cpSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import sharp from 'sharp'
 import {app} from '../packages/ui/src/icones/geometria.mjs'
 
 const src='docs/ficha-digital/design'
 const dest='apps/web/public'
-for(const dir of ['assets','rotulos','fontes','icones']) cpSync(src+'/'+dir,dest+'/design/'+dir,{recursive:true})
-const css=['icones','tokens','componentes'].map(name=>readFileSync(src+'/'+name+'.css','utf8')
+rmSync(dest+'/design',{recursive:true,force:true})
+for(const dir of ['fontes','icones']) cpSync(src+'/'+dir,dest+'/design/'+dir,{recursive:true})
+const css=['icones','tokens','componentes','controles'].map(name=>readFileSync(src+'/'+name+'.css','utf8')
   .split('/* Galeria de demonstração')[0].replace(/url\("(?!data:)/g,'url("/design/')).join('\n')
 writeFileSync('apps/web/app/design.css',css)
 
