@@ -8,6 +8,7 @@ import type { Section } from '@rpg/rules'
 import SheetEditor from '@rpg/ui'
 import { useDesktop } from '@rpg/ui/src/layout'
 import { ApiError, request, message, type Cast, type Character, type User, type Entry } from './client'
+import { Notes } from './notes'
 import { Profile, SharedProfile } from './profile'
 
 type Change = {sheet?:Sheet;action?:string;cast?:Cast;section?:Section;operationId:string;revision:number;path:string}
@@ -262,7 +263,11 @@ export function Editor({id,user,back}:Props){
           onChange={(v,action,cast,section)=>add(action?'/actions':'',v,action,cast,section)}
           onDraft={(open,dirty)=>{unsaved.current=dirty;draft(open)}}
           onComplete={()=>add('/complete')} onUndo={undo} log={history.current} extra={extra}
-          profile={<Profile path={path} storage={'texto:'+user.id+':'+id+':perfil'}/>}/>
+          profile={<Profile path={path} storage={'texto:'+user.id+':'+id+':perfil'}/>}
+          notes={<div className="se-stack">
+            <p className="help-box notas-aviso">Só você vê estas anotações. O mestre não tem acesso.</p>
+            <Notes base={path}/>
+          </div>}/>
       </>}
     </main>
   </>

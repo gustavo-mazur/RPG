@@ -5,6 +5,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AuthController } from './auth';
 import { CharactersController, SharedController } from './characters';
 import { Database } from './db';
+import { NotesController } from './notes';
 import { ProfilesController } from './profiles';
 import { Attempts, protect, SignedIn } from './security';
 
@@ -17,7 +18,7 @@ class HealthController {
 }
 
 @Module({
-  controllers: [AuthController, CharactersController, ProfilesController, SharedController, HealthController],
+  controllers: [AuthController, CharactersController, ProfilesController, NotesController, SharedController, HealthController],
   providers: [Database, Attempts, SignedIn],
 })
 class ApiModule {}

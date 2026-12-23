@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { Page } from '@playwright/test'
 import { expect, guestContext, openFicha, saved, test } from './support/fixtures'
 import { recruit, type SheetJson } from './support/sheets'
@@ -245,6 +246,10 @@ test('atalhos trocam de seção e buscam, mas não ao digitar, com modificador o
   await page.keyboard.press('Control+4')
   await page.keyboard.press('Alt+4')
   await current(page, 'Testes')
+  await page.keyboard.press('7')
+  await current(page, 'Anotações')
+  await page.keyboard.press('6')
+  await current(page, 'Perfil')
   await page.keyboard.press('5')
   await current(page, 'Mochila')
 
@@ -429,8 +434,9 @@ for (const width of [1024, 1280, 1440, 1920]) {
     const long = 'Personagem de Nome Bem Comprido e Cartas de Sobra'
     const sheet = { ...armed(), name: long, squad: 'Esquadrão Contraordem Subterrânea', motivation: 'Proteger a esquadra inteira. '.repeat(8) }
     const ficha = await api.ready(sheet)
+    await api.call('POST', `/characters/${ficha.id}/notes`, { id: randomUUID(), title: long, body: 'Palavra'.repeat(80) })
     await openFicha(page, ficha.id)
-    for (const name of ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila', 'Perfil']) {
+    for (const name of ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila', 'Perfil', 'Anotações']) {
       await tab(page, name).click()
       await openDetails()
       await check(name)

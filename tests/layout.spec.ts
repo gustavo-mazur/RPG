@@ -3,7 +3,9 @@ import { alerts, createAccount, expect, guestContext, openFicha, saved, test } f
 import { recruit, type SheetJson } from './support/sheets'
 
 const widths = [390, 320]
-const tabs = ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila', 'Perfil']
+const tabs = ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila', 'Perfil', 'Anotações']
+// Quem abre o link de leitura não recebe as anotações.
+const readerTabs = tabs.filter(name => name !== 'Anotações')
 const steps = ['Perfil', 'Atributos e aspectos', 'Perícias', 'Habilidades', 'Essência e cartas', 'Equipamentos', 'Revisão']
 
 /** Ficha recheada de itens, condições e textos longos, para forçar quebras de linha. */
@@ -186,7 +188,7 @@ for (const width of widths) {
       await mestre.setViewportSize({ width, height: width === 320 ? 640 : 844 })
       await mestre.goto('/#ler=' + token)
       await expect(mestre.getByText('Somente leitura')).toBeVisible()
-      for (const name of tabs) {
+      for (const name of readerTabs) {
         await mestre.getByRole('navigation', { name: 'Seções da ficha' }).getByRole('button', { name, exact: true }).tap()
         await openDetails(mestre)
         expect.soft(await overflow(mestre, width), 'leitura · ' + name).toBeNull()

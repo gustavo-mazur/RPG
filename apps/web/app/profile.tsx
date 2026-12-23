@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Panel } from '@rpg/ui/src/common'
 import { Icone } from '@rpg/ui/src/icones'
-import { useAutosave } from './autosave'
+import { useAutosave, type SaveState } from './autosave'
 import { ApiError, message, request, requestImage, type ProfileView } from './client'
 import { cropThumb, reduce, square, type Crop } from './image'
 
@@ -115,9 +115,26 @@ function Framing({src,crop,busy,save,cancel}:{src:string;crop:Crop;busy:boolean;
 
 const states={salvo:'Texto salvo',salvando:'Gravando o texto…',aguardando:'Sem conexão: o texto está guardado neste aparelho.',conflito:''}
 
+/** A situação de um texto com salvamento automático e, no conflito, as duas saídas. */
+export function TextState({state,text,reload}:{state:SaveState;text:string;reload:()=>void}){
+  // O aviso da cópia some quando o texto muda.
+  const [copy,report]=useState<{text:string;status:string}>()
+  if(state!=='conflito')return <p><small aria-live="polite">{states[state]}</small></p>
+  return <div role="alert">
+    <p className="se-alert">Este texto mudou em outro aparelho</p>
+    <div className="perfil-acoes">
+      <button type="button" className="se-btn" onClick={async()=>{
+        try{await navigator.clipboard.writeText(text);report({text,status:'Texto copiado.'})}
+        catch{report({text,status:'Selecione o texto e copie.'})}
+      }}><Icone nome="copiar" tamanho={16}/>Copiar meu texto</button>
+      <button type="button" className="se-btn" onClick={reload}>Usar a versão salva</button>
+    </div>
+    {copy?.text===text&&<p role="status">{copy.status}</p>}
+  </div>
+}
+
 function Texts({path,storage,data}:{path:string;storage:string;data:Owned}){
   const client=useQueryClient()
-  const [copied,report]=useState('')
   const saved=useMemo(()=>({description:data.description,history:data.history,revision:data.revision}),[data.description,data.history,data.revision])
   const {value,set,state,reload}=useAutosave<{description:string;history:string}>({key:storage,saved,send:async(text,revision)=>{
     try{
@@ -130,22 +147,12 @@ function Texts({path,storage,data}:{path:string;storage:string;data:Owned}){
     }
   }})
   const field=(label:string,name:'description'|'history',rows:number)=><label className="se-field">{label}
-    <textarea rows={rows} maxLength={20_000} value={value[name]} onChange={e=>{report('');set({[name]:e.target.value})}}/>
+    <textarea rows={rows} maxLength={20_000} value={value[name]} onChange={e=>set({[name]:e.target.value})}/>
   </label>
   return <Panel name="Descrição e história" variant="painel-lilas">
     {field('Descrição','description',5)}
     {field('História','history',10)}
-    {state==='conflito'?<div role="alert">
-      <p className="se-alert">Este texto mudou em outro aparelho</p>
-      <div className="perfil-acoes">
-        <button type="button" className="se-btn" onClick={async()=>{
-          try{await navigator.clipboard.writeText(value.description+'\n\n'+value.history);report('Texto copiado.')}
-          catch{report('Selecione o texto e copie.')}
-        }}><Icone nome="copiar" tamanho={16}/>Copiar meu texto</button>
-        <button type="button" className="se-btn" onClick={reload}>Usar a versão salva</button>
-      </div>
-      {copied&&<p role="status">{copied}</p>}
-    </div>:<p><small aria-live="polite">{states[state]}</small></p>}
+    <TextState state={state} text={value.description+'\n\n'+value.history} reload={reload}/>
   </Panel>
 }
 
