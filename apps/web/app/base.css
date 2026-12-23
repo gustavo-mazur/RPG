@@ -117,3 +117,21 @@ button svg { flex-shrink: 0 }
 .nota { min-width:0; margin-top:14px; padding-top:12px; border-top:1px solid var(--linha) }
 .retrato { width:56px; height:56px; flex-shrink:0; object-fit:cover; border:1px solid var(--tinta); margin-right:12px }
 .open-sheet .retrato + span:not(.d-roda-mini) { flex:1; min-width:0 }
+/* Campanha */
+.areas { display:flex; gap:8px; margin-bottom:20px }
+.areas a { flex:1; display:flex; align-items:center; justify-content:center; min-height:44px; padding:8px; border:1px solid var(--tinta); background:var(--papel-claro); color:inherit; font-weight:700; text-decoration:none }
+.areas a[aria-current] { background:var(--tarja); color:white }
+.camp-entradas { margin-bottom:24px }
+.camp-sub { font:400 28px/1.2 var(--fonte-rotulo); margin:24px 0 10px }
+.camp-bloco { margin-block:24px 12px }
+.camp-form { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding-block:14px; overflow-wrap:anywhere }
+.camp-form select { width:100%; min-width:0; min-height:46px; font-size:16px }
+.camp-form .copy-row { display:flex; padding:0 }
+.camp-ficha { display:flex; align-items:center; padding:12px 4px; overflow-wrap:anywhere }
+.camp-ficha > span { display:grid; flex:1; min-width:0 }
+.camp-ficha strong { font:400 28px/1.25 var(--fonte-rotulo) }
+.camp-ficha small { color:var(--tinta-fraca) }
+.camp-jogador { flex-wrap:nowrap; overflow-wrap:anywhere }
+.camp-jogador span { min-width:0 }
+.d-lista .open-sheet.camp-abrir { display:flex }
+.camp-fim { margin-top:8px }
