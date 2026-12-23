@@ -86,6 +86,10 @@ O dono do projeto aprovou as decisões abaixo. O [registro técnico](arquitetura
 | Q46 | Docker Compose com um único comando. Hospedagem no PC do dono, com o link fixo do ngrok. |
 | Q47 | Desenvolvimento por etapas, conduzido por agentes. |
 
+## Rodada 9 aprovada
+
+As decisões Q48 a Q62, Q74 e Q75 estão em [Campanha, Perfil e anotações](campanha-perfil.md), e as Q63 a Q73, em [Habilidades e proficiências](mudancas-habilidades.md). Ainda não foram implementadas. O [plano de implementação](../superpowers/plans/2026-12-23-campanha-perfil-e-regras.md) reúne todas.
+
 ## Etapas e critérios de entrega
 
 As etapas 0 a 5 estão implementadas. Da etapa 6 faltam as verificações em aparelhos reais listadas abaixo.
