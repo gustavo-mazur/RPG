@@ -151,7 +151,8 @@ export default function SheetEditor(props:EditorProps){
     },
   }
   const fix=(place:Place)=>{
-    if(place==='cards'){go(3);return}
+    if(place==='cards'||place==='effects'){go(3);return}
+    if(place==='proficiencies'){go(4);return}
     setTab(place==='skills'?1:0)
     editing.open(place as Section)
   }

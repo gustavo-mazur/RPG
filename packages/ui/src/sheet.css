@@ -135,8 +135,9 @@
 .se-formulas .se-row { padding: 5px 0; font-size: 14px }
 .se-attrs { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(120px,100%),1fr)); gap: 8px; margin-block: 16px }
 .se-attr, .se-stats > div { display: grid; justify-items: center; text-align: center; gap: 4px; font: 400 23px var(--fonte-rotulo) }
-.se-stats { display: grid; grid-template-columns: repeat(4,1fr); align-items: end; gap: 4px }
+.se-stats { display: grid; grid-template-columns: repeat(4,1fr); align-items: start; gap: 4px }
 .se-stats > div { font-size: clamp(16px,4.6cqi,21px) }
+.se-stats small { font: 13px/1.25 var(--fonte-corpo) }
 .se .atributos { margin-block: 8px }
 .se .atributos small, .se-attr small { font: 700 13px var(--fonte-corpo) }
 .se-wheel { position: relative; width: 100%; max-width: 450px; aspect-ratio: 1.05; margin: 10px auto }

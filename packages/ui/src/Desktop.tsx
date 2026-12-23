@@ -6,7 +6,7 @@ import { Identity, Attributes, Wheel, PickSkills, PickAbilities } from './Charac
 import { Draft, Editable, Pending } from './Panels'
 import { Essence, Casting, ManifestationRows, pendingCast } from './Essence'
 import { Inventory, Adjustments, Round } from './Inventory'
-import { useAdjust, adjustLabels, resourceNames, Roll, rollStart, pendingRoll, useSkillList, SkillRow, Defense, DefenseModifier, Learned, AbilityUse, AttackRoll, attackRollProps, damageText, type Resource, type RollState } from './Session'
+import { unarmed, useUnarmedDamage, useAdjust, adjustLabels, resourceNames, Roll, rollStart, pendingRoll, useSkillList, SkillRow, Defense, DefenseModifier, Learned, AbilityUse, AttackRoll, attackRollProps, damageText, type Resource, type RollState } from './Session'
 import { Explanation, Review, useFormulas, type Total } from './SheetEditor'
 import { KeptContext, useTable } from './kept'
 import { useWide } from './layout'
@@ -200,6 +200,7 @@ function Battle(){
   const {sheet:s,stats:c,readOnly}=useSheet()
   const {action,open}=useTable()
   const {all,set}=useContext(KeptContext)
+  const damage=useUnarmedDamage()
   // "Rolar" da defesa ativa já abre com a opção marcada, sem apagar dados rolados antes.
   const react=(id:string)=>{
     if(!pendingRoll(all['test:'+id]))set('test:'+id,previous=>{
@@ -212,7 +213,10 @@ function Battle(){
     <div className="d-col">
       <Panel name="Ataques">
         {!c.attacks.length&&<p>Equipe uma arma na mochila para vê-la aqui.</p>}
-        <ul className="d-linhas">{c.attacks.map(x=>{
+        <ul className="d-linhas"><li className={action===unarmed.roll.name?'aberta':''}>
+          <div><b>{unarmed.name}</b><small>{damage}{pendingRoll(all[unarmed.roll.name])&&<em className="d-pendente">Em andamento</em>}</small></div>
+          {!readOnly&&<button type="button" className="se-btn" aria-label="Atacar com ataque desarmado" aria-pressed={action===unarmed.roll.name} onClick={()=>open(unarmed.roll.name)}>Atacar</button>}
+        </li>{c.attacks.map(x=>{
           const name='attack:'+x.id
           return <li key={x.id} className={action===name?'aberta':''}>
             <div><b>{x.name} · {damageText(x)}</b><small>{[x.damageType,'Crítico '+(x.critical||'—'),'Alcance '+(x.range||'—')].filter(Boolean).join(' · ')}{pendingRoll(all[name])&&<em className="d-pendente">Em andamento</em>}</small></div>
@@ -280,12 +284,14 @@ function Values({step,first=false}:{step:number,first?:boolean}){
 function useAction(){
   const {sheet:s,stats:c,readOnly}=useSheet()
   const {action}=useTable()
+  const damage=useUnarmedDamage()
   if(!action||readOnly)return null
   const [kind,id,extra]=action.split(':')
   if(kind==='test'){
     const skill=skills.find(x=>x.id===id)
     return skill?{title:skill.name,body:<Roll key={action} id={id} name={action}/>}:null
   }
+  if(action===unarmed.roll.name)return {title:unarmed.name,body:<div key={action}><p>{damage}</p><Roll {...unarmed.roll}/></div>}
   if(kind==='attack'){
     const x=c.attacks.find(x=>x.id===id)
     return x?{title:x.name,body:<div key={action}>{x.melee&&<AttackRoll id={x.id}/>}<Roll {...attackRollProps(x)}/></div>}:null
@@ -308,7 +314,7 @@ function usePending(){
     const [kind,id]=key.split(':')
     if(key===action)return []
     const label=kind==='test'&&pendingRoll(state)?title(skills,id)
-      :kind==='attack'&&pendingRoll(state)?c.attacks.find(x=>x.id===id)?.name
+      :kind==='attack'&&pendingRoll(state)?(key===unarmed.roll.name?unarmed.name:c.attacks.find(x=>x.id===id)?.name)
       :kind==='cast'&&pendingCast(state)?s.manifestations.find(x=>x.id===id)?.name:undefined
     return label?[{key,label}]:[]
   })

@@ -324,3 +324,54 @@ test('Conta, ficha, histórico, recuperação e leitura pelo mestre', async t =>
   await call('/auth/logout', 'POST', {}, login.cookie);
   await call('/auth/me', 'GET', undefined, login.cookie, 401);
 });
+
+test('Ficha salva antes das proficiências abre, salva e desfaz a ação antiga sem ganhar o campo', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'rpg-test-'));
+  const file = join(directory, 'test.sqlite');
+  process.env.SQLITE_PATH = file;
+  delete process.env.PUBLIC_URL;
+  delete process.env.SMTP_HOST;
+  const app = await createApp();
+  t.after(async () => {
+    await app.close();
+    for (const suffix of ['', '-shm', '-wal']) await rm(file + suffix, { force: true });
+    await rmdir(directory);
+  });
+  await app.listen(0, '127.0.0.1');
+  let cookie = '';
+  const call = async (path: string, method = 'GET', data?: unknown) => {
+    const response = await fetch(await app.getUrl() + '/api' + path, {
+      method, headers: { 'Content-Type': 'application/json', Cookie: cookie, 'X-RPG': '1' },
+      body: data ? JSON.stringify(data) : undefined,
+    });
+    const content = await response.json() as any;
+    assert.ok(response.ok, method + ' ' + path + ' ' + response.status + ' ' + JSON.stringify(content));
+    cookie ||= (response.headers.get('set-cookie') || '').split(';')[0];
+    return content;
+  };
+  await call('/auth/register', 'POST', owner);
+  const path = '/characters/' + (await call('/characters', 'POST', {})).id;
+
+  // Como a ficha e o histórico ficaram gravados antes de 23/12/2026.
+  const { trained: _, ...old } = recruit();
+  const before: Sheet = { ...old, attributes: { ...old.attributes, ser: 3 }, pv: 17, pe: 8 };
+  const id = path.split('/').pop()!, actionId = randomUUID();
+  await app.get(Database).write(async em => {
+    const sheet = { ...before, pe: 5 };
+    await em.update(Character, { id }, { active: true, revision: 3, sheet });
+    await em.insert(Operation, {
+      characterId: id, id: actionId, digest: 'antigo', revision: 3, kind: 'action', action: 'PE 8 → 5',
+      createdAt: new Date().toISOString(), undoes: null, before,
+      result: { id, version: 'playtest-1', revision: 3, active: true, updatedAt: new Date().toISOString(), sheet } as any,
+    });
+  });
+
+  const opened = await call(path);
+  assert.ok(!('trained' in opened.sheet));
+  const undone = await call(path + '/actions/' + actionId + '/undo', 'POST', op(3));
+  assert.equal(undone.sheet.pe, 8);
+  assert.ok(!('trained' in undone.sheet));
+  const saved = await call(path, 'PATCH', { ...op(4), sheet: { ...undone.sheet, motivation: 'Voltar para casa.' } });
+  assert.equal(saved.sheet.motivation, 'Voltar para casa.');
+  assert.ok(!('trained' in saved.sheet));
+});

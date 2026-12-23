@@ -82,7 +82,7 @@ test('criação guiada de um recruta, com correção de uma escolha e recarregam
 
   await test.step('Etapa 4 · habilidades, com uma escolha errada', async () => {
     await expect(heading(page, 'Habilidades')).toBeVisible()
-    for (const nome of ['Bloqueio Firme', 'Esquiva Instintiva', 'Atualidade Marcial']) {
+    for (const nome of ['Bloqueio Firme', 'Esquiva Instintiva', 'Artes Marciais']) {
       await ability(page, nome).locator('summary').click()
       await ability(page, nome).getByRole('button', { name: 'Aprender' }).click()
     }
@@ -95,8 +95,8 @@ test('criação guiada de um recruta, com correção de uma escolha e recarregam
     await previous(page)
     await expect(heading(page, 'Habilidades')).toBeVisible()
     // A escolha anterior continua marcada depois de ir e voltar.
-    await expect(page.getByRole('button', { name: 'Retirar Atualidade Marcial' })).toBeVisible()
-    await page.getByRole('button', { name: 'Retirar Atualidade Marcial' }).click()
+    await expect(page.getByRole('button', { name: 'Retirar Artes Marciais' })).toBeVisible()
+    await page.getByRole('button', { name: 'Retirar Artes Marciais' }).click()
     await expect(page.getByRole('heading', { name: 'Habilidades · 2 de 3' })).toBeVisible()
     await ability(page, 'Limite Expandido').locator('summary').click()
     await ability(page, 'Limite Expandido').getByRole('button', { name: 'Aprender' }).click()
@@ -125,7 +125,7 @@ test('criação guiada de um recruta, com correção de uma escolha e recarregam
     await page.getByRole('button', { name: 'Habilidades', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Habilidades · 3 de 3' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Retirar Limite Expandido' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Retirar Atualidade Marcial' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Retirar Artes Marciais' })).toHaveCount(0)
   })
 
   await test.step('A lista mostra o rascunho', async () => {
@@ -139,6 +139,8 @@ test('criação guiada de um recruta, com correção de uma escolha e recarregam
   await test.step('Etapas 6 e 7 · equipamentos e revisão', async () => {
     await page.getByRole('button', { name: 'Equipamentos' }).click()
     await expect(heading(page, 'Equipamentos')).toBeVisible()
+    await page.getByRole('checkbox', { name: 'Armas de fogo' }).check()
+    await page.getByRole('checkbox', { name: 'Armas brancas e de arremesso' }).check()
     await page.getByRole('button', { name: 'Revisão' }).click()
     await expect(heading(page, 'Revisão')).toBeVisible()
     await expect(page.getByText('Ao entrar em jogo, você começa com 17 PV, 6 PE e zero de Sobrecarga.')).toBeVisible()

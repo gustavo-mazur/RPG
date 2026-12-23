@@ -314,6 +314,8 @@ test('criação completa no computador, com o que falta em cada etapa', async ({
   await page.getByLabel('Efeito primário').fill('Dano')
   await next('Equipamentos')
   await title('Equipamentos')
+  await page.getByRole('checkbox', { name: 'Armas de fogo' }).check()
+  await page.getByRole('checkbox', { name: 'Armas brancas e de arremesso' }).check()
   await next('Revisão')
   await expect(page.getByText('Ao entrar em jogo, você começa com 17 PV, 6 PE e zero de Sobrecarga.')).toBeVisible()
   await press(page, 'Concluir criação')
