@@ -20,9 +20,9 @@
 
 | Decisão | Escopo e situação |
 | --- | --- |
-| Q42 | Cadastro livre com nome, e-mail e senha. Cada conta acessa somente os próprios personagens: toda rota de ficha filtra pelo dono e devolve 404 para outra conta. Coberto por testes de API. |
+| Q42 | Cadastro livre com nome, e-mail e senha. Cada conta altera somente os próprios personagens, e outra conta recebe 404. Desde 23/12/2026 há uma exceção de leitura, a do [mestre da campanha](#perfil-anotações-e-campanha) em que a ficha está. Coberto por testes de API. |
 | Q43 | Recuperação por e-mail com link temporário de 30 minutos e serviço de envio configurável por `SMTP_*`. A resposta é igual para e-mails cadastrados ou não. Testado com um servidor SMTP local, sem serviço real. |
-| Q44 | O link de leitura vale até ser revogado e não expõe dados da conta. A leitura aberta se atualiza sozinha a cada 30 segundos, com a aba visível, e ao voltar para a aba, o que é conferido nos testes de ponta a ponta. |
+| Q44 | O link de leitura vale até ser revogado e não expõe dados da conta. Desde 23/12/2026 mostra também o Perfil, sem as anotações. A leitura aberta se atualiza sozinha a cada 30 segundos, com a aba visível, e ao voltar para a aba, o que é conferido nos testes de ponta a ponta. |
 | Q45 | Cada ficha guarda a versão das regras em que foi criada (`version`, hoje `playtest-1`). A migração para outra versão exige confirmação do jogador e ainda não está implementada. |
 | Q46 | Docker Compose sobe tudo com um comando, no PC do dono, com o link fixo do ngrok. Veja o [guia de operação](operacao.md). |
 | Q47 | Desenvolvimento por etapas conduzido por agentes, com verificação ao fim de cada etapa. |
@@ -70,6 +70,45 @@ As entidades de jogo pertencem a uma ficha, diretamente ou por sua entidade pai.
 | `share_links` | Ficha, hash do segredo, criação e revogação. Vínculo exclusivo com aquela ficha. |
 
 O máximo de PV, a Defesa e os demais derivados são calculados. Armazenar os saldos atuais separadamente. Duplicar uma ficha deve criar outra identidade sem copiar permissões ou histórico da original.
+
+## Perfil, anotações e campanha
+
+Implementado e ainda não publicado. As decisões estão em [Campanha, Perfil e anotações](campanha-perfil.md) e no [ADR 0006](../adr/0006-campanha-com-conta-do-mestre.md). A migração `campaigns` só cria tabelas, e a API a aplica ao subir.
+
+| Tabela | Conteúdo e restrições |
+| --- | --- |
+| `profiles` | Descrição, história (até 20 mil caracteres cada) e revisão, uma linha por ficha. |
+| `portraits` | Imagem JPEG de até 500 KB, miniatura de até 80 KB, enquadramento e versão. |
+| `campaigns` | Nome, mestre e código do convite, único. |
+| `campaign_members` | Jogadores de cada campanha. |
+| `campaign_characters` | Fichas levadas. A ficha é a chave: fica em uma campanha por vez. |
+| `notes` | Anotação de uma ficha (jogador) ou de uma campanha (mestre), nunca das duas, com vínculo opcional a um personagem e revisão. Até 500 por ficha ou campanha. |
+
+Esses dados ficam fora de `sheet`, das operações e do histórico, e o Desfazer não os alcança. Excluir a ficha apaga Perfil, imagem e anotações e a retira da campanha. Duplicar leva o Perfil com a imagem, sem anotações, campanha nem links.
+
+| Método e caminho | Uso |
+| --- | --- |
+| `GET`, `PATCH /characters/:id/profile` | Ler e salvar descrição e história, com revisão esperada. Só o dono. |
+| `POST`, `DELETE /characters/:id/portrait` | Enviar a imagem (ou só o novo enquadramento) e removê-la. Só o dono. |
+| `GET /characters/:id/portrait/full` | Imagem inteira, para o dono e o mestre da campanha. |
+| `GET /characters/:id/portrait/thumb` | Miniatura, também para os participantes da mesma campanha. |
+| `GET /shared/portrait/full` | Imagem inteira pelo link de leitura. |
+| `GET`, `POST /characters/:id/notes`, `PATCH`, `DELETE /characters/:id/notes/:noteId` | Anotações do jogador. Só o dono. |
+| `GET`, `POST /campaigns` | Listar as campanhas da conta e criar uma. |
+| `GET /campaigns/invites/:code`, `POST /campaigns/join` | Ver o convite e entrar. Limite de 20 tentativas a cada 10 minutos por conta. |
+| `GET`, `PATCH`, `DELETE /campaigns/:id` | Abrir (mestre e jogador), renomear e excluir (só o mestre). Renomear ainda não tem botão na tela. |
+| `POST /campaigns/:id/code`, `DELETE /campaigns/:id/members/:userId` | Trocar o convite e remover um jogador, o que também o troca. |
+| `POST /campaigns/:id/leave` | Sair da campanha. |
+| `POST /campaigns/:id/characters`, `DELETE /campaigns/:id/characters/:characterId` | Levar e retirar uma ficha própria. |
+| `GET /campaigns/:id/characters/:characterId` | Ficha e Perfil em leitura, só para o mestre. |
+| `GET`, `POST /campaigns/:id/notes`, `PATCH`, `DELETE /campaigns/:id/notes/:noteId` | Anotações do mestre. |
+
+- **Acesso** · `apps/api/src/access.ts` decide quem lê uma ficha: o dono e o mestre da campanha em que ela está. Quem não tem permissão recebe 404. As rotas de anotações do jogador exigem o dono, então nem o mestre nem o link as recebem.
+- **Respostas** · o jogador recebe dos outros só imagem, nome do personagem e nome do jogador. O painel do mestre traz todos os cartões em uma requisição, a cada 30 segundos com a aba visível. A tela do jogador não se atualiza sozinha.
+- **Imagem** · o aparelho reduz e recorta antes do envio (`apps/web/app/image.ts`). O corpo das requisições vai até 1 MB. O proxy do Next.js repassa `image/jpeg` com cache privado de um dia e trata o resto como JSON sem cache. A versão no endereço muda a cada envio.
+- **Texto** · `apps/web/app/autosave.ts` grava o Perfil e as anotações 800 ms após a última tecla e guarda o rascunho no IndexedDB. Sem conexão, o texto espera no aparelho. Se outro aparelho salvou antes, a tela avisa e oferece copiar o texto ou usar a versão salva.
+
+A ficha tem sete seções: Resumo, Testes, Combate, Essência, Mochila, Perfil e Anotações. No computador, as teclas 1 a 7 trocam de seção (1 a 6 na leitura). A lista da conta tem as áreas Personagens e Campanhas.
 
 ## API proposta
 

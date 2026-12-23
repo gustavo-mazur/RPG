@@ -29,11 +29,11 @@ Nas páginas 4, 5, 6 e 18 o texto já foi reescrito com a regra nova. Nas págin
 | [28](livro-completo.md#p-28) | Atualidade com Armas Brancas: rerrola o menor dado de perícia | Desde 23/12/2026, **Acuidade com Armas Brancas:** rerrola um dado de perícia à escolha, um por ataque |
 | [28](livro-completo.md#p-28) | Atualidade com Armas de Fogo, com a descrição incompleta | Desde 23/12/2026, **Precisão Aumentada:** com a ação de movimento, sobe um passo no menor dado de perícia, em armas de fogo e de disparo. Sem PE |
 | [28](livro-completo.md#p-28) | Golpe Poderoso vale para todo tipo de ataque | Desde 23/12/2026, **Ataque Poderoso:** vale para qualquer ataque, menos manifestações de Essência |
-| [29](livro-completo.md#p-29) | Bloqueio Firme e Esquiva Instintiva sem custo | Desde 23/12/2026, Custam a reação e 1 PE por ataque recebido. Sem pagar, vale a defesa comum |
+| [29](livro-completo.md#p-29) | Bloqueio Firme e Esquiva Instintiva sem custo | Desde 23/12/2026, custam a reação e 1 PE por ataque recebido. Sem pagar, vale a defesa comum |
 | [29](livro-completo.md#p-29) | Guardião usa uma reação ou 2 PE | Desde 23/12/2026, Guardião usa a reação, sem PE, ou 1 PE |
 | [30](livro-completo.md#p-30) | Eficiência no Aspecto 1 | Desde 23/12/2026, Eficiência no Aspecto 2, com o mesmo efeito |
 | [30](livro-completo.md#p-30) | Domínio Aprimorado no Aspecto 2, com cartas adicionais e repetível | Desde 23/12/2026, Aspecto 1, ensina 2 efeitos de Essência (5 conhecidos no nível 1, 7 com a habilidade) e não se repete |
-| [35](livro-completo.md#p-35) | Sem lista de proficiências | Desde 23/12/2026, Sete proficiências, exatamente 2 na criação e outras quando o mestre conceder. Sem a proficiência, o item é mais difícil de usar |
+| [35](livro-completo.md#p-35) | Sem lista de proficiências | Desde 23/12/2026, sete proficiências, exatamente 2 na criação e outras quando o mestre conceder. Sem a proficiência, o item é mais difícil de usar |
 | [Ficha impressa](Inserir%20um%20t%C3%ADtulo_20261218_114223_0000.pdf), p. 2 | Ouros para Controle e Copas para Utilidade | Desde 21/12/2026, Copas para Controle e Ouros para Utilidade. Era um erro do original |
 
 ## Trechos que pedem confirmação

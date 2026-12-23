@@ -2,7 +2,9 @@
 
 [Plano](plano.md) · [Arquitetura](arquitetura.md) · [Linguagem](CONTEXT.md)
 
-**Estado** — decisões aprovadas pelo dono do projeto em 23/12/2026. Nada foi implementado. O plano de implementação reúne estas decisões e as de [habilidades e proficiências](mudancas-habilidades.md).
+**Estado** — implementado, ainda não publicado. As decisões foram aprovadas pelo dono do projeto em 23/12/2026. O [plano de implementação](../superpowers/plans/2026-12-23-campanha-perfil-e-regras.md) reúne estas decisões e as de [habilidades e proficiências](mudancas-habilidades.md). As tabelas e rotas estão na [arquitetura](arquitetura.md#perfil-anotações-e-campanha).
+
+Renomear uma campanha tem rota na API e ainda não tem botão na tela.
 
 ## Campanha
 
@@ -54,22 +56,13 @@ Pedido do dono do projeto em 23/12/2026. A Mesa é a coluna da direita, com roda
 - Quem abre o convite vê o nome da campanha e o do mestre antes de entrar.
 - As fichas atuais continuam funcionando. Fazer um backup antes de migrar o banco em uso.
 
-## O que o código atual impõe
+## O que o código impunha antes da implementação
 
 - **Guardar descrição, história, imagem e anotações fora de `sheet`.** Cada operação grava cópias da ficha inteira, e só a última ação sem alterações posteriores pode ser desfeita. Dentro da ficha, uma anotação aumentaria o histórico e impediria desfazer a rolagem anterior. Por isso esses campos também ficam fora do histórico e do Desfazer.
 - **Proxy só trata JSON.** `apps/web/app/api/[...path]/route.ts` recusa corpos declarados acima de 1 MB e devolve sempre `application/json`. Servir imagens exige mudar isso.
 - **Limites do ngrok.** 1 GB de dados e 20 mil requisições por mês. O painel do mestre deve buscar todos os cartões em uma única requisição, e as imagens precisam ser pequenas e não ser baixadas de novo a cada atualização.
 - **"Mesa" e `sessions` já têm outro sentido.** Mesa é o painel de rolagem no computador, e `sessions` guarda os logins.
 - **Abas.** A ficha passa de 5 para 7. Rever a navegação no celular e os atalhos de 1 a 5 no computador.
-
-## Ordem proposta
-
-1. Perfil e imagem.
-2. Anotações do jogador.
-3. Campanha, convite e painel do mestre.
-4. Notas do mestre.
-
-A ordem será revista quando as outras mudanças entrarem.
 
 ## Outras mudanças
 

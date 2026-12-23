@@ -12,11 +12,11 @@ PWA instalável com Next.js App Router, TypeScript, Tailwind CSS, React Hook For
 
 ## Users
 
-Jogadores do primeiro playtest criam e consultam recrutas no celular durante as sessões. Cada jogador pode ter várias fichas. O mestre pode consultar as fichas por link de leitura revogável, sem cadastro.
+Jogadores do primeiro playtest criam e consultam recrutas no celular durante as sessões. Cada jogador pode ter várias fichas. O mestre pode consultar uma ficha por link de leitura revogável, sem cadastro, ou criar uma campanha com conta própria e ler as fichas que os jogadores levarem para ela.
 
 ## Product Purpose
 
-Orientar a criação de personagens de nível 1 e deixar os cálculos verificáveis durante a sessão. Permitir dados físicos ou digitais. Consumir recursos somente com confirmação. Identificar ajustes manuais de regras ainda indefinidas.
+Orientar a criação de personagens de nível 1 e deixar os cálculos verificáveis durante a sessão. Permitir dados físicos ou digitais. Consumir recursos somente com confirmação. Identificar ajustes manuais de regras ainda indefinidas. Guardar o Perfil de cada personagem, com imagem e história, e as anotações particulares do jogador e do mestre.
 
 ## Constraints
 
@@ -24,4 +24,4 @@ Aplicação online em português do Brasil, com ícone próprio e abertura indep
 
 ## Open decisions
 
-Política de cadastro, recuperação de acesso, validade dos links, exceções do livro e hospedagem seguem em discussão no [plano](docs/ficha-digital/plano.md).
+As exceções do livro seguem em discussão no [plano](docs/ficha-digital/plano.md). Cadastro, recuperação de acesso, validade dos links e hospedagem já foram decididos na [rodada 8](docs/ficha-digital/arquitetura.md#rodada-8-aprovada).

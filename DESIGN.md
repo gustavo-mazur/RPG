@@ -64,17 +64,25 @@ A partir de 1024 px de largura a ficha usa outro arranjo, com as mesmas regras, 
 | Largura | Arranjo |
 | --- | --- |
 | 1024 a 1279 px | Lateral fixa e conteúdo. A Mesa abre por cima, pelo botão da lateral ou ao iniciar uma ação, e fecha com Esc. |
-| 1280 px ou mais | Lateral, conteúdo e Mesa fixos. |
+| 1280 px ou mais | Lateral, conteúdo e Mesa lado a lado. **Fechar Mesa** a esconde e o conteúdo ocupa o espaço. |
 | 1700 px ou mais | O conteúdo ganha uma terceira coluna onde couber. |
 
-- **Lateral** · nome, PV, PE, Sobrecarga com − e +, Defesa e as cinco seções. Na criação, as sete etapas com o que falta em cada uma.
-- **Mesa** · rolagem, conjuração e uso de habilidade, rodada, condições e últimas ações com Desfazer. Uma ação não confirmada continua ali ao trocar de seção ou redimensionar a janela.
+- **Lateral** · nome, PV, PE, Sobrecarga com − e +, Defesa e as sete seções: Resumo, Testes, Combate, Essência, Mochila, Perfil e Anotações. Na criação, as sete etapas com o que falta em cada uma.
+- **Mesa** · rolagem, conjuração e uso de habilidade, rodada, condições, últimas ações com Desfazer e, abaixo delas, anotação rápida com as 3 notas mais recentes e **Ver todas**. Uma ação não confirmada continua ali ao trocar de seção ou redimensionar a janela.
+- **Fechar Mesa** · a partir de 1280 px a escolha fica no aparelho, e o botão da lateral reabre a Mesa. Fechada, ela aparece só enquanto há uma ação, Compartilhar ou Histórico, sem mudar a escolha.
 - **Edição** · um painel por vez, no próprio lugar. Com um rascunho aberto, os botões de recurso, rolagem e rodada ficam desabilitados, com o motivo escrito na lateral.
-- **Atalhos** · 1 a 5 trocam de seção, `/` busca perícia e Esc fecha. Não disparam em campo de texto, com diálogo aberto ou com modificador pressionado. A caixa "Atalhos de teclado" desliga e a escolha fica no aparelho.
-- **Leitura pelo mestre** · mesmo arranjo, sem controles que alterem a ficha e sem histórico.
+- **Atalhos** · 1 a 7 trocam de seção (1 a 6 na leitura, que não tem Anotações), `/` busca perícia e Esc fecha. Não disparam em campo de texto, com diálogo aberto ou com modificador pressionado. A caixa "Atalhos de teclado" desliga e a escolha fica no aparelho.
+- **Leitura pelo mestre** · mesmo arranjo, no link e na campanha, com o Perfil, sem controles que alterem a ficha, sem histórico e sem anotações.
 - **Mouse** · realce ao passar o ponteiro apenas onde existe ponteiro fino, foco sempre visível e sem animação com `prefers-reduced-motion`.
 
 O CSS fica em [desktop.css](packages/ui/src/desktop.css), separado do CSS do celular. A escolha entre os arranjos é feita em código (`layout.ts`), com um só em tela por vez. Os dois arranjos usam os mesmos ícones.
+
+## Perfil, Anotações e campanha
+
+- **Abas no celular** · as sete seções da ficha ficam na mesma navegação, com ícone e nome.
+- **Imagem** · o Perfil mostra a imagem inteira. Os cartões da lista e da campanha usam um recorte quadrado, ajustado por arraste e zoom.
+- **Campanhas** · a conta alterna entre Personagens e Campanhas. O painel do mestre usa um cartão por personagem, com o convite, os jogadores e as anotações do mestre abaixo.
+- **Textos longos** · Perfil e anotações salvam sozinhos e escrevem a situação do salvamento junto do campo.
 
 ## Ícones
 

@@ -2,13 +2,13 @@
 
 [Plano](plano.md) · [Cobertura das habilidades](habilidades.md) · [Campanha e Perfil](campanha-perfil.md)
 
-**Estado** — decisões do dono do projeto em 23/12/2026. Nada foi implementado, e o livro ainda não foi alterado. Entra no mesmo plano de implementação de campanha, Perfil e anotações.
+**Estado** — implementado, ainda não publicado. Decisões do dono do projeto em 23/12/2026. O PDF do livro não muda: os arquivos de [regras](../../regras/CONTEXT.md) mostram o texto original com a atualização logo abaixo, e as [notas de leitura](../../notas-de-leitura.md#regras-atualizadas-depois-do-pdf) listam as diferenças.
 
 A ficha não controla ação de movimento nem reação. Quando uma habilidade gasta uma delas, a ficha avisa e desconta só os PE.
 
 ## Habilidades
 
-| Decisão | Hoje no livro | Regra nova |
+| Decisão | No PDF do livro | Regra nova |
 | --- | --- | --- |
 | Q63 | [Atualidade Marcial, p. 28](../../regras/05_habilidades/combate.md), Combate 1 | **Artes Marciais.** No ataque desarmado, dois golpes contra o mesmo alvo com um único teste, sem o menor dado de perícia. Se acertar, os dois causam dano, rolado separadamente. Sem custo de PE, uma vez por turno. |
 | Q64 | [Atualidade com Armas Brancas, p. 28](../../regras/05_habilidades/combate.md), Combate 1 | **Acuidade com Armas Brancas.** No ataque corpo a corpo com arma, rerrola um dado de perícia à escolha e fica com o novo resultado. Um dado por ataque. |

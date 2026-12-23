@@ -89,7 +89,7 @@ Na conta gratuita, o ngrok mostra antes da ficha uma página de aviso em inglês
 
 ### Limites da conta gratuita
 
-Por mês: 1 GB de dados enviados e 20 mil requisições; por minuto, 4 mil requisições. Um domínio fixo, sem tempo máximo de sessão. Fonte: [limites do plano gratuito](https://ngrok.com/docs/pricing-limits/free-plan-limits), consultada em 21/12/2026. A leitura do mestre consulta a ficha a cada 30 segundos e só com a aba visível: cerca de 120 requisições por hora para cada ficha aberta. Acompanhe o uso no painel do ngrok. Se o limite acabar, o link para até o mês virar; a ficha no PC continua.
+Por mês: 1 GB de dados enviados e 20 mil requisições; por minuto, 4 mil requisições. Um domínio fixo, sem tempo máximo de sessão. Fonte: [limites do plano gratuito](https://ngrok.com/docs/pricing-limits/free-plan-limits), consultada em 21/12/2026. A leitura atualiza a cada 30 segundos e só com a aba visível. Pelo link, são cerca de 120 requisições por hora para cada ficha aberta. Na campanha, o painel do mestre usa cerca de 120 por hora para a campanha inteira. Uma ficha aberta pelo mestre no lugar do painel consulta no mesmo ritmo, mais 120 por hora enquanto estiver aberta, e o painel para de consultar. Com o painel e uma ficha em duas janelas visíveis, os dois somam 240 por hora. O jogador na tela da campanha não consulta sozinho. As imagens também contam no 1 GB, mas o navegador as guarda por um dia. Acompanhe o uso no painel do ngrok. Se o limite acabar, o link para até o mês virar; a ficha no PC continua.
 
 ## O que acontece com o `PUBLIC_URL`
 
@@ -100,6 +100,8 @@ Se você preencher o `PUBLIC_URL`, a ficha passa a aceitar alterações **soment
 Cada jogador precisa entrar de novo ao mudar de endereço, porque o navegador guarda o login por endereço. Links de leitura enviados ao mestre com um endereço antigo também deixam de abrir.
 
 ## Cópia de segurança
+
+A cópia leva o banco inteiro: fichas, Perfis com as imagens, anotações e campanhas. Antes de atualizar para uma versão que cria tabelas, como a de Perfil e campanha, faça uma cópia: a API cria as tabelas sozinha ao subir, sem alterar as fichas existentes.
 
 As cópias são arquivos `.sqlite` feitos com a ferramenta de backup do próprio SQLite, que gera um arquivo consistente mesmo com a ficha em uso. **Não copie o arquivo do volume à mão**: o resultado pode estar quebrado.
 
