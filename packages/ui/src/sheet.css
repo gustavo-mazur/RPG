@@ -41,6 +41,8 @@
 }
 /* Duas linhas no celular: sete seções não cabem em uma. */
 .se-tabs { grid-template-columns: repeat(4, 1fr) }
+/* A última linha preenche as quatro colunas, sem casa vazia: sete seções, ou seis na leitura. */
+.se-tabs button:nth-child(7), .se-tabs button:nth-child(5):nth-last-child(2), .se-tabs button:nth-child(6):last-child { grid-column: span 2 }
 .se-progress { grid-template-columns: repeat(7, 1fr) }
 .se :is(.se-tabs,.se-progress) button {
   background: var(--papel-lilas);
@@ -211,6 +213,8 @@
   .se-totals svg { display: none }
   .se-stats { grid-template-columns: 1fr 1fr; gap: 12px }
   .se-stepper button { min-width: 40px }
+  /* Lado a lado, o texto escolhido na lista fica cortado. */
+  .se-grid:has(select) { grid-template-columns: minmax(0,1fr) }
 }
 .se .campo { white-space: nowrap }
 .se .campo input { flex: 1 }

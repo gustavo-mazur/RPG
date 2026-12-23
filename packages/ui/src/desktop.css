@@ -215,7 +215,7 @@
   .d-roda-mini svg{ display:block; width:88px; height:88px }
   .d-roda-mini{ pointer-events:none }
   .d-lista .open-sheet:has(.retrato){ grid-template-columns:64px 64px minmax(0,1fr) 24px }
-  .d-lista .retrato{ width:64px; height:64px; margin:0 }
+  .d-lista .open-sheet .retrato{ width:64px; height:64px; margin:0 }
   .d-lista .retrato + .d-roda-mini svg{ width:64px; height:64px }
   .d-lista .open-sheet strong{ font-size:28px }
   .d-lista .open-sheet small{ display:block; font-size:14px; line-height:1.5 }

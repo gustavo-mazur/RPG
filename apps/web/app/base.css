@@ -70,7 +70,8 @@ button svg { flex-shrink: 0 }
 .lib-title h1 { margin:0; font:400 44px/1.15 var(--fonte-rotulo) }
 .lib-title span, .workspace small, .open-sheet small { color:var(--tinta-fraca); overflow-wrap:anywhere }
 .roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr)); gap:16px }
-.roster .miolo { padding-bottom:4px }
+.roster > .painel { display:flex; flex-direction:column }
+.roster .miolo { flex:1; padding-bottom:4px }
 .open-sheet { background:transparent; border:0; padding:12px 4px 20px; width:100%; display:flex; text-align:left; justify-content:space-between; align-items:center }
 .open-sheet strong { font:400 32px/1.25 var(--fonte-rotulo); display:block; overflow-wrap:anywhere }
 .open-sheet:hover { color:var(--ameixa) }
@@ -124,6 +125,8 @@ button svg { flex-shrink: 0 }
 .camp-entradas { margin-bottom:24px }
 .camp-sub { font:400 28px/1.2 var(--fonte-rotulo); margin:24px 0 10px }
 .camp-bloco { margin-block:24px 12px }
+/* As anotações do mestre ocupam a mesma largura dos outros blocos. */
+.se.camp-bloco { max-width:none }
 .camp-form { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding-block:14px; overflow-wrap:anywhere }
 .camp-form select { width:100%; min-width:0; min-height:46px; font-size:16px }
 .camp-form .copy-row { display:flex; padding:0 }
