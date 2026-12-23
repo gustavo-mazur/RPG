@@ -102,3 +102,16 @@ button svg { flex-shrink: 0 }
   .portal .emblem { width:74px; margin-bottom:6px }
   .entrance .gate { gap:13px; padding-block:14px }
 }
+/* Perfil */
+.perfil-aviso { width:100% ; margin:0 }
+.perfil-imagem { display:block; max-width:100%; max-height:420px; margin:0 auto }
+.perfil-vazio { display:grid; place-items:center; min-height:140px; border:1px dashed var(--linha); color:var(--tinta-fraca) }
+.perfil-acoes { display:flex; flex-wrap:wrap; justify-content:center; gap:0 8px }
+.perfil-acoes label { cursor:pointer }
+.perfil-acoes label:focus-within { outline:3px solid var(--ameixa) }
+.perfil-quadro { position:relative; width:min(260px,100%); aspect-ratio:1; margin:0 auto; overflow:hidden; border:2px solid var(--tinta); cursor:move; touch-action:none; user-select:none }
+.perfil-quadro img { position:absolute; max-width:none }
+.perfil-zoom input { width:100%; min-height:44px }
+.perfil-texto { white-space:pre-wrap }
+.retrato { width:56px; height:56px; flex-shrink:0; object-fit:cover; border:1px solid var(--tinta); margin-right:12px }
+.open-sheet .retrato + span:not(.d-roda-mini) { flex:1; min-width:0 }

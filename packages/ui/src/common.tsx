@@ -25,6 +25,9 @@ export type EditorProps = {
   log?: {id:string,action:string,createdAt:string}[]
   // Compartilhar ou Histórico, abertos pela barra do computador dentro da coluna da direita.
   extra?: {title:string,content:ReactNode,close:()=>void}
+  // Perfil e Anotações chegam prontos de quem tem acesso à rede. Sem `notes`, a aba não aparece.
+  profile?: ReactNode
+  notes?: ReactNode
 }
 type State = EditorProps & {
   stats: ReturnType<typeof calculate>

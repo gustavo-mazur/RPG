@@ -270,13 +270,13 @@ test('criação completa no computador, com o que falta em cada etapa', async ({
   const step = (name: string) => page.getByRole('navigation', { name: 'Etapas de criação' }).getByRole('button', { name: new RegExp('^\\d ' + name) })
   const raise = async (name: string, times: number) => { for (let i = 0; i < times; i++) await press(page, 'Aumentar ' + name) }
   const total = (id: string) => page.locator(`.d-conta [data-valor=${id}] dt`)
-  await title('Identidade')
+  await title('Perfil')
   await expect(saved(page)).toBeVisible()
   const id = new URL(page.url()).hash.replace('#ficha=', '')
-  await expect(step('Identidade')).toContainText('falta')
+  await expect(step('Perfil')).toContainText('falta')
   await page.getByLabel('Nome', { exact: true }).fill('Aurora')
   await page.getByLabel('Jogador').fill('Marina')
-  await expect(step('Identidade')).toContainText('completa')
+  await expect(step('Perfil')).toContainText('completa')
   await next('Atributos e aspectos')
 
   await title('Atributos e aspectos')
@@ -350,7 +350,7 @@ test('a leitura compartilhada não tem controles de alteração nem histórico',
   await expect(page.getByText('Somente leitura')).toBeVisible()
   await expect(mesa(page).getByRole('heading', { name: 'Rodada 1' })).toBeVisible()
   const forbidden = /^(Editar|Registrar|Gastar|Recuperar|Reduzir|Acumular|Nova |Desfazer|Atacar|Conjurar|Rolar|Condição|Usar habilidade|Compartilhar|Histórico)/
-  for (const name of ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila']) {
+  for (const name of ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila', 'Perfil']) {
     await tab(page, name).click()
     await expect(page.getByRole('button', { name: forbidden }), name).toHaveCount(0)
   }
@@ -430,7 +430,7 @@ for (const width of [1024, 1280, 1440, 1920]) {
     const sheet = { ...armed(), name: long, squad: 'Esquadrão Contraordem Subterrânea', motivation: 'Proteger a esquadra inteira. '.repeat(8) }
     const ficha = await api.ready(sheet)
     await openFicha(page, ficha.id)
-    for (const name of ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila']) {
+    for (const name of ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila', 'Perfil']) {
       await tab(page, name).click()
       await openDetails()
       await check(name)

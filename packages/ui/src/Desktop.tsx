@@ -22,13 +22,15 @@ const storage='rpg:atalhos'
 
 /** Ficha no computador: lateral fixa, conteúdo em colunas e a Mesa à direita. */
 export function DesktopSheet({tab,step,opened,fix,error}:Props){
-  const {sheet:s,active,readOnly,locked,extra,go}=useSheet()
+  const {sheet:s,active,readOnly,locked,extra,go,profile,notes}=useSheet()
   const {draft}=useContext(Draft)!
   const table=useTable()
   const wide=useWide()
   const [shortcuts,setShortcuts]=useState(()=>localStorage.getItem(storage)!=='nao')
 
-  // Atalhos 1 a 5 e "/": desligados ao digitar, com diálogo aberto ou com tecla modificadora.
+  const sections=tabs.slice(0,notes?7:6)
+
+  // Atalhos 1 a 7 e "/": desligados ao digitar, com diálogo aberto ou com tecla modificadora.
   useEffect(()=>{
     if(!shortcuts||!active)return
     const press=(e:KeyboardEvent)=>{
@@ -36,7 +38,7 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
       const target=e.target as HTMLElement
       if(target.closest?.('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]'))return
       if(document.querySelector('dialog[open],[role=dialog]'))return
-      const section=['1','2','3','4','5'].indexOf(e.key)
+      const section=sections.findIndex((_,i)=>String(i+1)===e.key)
       if(section>=0){e.preventDefault();go(section)}
       else if(e.key==='/'){
         e.preventDefault();go(1)
@@ -58,7 +60,7 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
       {active&&<Vitals/>}
       {draft&&<p className="d-aviso" role="status"><b>Prévia da edição, não salva.</b> Salve ou cancele para registrar dano, PE, Sobrecarga, rolagem ou rodada.</p>}
       {active?<>
-        <nav className="d-nav" aria-label="Seções da ficha">{tabs.map((label,i)=>{
+        <nav className="d-nav" aria-label="Seções da ficha">{sections.map((label,i)=>{
           return <button type="button" key={label} aria-current={i===tab?'page':undefined} aria-keyshortcuts={shortcuts?String(i+1):undefined} onClick={()=>go(i)}>
             <Icone nome={tabIcons[i]} tamanho={19}/>{label}{shortcuts&&<kbd aria-hidden="true">{i+1}</kbd>}
           </button>
@@ -67,7 +69,7 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
         <label className="se-check d-atalhos"><input type="checkbox" checked={shortcuts} onChange={e=>{
           setShortcuts(e.target.checked)
           localStorage.setItem(storage,e.target.checked?'sim':'nao')
-        }}/><span>Atalhos de teclado<small>1 a 5 trocam de seção, / busca perícia</small></span></label>
+        }}/><span>Atalhos de teclado<small>1 a {sections.length} trocam de seção, / busca perícia</small></span></label>
       </>:<>
         <StepNav step={step}/>
         {!wide&&<Values step={step} first/>}
@@ -77,14 +79,23 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
     <div className="d-meio" role="region" aria-labelledby="d-titulo">
       {error&&<p role="alert" className="se-alert">{error}</p>}
       <h2 id="d-titulo" className="d-topo">{active?tabs[tab]:steps[step]}</h2>
-      {active?<fieldset disabled={!!locked} key={'tab'+tab}><div className="se-stack">
+      {active?<>{tab<5&&<fieldset disabled={!!locked} key={'tab'+tab}><div className="se-stack">
         <Pending fix={fix}/>
         {tab===0&&<Summary/>}
         {tab===1&&<Editable section="skills" edit={<PickSkills/>}><SkillGrid shortcuts={shortcuts}/></Editable>}
         {tab===2&&<Battle/>}
         {tab===3&&<Essence/>}
         {tab===4&&<div className="d-mochila"><Inventory/></div>}
-      </div></fieldset>:<>
+      </div></fieldset>}
+      {tab===5&&<div className="se-stack">
+        <Pending fix={fix}/>
+        <div className="d-grade d-perfil">
+          <fieldset disabled={!!locked||readOnly}><Identity/></fieldset>
+          <div className="d-col">{profile}</div>
+        </div>
+      </div>}
+      {tab===6&&notes}
+      </>:<>
         <fieldset disabled={!!locked} key={'step'+step}><div className={'se-stack d-passo d-passo-'+step}>
           {step===0&&<Identity/>}
           {step===1&&<><Attributes/><Wheel/></>}
@@ -94,6 +105,7 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
           {step===5&&<><div className="d-col"><Inventory/></div><div className="d-col"><Panel name="Defesa"><DefenseModifier/></Panel><Adjustments/></div></>}
           {step===6&&<Review/>}
         </div></fieldset>
+        {step===0&&<div className="d-passo-0 se-stack se-depois">{profile}</div>}
         <nav className="d-acoes" aria-label="Avançar e voltar">
           {step>0?<button className="se-btn" type="button" onClick={()=>go(step-1)}><Icone nome="chevron-esquerda" tamanho={18}/>{steps[step-1]}</button>:<span/>}
           {step<6&&<button className="se-btn se-primary" type="button" onClick={()=>go(step+1)}>Continuar para {steps[step+1]}<Icone nome="chevron-direita" tamanho={18}/></button>}
@@ -155,22 +167,10 @@ function Vitals(){
 }
 
 function Summary(){
-  const {sheet:s,readOnly}=useSheet()
-  const {draft}=useContext(Draft)!
   return <div className="d-grade d-resumo">
-    <div className="d-col">
-      <Editable section="attributes" edit={<Attributes/>}><Attributes/></Editable>
-      <Editable section="abilities" edit={<PickAbilities/>}><Learned/></Editable>
-    </div>
+    <div className="d-col"><Editable section="attributes" edit={<Attributes/>}><Attributes/></Editable></div>
     <div className="d-col"><Editable section="aspects" edit={<Wheel/>}><Wheel/></Editable></div>
-    <div className="d-col">
-      <Panel name="Identidade" variant="painel-lilas">
-        <p><b>Jogador</b> · {s.player||'Sem nome'}</p>
-        <p><b>Patente</b> · {s.rank||'Recruta'} · <b>Esquadrão</b> · {s.squad||'Sem designação'}</p>
-        <p>{s.motivation||'Sem motivação registrada.'}</p>
-        {!readOnly&&<details className="se-bio"><summary>Identidade e motivação</summary><fieldset disabled={!!draft}><Identity bare/></fieldset></details>}
-      </Panel>
-    </div>
+    <div className="d-col"><Editable section="abilities" edit={<PickAbilities/>}><Learned/></Editable></div>
   </div>
 }
 

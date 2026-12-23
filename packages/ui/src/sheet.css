@@ -31,6 +31,7 @@
 .se-actions { margin-top: 20px; flex-wrap: nowrap }
 .se-actions .se-primary { flex: 1 1 170px }
 .se-stack { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0,1fr) }
+.se-depois { margin-top: 16px }
 .se :is(.se-tabs,.se-progress) {
   display: grid;
   background: var(--tinta);
@@ -38,7 +39,8 @@
   padding: 1px;
   clip-path: var(--recorte);
 }
-.se-tabs { grid-template-columns: repeat(5, 1fr) }
+/* Duas linhas no celular: sete seções não cabem em uma. */
+.se-tabs { grid-template-columns: repeat(4, 1fr) }
 .se-progress { grid-template-columns: repeat(7, 1fr) }
 .se :is(.se-tabs,.se-progress) button {
   background: var(--papel-lilas);

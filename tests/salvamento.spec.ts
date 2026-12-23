@@ -9,7 +9,7 @@ const waiting = (page: Page) => page.getByRole('status').filter({ hasText: 'Agua
 const nameField = (page: Page) => page.getByLabel('Nome', { exact: true })
 
 async function openIdentity(page: Page) {
-  await page.locator('summary').filter({ hasText: 'Identidade e motivação' }).tap()
+  await tab(page, 'Perfil').tap()
   await expect(nameField(page)).toBeVisible()
 }
 async function castVendaval(page: Page) {

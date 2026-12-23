@@ -3,8 +3,8 @@ import { alerts, createAccount, expect, guestContext, openFicha, saved, test } f
 import { recruit, type SheetJson } from './support/sheets'
 
 const widths = [390, 320]
-const tabs = ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila']
-const steps = ['Identidade', 'Atributos e aspectos', 'Perícias', 'Habilidades', 'Essência e cartas', 'Equipamentos', 'Revisão']
+const tabs = ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila', 'Perfil']
+const steps = ['Perfil', 'Atributos e aspectos', 'Perícias', 'Habilidades', 'Essência e cartas', 'Equipamentos', 'Revisão']
 
 /** Ficha recheada de itens, condições e textos longos, para forçar quebras de linha. */
 function crowded(): SheetJson {

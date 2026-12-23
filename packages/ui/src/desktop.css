@@ -73,6 +73,8 @@
   .se .d-topo{ font:400 30px/1.1 var(--fonte-rotulo); margin:0 0 12px }
   .d-grade{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start }
   .d-col{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; min-width:0; align-content:start }
+  /* Na meia largura os campos de identidade não cabem lado a lado. */
+  .d-perfil .se-ident{ display:block }
   .d-resumo,.d-combate{ grid-template-rows:auto 1fr }
   .d-resumo > :nth-child(1){ grid-column:1 }
   .d-resumo > :nth-child(2){ grid-column:2; grid-row:1/3 }
@@ -92,7 +94,6 @@
   .d-meio .se-focus{ margin-top:8px; padding-top:8px }
   .d-meio .se-unlocks{ display:grid; grid-template-columns:1fr 1fr; column-gap:14px; margin:4px 0 0 }
   .d-meio .se-unlocks li{ padding:5px 0; font-size:13px }
-  .d-meio .se-bio{ margin-top:8px }
   .d-meio .se-defmod .se-field{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:0 }
   .d-meio .se-defmod input{ width:84px; flex-shrink:0; min-height:40px }
   .se .d-meio .se-defmod p{ margin:4px 0 8px; font-size:13px; color:var(--tinta-fraca) }
@@ -208,6 +209,9 @@
   .d-lista .open-sheet{ display:grid; grid-template-columns:88px minmax(0,1fr) 24px; align-items:center; gap:14px; padding:8px 4px 12px }
   .d-roda-mini svg{ display:block; width:88px; height:88px }
   .d-roda-mini{ pointer-events:none }
+  .d-lista .open-sheet:has(.retrato){ grid-template-columns:64px 64px minmax(0,1fr) 24px }
+  .d-lista .retrato{ width:64px; height:64px; margin:0 }
+  .d-lista .retrato + .d-roda-mini svg{ width:64px; height:64px }
   .d-lista .open-sheet strong{ font-size:28px }
   .d-lista .open-sheet small{ display:block; font-size:14px; line-height:1.5 }
   .d-lista .open-sheet small b{ color:var(--tinta) }

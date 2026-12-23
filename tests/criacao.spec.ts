@@ -17,13 +17,13 @@ test('criação guiada de um recruta, com correção de uma escolha e recarregam
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Personagens' })).toBeVisible()
   await page.getByRole('button', { name: 'Criar personagem' }).click()
-  await expect(heading(page, 'Identidade')).toBeVisible()
+  await expect(heading(page, 'Perfil')).toBeVisible()
   await expect(page.getByText('Etapa 1 / 7')).toBeVisible()
   await expect(saved(page)).toBeVisible()
   const id = new URL(page.url()).hash.replace('#ficha=', '')
   expect(id).toMatch(/^[0-9a-f-]{36}$/)
 
-  await test.step('Etapa 1 · identidade', async () => {
+  await test.step('Etapa 1 · perfil', async () => {
     await page.getByLabel('Nome', { exact: true }).fill('Aurora')
     await page.getByLabel('Jogador').fill('Marina')
     await page.getByLabel('Motivação').fill('Proteger a esquadra.')

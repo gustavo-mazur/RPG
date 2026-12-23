@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Icone, Salvar } from '@rpg/ui/src/icones'
 import { get, set, del } from 'idb-keyval'
 import type { Sheet } from '@rpg/schemas'
@@ -8,6 +8,7 @@ import type { Section } from '@rpg/rules'
 import SheetEditor from '@rpg/ui'
 import { useDesktop } from '@rpg/ui/src/layout'
 import { ApiError, request, message, type Cast, type Character, type User, type Entry } from './client'
+import { Profile, SharedProfile } from './profile'
 
 type Change = {sheet?:Sheet;action?:string;cast?:Cast;section?:Section;operationId:string;revision:number;path:string}
 type Props = {id:string;user:User;back:()=>void}
@@ -29,7 +30,8 @@ export function Shared({token}:{token:string}){
   if(error||!data)return <main className="center-note">{isPending?'Abrindo ficha…':message(error)}<a href="/" style={{display:'inline-flex',alignItems:'center',minHeight:44,padding:'0 12px'}}>Início</a></main>
   return <>
     <header className={'main-bar'+(desktop?' d-barra':'')}><div className="bar-inside"><span className="wordmark">A Convergência</span><span>Somente leitura</span></div></header>
-    <main className={'workspace'+(desktop?' d-area':'')}><SheetEditor sheet={data.sheet} active={data.active} readOnly busy={false} onChange={()=>{}} onComplete={()=>{}} onUndo={()=>{}}/></main>
+    <main className={'workspace'+(desktop?' d-area':'')}><SheetEditor sheet={data.sheet} active={data.active} readOnly busy={false} onChange={()=>{}} onComplete={()=>{}} onUndo={()=>{}}
+      profile={data.profile&&<SharedProfile profile={data.profile} token={token}/>}/></main>
   </>
 }
 
@@ -39,6 +41,7 @@ function Share({path,issued,show}:{path:string;issued:Issued;show:(value:Issued)
   const {data,refetch,error}=useQuery({queryKey:['links',path],queryFn:()=>request<{id:string;createdAt:string}[]>(path+'/shares')})
   const [status,report]=useState('')
   const [busy,lock]=useState(false)
+  const client=useQueryClient()
   async function change(id?:string){
     if(busy)return
     report('');lock(true)
@@ -52,11 +55,13 @@ function Share({path,issued,show}:{path:string;issued:Issued;show:(value:Issued)
         show({id:value.id,url:location.origin+'/#ler='+value.token})
       }
       await refetch()
+      // O aviso do Perfil depende de haver link ativo.
+      void client.invalidateQueries({queryKey:['profile',path]})
     }catch(e){report(message(e))}finally{lock(false)}
   }
   return <section className="share">
     <h3>Compartilhar com o mestre</h3>
-    <p>Quem tiver o link poderá ler esta ficha até você revogá-lo. Copie o link assim que gerar.</p>
+    <p>Quem tiver o link poderá ler esta ficha e o Perfil, com imagem e história, até você revogá-lo. Copie o link assim que gerar.</p>
     <button className="secondary" disabled={busy} onClick={()=>change()}><Icone nome="compartilhar" tamanho={17}/> Gerar link de leitura</button>
     {issued&&<div className="copy-row">
       <input aria-label="Link de leitura" readOnly onFocus={e=>e.target.select()} value={issued.url}/>
@@ -256,7 +261,8 @@ export function Editor({id,user,back}:Props){
         <SheetEditor key={String(record.active)} sheet={sheet} active={record.active} editing={editing} readOnly={conflict.current} locked={acting} undoReady={!logs.isPending} busy={busy}
           onChange={(v,action,cast,section)=>add(action?'/actions':'',v,action,cast,section)}
           onDraft={(open,dirty)=>{unsaved.current=dirty;draft(open)}}
-          onComplete={()=>add('/complete')} onUndo={undo} log={history.current} extra={extra}/>
+          onComplete={()=>add('/complete')} onUndo={undo} log={history.current} extra={extra}
+          profile={<Profile path={path} storage={'texto:'+user.id+':'+id+':perfil'}/>}/>
       </>}
     </main>
   </>

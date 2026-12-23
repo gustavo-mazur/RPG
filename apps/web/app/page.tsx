@@ -126,6 +126,7 @@ function Library({user,open}:{user:User;open:(id:string)=>void}){
     <h2 className="tarja">{c.active?'Nível 1 · '+(c.sheet.rank||'Recruta'):'Rascunho'}</h2>
     <div className="miolo">
       <button className="open-sheet" onClick={()=>open(c.id)}>
+        {c.portrait&&<img className="retrato" alt="" src={'/api/characters/'+c.id+'/portrait/thumb?v='+c.portrait}/>}
         {desktop&&<span className="d-roda-mini" aria-hidden="true"><AspectWheel values={c.sheet.aspects} current="" pick={()=>{}}/></span>}
         <span><strong>{c.name||'Novo personagem'}</strong>
         <small>{summary(c)}</small></span><Icone nome="chevron-direita" tamanho={24}/>
