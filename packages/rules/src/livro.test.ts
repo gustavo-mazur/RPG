@@ -103,7 +103,8 @@ describe('Catálogo contra regras/', () => {
         if (lv) { level = Number(lv[1]); id = ''; continue; }
         if (line.startsWith('#### ')) { id = slug(line.slice(5)); found[id] = { aspect, level, page, text: '' }; continue; }
         if (line.startsWith('---') || line.startsWith('#') || line.startsWith('[Página')) { if (!line.startsWith('[Página')) id = ''; continue; }
-        if (id && line.trim()) found[id].text += (found[id].text ? '\n\n' : '') + plain(line);
+        // Os blocos `>` são atualizações do autor, fora do texto impresso.
+        if (id && line.trim() && !line.startsWith('>')) found[id].text += (found[id].text ? '\n\n' : '') + plain(line);
       }
     }
     expect(Object.keys(found)).toHaveLength(36);

@@ -12,7 +12,7 @@ Escolha apenas o arquivo da coluna Assunto que corresponde à pergunta.
 | [Pontos de Esforço (PE)](pe.md) | Ser, reserva inicial, gasto, PE por nível | 18 |
 | [Defesa, esquiva e bloqueio](defesa.md) | Defesa Base, passiva, ativa, Reflexos, Resistência, redução de dano | 19–20 |
 | [Deslocamento e condições](movimento.md) | terreno, movimento, efeitos temporários | 21 |
-| [Inventário e equipamentos](inventario.md) | espaços, itens preparados, itens carregados | 35 |
+| [Inventário e equipamentos](inventario.md) | espaços, itens preparados, itens carregados, proficiências, Proteção 1, Proteção 2 | 35 |
 
 ## Process
 

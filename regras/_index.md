@@ -38,7 +38,7 @@ Busque pelo nome de uma perícia, habilidade ou efeito e abra o assunto da mesma
 | [Pontos de Esforço (PE)](03_recursos/pe.md) | Ser, reserva inicial, gasto, PE por nível | 18 |
 | [Defesa, esquiva e bloqueio](03_recursos/defesa.md) | Defesa Base, passiva, ativa, Reflexos, Resistência, redução de dano | 19–20 |
 | [Deslocamento e condições](03_recursos/movimento.md) | terreno, movimento, efeitos temporários | 21 |
-| [Inventário e equipamentos](03_recursos/inventario.md) | espaços, itens preparados, itens carregados | 35 |
+| [Inventário e equipamentos](03_recursos/inventario.md) | espaços, itens preparados, itens carregados, proficiências, Proteção 1, Proteção 2 | 35 |
 
 ## Sobrecarga
 
@@ -57,7 +57,7 @@ Busque pelo nome de uma perícia, habilidade ou efeito e abra o assunto da mesma
 | Assunto | Termos de busca | Páginas |
 | --- | --- | --- |
 | [Aquisição de habilidades](05_habilidades/aquisicao.md) | requisitos, habilidades iniciais, progressão, esquadrão | 26–27 |
-| [Habilidades de Combate](05_habilidades/combate.md) | Atualidade Marcial, Atualidade com Armas Brancas, Atualidade com Armas de Fogo, Golpe Poderoso, Combate com duas Armas, Incansável | 28 |
+| [Habilidades de Combate](05_habilidades/combate.md) | Atualidade Marcial, Atualidade com Armas Brancas, Atualidade com Armas de Fogo, Golpe Poderoso, Combate com duas Armas, Incansável, Artes Marciais, Acuidade com Armas Brancas, Precisão Aumentada, Ataque Poderoso | 28 |
 | [Habilidades de Defesa](05_habilidades/defesa.md) | Primeiro Socorros, Bloqueio Firme, Esquiva Instintiva, Guardião, Inabalável, No Limite | 29 |
 | [Habilidades de Introspecção](05_habilidades/introspeccao.md) | Afinidade, Eficiência, Versatilidade, Combinação, Domínio Aprimorado, Despertar Simples | 30 |
 | [Habilidades de Manipulação](05_habilidades/manipulacao.md) | Análise, Sorrateiro, Lábia Aprimorada, Infiltração, Faro de Pistas, Estrategista | 31 |

@@ -559,19 +559,27 @@ Uma Habilidade adquirida permanece disponível para o personagem, não sendo nec
 
 Sempre que realiza um ataque desarmado contra um inimigo pode ferrolar o menor dado de perícia. Deve ficar com o resultado ferrolado.
 
+> **Atualização do autor (23/12/2026):** passa a se chamar **Artes Marciais**. No ataque desarmado, dois golpes contra o mesmo alvo com um único teste, sem o menor dado de perícia. Se acertar, os dois causam dano, rolado separadamente. Sem custo de PE, uma vez por turno.
+
 #### Atualidade com Armas Brancas
 
 Sempre que realiza um ataque com uma arma corpo a corpo contra um inimigo pode ferrolar o menor dado de perícia. Deve ficar com o resultado ferrolado.
 
+> **Atualização do autor (23/12/2026):** passa a se chamar **Acuidade com Armas Brancas**. No ataque corpo a corpo com arma, rerrola um dado de perícia à escolha e fica com o novo resultado. Um dado por ataque.
+
 #### Atualidade com Armas de Fogo
 
 Sempre que realiza um disparo com arma de fogo contra um inimigo pode rer
+
+> **Atualização do autor (23/12/2026):** passa a se chamar **Precisão Aumentada**. Gasta a ação de movimento e aumenta em um passo o menor dado de perícia naquele ataque. Vale para armas de fogo e de disparo, como arcos e bestas. Sem custo de PE.
 
 ### Aspecto - 2
 
 #### Golpe Poderoso
 
 Pode gastar 2 PE para aumentar o dano do ataque em +1d do mesmo tipo. Pode aumentar o dano em +1d ao custo de não jogar o maior dado da perícia. Essa habilidade pode ser usada em todo tipo de ataque.
+
+> **Atualização do autor (23/12/2026):** passa a se chamar **Ataque Poderoso**. Vale para qualquer ataque, menos manifestações de Essência. Mantém as opções: +1 dado de dano por 2 PE, ou +1 dado de dano sem jogar o maior dado de perícia.
 
 #### Combate com duas Armas
 
@@ -603,15 +611,21 @@ Você consegue tratar ferimentos simples durante momentos de tensão. Gastando u
 
 Soma a média dos dois dados de perícia na redução de dano quando bloqueia um ataque. Sempre que bloqueia um ataque utilizando a Defesa Ativa você mantém um dado a mais no teste.
 
+> **Atualização do autor (23/12/2026):** custa a reação **e** 1 PE por ataque recebido. O pagamento cobre a média das faces máximas dos dois dados, no lugar do valor comum, e o dado a mais mantido na Defesa Ativa. Sem pagar, vale a defesa comum.
+
 #### Esquiva Instintiva
 
 Soma a média dos dois dados de perícia na sua esquiva. Sempre que esquiva utilizando a Defesa Ativa você mantém um dado a mais no teste.
+
+> **Atualização do autor (23/12/2026):** custa a reação **e** 1 PE por ataque recebido. O pagamento cobre a média das faces máximas dos dois dados, no lugar do valor comum, e o dado a mais mantido na Defesa Ativa. Sem pagar, vale a defesa comum.
 
 ### Aspecto - 2
 
 #### Guardião
 
 Você pode gastar uma reação ou 2 PE para se colocar na frente de um aliado que sofrerá um ataqua para receber o ataque no lugar dele.
+
+> **Atualização do autor (23/12/2026):** custa a reação, sem PE, **ou** 1 PE. Continua no Aspecto 2.
 
 #### Inabalável
 
@@ -641,6 +655,8 @@ Aprende uma carta de modificação adicional para um naipe que saiba utilizar. E
 
 Reduz o custo de PE de uma carta de modificação que conheça, tendo como limite máximo de redução para 1 PE. Essa habilidade pode ser aprendida mais de uma vez, podendo ser usada para uma carta já reduzida.
 
+> **Atualização do autor (23/12/2026):** passa ao **Aspecto 2**. O efeito não muda.
+
 #### Versatilidade
 
 Pode utilizar cartas que não conheça gastando +1PE. Caso a carta seja de um naipe que não conheça o custo sobre para 2PE adicionais.
@@ -654,6 +670,8 @@ Permite combinar uma carta de modificação a mais em suas manifestações. Perm
 #### Domínio Aprimorado
 
 Aprende duas cartas de modificações adicionais, podendo escolher cartas mais fortes que ultrapassem seu domínio atual. Caso aprenda essa habilidade mais uma vez o número de cartas diminui para 1, podendo ultrapassar seu domínio atual.
+
+> **Atualização do autor (23/12/2026):** passa ao **Aspecto 1** e ensina 2 efeitos de Essência, no lugar das cartas. O recruta de nível 1 conhece 5 efeitos, contando o primário, e 7 com a habilidade. Não pode ser repetida.
 
 ### Aspecto - 3
 
@@ -803,6 +821,8 @@ Cada personagem possui dois tipos de espaços:
 
 - **Itens preparados** — equipamentos organizados para serem acessados rapidamente durante uma situação de perigo ou necessidade.
 - **Itens carregados** — equipamentos guardados em mochilas, bolsas ou outros compartimentos, que podem ser acessados quando necessário, mas exigem mais tempo.
+
+> **Atualização do autor (23/12/2026):** as proficiências são: Armas brancas e de arremesso, Armas de disparo, Armas de fogo, Proteção 1 (armaduras leves e escudos), Proteção 2 (armaduras pesadas), Itens cibernéticos e Itens de Essência. O agente escolhe exatamente 2 na criação e marca outras quando o mestre conceder. Sem a proficiência, usar o item é mais difícil, e o mestre decide quanto.
 
 <a id="p-36"></a>
 
