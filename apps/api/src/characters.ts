@@ -1,7 +1,8 @@
 import {
   BadRequestException, Body, ConflictException, Controller, Delete, Get, Headers,
-  NotFoundException, Param, Patch, Post, UseGuards,
+  NotFoundException, Param, Patch, Post, Res, UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { EntityManager, Not } from 'typeorm';
@@ -11,8 +12,10 @@ import {
   startGame, validateCreation, type Section,
 } from '@rpg/rules';
 import { sheetSchema, type Sheet } from '@rpg/schemas';
+import { owned } from './access';
 import { Database } from './db';
 import { Character, CharacterView, Operation, Share } from './entities';
+import { copyProfile, portraitFile, portraitVersions, profileOf } from './profiles';
 import { Account, digest, parse, profile, secret, SignedIn } from './security';
 
 type Owner = ReturnType<typeof profile>;
@@ -33,12 +36,6 @@ type Mutation =
   | { kind: 'cancel'; data: z.infer<typeof operation> }
   | { kind: 'complete'; data: z.infer<typeof operation> }
   | { kind: 'undo'; data: z.infer<typeof operation>; actionId: string };
-
-async function owned(em: EntityManager, owner: string, id: string) {
-  const character = await em.findOneBy(Character, { id, owner });
-  if (!character) throw new NotFoundException('Personagem não encontrado.');
-  return character;
-}
 
 // Lista explícita de campos. A leitura pública nunca inclui dados da conta ou credenciais.
 function view({ id, version, revision, active, sheet, updatedAt }: Character): CharacterView {
@@ -185,9 +182,11 @@ export class CharactersController {
 
   @Get()
   list(@Account() owner: Owner) {
-    return this.db.read(async em => (await em.find(Character, {
-      where: { owner: owner.id }, order: { updatedAt: 'DESC' },
-    })).map(view));
+    return this.db.read(async em => {
+      const rows = await em.find(Character, { where: { owner: owner.id }, order: { updatedAt: 'DESC' } });
+      const versions = await portraitVersions(em, rows.map(row => row.id));
+      return rows.map(row => ({ ...view(row), portrait: versions.get(row.id) ?? null }));
+    });
   }
 
   @Post()
@@ -205,7 +204,9 @@ export class CharactersController {
     return this.db.write(async em => {
       const source = await owned(em, owner.id, id);
       const name = 'Cópia de ' + (source.sheet.name || 'Personagem').slice(0, 230);
-      return createCharacter(em, owner.id, { ...source.sheet, name }, source.active);
+      const copy = await createCharacter(em, owner.id, { ...source.sheet, name }, source.active);
+      await copyProfile(em, id, copy.id);
+      return copy;
     });
   }
 
@@ -298,18 +299,29 @@ export class CharactersController {
   }
 }
 
+// A ficha que a credencial do link de leitura abre.
+async function linked(em: EntityManager, authorization?: string) {
+  const token = authorization?.match(/^Bearer ([\w-]{43})$/)?.[1];
+  const share = token && await em.findOneBy(Share, { digest: digest(token) });
+  const character = share && await em.findOneBy(Character, { id: share.characterId });
+  if (!character) throw new NotFoundException('Link inválido ou revogado.');
+  return character;
+}
+
 @Controller('shared')
 export class SharedController {
   constructor(private readonly db: Database) {}
 
   @Get('character')
   get(@Headers('authorization') authorization?: string) {
-    const token = authorization?.match(/^Bearer ([\w-]{43})$/)?.[1];
     return this.db.read(async em => {
-      const share = token && await em.findOneBy(Share, { digest: digest(token) });
-      const character = share && await em.findOneBy(Character, { id: share.characterId });
-      if (!character) throw new NotFoundException('Link inválido ou revogado.');
-      return view(character);
+      const character = await linked(em, authorization);
+      return { ...view(character), profile: await profileOf(em, character.id) };
     });
+  }
+
+  @Get('portrait/full')
+  portrait(@Res({ passthrough: true }) res: Response, @Headers('authorization') authorization?: string) {
+    return this.db.read(async em => portraitFile(em, (await linked(em, authorization)).id, 'image', res));
   }
 }

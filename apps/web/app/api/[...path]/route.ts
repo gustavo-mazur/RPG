@@ -33,7 +33,12 @@ async function forward(req: NextRequest) {
     if (req.method === 'GET' && req.nextUrl.pathname === '/api/auth/me' && response.status === 401) {
       return new Response('null', {status:200, headers:{'Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8'}})
     }
-    const out = new Headers({'Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8'})
+    // Só imagem JPEG conserva o tipo e o cache da API. Todo o resto sai como JSON sem cache.
+    const image = response.headers.get('content-type') === 'image/jpeg'
+    const out = new Headers({
+      'Cache-Control': (image && response.headers.get('cache-control')) || 'private, no-store',
+      'Content-Type': image ? 'image/jpeg' : 'application/json; charset=utf-8',
+    })
     for (const cookie of response.headers.getSetCookie()) out.append('Set-Cookie',cookie)
     return new Response(response.body,{status:response.status,headers:out})
   } catch {

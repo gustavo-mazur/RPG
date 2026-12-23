@@ -55,3 +55,60 @@ export class Share {
   @Column() digest!: string;
   @Column() createdAt!: string;
 }
+
+// Perfil, imagem e anotações ficam fora de `sheet`: não entram em operações, histórico nem Desfazer.
+@Entity('profiles')
+export class Profile {
+  @PrimaryColumn() characterId!: string;
+  @Column() description!: string;
+  @Column() history!: string;
+  @Column() revision!: number;
+  @Column() updatedAt!: string;
+}
+
+export type Crop = { x: number; y: number; zoom: number }; // x e y de 0 a 1; zoom de 1 a 4
+
+@Entity('portraits')
+export class Portrait {
+  @PrimaryColumn() characterId!: string;
+  @Column() version!: string;
+  @Column('blob') image!: Buffer;
+  @Column('blob') thumb!: Buffer;
+  @Column('simple-json') crop!: Crop;
+}
+
+@Entity('campaigns')
+export class Campaign {
+  @PrimaryColumn() id!: string;
+  @Column() name!: string;
+  @Column() masterId!: string;
+  @Column() code!: string;
+  @Column() createdAt!: string;
+}
+
+@Entity('campaign_members')
+export class CampaignMember {
+  @PrimaryColumn() campaignId!: string;
+  @PrimaryColumn() userId!: string;
+  @Column() joinedAt!: string;
+}
+
+@Entity('campaign_characters')
+export class CampaignCharacter {
+  @PrimaryColumn() characterId!: string;
+  @Column() campaignId!: string;
+  @Column() joinedAt!: string;
+}
+
+@Entity('notes')
+export class Note {
+  @PrimaryColumn() id!: string;
+  @Column({ type: 'text', nullable: true }) characterId!: string | null;
+  @Column({ type: 'text', nullable: true }) campaignId!: string | null;
+  @Column({ type: 'text', nullable: true }) aboutId!: string | null;
+  @Column() title!: string;
+  @Column() body!: string;
+  @Column() revision!: number;
+  @Column() createdAt!: string;
+  @Column() updatedAt!: string;
+}
