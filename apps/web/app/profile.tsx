@@ -156,12 +156,16 @@ function Texts({path,storage,data}:{path:string;storage:string;data:Owned}){
   </Panel>
 }
 
-/** O Perfil no link de leitura: sem controles, e a imagem vai com a credencial do link. */
-export function SharedProfile({profile,token}:{profile:ProfileView;token:string}){
+/**
+ * O Perfil em leitura, sem controles. No link, a imagem vai com a credencial do link;
+ * para o mestre, `id` é o da ficha e a imagem vai com o cookie da conta.
+ */
+export function SharedProfile({profile,token,id}:{profile:ProfileView;token?:string;id?:string}){
   const version=profile.portrait?.version
-  const [src,show]=useState('')
+  const [blob,show]=useState('')
+  const src=token?blob:'/api/characters/'+id+'/portrait/full?v='+version
   useEffect(()=>{
-    if(!version)return
+    if(!version||!token)return
     let url='', gone=false
     requestImage('/shared/portrait/full?v='+version,token).then(blob=>{
       if(!gone)show(url=URL.createObjectURL(blob))

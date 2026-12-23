@@ -10,7 +10,7 @@ import { useDesktop } from '@rpg/ui/src/layout'
 import { Emblema, Icone } from '@rpg/ui/src/icones'
 import { ApiError, type Character, message, request, type User } from './client'
 import { Editor, Shared, unsaved } from './editor'
-import { Campaign, Campaigns, INVITE, Invite } from './campaigns'
+import { Campaign, Campaigns, INVITE, Invite, MasterSheet } from './campaigns'
 
 type InstallEvent = Event & {prompt:()=>Promise<void>}
 function Install({label='Instalar no celular'}:{label?:string}){
@@ -213,6 +213,10 @@ function Home(){
   if(!user||reset)return <Auth token={reset}/>
   if(route.startsWith('ficha='))return <Editor key={route} id={route.slice(6)} user={user} back={()=>{location.hash=''}}/>
   if(invite)return <Screen user={user} area="campanhas"><Invite key={invite} code={invite} user={user}/></Screen>
+  if(route.startsWith('mestre=')){
+    const [campaignId,characterId='']=route.slice(7).split('/')
+    return <MasterSheet key={route} campaignId={campaignId} characterId={characterId}/>
+  }
   if(route.startsWith('campanha='))return <Screen user={user} area="campanhas"><Campaign key={route} id={route.slice(9)} user={user}/></Screen>
   if(route==='campanhas')return <Screen user={user} area="campanhas"><Campaigns user={user}/></Screen>
   return <Library user={user} open={id=>{location.hash='ficha='+id}}/>

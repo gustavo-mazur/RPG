@@ -22,12 +22,14 @@ export const unsaved={current:false}
 // O ngrok gratuito limita os acessos do mês. A leitura consulta pouco: a cada 30 s, só com a aba
 // visível, ao voltar para a aba e nunca mais depois de um link revogado.
 const readEvery=30_000
+export const gone=(e:unknown)=>e instanceof ApiError&&e.status===404
+// Também é a consulta do mestre, no painel da campanha e na ficha aberta.
+export const live={refetchInterval:(q:{state:{error:unknown}})=>gone(q.state.error)?false as const:readEvery,
+  refetchIntervalInBackground:false,refetchOnWindowFocus:true,staleTime:5000}
 
 export function Shared({token}:{token:string}){
   const desktop=useDesktop()
-  const {data,error,isPending}=useQuery({queryKey:['shared',token],queryFn:()=>request<Character>('/shared/character','GET',undefined,token),
-    refetchInterval:q=>q.state.error instanceof ApiError&&q.state.error.status===404?false:readEvery,
-    refetchIntervalInBackground:false,refetchOnWindowFocus:true,staleTime:5000})
+  const {data,error,isPending}=useQuery({queryKey:['shared',token],queryFn:()=>request<Character>('/shared/character','GET',undefined,token),...live})
   if(error||!data)return <main className="center-note">{isPending?'Abrindo ficha…':message(error)}<a href="/" style={{display:'inline-flex',alignItems:'center',minHeight:44,padding:'0 12px'}}>Início</a></main>
   return <>
     <header className={'main-bar'+(desktop?' d-barra':'')}><div className="bar-inside"><span className="wordmark">A Convergência</span><span>Somente leitura</span></div></header>

@@ -1,7 +1,12 @@
 'use client'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, type Basic, type CampaignSummary, type CampaignView, type Character, message, request, type User } from './client'
+import SheetEditor from '@rpg/ui'
+import { Icone } from '@rpg/ui/src/icones'
+import { useDesktop } from '@rpg/ui/src/layout'
+import { ApiError, type Basic, type CampaignSummary, type CampaignView, type Character, message, request, type User, type Vital } from './client'
+import { gone, live } from './editor'
+import { SharedProfile } from './profile'
 
 /** O convite aberto fica guardado aqui até entrar ou recusar, porque a entrada limpa o endereço. */
 export const INVITE = 'rpg:convite'
@@ -81,20 +86,42 @@ function Copy({ label, value, button, done }: { label: string; value: string; bu
   </>
 }
 
-function Member({ row, note, children }: { row: Basic; note?: string; children?: React.ReactNode }) {
+function Member({ row, note, open, children }: { row: Basic; note?: string; open?: () => void; children?: React.ReactNode }) {
+  const face = <>
+    {row.portrait && <img className="retrato" alt="" src={'/api/characters/' + row.id + '/portrait/thumb?v=' + row.portrait} />}
+    <span><strong>{sheetName(row.name)}</strong><small>{row.player}</small>{note && <small>{note}</small>}</span>
+  </>
   return <article className="painel"><div className="miolo">
-    <div className="camp-ficha">
-      {row.portrait && <img className="retrato" alt="" src={'/api/characters/' + row.id + '/portrait/thumb?v=' + row.portrait} />}
-      <span><strong>{sheetName(row.name)}</strong><small>{row.player}</small>{note && <small>{note}</small>}</span>
-    </div>
+    {open ? <button type="button" className="camp-ficha camp-ler" onClick={open}>{face}<Icone nome="chevron-direita" tamanho={24} /></button>
+      : <div className="camp-ficha">{face}</div>}
     {children}
   </div></article>
+}
+
+/** A situação do personagem no cartão do mestre. Um rascunho ainda não tem o que medir. */
+function Vitals({ row }: { row: Vital }) {
+  if (!row.active) return <p className="camp-valores">Em criação</p>
+  return <>
+    <p className="camp-valores">
+      <span>PV <b>{row.pv}/{row.maxPv}</b></span>
+      <span>PE <b>{row.pe}/{row.maxPe}</b></span>
+      <span>Sobrecarga <b>{row.overload}/{row.maxOverload}</b></span>
+      <span>Defesa <b>{row.defense}</b></span>
+    </p>
+    {row.conditions.length > 0 && <p className="camp-valores">Condições: {row.conditions.join(', ')}</p>}
+  </>
 }
 
 export function Campaign({ id, user }: { id: string; user: User }) {
   const client = useQueryClient()
   const key = ['campaign', user.id, id]
-  const result = useQuery({ queryKey: key, queryFn: () => request<CampaignView>('/campaigns/' + id) })
+  // Só o painel do mestre se atualiza sozinho: o jogador vê imagem e nomes.
+  const result = useQuery({
+    queryKey: key, queryFn: () => request<CampaignView>('/campaigns/' + id),
+    refetchInterval: q => q.state.data?.role === 'master' && live.refetchInterval(q),
+    refetchIntervalInBackground: live.refetchIntervalInBackground,
+    refetchOnWindowFocus: q => q.state.data?.role === 'master' && !gone(q.state.error),
+  })
   const view = result.data
   const own = useQuery({
     queryKey: ['characters', user.id], queryFn: () => request<Character[]>('/characters'), enabled: view?.role === 'player',
@@ -104,10 +131,10 @@ export function Campaign({ id, user }: { id: string; user: User }) {
   const [chosen, choose] = useState('')
 
   // No 404 a campanha deixou de existir para esta conta: o que estava guardado não é mostrado.
-  const gone = result.error instanceof ApiError && result.error.status === 404
-  if (!view || gone) return result.error
+  const missing = gone(result.error)
+  if (!view || missing) return result.error
     ? <><p role="alert" className="danger">{message(result.error)}</p>
-      {!gone && <button className="secondary" onClick={() => result.refetch()}>Tentar novamente</button>}</>
+      {!missing && <button className="secondary" onClick={() => result.refetch()}>Tentar novamente</button>}</>
     : <p>Abrindo campanha…</p>
 
   const path = '/campaigns/' + id
@@ -130,13 +157,17 @@ export function Campaign({ id, user }: { id: string; user: User }) {
 
     <h2 className="camp-sub">Personagens na campanha</h2>
     {!view.characters.length && <p>Nenhum personagem ainda.</p>}
-    <div className="roster">{view.characters.map(row => <Member key={row.id} row={row}
-      note={row.mine && own.data?.some(c => c.id === row.id && !c.active) ? 'Rascunho' : undefined}>
-      {row.mine && <div className="sheet-foot">
-        <button className="link-button" disabled={working}
-          onClick={() => act(() => request(path + '/characters/' + row.id, 'DELETE'))}>Retirar</button>
-      </div>}
-    </Member>)}</div>
+    <div className="roster">{view.role === 'master'
+      ? view.characters.map(row => <Member key={row.id} row={row} open={() => go('mestre=' + id + '/' + row.id)}>
+        <Vitals row={row} />
+      </Member>)
+      : view.characters.map(row => <Member key={row.id} row={row}
+        note={row.mine && own.data?.some(c => c.id === row.id && !c.active) ? 'Rascunho' : undefined}>
+        {row.mine && <div className="sheet-foot">
+          <button className="link-button" disabled={working}
+            onClick={() => act(() => request(path + '/characters/' + row.id, 'DELETE'))}>Retirar</button>
+        </div>}
+      </Member>)}</div>
 
     {view.role === 'player' ? <>
       <section className="painel camp-bloco"><h2 className="tarja">Levar ficha</h2>
@@ -184,6 +215,35 @@ export function Campaign({ id, user }: { id: string; user: User }) {
         () => request(path, 'DELETE'))}>Excluir campanha</button></div>
     </>}
   </>
+}
+
+/** A ficha de um jogador, em leitura. Ocupa o lugar do painel, que não consulta enquanto ela está aberta. */
+export function MasterSheet({ campaignId, characterId }: { campaignId: string; characterId: string }) {
+  const client = useQueryClient()
+  const desktop = useDesktop()
+  // Sem guardar ao sair: reabrir nunca mostra uma ficha que pode ter sido retirada.
+  const { data, error, refetch } = useQuery({
+    queryKey: ['master', campaignId, characterId],
+    queryFn: () => request<Character>('/campaigns/' + encodeURIComponent(campaignId) + '/characters/' + encodeURIComponent(characterId)),
+    ...live, refetchOnWindowFocus: q => !gone(q.state.error), gcTime: 0,
+  })
+  const missing = gone(error)
+  // O painel guardado ainda teria o cartão da ficha retirada.
+  useEffect(() => { if (missing) client.removeQueries({ queryKey: ['campaign'] }) }, [missing, client])
+  const header = <header className={'main-bar' + (desktop ? ' d-barra' : '')}><div className="bar-inside">
+    <button className="bar-button" onClick={() => go('campanha=' + campaignId)}><Icone nome="voltar" tamanho={18} /> Campanha</button>
+    {desktop && <span className="wordmark">A Convergência</span>}
+    <span>Somente leitura</span>
+  </div></header>
+  if (missing || !data) return <>{header}<main className="center-note">
+    {missing ? <p role="alert">Esta ficha não está mais na campanha.</p>
+      : error ? <>{message(error)}<button className="secondary" onClick={() => refetch()}>Tentar novamente</button></>
+      : 'Abrindo ficha…'}
+  </main></>
+  return <>{header}<main className={'workspace' + (desktop ? ' d-area' : '')}>
+    <SheetEditor key={characterId} sheet={data.sheet} active={data.active} readOnly busy={false} onChange={() => {}} onComplete={() => {}} onUndo={() => {}}
+      profile={data.profile && <SharedProfile profile={data.profile} id={data.id} />} />
+  </main></>
 }
 
 export function Invite({ code, user }: { code: string; user: User }) {
