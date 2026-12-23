@@ -6,6 +6,7 @@ import { Icone } from '@rpg/ui/src/icones'
 import { useDesktop } from '@rpg/ui/src/layout'
 import { ApiError, type Basic, type CampaignSummary, type CampaignView, type Character, message, request, type User, type Vital } from './client'
 import { gone, live } from './editor'
+import { Notes } from './notes'
 import { SharedProfile } from './profile'
 
 /** O convite aberto fica guardado aqui até entrar ou recusar, porque a entrada limpa o endereço. */
@@ -209,6 +210,9 @@ export function Campaign({ id, user }: { id: string; user: User }) {
             }}>Remover</button>
           </div>)}
         </div>
+      </section>
+      <section className="se camp-bloco" aria-label="Anotações">
+        <Notes base={path} about={view.characters.map(row => ({ id: row.id, name: sheetName(row.name) }))} />
       </section>
       <div className="camp-fim"><button className="link-button danger" disabled={working} onClick={() => close(
         'Excluir a campanha ' + view.name + '? As suas anotações de mestre desta campanha serão apagadas. As fichas continuam com os jogadores.',

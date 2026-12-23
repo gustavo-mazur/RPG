@@ -72,11 +72,14 @@ export function QuickNotes({base}:{base:string}){
 }
 
 /** As anotações guardadas em `base`, da mais nova para a mais antiga, com busca no aparelho. */
-export function Notes({base}:Props){
+export function Notes({base,about}:Props){
   const path=base+'/notes'
   const client=useQueryClient()
   const {data,error,refetch}=useNotes(base)
   const [search,seek]=useState('')
+  const [filter,pick]=useState('')
+  // Quem saiu da campanha deixa de filtrar.
+  const who=about?.some(one=>one.id===filter)?filter:''
   const [busy,lock]=useState(false)
   const [failure,fail]=useState('')
   // Repetir um envio sem resposta usa o mesmo id, e o servidor devolve a mesma nota.
@@ -88,31 +91,46 @@ export function Notes({base}:Props){
       const id=next.current||=crypto.randomUUID()
       const note=await request<NoteView>(path,'POST',{id,title:'',body:''})
       next.current=''
-      seek('')
+      seek('');pick('')
       change(notes=>[note,...notes.filter(n=>n.id!==note.id)])
     }catch(e){fail(message(e))}finally{lock(false)}
   }
   if(!data)return <Panel name="Anotações">
     {error?<><p role="alert">{message(error)}</p><button type="button" className="se-btn" onClick={()=>refetch()}>Tentar novamente</button></>:<p>Abrindo anotações…</p>}
   </Panel>
-  const found=data.filter(note=>norm(note.title+'\n'+note.body).includes(norm(search.trim())))
+  const found=data.filter(note=>(!who||note.aboutId===who)&&norm(note.title+'\n'+note.body).includes(norm(search.trim())))
   return <Panel name="Anotações">
     <label className="se-field">Buscar<input type="search" value={search} onChange={e=>seek(e.target.value)}/></label>
+    {about&&<label className="se-field">Filtrar por personagem<select value={who} onChange={e=>pick(e.target.value)}>
+      <option value="">Todos</option>
+      {about.map(one=><option key={one.id} value={one.id}>{one.name}</option>)}
+    </select></label>}
     <button type="button" className="se-btn se-primary" disabled={busy} onClick={create}>Nova anotação</button>
     {failure&&<p role="alert" className="se-alert">{failure}</p>}
-    {found.map(note=><Card key={note.id} base={base} note={note} change={change}/>)}
+    {found.map(note=><Card key={note.id} base={base} about={about} note={note} change={change}/>)}
     {!found.length&&<p>{data.length?'Nenhuma anotação encontrada.':'Nenhuma anotação ainda.'}</p>}
   </Panel>
 }
 
-function Card({base,note,change}:{base:string;note:NoteView;change:Change}){
+type Text={title:string;body:string;aboutId?:string|null}
+
+function Card({base,about,note,change}:Props&{note:NoteView;change:Change}){
   const client=useQueryClient()
   const path=base+'/notes/'+note.id
   const [failure,fail]=useState('')
-  const saved=useMemo(()=>({title:note.title,body:note.body,revision:note.revision}),[note.title,note.body,note.revision])
-  const {value,set,state,reload}=useAutosave<{title:string;body:string}>({key:'texto:'+path,saved,send:async(text,revision)=>{
+  // A nota do jogador não tem vínculo, e a rota dele recusa o campo.
+  const linked=!!about
+  const saved=useMemo(()=>({title:note.title,body:note.body,revision:note.revision,...(linked&&{aboutId:note.aboutId})}),
+    [linked,note.title,note.body,note.revision,note.aboutId])
+  const {value,set,state,reload}=useAutosave<Text>({key:'texto:'+path,saved,send:async(text,revision)=>{
+    const patch=(data:Text)=>request<NoteView>(path,'PATCH',{revision,...data})
     try{
-      const next=await request<NoteView>(path,'PATCH',{revision,...text})
+      const next=await patch(text).catch(e=>{
+        // O personagem ligado saiu da campanha: o texto é salvo, e o vínculo fica como o servidor o tem.
+        if(!(e instanceof ApiError&&e.status===400&&text.aboutId))throw e
+        void client.invalidateQueries({queryKey:['campaign']})
+        return patch({title:text.title,body:text.body})
+      })
       change(notes=>notes.map(n=>n.id===next.id?next:n))
       return next
     }catch(e){
@@ -133,6 +151,10 @@ function Card({base,note,change}:{base:string;note:NoteView;change:Change}){
   return <article className="nota">
     <label className="se-field">Título<input maxLength={120} value={value.title} onChange={e=>set({title:e.target.value})}/></label>
     <p><small>{when(note.createdAt)}</small></p>
+    {about&&<label className="se-field">Personagem<select value={about.some(one=>one.id===value.aboutId)?value.aboutId!:''} onChange={e=>set({aboutId:e.target.value||null})}>
+      <option value="">Nenhum</option>
+      {about.map(one=><option key={one.id} value={one.id}>{one.name}</option>)}
+    </select></label>}
     <label className="se-field">Texto<textarea rows={5} maxLength={20_000} value={value.body} onChange={e=>set({body:e.target.value})}/></label>
     <TextState state={state} text={value.title+'\n\n'+value.body} reload={reload}/>
     <button type="button" className="se-btn se-remove" onClick={remove}><Icone nome="excluir" tamanho={16}/>Excluir anotação</button>

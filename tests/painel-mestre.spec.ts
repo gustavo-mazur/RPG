@@ -144,7 +144,9 @@ test('a ficha aberta pelo mestre tem Perfil e nenhum controle do jogador', async
     await expect(page.getByRole('region', { name: 'Últimas ações' })).toHaveCount(0)
   }
   await semRolagem(page)
-  expect(asked.data.filter(path => /\/(notes|actions|profile)$/.test(path))).toEqual([])
+  // As anotações do mestre são do painel; nada da ficha do jogador é pedido.
+  const own = `/api/campaigns/${mesa.id}/notes`
+  expect(asked.data.filter(path => /\/(notes|actions|profile)$/.test(path) && path !== own)).toEqual([])
 
   await page.getByRole('button', { name: 'Campanha' }).click()
   await expect(page).toHaveURL(new RegExp(`#campanha=${mesa.id}$`))

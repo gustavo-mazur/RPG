@@ -10,7 +10,7 @@ import { calculate } from '@rpg/rules';
 import { owned, participant, participantAs, readable } from './access';
 import { view } from './characters';
 import { Database } from './db';
-import { Campaign, CampaignCharacter, CampaignMember, Character, User } from './entities';
+import { Campaign, CampaignCharacter, CampaignMember, Character, Note, User } from './entities';
 import { portraitVersions, profileOf } from './profiles';
 import { Account, Attempts, parse, profile, SignedIn } from './security';
 
@@ -84,10 +84,17 @@ async function campaignView(em: EntityManager, userId: string, id: string): Prom
   };
 }
 
+// As notas do mestre ficam, sem o vínculo com quem saiu. A revisão não muda: a nota aberta continua salvando.
+async function unlink(em: EntityManager, campaignId: string, characterIds: string[]) {
+  await em.update(Note, { campaignId, aboutId: In(characterIds) }, { aboutId: null });
+}
+
 // Saída de um jogador: as fichas dele deixam a campanha e continuam na conta.
 async function withdraw(em: EntityManager, campaignId: string, userId: string) {
   const own = await em.find(Character, { where: { owner: userId }, select: { id: true } });
-  await em.delete(CampaignCharacter, { campaignId, characterId: In(own.map(row => row.id)) });
+  const ids = own.map(row => row.id);
+  await em.delete(CampaignCharacter, { campaignId, characterId: In(ids) });
+  await unlink(em, campaignId, ids);
   await em.delete(CampaignMember, { campaignId, userId });
 }
 
@@ -232,6 +239,7 @@ export class CampaignsController {
       await owned(em, owner.id, characterId);
       const taken = await em.delete(CampaignCharacter, { characterId, campaignId: id });
       if (!taken.affected) throw new NotFoundException('Personagem não encontrado.');
+      await unlink(em, id, [characterId]);
       return { ok: true };
     });
   }

@@ -6,7 +6,7 @@ import { AuthController } from './auth';
 import { CampaignsController } from './campaigns';
 import { CharactersController, SharedController } from './characters';
 import { Database } from './db';
-import { NotesController } from './notes';
+import { MasterNotesController, NotesController } from './notes';
 import { ProfilesController } from './profiles';
 import { Attempts, protect, SignedIn } from './security';
 
@@ -20,7 +20,7 @@ class HealthController {
 
 @Module({
   controllers: [
-    AuthController, CharactersController, ProfilesController, NotesController, CampaignsController,
+    AuthController, CharactersController, ProfilesController, NotesController, MasterNotesController, CampaignsController,
     SharedController, HealthController,
   ],
   providers: [Database, Attempts, SignedIn],
