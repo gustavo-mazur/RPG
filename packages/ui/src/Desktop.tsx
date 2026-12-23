@@ -10,6 +10,7 @@ import { unarmed, useUnarmedDamage, useAdjust, adjustLabels, resourceNames, Roll
 import { Explanation, Review, useFormulas, type Total } from './SheetEditor'
 import { KeptContext, useTable } from './kept'
 import { useWide } from './layout'
+import { useMesaHidden } from './mesa'
 import { Icone, Pe, Pv, TrilhaSobrecarga } from './icones'
 import { steps, tabs, tabIcons } from './sections'
 
@@ -26,6 +27,7 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
   const {draft}=useContext(Draft)!
   const table=useTable()
   const wide=useWide()
+  const [hidden,setHidden]=useMesaHidden()
   const [shortcuts,setShortcuts]=useState(()=>localStorage.getItem(storage)!=='nao')
 
   const sections=tabs.slice(0,notes?7:6)
@@ -50,8 +52,24 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
   })
 
   // Na criação os valores ficam à direita; em telas menores, na lateral.
-  const mesa=active?(wide||opened||!!extra):(wide||!!extra)
-  return <div className={'se d-ficha'+(wide?'':' d-estreito')}>
+  // Fechada nas telas largas, a Mesa aparece só enquanto há ação, Compartilhar ou Histórico.
+  const mesa=active?(wide&&!hidden)||(opened&&(!wide||!!table.action))||!!extra:(wide||!!extra)
+  const toggle=()=>{
+    if(!mesa&&wide){
+      setHidden(false)
+      requestAnimationFrame(()=>document.getElementById('d-fechar')?.focus())
+    }else if(!mesa)table.open(table.action??'')
+    else{table.close();if(wide)extra?.close()}
+  }
+  // Nas telas largas "Fechar Mesa" vale para as próximas visitas. O que não foi confirmado fica em espera.
+  const dismiss=()=>{
+    table.close()
+    if(!wide)return
+    setHidden(true)
+    extra?.close()
+    requestAnimationFrame(()=>document.querySelector<HTMLElement>('.d-abrir')?.focus())
+  }
+  return <div className={'se d-ficha'+(wide?(mesa?'':' d-sem-mesa'):' d-estreito')}>
     <aside className="d-lado" aria-label="Personagem">
       <div className="d-nome">
         <h1>{s.name||(active?'Personagem':'Novo personagem')}</h1>
@@ -65,7 +83,7 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
             <Icone nome={tabIcons[i]} tamanho={19}/>{label}{shortcuts&&<kbd aria-hidden="true">{i+1}</kbd>}
           </button>
         })}</nav>
-        {!wide&&<button type="button" className="se-btn d-abrir" aria-expanded={mesa} onClick={()=>mesa?table.close():table.open(table.action??'')}>Mesa · Rodada {s.round}</button>}
+        {(!wide||hidden)&&<button type="button" className="se-btn d-abrir" aria-expanded={mesa} onClick={toggle}>Mesa · Rodada {s.round}</button>}
         <label className="se-check d-atalhos"><input type="checkbox" checked={shortcuts} onChange={e=>{
           setShortcuts(e.target.checked)
           localStorage.setItem(storage,e.target.checked?'sim':'nao')
@@ -113,7 +131,7 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
       </>}
     </div>
 
-    {mesa&&<Mesa step={step} wide={wide} readOnly={readOnly}/>}
+    {mesa&&<Mesa step={step} wide={wide} readOnly={readOnly} dismiss={dismiss}/>}
   </div>
 }
 
@@ -320,8 +338,8 @@ function usePending(){
   })
 }
 
-function Mesa({step,wide,readOnly}:{step:number,wide:boolean,readOnly:boolean}){
-  const {active,busy,locked,undoReady,onUndo,log,extra}=useSheet()
+function Mesa({step,wide,readOnly,dismiss}:{step:number,wide:boolean,readOnly:boolean,dismiss:()=>void}){
+  const {active,busy,locked,undoReady,onUndo,log,extra,quickNotes}=useSheet()
   const {draft}=useContext(Draft)!
   const {open,close}=useTable()
   const current=useAction()
@@ -345,7 +363,7 @@ function Mesa({step,wide,readOnly}:{step:number,wide:boolean,readOnly:boolean}){
     return date.toLocaleString('pt-BR',today?{hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit'})
   }
   return <aside className="d-mesa" role={wide?undefined:'dialog'} aria-label={active?'Mesa':'Valores da ficha'}>
-    {!wide&&<button type="button" id="d-fechar" className="se-link d-fechar" onClick={close}><Icone nome="fechar" tamanho={15}/>Fechar Mesa</button>}
+    {(!wide||active)&&<button type="button" id="d-fechar" className="se-link d-fechar" onClick={dismiss}><Icone nome="fechar" tamanho={15}/>Fechar Mesa</button>}
     {extra&&<section className="bloco" aria-label={extra.title}>
       <div className="d-cabeca"><h2>{extra.title}</h2><button type="button" className="se-link" aria-label={'Fechar '+extra.title} onClick={extra.close}><Icone nome="fechar" tamanho={15}/>Fechar</button></div>
       {extra.content}
@@ -368,6 +386,7 @@ function Mesa({step,wide,readOnly}:{step:number,wide:boolean,readOnly:boolean}){
         {extra?.title!=='Histórico'&&<ul className="d-log">{log.slice(0,6).map(x=><li key={x.id}><span>{x.action}</span><small><time dateTime={x.createdAt}>{time(x.createdAt)}</time></small></li>)}</ul>}
         {!log.length&&<p>Nenhuma ação registrada.</p>}
       </section>}
+      {quickNotes}
     </>:wide&&<Values step={step}/>}
   </aside>
 }

@@ -28,6 +28,8 @@ export type EditorProps = {
   // Perfil e Anotações chegam prontos de quem tem acesso à rede. Sem `notes`, a aba não aparece.
   profile?: ReactNode
   notes?: ReactNode
+  /** Campo de anotação rápida da Mesa, no computador. */
+  quickNotes?: ReactNode
 }
 type State = EditorProps & {
   stats: ReturnType<typeof calculate>

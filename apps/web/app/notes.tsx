@@ -1,8 +1,11 @@
 'use client'
 import { useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Panel } from '@rpg/ui/src/common'
+import { Panel, useSheet } from '@rpg/ui/src/common'
 import { Icone } from '@rpg/ui/src/icones'
+import { useKept, useTable } from '@rpg/ui/src/kept'
+import { useWide } from '@rpg/ui/src/layout'
+import { tabs } from '@rpg/ui/src/sections'
 import { useAutosave } from './autosave'
 import { ApiError, message, request } from './client'
 import { TextState } from './profile'
@@ -18,11 +21,61 @@ type Change = (run:(notes:NoteView[])=>NoteView[])=>void
 const norm=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const when=(s:string)=>new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})
 
+// A aba e a Mesa leem a mesma consulta: o que uma grava aparece na outra.
+const useNotes=(base:string)=>useQuery({queryKey:['notes',base],queryFn:()=>request<NoteView[]>(base+'/notes')})
+
+/** Anotar na hora pela Mesa. Só cria; editar e excluir ficam na aba. */
+export function QuickNotes({base}:{base:string}){
+  const client=useQueryClient()
+  const {data,error,refetch}=useNotes(base)
+  const {go}=useSheet()
+  const {close}=useTable()
+  const wide=useWide()
+  // O texto e o id do envio sobrevivem a fechar a Mesa: repetir sem resposta não duplica a nota.
+  const [draft,write]=useKept('nota',{text:'',id:''})
+  const [busy,lock]=useState(false)
+  const [failure,fail]=useState('')
+  async function save(){
+    fail('');lock(true)
+    const text=draft.text, id=draft.id||crypto.randomUUID()
+    write(now=>({...now,id}))
+    try{
+      let note=await request<NoteView>(base+'/notes','POST',{id,title:'',body:text})
+      // O envio anterior chegou com outro texto: a mesma nota recebe o que está no campo.
+      if(note.body!==text&&note.revision===0)
+        note=await request<NoteView>(base+'/notes/'+id,'PATCH',{revision:0,title:note.title,body:text})
+      // Uma nota já editada na aba não é sobrescrita: o texto vira uma nota nova.
+      else if(note.body!==text)
+        note=await request<NoteView>(base+'/notes','POST',{id:crypto.randomUUID(),title:'',body:text})
+      write(now=>({text:now.text===text?'':now.text,id:''}))
+      if(!client.getQueryData(['notes',base]))void client.invalidateQueries({queryKey:['notes',base]})
+      client.setQueryData<NoteView[]>(['notes',base],old=>old&&[note,...old.filter(n=>n.id!==note.id)]
+        .sort((a,b)=>b.createdAt.localeCompare(a.createdAt)))
+    }catch(e){fail(message(e))}finally{lock(false)}
+  }
+  return <section className="bloco" aria-label="Anotações">
+    <div className="d-cabeca"><h2>Anotações</h2>
+      {/* Por cima do conteúdo, a Mesa sai da frente da aba. */}
+      <button type="button" className="se-link" onClick={()=>{go(tabs.indexOf('Anotações'));if(!wide)close()}}>Ver todas</button>
+    </div>
+    <form className="d-rapida" onSubmit={e=>{e.preventDefault();void save()}}>
+      <label className="se-field">Anotar algo da sessão<textarea rows={3} maxLength={20_000} value={draft.text} onChange={e=>write(now=>({...now,text:e.target.value}))}/></label>
+      <button type="submit" className="se-btn" disabled={busy||!draft.text.trim()}>Salvar anotação</button>
+    </form>
+    {failure&&<p role="alert" className="se-alert">{failure}</p>}
+    {!data&&error&&<><p role="alert">{message(error)}</p><button type="button" className="se-btn" onClick={()=>refetch()}>Tentar novamente</button></>}
+    {!!data?.length&&<ul className="d-log">{data.slice(0,3).map(note=><li key={note.id}>
+      <span className="d-nota">{note.title||note.body||'Sem texto'}</span>
+      <small><time dateTime={note.createdAt}>{when(note.createdAt)}</time></small>
+    </li>)}</ul>}
+  </section>
+}
+
 /** As anotações guardadas em `base`, da mais nova para a mais antiga, com busca no aparelho. */
 export function Notes({base}:Props){
   const path=base+'/notes'
   const client=useQueryClient()
-  const {data,error,refetch}=useQuery({queryKey:['notes',base],queryFn:()=>request<NoteView[]>(path)})
+  const {data,error,refetch}=useNotes(base)
   const [search,seek]=useState('')
   const [busy,lock]=useState(false)
   const [failure,fail]=useState('')
