@@ -88,7 +88,7 @@ O dono do projeto aprovou as decisões abaixo. O [registro técnico](arquitetura
 
 ## Rodada 9 aprovada
 
-As decisões Q48 a Q62, Q74 e Q75 estão em [Campanha, Perfil e anotações](campanha-perfil.md), e as Q63 a Q73, em [Habilidades e proficiências](mudancas-habilidades.md). Estão implementadas e ainda não publicadas. O [plano de implementação](../superpowers/plans/2026-12-23-campanha-perfil-e-regras.md) reúne todas.
+As decisões Q48 a Q62, Q74 e Q75 estão em [Campanha, Perfil e anotações](campanha-perfil.md), e as Q63 a Q73, em [Habilidades e proficiências](mudancas-habilidades.md). Foram publicadas em 23/12/2026. O [plano de implementação](../superpowers/plans/2026-12-23-campanha-perfil-e-regras.md) reúne todas.
 
 ## Etapas e critérios de entrega
 

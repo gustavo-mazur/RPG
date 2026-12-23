@@ -2,7 +2,7 @@
 
 [Plano](plano.md) · [Cobertura das habilidades](habilidades.md) · [Campanha e Perfil](campanha-perfil.md)
 
-**Estado** — implementado, ainda não publicado. Decisões do dono do projeto em 23/12/2026. O PDF do livro não muda: os arquivos de [regras](../../regras/CONTEXT.md) mostram o texto original com a atualização logo abaixo, e as [notas de leitura](../../notas-de-leitura.md#regras-atualizadas-depois-do-pdf) listam as diferenças.
+**Estado** — implementado e publicado em 23/12/2026. Decisões do dono do projeto em 23/12/2026. O PDF do livro não muda: os arquivos de [regras](../../regras/CONTEXT.md) mostram o texto original com a atualização logo abaixo, e as [notas de leitura](../../notas-de-leitura.md#regras-atualizadas-depois-do-pdf) listam as diferenças.
 
 A ficha não controla ação de movimento nem reação. Quando uma habilidade gasta uma delas, a ficha avisa e desconta só os PE.
 

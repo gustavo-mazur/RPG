@@ -2,7 +2,7 @@
 
 [Plano](plano.md) · [Arquitetura](arquitetura.md) · [Linguagem](CONTEXT.md)
 
-**Estado** — implementado, ainda não publicado. As decisões foram aprovadas pelo dono do projeto em 23/12/2026. O [plano de implementação](../superpowers/plans/2026-12-23-campanha-perfil-e-regras.md) reúne estas decisões e as de [habilidades e proficiências](mudancas-habilidades.md). As tabelas e rotas estão na [arquitetura](arquitetura.md#perfil-anotações-e-campanha).
+**Estado** — implementado e publicado em 23/12/2026. As decisões foram aprovadas pelo dono do projeto em 23/12/2026. O [plano de implementação](../superpowers/plans/2026-12-23-campanha-perfil-e-regras.md) reúne estas decisões e as de [habilidades e proficiências](mudancas-habilidades.md). As tabelas e rotas estão na [arquitetura](arquitetura.md#perfil-anotações-e-campanha).
 
 Renomear uma campanha tem rota na API e ainda não tem botão na tela.
 

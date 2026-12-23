@@ -73,7 +73,7 @@ O máximo de PV, a Defesa e os demais derivados são calculados. Armazenar os sa
 
 ## Perfil, anotações e campanha
 
-Implementado e ainda não publicado. As decisões estão em [Campanha, Perfil e anotações](campanha-perfil.md) e no [ADR 0006](../adr/0006-campanha-com-conta-do-mestre.md). A migração `campaigns` só cria tabelas, e a API a aplica ao subir.
+Publicado em 23/12/2026. As decisões estão em [Campanha, Perfil e anotações](campanha-perfil.md) e no [ADR 0006](../adr/0006-campanha-com-conta-do-mestre.md). A migração `campaigns` só cria tabelas, e a API a aplica ao subir.
 
 | Tabela | Conteúdo e restrições |
 | --- | --- |
