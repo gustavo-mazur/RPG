@@ -16,6 +16,7 @@ function recruit(): Sheet {
       { id: 'artes', source: 'free', grade: 1 }, { id: 'conjuracao', source: 'free', grade: 1 },
     ],
     abilities: [{ id: 'atualidade-marcial' }, { id: 'guardiao' }, { id: 'aclimatacao' }],
+    trained: ['brancas', 'fogo'],
     essence: { concept: 'Luz', description: '', primaryForm: 'Feixes', primaryEffect: 'dano',
       forms: ['emanacao'], effects: ['dano'], suits: ['ataque'] },
     // +4 PV: com Vigor 2 o máximo é 17, e com Vigor 3 é 21.

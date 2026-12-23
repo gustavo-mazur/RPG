@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { abilities, aspects, attributes, effects, forms, ranges, skills, suits, times } from '@rpg/catalog';
+import {
+  abilities, aspects, attributes, effects, forms, proficiencies, ranges, skills, suits, times,
+  type ProficiencyId,
+} from '@rpg/catalog';
 
 type Catalog = { id: string }[];
 const text = z.string().max(8000);
@@ -18,6 +21,8 @@ const distinct = (list: Catalog) => z.array(choice(list)).max(list.length)
 const scores = (list: Catalog, min: number) => z.record(choice(list), z.int().min(min).max(3));
 const byId = <T extends z.ZodType<{ id: string }>>(schema: T) => z.array(schema).max(500)
   .refine(entries => new Set(entries.map(x => x.id)).size === entries.length, 'Identificador repetido.');
+
+const proficiency = z.enum(proficiencies.map(p => p.id) as [ProficiencyId, ...ProficiencyId[]]);
 
 export const cardSchema = z.strictObject({
   id, name: label, description: text, suit: pending(suits), cost: count.nullable(),
@@ -40,6 +45,7 @@ export const itemSchema = z.strictObject({
   penalty: int.optional(), penaltyTarget: target.optional(), category: label.optional(),
   melee: z.boolean().optional(), skill: pending(skills).optional(), attribute: pending(attributes).optional(),
   damage: label.optional(), critical: label.optional(), damageType: label.optional(), range: label.optional(),
+  proficiency: z.union([proficiency, z.literal('')]).optional(),
 });
 
 export const implantSchema = z.strictObject({
@@ -72,7 +78,11 @@ export const sheetSchema = z.strictObject({
   adjustments: z.array(z.strictObject({ target, value: int, reason: text })).max(500),
   // Opcional: fichas salvas antes deste campo continuam válidas.
   defenseModifier: int.optional(),
-  capacity: z.number().min(0).max(1_000_000).nullable(), proficiencies: z.array(label).max(500),
+  capacity: z.number().min(0).max(1_000_000).nullable(),
+  // `proficiencies` é o texto livre, hoje "Outras". As categorias marcadas ficam em `trained`.
+  proficiencies: z.array(label).max(500),
+  trained: z.array(proficiency).max(proficiencies.length)
+    .refine(values => new Set(values).size === values.length, 'Opções repetidas.').optional(),
   pv: count, pe: count, overload: count, money: cash, round: count,
 });
 

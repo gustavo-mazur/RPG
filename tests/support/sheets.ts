@@ -36,6 +36,7 @@ export function recruit(name = 'Vento'): SheetJson {
       { id: 'artes', source: 'free', grade: 1 },
     ],
     abilities: ['bloqueio-firme', 'esquiva-instintiva', 'versatilidade'].map(id => ({ id })),
+    trained: ['brancas', 'fogo'],
     essence: {
       ...s.essence, concept: 'Ar', primaryForm: 'Onda', primaryEffect: 'Dano',
       forms: ['emanacao'], effects: ['dano'], suits: ['ataque'],

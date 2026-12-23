@@ -20,6 +20,7 @@ function recruit(): Sheet {
       { id: 'pontaria', source: 'aspect', grade: 1 }, { id: 'conjuracao', source: 'free', grade: 1 },
     ],
     abilities: [{ id: 'atualidade-marcial' }, { id: 'guardiao' }, { id: 'aclimatacao' }],
+    trained: ['brancas', 'fogo'],
     essence: { concept: 'Luz', description: '', primaryForm: 'Feixes', primaryEffect: 'dano',
       forms: ['emanacao'], effects: ['dano', 'protecao'], suits: [] },
   };
@@ -293,7 +294,7 @@ describe('rolagens.md · Cenários para a implementação', () => {
     s.attributes.destreza = 3;
     s.skills[1].grade = 2;
     s.abilities = [{ id: 'esquiva-instintiva' }];
-    const plan = rollPlan(s, 'reflexos', 'destreza', { activeDefense: true });
+    const plan = rollPlan(s, 'reflexos', 'destreza', { activeDefense: true, defenseAbility: true });
     expect(plan.keep).toBe(3);
     expect(rollTotal(plan, [12, 5, 3, 6])).toBe(23);
   });
@@ -367,12 +368,12 @@ describe('Defeitos corrigidos', () => {
     expect(options.every(o => o.pe === 0)).toBe(true);
   });
 
-  it('p. 28 · Atualidades oferecem a rerrolagem do menor dado de perícia', () => {
+  it('p. 28 · as três técnicas de Combate 1 oferecem a regra atualizada em 23/12/2026', () => {
     const s = recruit();
     s.abilities = [{ id: 'atualidade-marcial' }, { id: 'atualidade-com-armas-brancas' }, { id: 'atualidade-com-armas-de-fogo' }];
     expect(abilityOptions(s, 'atualidade-marcial')).toHaveLength(1);
-    expect(abilityOptions(s, 'atualidade-com-armas-brancas')[0].name).toMatch(/menor dado/);
-    expect(abilityOptions(s, 'atualidade-com-armas-de-fogo')[0].name).toMatch(/incompleta/i);
+    expect(abilityOptions(s, 'atualidade-com-armas-brancas')[0].name).toMatch(/Rerrolar um dado de perícia/);
+    expect(abilityOptions(s, 'atualidade-com-armas-de-fogo')[0].name).toMatch(/ação de movimento/);
   });
 
   it('p. 31 e 32 · Análise e Projeto são ativadas e aparecem nas opções', () => {

@@ -12,10 +12,10 @@ Proposta para o nível 1. A coluna N indica o mínimo no aspecto. A roda informa
 
 | N | Habilidade | Uso | Comportamento e teste |
 | --- | --- | --- | --- |
-| 1 | Atualidade Marcial | Condicional | No ataque desarmado, mostrar o trecho sobre o menor dado. Confirmar se “ferrolar” significa rerrolar e manter o novo resultado. |
-| 1 | Atualidade com Armas Brancas | Condicional | Aplicar o mesmo cuidado à ação com arma corpo a corpo. |
-| 1 | Atualidade com Armas de Fogo | Condicional | Exibir a descrição incompleta e identificar a regra pendente. |
-| 2 | Golpe Poderoso | Ativada | Prévia do dado adicional e do custo de 2 PE ou retirada do maior dado de perícia. Confirmar se as opções podem ser acumuladas. |
+| 1 | Artes Marciais | Condicional | No ataque desarmado, marcar os dois golpes: um teste sem o menor dado de perícia e, se acertar, dois danos rolados separadamente. Sem PE, uma vez por turno. |
+| 1 | Acuidade com Armas Brancas | Condicional | No ataque corpo a corpo com arma, rerrolar um dado de perícia à escolha, um por ataque. |
+| 1 | Precisão Aumentada | Ativada | Com arma de fogo ou de disparo, subir um passo no menor dado de perícia e avisar que gasta a ação de movimento. |
+| 2 | Ataque Poderoso | Ativada | Em qualquer ataque, menos manifestações: prévia do dado adicional por 2 PE ou sem o maior dado de perícia. |
 | 2 | Combate com duas Armas | Condicional e ativada | Conferir arma leve. Retirar o maior dado da perícia ou pagar 2 PE para remover a penalidade. |
 | 3 | Incansável | Ativada | Ação ofensiva adicional a curto alcance por 2 PE. Mostrar separadamente dado extra mantido e 2 de Sobrecarga. |
 
@@ -26,9 +26,9 @@ Proposta para o nível 1. A coluna N indica o mínimo no aspecto. A roda informa
 | N | Habilidade | Uso | Comportamento e teste |
 | --- | --- | --- | --- |
 | 1 | Primeiro Socorros | Ativada e condicional | Verificar Medicina treinada e kit. Oferecer cura de 2d6 ou mostrar dado mantido adicional na estabilização. O jogador comunica a cura ao aliado. |
-| 1 | Bloqueio Firme | Condicional | Na defesa ativa por bloqueio, manter mais um dado. Aplicar a média das faces máximas conforme [Q21](rolagens.md), mantendo o Vigor. |
-| 1 | Esquiva Instintiva | Condicional | Na defesa ativa por esquiva, manter mais um dado. Aplicar a média das faces máximas conforme [Q21](rolagens.md). |
-| 2 | Guardião | Ativada | Permitir reação ou 2 PE para interceptar um ataque. Cobrar uma única opção. |
+| 1 | Bloqueio Firme | Condicional e ativada | Por reação e 1 PE, manter mais um dado na defesa ativa e aplicar a média das faces máximas conforme [Q21](rolagens.md), mantendo o Vigor. Sem pagar, vale a defesa comum. |
+| 1 | Esquiva Instintiva | Condicional e ativada | Por reação e 1 PE, manter mais um dado na defesa ativa e aplicar a média das faces máximas conforme [Q21](rolagens.md). Sem pagar, vale a defesa comum. |
+| 2 | Guardião | Ativada | Permitir reação ou 1 PE para interceptar um ataque. Cobrar uma única opção. |
 | 2 | Inabalável | Condicional e ativada | Atrasar efeitos físicos negativos conforme Vigor. Oferecer extensão por 1 ou 3 PE e registrar a consequência da segunda opção. |
 | 3 | No Limite | Ativada | Escolha defensiva tardia por 2 PE. Após falha, oferecer nova tentativa por 2 de Sobrecarga, mantendo o novo resultado. |
 
@@ -39,10 +39,10 @@ Proposta para o nível 1. A coluna N indica o mínimo no aspecto. A roda informa
 | N | Habilidade | Uso | Comportamento e teste |
 | --- | --- | --- | --- |
 | 1 | Afinidade | Contínua | Registrar uma carta adicional de naipe conhecido por aquisição. Distinguir cartas aprendidas e transportadas. |
-| 1 | Eficiência | Contínua | Registrar a carta e as aquisições repetidas. Preservar o piso de 1 PE e sinalizar a redução indefinida. |
+| 2 | Eficiência | Contínua | Registrar a carta e as aquisições repetidas. Preservar o piso de 1 PE e sinalizar a redução indefinida. |
 | 1 | Versatilidade | Condicional | Carta desconhecida de naipe conhecido custa mais 1 PE. Naipe desconhecido custa mais 2 PE no total. |
 | 2 | Combinação | Contínua | Acrescentar uma carta combinável por aquisição e possibilitar repetição. Falta definir o limite inicial. |
-| 2 | Domínio Aprimorado | Contínua | Duas cartas na primeira aquisição e uma nas seguintes. Admitir a exceção de domínio. |
+| 1 | Domínio Aprimorado | Contínua | Dois efeitos de Essência conhecidos a mais: 7 no lugar de 5. Não pode ser repetida. |
 | 3 | Despertar Simples | Contínua e ativada | Vincular técnica cujos limites sobem em 2. Mostrar a redução de 2 no custo de cada modificação e da base por 3 de Sobrecarga. Confirmar pisos individuais. |
 
 ## Manipulação

@@ -79,6 +79,7 @@ function recruit(): Sheet {
       { id: 'artes', source: 'free', grade: 1 },
     ],
     abilities: ['bloqueio-firme', 'esquiva-instintiva', 'limite-expandido'].map(id => ({ id })),
+    trained: ['brancas', 'fogo'],
     essence: { ...s.essence, concept: 'Ar', primaryEffect: 'Dano', primaryForm: 'Onda',
       forms: ['emanacao'], effects: ['dano'] },
     manifestations: [{ id: 'vento', name: 'Vendaval', description: '', form: 'emanacao',

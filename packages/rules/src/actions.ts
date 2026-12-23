@@ -8,6 +8,9 @@ export type RollOptions = {
   boost?: number;
   keepAttribute?: boolean;
   removeLargest?: boolean;
+  removeSmallest?: boolean;
+  raiseSmallest?: boolean;
+  defenseAbility?: boolean;
   social?: boolean;
   security?: boolean;
   sabotage?: boolean;
@@ -30,11 +33,14 @@ export function rollPlan(s: Sheet, skill: string, attribute: string, opts: RollO
     if (opts.keepAttribute && canForce) mandatory.push(1);
   }
   const training = gradeDice(level);
+  // Os dados vêm em ordem crescente. Primeiro saem os retirados, depois sobe o menor dos que restam.
+  if (opts.removeSmallest) training.shift();
   if (opts.removeLargest) training.pop();
+  if (opts.raiseSmallest && training.length) training[0] = Math.min(12, training[0] + 2);
   for (const faces of training) dice.push({ faces, source: 'Perícia' });
   const triggers: Record<string, boolean | undefined> = {
-    'esquiva-instintiva': skill === 'reflexos' && opts.activeDefense,
-    'bloqueio-firme': skill === 'resistencia' && opts.activeDefense,
+    'esquiva-instintiva': skill === 'reflexos' && opts.activeDefense && opts.defenseAbility,
+    'bloqueio-firme': skill === 'resistencia' && opts.activeDefense && opts.defenseAbility,
     'primeiro-socorros': skill === 'medicina' && opts.stabilize,
     'sorrateiro': skill === 'furtividade',
     'labia-aprimorada': opts.social, 'infiltracao': opts.security, 'sabotagem': opts.sabotage,
@@ -140,7 +146,7 @@ export function abilityOptions(s: Sheet, id: string, complexity?: number) {
     case 'primeiro-socorros':
       return [option('Curar aliado adjacente em 2d6 PV'), option('Estabilizar aliado')];
     case 'guardiao':
-      return [option('Usar reação'), option('Interceptar com PE', 2)];
+      return [option('Usar reação'), option('Interceptar com PE', 1)];
     case 'inabalavel':
       return [option('Adiar por ' + s.attributes.vigor + ' rodadas'),
         option('Adiar mais uma rodada', 1), option('Adiar até o fim do combate e dobrar o efeito', 3)];
@@ -161,10 +167,14 @@ export function abilityOptions(s: Sheet, id: string, complexity?: number) {
       return complexity !== undefined && Number.isInteger(complexity) && complexity >= 0
         ? [option('Modificação temporária de complexidade ' + complexity, 1 + complexity)] : [];
     case 'atualidade-marcial':
+      return [option('Dois golpes sem o menor dado de perícia')];
     case 'atualidade-com-armas-brancas':
-      return [option('Rerrolar o menor dado de perícia e manter o novo resultado')];
+      return [option('Rerrolar um dado de perícia e manter o novo resultado')];
     case 'atualidade-com-armas-de-fogo':
-      return [option('Descrição incompleta no livro (p. 28). Resolver com a mesa')];
+      return [option('Aumentar o menor dado de perícia · gasta a ação de movimento')];
+    case 'bloqueio-firme':
+    case 'esquiva-instintiva':
+      return [option('Usar reação e 1 PE', 1)];
     case 'forcar-limites':
       return [option('Rerrolar um dado mais uma vez na rodada', 0, 1),
         option('Aumentar um dado em 1 passo mais uma vez na rodada', 0, 1),

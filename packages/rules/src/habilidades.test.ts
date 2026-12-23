@@ -38,9 +38,9 @@ const options = (id: string, complexity?: number) => abilityOptions(withAbility(
 
 // Cada sonda devolve verdadeiro quando a ficha de fato aplica o comportamento da classificação.
 const probes: Record<string, { estado: string; prova: () => boolean }> = {
-  'atualidade-marcial': { estado: 'Condicional · opção de rerrolagem', prova: () => options('atualidade-marcial') },
-  'atualidade-com-armas-brancas': { estado: 'Condicional · opção de rerrolagem', prova: () => options('atualidade-com-armas-brancas') },
-  'atualidade-com-armas-de-fogo': { estado: 'Condicional · texto incompleto sinalizado', prova: () => /incompleta/.test(abilityOptions(withAbility('atualidade-com-armas-de-fogo'), 'atualidade-com-armas-de-fogo')[0].name) },
+  'atualidade-marcial': { estado: 'Condicional · dois golpes sem o menor dado de perícia', prova: () => rollPlan({ ...withAbility('atualidade-marcial'), skills: skillSheet('luta', 2) }, 'luta', 'forca', { removeSmallest: true }).dice.length === 3 && options('atualidade-marcial') },
+  'atualidade-com-armas-brancas': { estado: 'Condicional · rerrolar um dado de perícia', prova: () => options('atualidade-com-armas-brancas') },
+  'atualidade-com-armas-de-fogo': { estado: 'Ativada · sobe o menor dado de perícia', prova: () => rollPlan({ ...withAbility('atualidade-com-armas-de-fogo'), skills: skillSheet('pontaria') }, 'pontaria', 'destreza', { raiseSmallest: true }).dice.map(d => d.faces).join() === '20,4,6,4' && options('atualidade-com-armas-de-fogo') },
   'golpe-poderoso': { estado: 'Ativada · 2 PE ou menor dado', prova: () => abilityOptions(withAbility('golpe-poderoso'), 'golpe-poderoso').map(o => o.pe).join() === '2,0' },
   'combate-com-duas-armas': { estado: 'Condicional e ativada · 2 PE', prova: () => abilityOptions(withAbility('combate-com-duas-armas'), 'combate-com-duas-armas').map(o => o.pe).join() === '0,2' },
   'incansavel': { estado: 'Ativada · 2 PE e 2 de Sobrecarga', prova: () => abilityOptions(withAbility('incansavel'), 'incansavel').some(o => o.pe === 2 && o.overload === 2) },
@@ -49,16 +49,20 @@ const probes: Record<string, { estado: string; prova: () => boolean }> = {
     const plan = rollPlan(s, 'medicina', 'cognicao', { stabilize: true });
     return plan.applied.length === 1 && validateCreation(s).some(e => /kit/.test(e)) && options('primeiro-socorros');
   } },
-  'bloqueio-firme': { estado: 'Condicional · média dos dados e dado extra na defesa ativa', prova: () => {
+  'bloqueio-firme': { estado: 'Condicional e ativada · reação e 1 PE, média dos dados e dado extra na defesa ativa', prova: () => {
     const s = { ...withAbility('bloqueio-firme'), skills: skillSheet('resistencia', 2) };
-    return calculate(s).block === 3 + 5 && rollPlan(s, 'resistencia', 'vigor', { activeDefense: true }).applied.length === 1 &&
-      rollPlan(s, 'resistencia', 'vigor').applied.length === 0;
+    return calculate(s).block === 3 + 3 && calculate(s).blockBoosted === 3 + 5 &&
+      rollPlan(s, 'resistencia', 'vigor', { activeDefense: true, defenseAbility: true }).applied.length === 1 &&
+      rollPlan(s, 'resistencia', 'vigor', { activeDefense: true }).applied.length === 0 &&
+      abilityOptions(s, 'bloqueio-firme')[0].pe === 1;
   } },
-  'esquiva-instintiva': { estado: 'Condicional · média dos dados e dado extra na defesa ativa', prova: () => {
+  'esquiva-instintiva': { estado: 'Condicional e ativada · reação e 1 PE, média dos dados e dado extra na defesa ativa', prova: () => {
     const s = { ...withAbility('esquiva-instintiva'), skills: skillSheet('reflexos', 2) };
-    return calculate(s).dodge === 5 && rollPlan(s, 'reflexos', 'destreza', { activeDefense: true }).applied.length === 1;
+    return calculate(s).dodge === 3 && calculate(s).dodgeBoosted === 5 &&
+      rollPlan(s, 'reflexos', 'destreza', { activeDefense: true, defenseAbility: true }).applied.length === 1 &&
+      abilityOptions(s, 'esquiva-instintiva')[0].pe === 1;
   } },
-  'guardiao': { estado: 'Ativada · reação ou 2 PE', prova: () => abilityOptions(withAbility('guardiao'), 'guardiao').map(o => o.pe).join() === '0,2' },
+  'guardiao': { estado: 'Ativada · reação ou 1 PE', prova: () => abilityOptions(withAbility('guardiao'), 'guardiao').map(o => o.pe).join() === '0,1' },
   'inabalavel': { estado: 'Condicional e ativada · Vigor rodadas, +1 PE ou 3 PE', prova: () => abilityOptions(withAbility('inabalavel'), 'inabalavel').map(o => o.pe).join() === '0,1,3' },
   'no-limite': { estado: 'Ativada · 2 PE ou 2 de Sobrecarga', prova: () => abilityOptions(withAbility('no-limite'), 'no-limite').map(o => `${o.pe}/${o.overload}`).join() === '2/0,0/2' },
   'afinidade': { estado: 'Contínua · +1 carta conhecida por aquisição', prova: () => {
@@ -79,9 +83,9 @@ const probes: Record<string, { estado: string; prova: () => boolean }> = {
     const s = { ...withAbility('combinacao'), cards: [card()] };
     return castCost(s, tech, ['c', 'c']).total === 5 && castCost({ ...s, abilities: [] }, tech, ['c', 'c']).total === null;
   } },
-  'dominio-aprimorado': { estado: 'Contínua · duas cartas, depois uma por aquisição', prova: () => {
-    const one = { ...base(), abilities: [{ id: 'dominio-aprimorado' }] };
-    return calculate(one).maxCards === 5 && calculate({ ...one, abilities: [...one.abilities, ...one.abilities] }).maxCards === 6;
+  'dominio-aprimorado': { estado: 'Contínua · dois efeitos conhecidos a mais, sem cartas', prova: () => {
+    const one = withAbility('dominio-aprimorado');
+    return calculate(one).maxEffects === 7 && calculate(one).maxCards === 3;
   } },
   'despertar-simples': { estado: 'Contínua e ativada · −2 por componente e 3 de Sobrecarga', prova: () => {
     const s = { ...withAbility('despertar-simples', 't'), cards: [card()] };
@@ -122,7 +126,8 @@ const probes: Record<string, { estado: string; prova: () => boolean }> = {
 describe('As 36 habilidades · classificação de habilidades.md', () => {
   it('a classificação do documento cobre as 36 e coincide com o catálogo', () => {
     expect(Object.keys(classification)).toHaveLength(36);
-    for (const a of abilities) expect(classification[a.id], a.id).toBe(a.usage);
+    // O documento lista por nome; os `id` são os da regra impressa.
+    for (const a of abilities) expect(classification[slug(a.name)], a.id).toBe(a.usage);
   });
 
   it('cada habilidade tem uma sonda de comportamento e todas passam', () => {

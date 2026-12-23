@@ -16,7 +16,7 @@ import { steps, tabs, tabIcons } from './sections'
 type Props={tab:number,step:number,opened:boolean,fix:(place:Place)=>void,error:string}
 
 // Onde cada pendência da criação se resolve.
-const stepOf:Record<Place,number>={identity:0,attributes:1,aspects:1,skills:2,abilities:3,essence:4,cards:4,items:5,adjustments:5}
+const stepOf:Record<Place,number>={identity:0,attributes:1,aspects:1,skills:2,abilities:3,essence:4,effects:4,cards:4,items:5,proficiencies:5,adjustments:5}
 const sectionLabels={attributes:'Atributos',aspects:'Aspectos',skills:'Perícias',abilities:'Habilidades'}
 const storage='rpg:atalhos'
 

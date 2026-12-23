@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
-  abilities, aspects, attributes, effects, forms, ranges, skills, suits, times,
+  aspects, attributes, effects, forms, ranges, skills, suits, times,
 } from '@rpg/catalog';
+// O texto impresso. As mudanças do autor ficam por cima, em `@rpg/catalog`.
+import { abilities } from '../../catalog/src/book';
 
 // Compara o catálogo, item por item, com a transcrição em regras/. O livro é a autoridade.
 const root = fileURLToPath(new URL('../../../regras/', import.meta.url));
