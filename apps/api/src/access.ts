@@ -31,3 +31,20 @@ export async function sameCampaign(em: EntityManager, userId: string, characterI
   const entry = await em.findOneBy(CampaignCharacter, { characterId });
   return !!entry && em.existsBy(CampaignMember, { campaignId: entry.campaignId, userId });
 }
+
+// Quem participa de uma campanha e como. Para os demais ela não existe.
+export async function participant(
+  em: EntityManager, userId: string, campaignId: string,
+): Promise<{ campaign: Campaign; role: 'master' | 'player' }> {
+  const campaign = await em.findOneBy(Campaign, { id: campaignId });
+  if (campaign?.masterId === userId) return { campaign, role: 'master' };
+  if (campaign && await em.existsBy(CampaignMember, { campaignId, userId })) return { campaign, role: 'player' };
+  throw new NotFoundException('Campanha não encontrada.');
+}
+
+// Rotas só do mestre ou só do jogador: ao outro papel, o mesmo 404.
+export async function participantAs(em: EntityManager, userId: string, campaignId: string, role: 'master' | 'player') {
+  const found = await participant(em, userId, campaignId);
+  if (found.role !== role) throw new NotFoundException('Campanha não encontrada.');
+  return found.campaign;
+}

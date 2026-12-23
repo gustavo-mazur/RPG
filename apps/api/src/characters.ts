@@ -38,7 +38,7 @@ type Mutation =
   | { kind: 'undo'; data: z.infer<typeof operation>; actionId: string };
 
 // Lista explícita de campos. A leitura pública nunca inclui dados da conta ou credenciais.
-function view({ id, version, revision, active, sheet, updatedAt }: Character): CharacterView {
+export function view({ id, version, revision, active, sheet, updatedAt }: Character): CharacterView {
   return { id, name: sheet.name, version, revision, active, sheet, updatedAt };
 }
 
