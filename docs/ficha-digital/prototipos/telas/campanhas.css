@@ -1,0 +1,73 @@
+/* Tela campanhas */
+.tela-campanhas .campanhas{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 420px;gap:14px 24px}
+.tela-campanhas .campanhas-tit{grid-column:1/-1;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}.tela-campanhas .campanhas-tit h1{font-size:46px}.tela-campanhas .campanhas-tit>span{color:var(--claro)}.tela-campanhas .campanhas-atalhos{display:none}
+.tela-campanhas .campanhas-minhas{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;container-type:inline-size}
+.tela-campanhas .campanhas-lista{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(300px,1fr);gap:16px;padding:4px;margin:-4px}
+.tela-campanhas .campanhas-lista>.larga{grid-column:1/-1}
+
+/* Peças: o mestre é papel com o grupo em fila; o jogador é escuro, com o próprio personagem grande. */
+.tela-campanhas .campanhas-peca{display:grid;min-width:0;min-height:0;overflow:hidden;text-align:left}
+.tela-campanhas .campanhas-peca:hover{box-shadow:0 0 0 4px var(--lilas)}.tela-campanhas .campanhas-peca:focus-visible{outline-offset:-5px}.tela-campanhas .campanhas-peca.mestre:focus-visible{outline-color:var(--ameixa)}
+.tela-campanhas .campanhas-peca span,.tela-campanhas .campanhas-peca b,.tela-campanhas .campanhas-peca small{display:block;min-width:0;overflow-wrap:anywhere}
+.tela-campanhas .campanhas-nome{font:400 40px/1.05 var(--fonte-rotulo)}
+.tela-campanhas .campanhas-peca .campanhas-papel{display:inline-flex;gap:6px;align-items:center;justify-self:start;align-self:start;font-weight:700;font-size:13px;padding:4px 12px}
+.tela-campanhas .mestre{grid-template:minmax(0,1fr)/minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;padding:16px;background:var(--papel-lilas);color:var(--tinta)}
+.tela-campanhas .mestre .campanhas-cab{display:grid;gap:6px;align-content:start}.tela-campanhas .mestre .campanhas-papel{background:var(--tinta);color:var(--papel-claro);clip-path:var(--recorte)}
+.tela-campanhas .campanhas-sub{color:var(--tinta-fraca);font-size:14px}
+.tela-campanhas .campanhas-grupo{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;min-height:0}
+.tela-campanhas .campanhas-carta{position:relative;overflow:hidden;background:#33293b;color:var(--papel-claro)}.tela-campanhas .campanhas-carta .retrato,.tela-campanhas .campanhas-eu .retrato{position:absolute;inset:0;width:100%;height:100%}
+.tela-campanhas .campanhas-peca .campanhas-leg{position:absolute;left:0;right:0;bottom:0;background:var(--tinta);color:var(--papel-claro);padding:6px 9px}.tela-campanhas .campanhas-leg b{font:400 19px/1.1 var(--fonte-rotulo)}.tela-campanhas .campanhas-leg small{font-size:12px;color:var(--claro);line-height:1.25}
+.tela-campanhas .campanhas-peca .campanhas-vaga{display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;border:2px dashed var(--ameixa);color:var(--ameixa);font-weight:700;font-size:13px;padding:4px}
+.tela-campanhas .campanhas-peca .campanhas-resto{display:grid;place-content:center;background:var(--ameixa);color:#fff;font-size:24px}
+.tela-campanhas .mestre.larga{grid-template-columns:minmax(0,30%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:20px;padding:20px}.tela-campanhas .mestre.larga .campanhas-cab{align-content:space-between}.tela-campanhas .larga .campanhas-nome{font-size:50px}.tela-campanhas .mestre.larga .campanhas-sub{font-size:16px}
+
+.tela-campanhas .jogador{grid-template-columns:40% minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:var(--noite-3);color:var(--papel-claro)}.tela-campanhas .jogador.larga{grid-template-columns:30% minmax(0,1fr)}
+.tela-campanhas .campanhas-eu{position:relative;overflow:hidden;background:#33293b;display:grid!important}.tela-campanhas .campanhas-eu .campanhas-vaga{margin:14px;border-color:var(--lilas);color:var(--lilas)}
+.tela-campanhas .campanhas-peca .campanhas-info{display:flex;flex-direction:column;gap:8px;padding:16px 18px;min-height:0}.tela-campanhas .jogador .campanhas-papel{border:1.5px solid var(--lilas);color:var(--lilas)}
+.tela-campanhas .campanhas-peca .campanhas-mestre{font-size:14px;color:var(--claro)}.tela-campanhas .campanhas-mestre b{display:inline;color:var(--papel-claro)}
+.tela-campanhas .campanhas-peca .campanhas-outros{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.tela-campanhas .campanhas-mini{width:62px;text-align:center}.tela-campanhas .campanhas-peca .campanhas-rosto{height:62px;overflow:hidden}.tela-campanhas .campanhas-mini small{font-size:12px;margin-top:3px;color:var(--claro)}
+.tela-campanhas .campanhas-peca .campanhas-mais{display:grid;place-items:center;border:1.5px solid var(--lilas);font-weight:700;font-size:20px}
+
+/* Muitas campanhas: peças menores, a lista rola dentro do bloco. */
+.tela-campanhas .campanhas-lista.muitas{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:330px}
+.tela-campanhas .muitas .campanhas-nome{font-size:27px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
+.tela-campanhas .muitas .campanhas-info{padding:12px 14px;gap:6px}.tela-campanhas .muitas .campanhas-outros{gap:6px;flex-wrap:nowrap}.tela-campanhas .muitas .campanhas-mini{width:44px}.tela-campanhas .muitas .campanhas-rosto{height:44px}
+.tela-campanhas .muitas .mestre{padding:12px 14px;gap:10px}.tela-campanhas .muitas .campanhas-leg{padding:4px 5px}.tela-campanhas .muitas .campanhas-leg b{font-size:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* Vazia, procurando e erro */
+.tela-campanhas .campanhas-aviso{color:var(--claro)}
+.tela-campanhas .campanhas-vazio{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px}.tela-campanhas .campanhas-vazio button{display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;border:2px dashed var(--lilas);padding:24px;min-height:220px}.tela-campanhas .campanhas-vazio b{font:400 32px/1.1 var(--fonte-rotulo)}.tela-campanhas .campanhas-vazio .campanhas-vm{background:var(--noite-2)}.tela-campanhas .campanhas-vazio button:hover{border-style:solid}
+.tela-campanhas .campanhas-oco{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;padding:16px;background:var(--noite-2)}.tela-campanhas .campanhas-oco i{background:#45364e}
+.tela-campanhas .campanhas-fora{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;background:var(--noite-3);padding:30px 16px}.tela-campanhas .campanhas-fora h3{font-size:30px}
+
+/* Criar e entrar */
+.tela-campanhas .campanhas-lado{display:grid;grid-template-rows:minmax(max-content,1.2fr) minmax(max-content,1fr);gap:16px;min-height:0}
+.tela-campanhas .campanhas-lado form{display:flex;flex-direction:column;gap:8px;padding:20px 22px;min-width:0}.tela-campanhas .campanhas-lado h2{font-size:36px}.tela-campanhas .campanhas-lado label{font-size:13px}.tela-campanhas .campanhas-lado .btn{margin-top:auto;flex:none;min-height:48px;font-size:16px}
+.tela-campanhas .campanhas-conta{font-size:12px;text-align:right}
+.tela-campanhas .campanhas-erro{background:var(--sinal);color:var(--tinta);font-weight:700;font-size:13px;padding:6px 10px}
+.tela-campanhas .campanhas-criar{background:var(--ameixa);color:#fff}.tela-campanhas .campanhas-criar>p:not(.campanhas-erro){color:var(--papel-lilas);margin-bottom:auto;font-size:14px}
+.tela-campanhas .campanhas-criar textarea{background:none;color:#fff;border:0;border-bottom:2px solid #fff;padding:4px 0;font:400 32px/1.15 var(--fonte-rotulo);resize:none;height:84px;flex:none;caret-color:#fff}
+.tela-campanhas .campanhas-criar .btn{background:var(--papel-claro);border-color:var(--papel-claro);color:var(--tinta)}
+.tela-campanhas .campanhas-entrar{background:var(--papel-claro);color:var(--tinta)}.tela-campanhas .campanhas-entrar :focus-visible{outline-color:var(--ameixa)}.tela-campanhas .campanhas-entrar h2{margin-bottom:auto}
+.tela-campanhas .campanhas-entrar input{font-size:32px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--ameixa);min-height:58px;border:2px solid var(--tinta)}
+.tela-campanhas .campanhas-casas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.tela-campanhas .campanhas-casas i{height:8px;background:#786c7e44;transform:skewX(-20deg)}.tela-campanhas .campanhas-casas .on{background:var(--ameixa)}
+.tela-campanhas .campanhas-entrar .campanhas-casas i:nth-child(4){margin-right:8px}
+
+@container (max-width:1150px){.tela-campanhas .campanhas-lista.muitas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:860px){.tela-campanhas .campanhas-lista,.tela-campanhas .campanhas-lista.muitas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1500px){.tela-campanhas .campanhas{grid-template-columns:minmax(0,1fr) 350px;gap:12px 18px}.tela-campanhas .campanhas-tit h1{font-size:40px}.tela-campanhas .larga .campanhas-nome{font-size:40px}.tela-campanhas .campanhas-lado h2{font-size:30px}.tela-campanhas .campanhas-lado form{padding:16px}}
+@media(max-width:1000px){
+ .tela-campanhas .T{grid-template-rows:auto minmax(0,1fr)}
+ .tela-campanhas .campanhas{height:auto;grid-template:auto/minmax(0,1fr);gap:18px}
+ .tela-campanhas .campanhas-atalhos{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.tela-campanhas .campanhas-atalhos .btn{min-height:44px;white-space:normal;padding:0 8px}
+ .tela-campanhas .campanhas-lista,.tela-campanhas .campanhas-lista.muitas{overflow:visible;grid-auto-rows:auto}
+ .tela-campanhas .campanhas-lado{grid-template-rows:auto auto}.tela-campanhas .campanhas-lado .btn{margin-top:6px}.tela-campanhas .campanhas-criar>p:not(.campanhas-erro),.tela-campanhas .campanhas-entrar h2{margin-bottom:0}
+ .tela-campanhas .campanhas-peca.mestre,.tela-campanhas .campanhas-peca.mestre.larga{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:12px;padding:14px}.tela-campanhas .campanhas-grupo{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:150px}
+ .tela-campanhas .campanhas-peca.jogador,.tela-campanhas .campanhas-peca.jogador.larga{grid-template-columns:38% minmax(0,1fr);min-height:250px}
+ .tela-campanhas .campanhas-peca .campanhas-nome{font-size:28px}.tela-campanhas .campanhas-peca .campanhas-info{padding:12px}.tela-campanhas .campanhas-peca .campanhas-outros{gap:6px;flex-wrap:wrap}.tela-campanhas .campanhas-peca .campanhas-mini{width:44px}.tela-campanhas .campanhas-peca .campanhas-rosto{height:44px}
+ .tela-campanhas .campanhas-vazio{grid-template-columns:minmax(0,1fr)}.tela-campanhas .campanhas-vazio button{min-height:160px}
+ .tela-campanhas .campanhas-oco{min-height:200px}
+}
+/* Sem campanha: criar e entrar ocupam a tela toda */
+@media(min-width:1001px){.tela-campanhas .campanhas-sem{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.tela-campanhas .campanhas-sem .campanhas-aviso{font-size:18px}.tela-campanhas .campanhas-sem .campanhas-lado{grid-template:minmax(0,1fr)/minmax(0,1.3fr) minmax(0,1fr)}.tela-campanhas .campanhas-sem form{padding:44px 48px;gap:14px}.tela-campanhas .campanhas-sem .campanhas-lado h2{font-size:64px}.tela-campanhas .campanhas-sem form>p{font-size:18px}.tela-campanhas .campanhas-sem label{font-size:16px}.tela-campanhas .campanhas-sem .campanhas-criar textarea{font-size:44px}.tela-campanhas .campanhas-sem .campanhas-lado .btn{min-height:64px;font-size:20px}}

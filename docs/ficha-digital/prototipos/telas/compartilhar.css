@@ -1,0 +1,99 @@
+/* Tela compartilhar */
+.tela-compartilhar .cp{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 760px;gap:16px 22px;min-height:100%}
+.tela-compartilhar .cp-tit{grid-column:1/-1;display:flex;align-items:baseline;gap:6px 20px;flex-wrap:wrap}
+.tela-compartilhar .cp-tit .lk{width:100%}
+.tela-compartilhar .cp-tit h1{font-size:46px}
+.tela-compartilhar .cp-tit p{color:var(--claro);max-width:760px}
+.tela-compartilhar .cp-esq,.tela-compartilhar .cp-dir{display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}
+
+/* Gerar e endereço */
+.tela-compartilhar .cp-gera{flex:none;min-height:264px;min-width:0}
+.tela-compartilhar .cp-vaga{display:flex;flex-direction:column;align-items:center;gap:10px;border:2px dashed var(--lilas);padding:12px 12px 16px}
+.tela-compartilhar .cp-vaga p{font-size:14px;color:var(--claro);text-align:center}
+.tela-compartilhar .cp-criar{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;cursor:pointer}
+.tela-compartilhar .cp-criar:hover:enabled{background:var(--noite-2)}
+.tela-compartilhar .cp-criar b{font:400 34px/1.1 var(--fonte-rotulo)}
+.tela-compartilhar .cp-criar:disabled{cursor:progress;opacity:.6}
+.tela-compartilhar .cp-novo{background:var(--papel-claro);color:var(--tinta);display:flex;flex-direction:column;padding:18px 20px 0}
+.tela-compartilhar .cp-novo :focus-visible{outline-color:var(--ameixa)}
+.tela-compartilhar .cp-novo h2{font-size:28px}
+.tela-compartilhar .cp-end{display:flex;gap:10px;margin-top:14px}
+.tela-compartilhar .cp-end input{flex:1;min-height:60px;font-size:21px;font-weight:700;color:var(--ameixa);background:var(--papel-lilas);border:2px solid var(--ameixa);padding:0 14px;text-overflow:ellipsis}
+.tela-compartilhar .cp-end .btn{min-height:60px;padding:0 28px;font-size:17px}
+.tela-compartilhar .cp-novo .cp-msg{font-weight:700;min-height:22px;margin-top:8px;flex:1}
+.tela-compartilhar .cp-agora{display:flex;justify-content:space-between;align-items:center;gap:6px 18px;flex-wrap:wrap;background:var(--sinal);margin:8px -20px 0;padding:12px 20px}
+.tela-compartilhar .cp-falha{background:var(--alerta);color:var(--tinta);padding:22px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px}
+.tela-compartilhar .cp-falha h2{font-size:34px;margin-bottom:6px}
+.tela-compartilhar .cp-falha :focus-visible{outline-color:var(--tinta)}
+
+/* Links ativos: um bilhete por link */
+.tela-compartilhar .cp-ativos{flex:1;min-height:250px;display:flex;flex-direction:column;background:var(--noite-3);padding:16px 18px}
+.tela-compartilhar .cp-ativos header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.tela-compartilhar .cp-ativos h2 small{font:700 17px/1 var(--fonte-texto,sans-serif);color:var(--claro)}
+.tela-compartilhar .cp-ativos .cp-msg{font-weight:700;color:var(--sinal)}
+.tela-compartilhar .cp-ativos ul{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));grid-auto-rows:max-content;gap:10px;align-content:start;padding:3px}
+.tela-compartilhar .cp-bilhete{background:var(--papel-lilas);color:var(--tinta);border-left:14px solid var(--lilas);display:flex;flex-direction:column;min-width:0;min-height:128px}
+.tela-compartilhar .cp-bilhete.novo{border-left-color:var(--sinal)}
+.tela-compartilhar .cp-bilhete.certo{box-shadow:0 0 0 3px var(--sinal)}
+.tela-compartilhar .cp-bilhete :focus-visible{outline-color:var(--ameixa)}
+.tela-compartilhar .cp-quando{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;padding:10px 14px 8px;flex:1}
+.tela-compartilhar .cp-quando small{grid-column:1/-1;font-size:12px}
+.tela-compartilhar .cp-quando b{font:400 36px/1.05 var(--fonte-rotulo);color:var(--ameixa)}
+.tela-compartilhar .cp-quando time{font-weight:700;font-size:17px}
+.tela-compartilhar .cp-perde{font-size:13px;padding:0 14px 6px;line-height:1.3}
+.tela-compartilhar .cp-bilhete>button{border-top:2px dashed var(--lilas);min-height:40px;padding:0 14px;justify-content:flex-start;font-weight:700}
+.tela-compartilhar .cp-bilhete>.btn{background:var(--sinal);border:0;justify-content:center}
+.tela-compartilhar .cp-nada{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.tela-compartilhar .cp-zero>button{flex:1;width:100%;border:2px dashed var(--lilas);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer;padding:14px}
+.tela-compartilhar .cp-zero b{font:400 26px/1.1 var(--fonte-rotulo)}
+
+/* Prévia */
+.tela-compartilhar .cp-previa{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.tela-compartilhar .cp-previa>header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tela-compartilhar .cp-janela{flex:1;min-height:0;display:grid;grid-template:38px minmax(0,1fr)/232px minmax(0,1fr);background:var(--noite-2);border:3px solid var(--lilas);overflow:hidden}
+.tela-compartilhar .cp-topo{grid-column:1/-1;background:var(--tinta);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 12px}
+.tela-compartilhar .cp-topo .c-marca{font-size:18px}
+.tela-compartilhar .cp-topo span{font-size:12px;font-weight:700;background:var(--sinal);color:var(--tinta);padding:3px 9px}
+.tela-compartilhar .cp-heroi{background:var(--tinta);display:flex;flex-direction:column;min-height:0;padding-bottom:12px}
+.tela-compartilhar .cp-foto{flex:1;min-height:80px;position:relative;overflow:hidden}
+.tela-compartilhar .cp-foto .retrato{position:absolute;inset:0}
+.tela-compartilhar .cp-nome{padding:8px 12px;display:grid}
+.tela-compartilhar .cp-nome b{font:400 22px/1.1 var(--fonte-rotulo);overflow-wrap:anywhere}
+.tela-compartilhar .cp-nome small{font-size:12px;color:var(--claro)}
+.tela-compartilhar .cp-bars{display:grid;gap:6px;padding:0 12px}
+.tela-compartilhar .cp-bars .g-bar{grid-template-columns:70px minmax(0,1fr) 40px;gap:6px;font-size:12px}
+.tela-compartilhar .cp-corpo{display:flex;flex-direction:column;gap:8px;padding:0 10px 10px;min-width:0;min-height:0}
+.tela-compartilhar .cp-abas{display:flex;justify-content:space-between;margin:0 -10px;padding:0 6px;background:var(--tinta)}
+.tela-compartilhar .cp-abas li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 6px 7px;font-size:12px;font-weight:700}
+.tela-compartilhar .cp-abas .sel{box-shadow:inset 0 -3px var(--lilas)}
+.tela-compartilhar .cp-corpo article{background:var(--papel-claro);color:var(--tinta);padding:10px 12px;flex:1;min-height:0;overflow:hidden}
+.tela-compartilhar .cp-corpo article h3{margin-bottom:4px}
+.tela-compartilhar .cp-corpo article p{font-size:13px;line-height:1.45;white-space:pre-line}
+
+/* Vê e não vê */
+.tela-compartilhar .cp-alcance{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none}
+.tela-compartilhar .cp-alcance section{min-width:0;padding:12px 14px 14px}
+.tela-compartilhar .cp-alcance h2{margin-bottom:8px}
+.tela-compartilhar .cp-alcance ul{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tela-compartilhar .cp-alcance li{display:flex;flex-direction:column;gap:4px;padding:10px;min-width:0;line-height:1.3}
+.tela-compartilhar .cp-alcance li span{font-size:12px}
+.tela-compartilhar .cp-ve{background:var(--ameixa)}
+.tela-compartilhar .cp-ve li{background:var(--papel-claro);color:var(--tinta)}
+.tela-compartilhar .cp-nao{background:var(--noite-3)}
+.tela-compartilhar .cp-nao li{border:2px dashed #e3d8e666;color:var(--claro)}
+.tela-compartilhar .cp-nao li b{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--alerta)}
+
+@media(min-width:1001px) and (max-width:1600px){.tela-compartilhar .cp{grid-template-columns:minmax(0,1fr) 560px}.tela-compartilhar .cp-janela{grid-template-columns:190px minmax(0,1fr);min-height:400px}.tela-compartilhar .cp-abas li span{display:none}.tela-compartilhar .cp-alcance ul{grid-template-columns:1fr}}
+@media(max-width:1200px) and (min-width:1001px){.tela-compartilhar .cp{grid-template-columns:minmax(0,1fr) 480px}.tela-compartilhar .cp-end{flex-direction:column}.tela-compartilhar .cp-end input{flex:none;font-size:18px}}
+@media(max-width:1000px){.tela-compartilhar .cp{display:flex;flex-direction:column}.tela-compartilhar .cp-tit h1{font-size:40px}.tela-compartilhar .cp-tit .lk,.tela-compartilhar button.lk{min-height:44px}.tela-compartilhar .cp .btn{min-height:44px}
+ .tela-compartilhar .cp-ativos{min-height:0;padding:14px 12px}.tela-compartilhar .cp-ativos ul{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.tela-compartilhar .cp-quando{display:flex;flex-direction:column;gap:0}.tela-compartilhar .cp-bilhete>button{min-height:44px}.tela-compartilhar .cp-nada{min-height:150px}
+ .tela-compartilhar .cp-end{flex-direction:column}.tela-compartilhar .cp-end input{flex:none;font-size:16px}
+ .tela-compartilhar .cp-janela{grid-template:38px auto auto/minmax(0,1fr)}.tela-compartilhar .cp-foto{flex:none;height:150px}.tela-compartilhar .cp-abas li span{display:none}.tela-compartilhar .cp-corpo{padding-top:0}.tela-compartilhar .cp-alcance{grid-template-columns:1fr}}
+@media(min-width:1601px) and (min-height:840px){.tela-compartilhar .cp{height:100%;min-height:0}}
+/* Até 3 links, os bilhetes ocupam o bloco inteiro. */
+@media(min-width:1601px) and (min-height:840px){.tela-compartilhar .cp-ativos ul.poucos{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);align-content:stretch}
+ .tela-compartilhar .poucos .cp-quando{align-content:center;padding:12px 22px}.tela-compartilhar .poucos .cp-quando small{font-size:15px}.tela-compartilhar .poucos .cp-quando b{grid-column:1/-1;font-size:84px;line-height:1}.tela-compartilhar .poucos .cp-quando time{font-size:28px}.tela-compartilhar .poucos .cp-perde{padding:0 22px 8px;font-size:14px}.tela-compartilhar .poucos .cp-bilhete>button{min-height:52px;padding:0 22px}}
+/* No celular a barra da conta quebra em duas linhas e passava da faixa de 50 px da base. */
+@media(max-width:1000px){.tela-compartilhar .T{display:block}}
+@media(max-width:1000px){.tela-compartilhar .cp-ativos ul.poucos{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+ .tela-compartilhar .cp-corpo article{flex:none}.tela-compartilhar .cp-foto{height:190px;background:#33293b}.tela-compartilhar .cp-foto .retrato{width:150px;left:calc(50% - 75px)}}

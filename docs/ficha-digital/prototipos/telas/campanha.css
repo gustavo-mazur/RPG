@@ -1,0 +1,96 @@
+/* Tela campanha: a sua ficha à esquerda, o grupo em retratos à direita. */
+.tela-campanha .campanha-raiz{height:100%;display:grid;grid-template-columns:430px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:18px 28px}
+.tela-campanha .campanha-cab{grid-column:1/-1;display:grid;grid-template-columns:auto auto minmax(0,1fr);justify-items:start;align-items:center;gap:2px 20px}
+.tela-campanha .campanha-cab .campanha-volta{grid-column:1/-1}
+.tela-campanha .campanha-cab h1{font-size:48px;line-height:1.1;min-width:0;overflow-wrap:anywhere}
+.tela-campanha .campanha-mestre{background:var(--papel-lilas);color:var(--tinta);clip-path:var(--recorte);padding:8px 18px;font-size:14px;white-space:nowrap}
+.tela-campanha .campanha-mestre b{font:400 24px/1 var(--fonte-rotulo);margin-left:4px}
+.tela-campanha .campanha-sair{justify-self:end}
+.tela-campanha :is(.campanha-suas,.campanha-grupo){display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.tela-campanha :is(.campanha-suas,.campanha-grupo)>h2{font-size:28px;line-height:1.1}
+.tela-campanha .campanha-pilha{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;overflow:auto;padding:4px;margin:-4px}
+
+.tela-campanha .campanha-foto{position:relative;display:block;overflow:hidden;background:#33293b;min-height:0}
+.tela-campanha .campanha-foto .retrato{position:absolute;inset:0;width:100%;height:100%}
+.tela-campanha .campanha-foto img.retrato{object-fit:cover}
+.tela-campanha .campanha-semimg{display:grid;place-items:center;color:var(--lilas)}
+.tela-campanha .campanha-rasc{font-style:normal;font-size:12px;font-weight:700;background:var(--sinal);color:var(--tinta);padding:3px 9px}
+
+/* A própria ficha: moldura lilás e placa ameixa, com as ações. */
+.tela-campanha .campanha-minha{flex:1 0 380px;display:grid;grid-template-rows:minmax(0,1fr) auto;border:3px solid var(--lilas);background:var(--ameixa)}
+.tela-campanha .campanha-minha .campanha-rasc{position:absolute;left:0;top:14px;font-size:15px;padding:6px 16px}
+.tela-campanha .campanha-minha .campanha-placa{padding:14px 18px 16px;color:#fff}
+.tela-campanha .campanha-minha h3{font:400 36px/1.1 var(--fonte-rotulo);overflow-wrap:anywhere}
+.tela-campanha .campanha-minha p{font-size:15px;margin-top:2px}
+.tela-campanha .campanha-acoes{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px}
+.tela-campanha .campanha-acoes .btn.forte{background:var(--papel-claro);border-color:var(--papel-claro);color:var(--tinta);flex:0 1 220px}
+.tela-campanha .campanha-minha :focus-visible{outline-color:var(--sinal);outline-offset:1px}
+
+.tela-campanha .campanha-vaga{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:2px dashed var(--lilas);text-align:center;padding:20px}
+.tela-campanha .campanha-vaga i{display:flex}
+.tela-campanha .campanha-vaga b{font:400 30px/1 var(--fonte-rotulo)}
+.tela-campanha .campanha-vaga small{font-size:14px;color:var(--claro);max-width:260px}
+.tela-campanha .campanha-vaga p{font-size:15px;max-width:280px}
+.tela-campanha .campanha-vaga.menor{flex:0 0 auto;min-height:74px;flex-direction:row;flex-wrap:wrap;padding:12px}
+.tela-campanha .campanha-vaga.menor b{font-size:24px}
+.tela-campanha button.campanha-vaga:hover{background:var(--noite-2)}
+
+/* Colegas: só retrato, personagem e jogador. */
+.tela-campanha .campanha-grade{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--col),minmax(0,1fr));grid-auto-rows:100%;gap:14px;overflow:auto;list-style:none}
+.tela-campanha .campanha-grade.duas{grid-auto-rows:minmax(250px,calc(50% - 7px))}
+.tela-campanha .campanha-colega{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;background:var(--noite-2)}
+.tela-campanha .campanha-colega .campanha-placa{border-top:6px solid var(--cor);padding:10px 14px 12px;min-width:0}
+.tela-campanha .campanha-colega h3{font:400 26px/1.15 var(--fonte-rotulo);overflow-wrap:anywhere}
+.tela-campanha .campanha-colega p{font-size:14px;color:var(--claro);margin-top:2px}
+.tela-campanha .campanha-grade.duas h3{font-size:22px}
+.tela-campanha .campanha-grade.duas .campanha-placa{padding:7px 12px 9px}
+.tela-campanha .campanha-ninguem{flex:1;display:grid;place-content:center;background:var(--noite-3);padding:30px;text-align:center}
+.tela-campanha .campanha-ninguem p{font:400 28px/1.2 var(--fonte-rotulo)}
+
+.tela-campanha .campanha-fora{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:start}
+.tela-campanha .campanha-meio{justify-self:stretch;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;min-height:320px}
+.tela-campanha .campanha-meio h1{font-size:42px;line-height:1.15}
+
+.tela-campanha .pop.pop-campanha-levar{left:50%;transform:translateX(-50%);top:90px;bottom:auto;width:min(900px,calc(100vw - 40px));max-height:calc(100vh - 140px)}
+.tela-campanha .pop.pop-campanha-sair{left:50%;transform:translateX(-50%);top:160px;bottom:auto;width:min(440px,calc(100vw - 32px))}
+.tela-campanha .pop :focus-visible{outline-color:var(--ameixa)}
+.tela-campanha .campanha-ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:3px}
+.tela-campanha .campanha-op{display:grid;grid-template-rows:210px 1fr;text-align:left;background:var(--papel-lilas);border:3px solid var(--papel-lilas);min-width:0}
+.tela-campanha .campanha-op.sel{background:var(--sinal);border-color:var(--tinta)}
+.tela-campanha .campanha-op-txt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px 10px;min-width:0}
+.tela-campanha .campanha-op-txt b{font:400 21px/1.15 var(--fonte-rotulo);overflow-wrap:anywhere}
+.tela-campanha .campanha-op-txt small{font-size:13px}
+.tela-campanha .campanha-op.sel .campanha-rasc{background:var(--papel-claro)}
+.tela-campanha .campanha-erro{border-left:6px solid var(--erro);color:var(--erro);font-weight:700;padding:4px 10px}
+
+/* Com mais de uma ficha, cada uma deita para as duas caberem. */
+.tela-campanha .campanha-pilha.varias .campanha-minha{flex:1 0 230px;grid-template-rows:minmax(0,1fr);grid-template-columns:42% minmax(0,1fr)}
+.tela-campanha .varias .campanha-placa{display:flex;flex-direction:column;min-width:0;padding:12px 12px 10px}
+.tela-campanha .varias .campanha-minha h3{font-size:27px}
+.tela-campanha .varias .campanha-acoes{margin-top:auto;flex-direction:column;align-items:stretch;gap:4px}
+.tela-campanha .varias .campanha-acoes .btn.forte{flex:none}
+.tela-campanha .varias .campanha-acoes .lk{justify-content:center}
+.tela-campanha .varias .campanha-rasc{font-size:12px;padding:4px 9px;top:8px}
+@media(max-width:1500px){.tela-campanha .campanha-raiz{grid-template-columns:340px minmax(0,1fr);gap:16px 20px}.tela-campanha .campanha-cab h1{font-size:40px}.tela-campanha .campanha-colega h3{font-size:22px}.tela-campanha .campanha-colega .campanha-placa{padding-left:10px;padding-right:10px}}
+@media(max-width:1200px){.tela-campanha .campanha-raiz{grid-template-columns:300px minmax(0,1fr)}.tela-campanha .campanha-grade{grid-template-columns:repeat(3,minmax(0,1fr))}.tela-campanha .campanha-grade.duas{grid-auto-rows:300px}}
+@media(max-width:1000px){.tela-campanha :is(.campanha-raiz,.campanha-fora){height:auto}.tela-campanha .campanha-raiz{grid-template-rows:none}.tela-campanha .campanha-minha{flex:none;height:520px}.tela-campanha .campanha-grade{flex:none;grid-auto-rows:340px;overflow:visible}.tela-campanha .campanha-grade.duas{grid-auto-rows:300px}.tela-campanha .campanha-vaga{flex:none;min-height:200px}.tela-campanha .campanha-vaga.menor{min-height:74px}.tela-campanha .campanha-ninguem{min-height:200px}}
+@media(max-width:860px){
+ .tela-campanha .campanha-raiz{grid-template-columns:minmax(0,1fr);gap:18px}
+ .tela-campanha .campanha-cab{display:flex;flex-wrap:wrap;gap:8px 14px}
+ .tela-campanha .campanha-cab .campanha-volta{margin-right:auto}
+ .tela-campanha .campanha-cab h1{order:1;width:100%;font-size:36px}
+ .tela-campanha .campanha-mestre{order:2}
+ .tela-campanha :is(.campanha-volta,.campanha-sair,.campanha-acoes .lk){min-height:44px}
+ .tela-campanha .campanha-minha{height:440px}
+ .tela-campanha .campanha-pilha.varias .campanha-minha{flex:none;height:250px}
+ .tela-campanha .campanha-minha h3{font-size:30px}
+ .tela-campanha .campanha-grade,.tela-campanha .campanha-grade.duas{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:260px;gap:10px}
+ .tela-campanha .campanha-colega h3{font-size:19px}
+ .tela-campanha .campanha-vaga .btn,.tela-campanha .pop .btn,.tela-campanha .campanha-vaga.sem .btn{min-height:44px}
+ .tela-campanha .pop .pm{width:44px;height:44px}
+ .tela-campanha .pop.pop-campanha-levar,.tela-campanha .pop.pop-campanha-sair{left:8px;right:8px;width:auto;transform:none;top:8px;max-height:calc(100vh - 60px)}
+ .tela-campanha .campanha-ops{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tela-campanha .campanha-op{grid-template-rows:150px 1fr}
+}
+/* A barra da conta quebra em duas linhas no celular e a linha fixa de 50px da base a sobrepõe ao conteúdo. */
+@media(max-width:1000px){.tela-campanha .T{grid-template-rows:auto 1fr;align-content:start}}

@@ -1,0 +1,109 @@
+/* Tela convite */
+.tela-convite .convite{color:var(--papel-claro)}
+.tela-convite :is(h1,h2,p){margin:0}
+.tela-convite .convite{display:grid;gap:18px;min-height:100%}
+.tela-convite .convite-cheio{grid-template-columns:minmax(0,1fr) minmax(0,600px);grid-template-rows:minmax(0,1.25fr) minmax(0,.75fr) auto;grid-template-areas:"bil ve" "bil nao" "dec nao";height:100%}
+
+/* O bilhete: corpo em papel, canhoto lilás separado pelo picote. */
+.tela-convite .convite-bilhete{grid-area:bil;display:grid;grid-template-columns:minmax(0,1fr) 340px;color:var(--tinta);min-width:0}
+.tela-convite .convite-corpo{background:var(--papel-claro);display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0}
+.tela-convite .convite-faixa{background:var(--ameixa);color:var(--papel-claro);display:flex;align-items:center;gap:16px;padding:18px 36px}
+.tela-convite .convite-faixa :is(h1,h2){font:400 46px/1 var(--fonte-rotulo)}
+.tela-convite .convite-camp{padding:28px 36px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;min-width:0}
+.tela-convite .convite-rot{font-size:14px;font-weight:700}
+.tela-convite .convite-camp h1{font:400 clamp(44px,6.4vw,128px)/.98 var(--fonte-rotulo);overflow-wrap:anywhere;text-wrap:balance}
+.tela-convite .convite-camp h1.longo{font-size:clamp(36px,3.8vw,72px);line-height:1.04}
+.tela-convite .convite-mestre{display:flex;align-items:center;gap:16px;margin:0 36px;padding:22px 0 26px;border-top:2px solid var(--tinta)}
+.tela-convite .convite-selo{width:72px;height:72px;flex:none;display:grid;place-items:center;background:var(--tinta);color:var(--sinal);font:400 44px/1 var(--fonte-rotulo);clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+.tela-convite .convite-mestre p{font:400 34px/1.1 var(--fonte-rotulo);min-width:0;overflow-wrap:anywhere}
+.tela-convite .convite-mestre b{font-weight:400;color:var(--ameixa)}
+.tela-convite .convite-canhoto{background:var(--lilas);border-left:4px dashed var(--noite,#2a2231);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;position:relative;overflow:hidden}
+.tela-convite .convite-canhoto::before,.tela-convite .convite-canhoto::after{content:"";position:absolute;left:-22px;width:40px;height:40px;background:var(--noite,#2a2231);transform:rotate(45deg)}
+.tela-convite .convite-canhoto::before{top:-20px}.tela-convite .convite-canhoto::after{bottom:-20px}
+.tela-convite .convite-cod{display:flex;flex-direction:column;align-items:center;font:700 92px/1.05 var(--fonte-corpo);letter-spacing:.06em;color:var(--tinta)}
+.tela-convite .convite-cod span{white-space:nowrap}
+
+/* O que o mestre lê e o que ele não lê. */
+.tela-convite .convite-ve{grid-area:ve;background:var(--ameixa);display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:26px 30px;min-height:0;overflow:hidden}
+.tela-convite .convite-ve h2,.tela-convite .convite-nao h2{font:400 32px/1.08 var(--fonte-rotulo);text-wrap:balance}
+.tela-convite .convite-inclui{display:inline-block;margin-top:12px!important;background:var(--sinal);color:var(--tinta);font-weight:700;font-size:15px;padding:6px 12px}
+.tela-convite .convite-fichas{flex:1;min-height:170px;position:relative;width:100%}
+.tela-convite .convite-folha{position:absolute;top:0;bottom:0;width:42%;max-width:210px;display:flex;flex-direction:column;gap:9px;padding:10px;color:var(--tinta);overflow:hidden}
+.tela-convite .convite-folha.um{left:8%;background:var(--lilas);transform:rotate(-4deg)}
+.tela-convite .convite-folha.dois{left:48%;background:var(--papel-claro);transform:rotate(4deg);align-items:flex-start;padding:14px}
+.tela-convite .convite-folha i{flex:1;min-height:0;display:block;overflow:hidden}
+.tela-convite .convite-folha s{display:block;flex:none;height:7px;width:100%;background:var(--tinta);opacity:.25}
+.tela-convite .convite-folha s:last-child{width:60%}
+.tela-convite .convite-folha em{font:400 30px/1 var(--fonte-rotulo);font-style:normal}
+.tela-convite .convite-nao{grid-area:nao;background:var(--tinta);border:2px dashed var(--lilas);display:flex;align-items:center;gap:26px;padding:22px 30px;min-height:0;overflow:hidden}
+.tela-convite .convite-caderno{width:130px;max-height:100%;flex:none}
+
+/* A decisão fica presa embaixo do bilhete. */
+.tela-convite .convite-decide{grid-area:dec;margin-top:-18px;background:var(--papel-lilas);color:var(--tinta);border-top:4px solid var(--tinta);display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:20px 36px}
+.tela-convite .convite-decide .btn{min-height:60px;font-size:18px;padding:0 34px}
+.tela-convite .convite-decide .btn.forte{flex:1;justify-content:center}
+.tela-convite .convite-decide p{flex-basis:100%;background:var(--sinal);border-left:8px solid var(--alerta);padding:10px 14px;font-weight:700;font-size:16px}
+.tela-convite .convite-decide.eu{padding-top:14px;padding-bottom:14px}
+.tela-convite .btn:disabled{opacity:.45;cursor:default}
+
+/* Sem dados: um bilhete só. */
+.tela-convite .convite-so{height:100%}
+.tela-convite .convite-so .convite-bilhete{grid-area:auto;grid-template-columns:minmax(0,1fr) 420px}
+.tela-convite .convite-aviso{font:400 clamp(34px,4vw,72px)/1.08 var(--fonte-rotulo);max-width:16em;text-wrap:balance}
+.tela-convite .convite-so .linha{gap:14px;margin-top:20px}
+.tela-convite .convite-so .btn{min-height:52px;font-size:16px;padding:0 30px}
+.tela-convite .convite-espera{display:grid;gap:14px;width:100%;margin-top:14px}
+.tela-convite .convite-espera i{height:34px;background:var(--papel-lilas);width:70%;animation:convite-pulsa 1.2s ease-in-out infinite alternate}
+.tela-convite .convite-espera i:nth-child(2){width:52%}.tela-convite .convite-espera i:nth-child(3){width:30%}
+@keyframes convite-pulsa{to{opacity:.4}}
+.tela-convite .abrindo .convite-faixa{background:var(--tinta)}
+.tela-convite .invalido .convite-faixa{background:var(--tinta);color:var(--lilas)}
+.tela-convite .invalido .convite-corpo{background:var(--papel)}
+.tela-convite .riscado{background:repeating-linear-gradient(135deg,var(--tinta) 0 14px,#2a2231 14px 28px);color:var(--papel-claro)}
+.tela-convite .riscado .convite-cod{color:var(--lilas);text-decoration:line-through;text-decoration-color:var(--alerta);text-decoration-thickness:8px}
+.tela-convite .riscado .convite-cod span{text-decoration:inherit}
+
+@media(max-width:1500px){
+ .tela-convite .convite-cheio{grid-template-columns:minmax(0,1fr) minmax(0,420px)}
+ .tela-convite .convite-bilhete{grid-template-columns:minmax(0,1fr) 240px}
+ .tela-convite .convite-cod{font-size:60px}
+}
+@media(max-width:1200px){
+ .tela-convite .convite-cheio{grid-template-columns:minmax(0,1fr) minmax(0,340px)}
+ .tela-convite .convite-bilhete,.tela-convite .convite-so .convite-bilhete{grid-template-columns:minmax(0,1fr) 180px}
+ .tela-convite .convite-cod{font-size:44px}
+ .tela-convite .convite-nao{flex-direction:column;align-items:flex-start;gap:14px}
+ .tela-convite .convite-caderno{width:90px}
+ .tela-convite .convite-decide .btn{padding:0 22px}
+ .tela-convite .convite-fichas{min-height:90px}
+ .tela-convite .convite-ve{padding:18px 22px;gap:12px}
+ .tela-convite .convite-ve h2{font-size:28px}
+}
+@media(max-width:1000px){
+ .tela-convite .convite-cheio,.tela-convite .convite-so{height:auto;min-height:0}
+ .tela-convite .convite{gap:12px}
+ .tela-convite .convite-cheio{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"bil" "ve" "nao" "dec"}
+ .tela-convite .convite-bilhete,.tela-convite .convite-so .convite-bilhete{grid-template-columns:minmax(0,1fr)}
+ .tela-convite .convite-so .convite-bilhete{min-height:70vh;grid-template-rows:1fr auto}
+ .tela-convite .convite-faixa{padding:12px 18px}
+ .tela-convite .convite-faixa :is(h1,h2){font-size:40px}
+ .tela-convite .convite-camp{padding:22px 18px}
+ .tela-convite .convite-camp h1{font-size:52px}
+ .tela-convite .convite-camp h1.longo{font-size:36px}
+ .tela-convite .convite-mestre{margin:0 18px;padding:16px 0 18px}
+ .tela-convite .convite-selo{width:54px;height:54px;font-size:32px}
+ .tela-convite .convite-mestre p{font-size:26px}
+ .tela-convite .convite-canhoto{border-left:0;border-top:4px dashed var(--noite,#2a2231);gap:6px;padding:18px}
+ .tela-convite .convite-canhoto::before,.tela-convite .convite-canhoto::after{display:none}
+ .tela-convite .convite-cod{flex-direction:row;gap:14px;font-size:40px}
+ .tela-convite .convite-ve,.tela-convite .convite-nao{padding:18px}
+ .tela-convite .convite-ve h2,.tela-convite .convite-nao h2{font-size:26px}
+ .tela-convite .convite-fichas{flex:none;height:170px}
+ .tela-convite .convite-nao{flex-direction:row;align-items:center;gap:18px}
+ .tela-convite .convite-caderno{width:80px}
+ .tela-convite .convite-decide{margin-top:0;padding:16px 18px;flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+ .tela-convite .convite-decide p{flex-basis:auto}
+ .tela-convite .convite-decide .btn{min-height:52px}
+ .tela-convite .convite-decide .btn.forte{flex:none}
+ .tela-convite .convite-so .linha .btn{flex:1 1 100%;justify-content:center}
+}

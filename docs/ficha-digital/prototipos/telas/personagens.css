@@ -1,0 +1,64 @@
+/* Tela personagens */
+.tela-personagens{height:100%;display:flex;flex-direction:column;gap:16px;min-height:0}
+.personagens-titulo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:50px}.tela-personagens h1{font-size:48px;line-height:1;margin-right:12px}
+.personagens-titulo>p{display:flex;align-items:baseline;gap:6px;padding:4px 14px 5px;font-size:14px}.personagens-titulo>p b{font-size:24px;line-height:1}.personagens-em{background:var(--ameixa)}.personagens-nr{border:1.5px dashed var(--lilas)}
+.personagens-erro{margin-left:auto;display:flex;align-items:center;gap:14px;background:var(--sinal);color:var(--tinta);padding:6px 8px 6px 16px;font-weight:700}.personagens-erro :focus-visible{outline-color:var(--tinta)}
+
+.personagens-corpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 520px;grid-template-rows:minmax(0,1fr);gap:22px}
+.personagens-corpo.so{grid-template-columns:520px minmax(0,1fr)}
+.personagens-jogo{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:16px;min-height:0}
+.personagens-cartao{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--noite-2)}.personagens-cartao:hover{box-shadow:0 0 0 3px var(--lilas)}
+.tela-personagens .personagens-abrir{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;text-align:left}.tela-personagens .personagens-abrir:focus-visible{outline-offset:-3px}
+.personagens-foto{position:relative;flex:1;min-height:170px;overflow:hidden;display:block;background:#33293b}.personagens-foto>.retrato{position:absolute;inset:0;width:100%;height:100%}
+.personagens-nivel{position:absolute;left:0;top:0;background:var(--papel-claro);color:var(--tinta);padding:6px 12px 7px;text-align:center;line-height:1}.personagens-nivel small{display:block;font-size:12px}.personagens-nivel b{font-size:28px}
+.tela-personagens .personagens-foto>.personagens-roda{position:absolute;right:10px;top:10px;width:72px;height:72px}
+.personagens-dados{display:flex;flex-direction:column;gap:10px;padding:12px 16px 12px}
+.personagens-nome{font:400 32px/1.05 var(--fonte-rotulo);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.personagens-posto{display:flex;gap:8px;min-height:44px}.personagens-posto>span{display:flex;flex-direction:column;justify-content:center;padding:4px 10px;font-weight:700;line-height:1.2;min-width:0;overflow-wrap:anywhere}.personagens-posto small{font-size:12px;font-weight:400}
+.personagens-patente{background:var(--papel-lilas);color:var(--tinta);flex:0 0 auto}.personagens-esq{flex:1;background:var(--ameixa)}.personagens-esq.sem{background:none;border:1.5px dashed var(--lilas);font-weight:400!important;color:var(--claro)}
+.personagens-barras{display:grid;gap:8px}
+.personagens-cartao>footer{display:flex;justify-content:space-between;gap:8px;padding:4px 16px;background:var(--noite-3);font-size:14px}
+
+.personagens-lado{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
+.tela-personagens .personagens-vaga{flex:1;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:18px;background:var(--ameixa);border:2px dashed var(--papel-claro);outline-offset:3px}.tela-personagens .personagens-vaga:hover{box-shadow:0 0 0 3px var(--lilas)}
+.personagens-vaga b{font:400 34px/1.05 var(--fonte-rotulo)}.personagens-vaga>span:last-child{font-size:14px;max-width:340px}.personagens-mais{width:58px;height:58px;display:grid;place-items:center;background:var(--papel-claro);color:var(--tinta);clip-path:var(--recorte)}
+.personagens-rascunhos{display:flex;flex-direction:column;gap:10px;min-height:0;flex:0 1 auto}.personagens-rascunhos>div{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0;padding:3px;margin:-3px}
+.personagens-rasc{flex:none;display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px 14px;border:2px dashed var(--lilas);padding:12px 14px 10px}
+.personagens-mini{width:76px;height:88px;display:grid;place-items:center;overflow:hidden;color:var(--lilas);border:1px dashed var(--linha)}.personagens-mini>.retrato{width:100%;height:100%;opacity:.75}
+.personagens-rtxt{min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:center}.personagens-rtxt h3{font-size:25px;overflow-wrap:anywhere}.personagens-rtxt p{font-size:13px;color:var(--claro)}
+.personagens-trilha{display:flex;gap:3px;transform:skewX(-20deg);margin:0 3px}.personagens-trilha s{flex:1;height:9px;background:#8884}.personagens-trilha s.feita{background:var(--lilas)}.personagens-trilha s.aqui{background:var(--papel-claro)}
+.personagens-rasc>footer{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:14px}.personagens-rac{display:flex;gap:16px}
+
+/* Muitas fichas: cartões deitados, cada lista rola no próprio bloco. */
+.personagens-corpo.cheio .personagens-jogo{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:max(224px,calc((100% - 32px)/3));overflow:auto;padding:4px;margin:-4px}
+.cheio .personagens-cartao{overflow:hidden}.cheio .personagens-abrir{display:grid!important;grid-template-columns:34% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.cheio .personagens-foto{min-height:0;height:100%}
+.cheio .personagens-dados{padding:8px 12px;gap:6px;min-height:0;justify-content:space-between}.cheio .personagens-nome{font-size:22px;flex:none}
+.cheio .personagens-posto{min-height:0;flex-direction:column;gap:3px}.cheio .personagens-posto>span{flex:none;padding:1px 8px;font-size:12px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.cheio .personagens-posto small{display:none}
+.cheio .personagens-barras{gap:2px}.cheio .g-bar{grid-template-columns:70px minmax(0,1fr) 44px;gap:6px}
+.tela-personagens .cheio .personagens-foto>.personagens-roda{width:46px;height:46px;top:auto;bottom:6px;right:6px}.cheio .personagens-nivel{padding:4px 8px}.cheio .personagens-nivel b{font-size:21px}
+.cheio .personagens-cartao>footer{padding:0 12px}
+.cheio .personagens-vaga{flex:0 0 168px}.cheio .personagens-rascunhos{flex:1}
+
+/* Sem fichas, procurando e erro */
+.personagens-meio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px 18px;background:var(--noite-2)}.personagens-meio h2{font-size:40px}.personagens-meio p{max-width:520px}
+.personagens-vazio{background:none;border:2px dashed var(--lilas)}.personagens-vazio .personagens-roda{width:190px;height:190px}
+.personagens-nenhum{border:2px dashed var(--linha);display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:24px}
+.personagens-espera{flex:1;display:flex;flex-direction:column;gap:12px}.personagens-espera p{font:400 26px/1.1 var(--fonte-rotulo)}.personagens-espera>div{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;min-height:300px}.personagens-espera s{background:var(--noite-2);border-top:62% solid #33293b}
+
+
+.personagens-pop{display:grid;gap:12px}.personagens-pergunta{font-size:19px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.personagens-pop .linha .btn{min-height:44px}
+/* O popup é irmão de main, então não fica sob .tela-personagens. */
+.T .pop[class*=pop-personagens]{left:50%;transform:translateX(-50%);top:120px;bottom:auto;width:min(520px,calc(100vw - 24px))}
+
+@media(max-width:1600px){.personagens-corpo{grid-template-columns:minmax(0,1fr) 400px;gap:18px}.personagens-corpo.so{grid-template-columns:420px minmax(0,1fr)}.personagens-nome{font-size:28px}
+ .personagens-jogo{gap:12px}.personagens-dados{padding:10px 12px}.personagens-cartao>footer{padding:4px 12px}.personagens-posto{flex-direction:column;gap:4px;min-height:92px}.personagens-posto>span{flex:none}.personagens-posto>.personagens-esq{flex:1}
+ .personagens-jogo .g-bar{grid-template-columns:70px minmax(0,1fr) 44px;gap:6px}.personagens-corpo.cheio .personagens-jogo{grid-template-columns:repeat(2,minmax(0,1fr))}.cheio .personagens-posto{min-height:0;gap:3px}.cheio .personagens-posto>.personagens-esq{flex:none}}
+@media(max-width:1240px){.tela-personagens{height:auto;min-height:100%}.personagens-corpo,.personagens-corpo.so{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto;flex:1;align-items:start}
+ .personagens-jogo{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:540px}.personagens-corpo:not(.so,.cheio) .personagens-vaga{flex:0 0 200px}
+ .personagens-corpo.cheio{grid-template-rows:660px}.personagens-corpo.cheio .personagens-jogo{grid-template-columns:minmax(0,1fr);grid-auto-rows:232px;height:100%}.cheio .personagens-lado{height:100%}.cheio .personagens-lado{min-height:0}}
+@media(max-width:1000px){.tela-personagens h1{font-size:40px;width:100%}.personagens-erro{margin-left:0;width:100%;justify-content:space-between}.personagens-erro .pm{width:44px;height:44px}
+ .personagens-corpo,.personagens-corpo.so,.personagens-corpo.cheio{display:flex;flex-direction:column;align-items:stretch;gap:14px}.personagens-lado{display:contents}.personagens-vaga{order:-1;flex:none!important}
+ .personagens-corpo .personagens-jogo{display:flex;flex-direction:column;height:auto;overflow:visible;margin:0;padding:0}.personagens-rascunhos>div{overflow:visible}.personagens-rascunhos{flex:none!important}
+ .personagens-foto{flex:none;height:310px}.tela-personagens .lk,.tela-personagens .btn{min-height:44px}.personagens-posto{flex-direction:row;min-height:44px}.personagens-posto>.personagens-patente{flex:0 0 auto}
+ .cheio .personagens-cartao{min-height:250px}.cheio .personagens-abrir{grid-template-columns:32% minmax(0,1fr)}.cheio .personagens-foto{height:100%}.cheio .personagens-posto{flex-direction:column}.cheio .g-bar{grid-template-columns:68px minmax(0,1fr) 40px}
+ .personagens-espera>div{grid-template-columns:minmax(0,1fr)}}
