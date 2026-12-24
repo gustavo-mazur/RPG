@@ -50,7 +50,7 @@ As telas novas têm testes próprios, que já se limitam a três navegadores por
 
 ## Cuidados
 
-- Nada aqui está em commit: `docs/ficha-digital/prototipos/` e `.claude/` são arquivos novos deste worktree. Só fazer commit ou push se o dono pedir.
+- Os protótipos estão na branch `gustavo-mazur/repensar-layout-componentes`, enviada em 23/12/2026 e ainda fora da `main`. A pasta `.claude/` ficou fora do commit. Só fazer commit ou push se o dono pedir.
 - A branch `campanha-e-perfil`, de outro agente, tem as regras mais novas. Ler com `git show campanha-e-perfil:<caminho>`. Não mexer em `C:\Users\Windows 11\Documents\RPG` (os testes só leem o Playwright de lá).
 - Não usar `git stash` sem etiqueta: a pilha é compartilhada entre worktrees.
 - As skills `threejs-*` foram instaladas para uso futuro. Não usar agora.
