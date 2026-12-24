@@ -1,0 +1,67 @@
+/* Roda de aspectos: o arranjo, o bico e a placa que sai de trás do disco. */
+.dv-roda-peca { container: roda / inline-size; min-width: 0 }
+.dv-roda-arranjo { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 416px); align-items: center; column-gap: 18px }
+.dv-roda-disco-todo { position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible }
+
+/* O trilho não se mexe: corta a placa numa linha que fica sempre escondida pelo disco. */
+.dv-roda-trilho { min-width: 0; clip-path: inset(-40px -40px -40px -130px) }
+.dv-roda-placa {
+  position: relative; visibility: hidden; translate: calc(-100% - 64px) 0;
+  transition: translate 220ms cubic-bezier(.5, 0, .7, .6), visibility 0s 220ms;
+}
+/* `girando`: a placa fica recolhida, mas sem sumir, até o disco parar. */
+.dv-roda-arranjo:not([data-placa=fechada]) .dv-roda-placa { visibility: visible }
+.dv-roda-arranjo[data-placa=girando] .dv-roda-placa { transition: translate 170ms cubic-bezier(.5, 0, .7, .6) }
+/* Primeiro o pedaço salta, depois o bico engata, e só então a placa vem. */
+.dv-roda-arranjo[data-placa=aberta] .dv-roda-placa { translate: 0 0; transition: translate 300ms var(--dv-curva-assentar) 250ms }
+
+.dv-roda-bico { translate: 34px 0; opacity: 0; transition: translate 110ms cubic-bezier(.4, 0, 1, 1) 190ms, opacity 0s 300ms }
+.dv-roda-arranjo[data-placa=girando] .dv-roda-bico { transition: translate 100ms ease-in 60ms, opacity 0s 160ms }
+.dv-roda-arranjo[data-placa=aberta] .dv-roda-bico { translate: 0 0; opacity: 1; transition: translate 120ms cubic-bezier(.3, .6, .3, 1.5) 140ms, opacity 0s 140ms }
+
+.dv-roda-encaixe { position: absolute; left: -27px; top: calc(50% - 19px) }
+.dv-roda-chapa {
+  position: relative; isolation: isolate; box-sizing: border-box; color: var(--dv-folha);
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  min-height: 144px; padding: 22px 30px 29px;
+}
+.dv-roda-rebite { position: absolute; top: 19px; left: 19px }
+.dv-roda-rebite:nth-of-type(even) { left: auto; right: 19px }
+.dv-roda-rebite:nth-of-type(n+3) { top: auto; bottom: 26px }
+.dv-roda-linha { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 4px }
+.dv-roda-nome { flex: none; margin: 0; white-space: nowrap; font: 850 clamp(32px, 16cqi, 58px)/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.dv-roda-nome[data-longo] { font-size: clamp(24px, 9.4cqi, 34px) }
+/* Rolete: caixa de metal, duas rodas serrilhadas e o tambor claro entre elas. */
+.dv-roda-janela { position: relative; isolation: isolate; flex: none; width: 84px; height: 78px; padding: 7px 7px 10px; box-sizing: border-box }
+.dv-roda-tambor {
+  display: grid; place-items: center; height: 100%; box-sizing: border-box; border: 2.5px solid var(--dv-tinta);
+  color: var(--dv-tinta); font: 900 66px/.94 var(--dv-fonte-titulo); overflow: hidden;
+  background:
+    linear-gradient(90deg, transparent 11px, var(--dv-tinta) 11px 13px, transparent 13px calc(100% - 13px), var(--dv-tinta) calc(100% - 13px) calc(100% - 11px), transparent 0),
+    repeating-linear-gradient(var(--dv-metal-luz) 0 3px, var(--dv-metal-sombra) 3px 4.5px) left / 11px 100% no-repeat,
+    repeating-linear-gradient(var(--dv-metal-luz) 0 3px, var(--dv-metal-sombra) 3px 4.5px) right / 11px 100% no-repeat,
+    linear-gradient(var(--dv-folha-sombra) 0 9px, var(--dv-folha-luz) 9px calc(100% - 9px), var(--dv-folha-sombra) 0);
+}
+
+.dv-roda-botoes { display: flex; gap: 8px; color: var(--dv-tinta) }
+.dv-roda-tecla { position: relative; isolation: isolate; width: 50px; height: 58px; padding: 0; cursor: pointer }
+.dv-roda-tecla > span:last-child { position: absolute; inset: 0 0 7px; isolation: isolate; display: grid; place-items: center; transition: translate var(--dv-tempo-toque) }
+@media (hover: hover) { .dv-roda-tecla:enabled:hover > span:last-child { translate: 0 var(--dv-sobe) } }
+.dv-roda-tecla:enabled:active > span:last-child { translate: 0 var(--dv-afunda) }
+.dv-roda-tecla:disabled { cursor: default; color: var(--dv-trilho-sombra) }
+.dv-roda-tecla:disabled > span:last-child { translate: 0 4px }
+.dv-roda-tecla:focus-visible { outline: 3px solid var(--dv-folha-luz); outline-offset: 3px }
+.dv-roda-motivo { margin: 0; text-align: center; font-size: 14px; line-height: 1.25 }
+
+/* Estreita: a placa sai por baixo, recortada pela curva do disco (useEstreita), e o bico aponta para cima.
+   O nome do contêiner é obrigatório: a linha da placa também é um contêiner. */
+@container roda (max-width: 820px) {
+  .dv-roda-arranjo { grid-template-columns: minmax(0, 460px); justify-content: center; row-gap: 20px }
+  /* Um pouco mais estreita que o disco (93,6% contra 93,9%), para sumir inteira atrás dele. */
+  .dv-roda-placa { margin-inline: 3.2%; translate: 0 calc(-100% - var(--dv-some, 300px)) }
+  .dv-roda-bico-giro { rotate: 90deg }
+  .dv-roda-encaixe { left: calc(50% - 21px); top: -29px; rotate: 90deg }
+  .dv-roda-chapa { padding-inline: 34px }
+  .dv-roda-linha { justify-content: center; column-gap: 10px }
+}
+@media (pointer: coarse) { .dv-roda-tecla { width: 50px; height: 58px } }

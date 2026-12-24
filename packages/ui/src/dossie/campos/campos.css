@@ -1,0 +1,119 @@
+/* Campos, caixa de marcar e seletor, folha 42. */
+@import "./janela.css";
+@import "./excluir.css";
+
+.dv-campos-bloco { box-sizing: border-box; min-width: 0; color: var(--dv-tinta) }
+.dv-campos-caixa { position: relative; isolation: isolate; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; min-height: 102px; padding: 9px 10px 17px }
+.dv-campos-caixa > .dv-foco, .dv-campos-aro { visibility: hidden }
+.dv-campos-caixa:is(:has(.dv-campos-entrada:focus-visible:not(input, textarea)), :has(input[type=checkbox]:focus-visible)) > .dv-foco,
+.dv-campos-escolha[data-estado=foco] .dv-foco { visibility: visible }
+.dv-campos-bloco:is([data-estado=cima], [data-estado=foco]) .dv-campos-aro { visibility: visible }
+@media (hover: hover) { .dv-campos-bloco:not(.dv-desligada):hover .dv-campos-aro { visibility: visible } }
+.dv-campos-bloco.dv-desligada .dv-campos-caixa { --dv-folha: var(--dv-metal); --dv-folha-luz: var(--dv-metal-luz); --dv-folha-sombra: var(--dv-metal-sombra) }
+
+.dv-campos-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 2px 8px; min-height: 18px; padding-inline: 8px }
+.dv-campos-rotulo { min-width: 0; font: 700 14px/1.4 var(--dv-fonte-rotulo); letter-spacing: -.02em; overflow-wrap: anywhere }
+.dv-campos-erro { position: relative; isolation: isolate; display: flex; align-items: center; gap: 7px; flex: 0 1 auto; max-width: 70%; margin: -16px -16px 0 auto; padding: 4px 9px 7px; font: 800 20px/1.05 var(--dv-fonte-titulo) }
+
+.dv-campos-fila { display: flex; align-items: stretch; gap: 8px; flex: 1; min-width: 0 }
+.dv-campos-miolo { position: relative; isolation: isolate; display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; min-height: 54px; box-sizing: border-box; padding: 4px 2px }
+.dv-campos-entrada { flex: 1; box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--dv-alvo) }
+input.dv-campos-entrada, .dv-campos-escolha .dv-campos-entrada {
+  font: 800 38px/1.05 var(--dv-fonte-titulo); text-align: center; border-bottom: 4px solid transparent; caret-color: var(--dv-tinta); text-overflow: ellipsis;
+}
+input.dv-campos-entrada { height: 46px; cursor: text; -moz-appearance: textfield; appearance: textfield }
+input.dv-campos-entrada::-webkit-inner-spin-button, input.dv-campos-entrada::-webkit-search-cancel-button { appearance: none }
+.dv-campos-entrada::placeholder { color: var(--dv-tinta-fraca); opacity: 1; font-weight: 600 }
+.dv-campos-bloco:is(:has(input:focus, textarea:focus), [data-estado=foco]) input.dv-campos-entrada { border-bottom-color: var(--dv-tinta) }
+.dv-campos-bloco[data-erro] input.dv-campos-entrada { border-bottom-color: transparent; background: linear-gradient(var(--dv-tinta) 0 0) bottom / 44% 2px no-repeat }
+.dv-campos-bloco.dv-desligada .dv-campos-entrada { color: var(--dv-tinta); -webkit-text-fill-color: var(--dv-tinta) }
+.dv-campos-bloco.dv-desligada .dv-campos-miolo > .dv-moldura { visibility: hidden }
+.dv-campos-escolha .dv-campos-entrada span { display: block; overflow-wrap: anywhere }
+.dv-campos-escolha .dv-campos-entrada span[data-vazio] { color: var(--dv-tinta-fraca); font-weight: 600 }
+
+/* Travas: o parafuso é o rebite de sempre; a lingueta sai de trás dele girando. */
+.dv-campos-trava { position: relative; display: grid; place-items: center; flex: none; width: 24px; height: 46px; pointer-events: none }
+.dv-campos-trava > .dv-parafuso { position: relative; z-index: 1; rotate: 0deg; transition: rotate 100ms var(--dv-curva-assentar) 120ms }
+.dv-campos-lingueta {
+  position: absolute; isolation: isolate; top: 0; left: -3px; width: 30px; height: 46px; opacity: 0; transform: rotate(-90deg) scale(.36);
+  transition: transform 170ms cubic-bezier(.4, 0, 1, 1), opacity 0s 160ms;
+}
+.dv-campos-lingueta > .dv-moldura { z-index: 0 }
+.dv-campos-trava[data-lado=d] .dv-campos-lingueta { transform: rotate(90deg) scale(.36) }
+.dv-campos-miolo > .dv-campos-trava { margin-inline: -1px }
+.dv-campos-miolo > .dv-campos-trava { transition: translate 170ms var(--dv-curva-assentar) }
+.dv-campos-miolo > .dv-campos-trava[data-lado=e] { translate: -3px 0 }
+.dv-campos-miolo > .dv-campos-trava[data-lado=d] { translate: 3px 0 }
+.dv-campos-bloco:not(.dv-campos-escolha, .dv-desligada):is(:has(input:focus), [data-estado=foco]) .dv-campos-trava[data-lado=e] { translate: -9px 0 }
+.dv-campos-bloco:not(.dv-campos-escolha, .dv-desligada):is(:has(input:focus), [data-estado=foco]) .dv-campos-trava[data-lado=d] { translate: 9px 0 }
+.dv-campos-bloco:not(.dv-campos-escolha, .dv-desligada):is(:has(input:focus), [data-estado=foco]) .dv-campos-lingueta,
+.dv-campos-opcao[data-escolhida] .dv-campos-lingueta {
+  opacity: 1; transform: none; transition: transform 260ms cubic-bezier(.3, 1.45, .55, 1) 60ms, opacity 0s 60ms;
+}
+.dv-campos-bloco:not(.dv-campos-escolha, .dv-desligada):is(:has(input:focus), [data-estado=foco]) .dv-campos-trava > .dv-parafuso,
+.dv-campos-opcao[data-escolhida] .dv-campos-trava > .dv-parafuso { rotate: 90deg; transition-delay: 0s }
+.dv-campos-rebite { margin-inline: 5px }
+
+.dv-campos-presilha { position: absolute; isolation: isolate; bottom: -3px; left: calc(50% - 27px); width: 54px; height: 19px }
+.dv-campos-presilha > .dv-moldura { z-index: 0 }
+
+.dv-campos-notas { display: flex; justify-content: space-between; gap: 12px; margin: 8px 6px 0; font: 400 var(--dv-letra-rotulo)/1.4 var(--dv-fonte-rotulo); color: var(--dv-tinta-fraca) }
+.dv-campos-contador { margin-left: auto; font-variant-numeric: tabular-nums }
+
+/* Barra de rolagem desenhada: trilho com contorno e cursor de metal. Nunca a do sistema. */
+.dv-campos-rola::-webkit-scrollbar { width: 16px }
+.dv-campos-rola::-webkit-scrollbar-button { display: none }
+.dv-campos-rola::-webkit-scrollbar-track { background: var(--dv-trilho); border: 2.5px solid var(--dv-tinta); box-shadow: inset 3px 0 0 var(--dv-trilho-sombra) }
+.dv-campos-rola::-webkit-scrollbar-thumb {
+  min-height: 34px; border: 2.5px solid var(--dv-tinta); background:
+    linear-gradient(var(--dv-tinta) 0 0) center / 6px 2px no-repeat, linear-gradient(90deg, var(--dv-metal-luz) 0 3px, var(--dv-metal) 3px calc(100% - 3px), var(--dv-metal-sombra) 0);
+}
+@supports not selector(::-webkit-scrollbar) { .dv-campos-rola { scrollbar-width: thin; scrollbar-color: var(--dv-trilho-sombra) var(--dv-folha-sombra) } }
+
+/* Várias linhas: papel pautado. */
+.dv-campos-longo .dv-campos-miolo { align-items: flex-start; padding: 6px 4px 10px }
+.dv-campos-longo .dv-campos-rebite { margin-top: 4px }
+.dv-campos-longo .dv-campos-caixa { padding-bottom: 17px }
+textarea.dv-campos-entrada {
+  --linha: 29px; display: block; resize: none; line-height: var(--linha); font-size: 16px; cursor: text; min-height: var(--linha); caret-color: var(--dv-tinta);
+  height: auto; overflow-y: auto; field-sizing: content; max-height: calc(var(--linha) * 7); margin-right: 8px; padding-inline: 2px 6px;
+  background: repeating-linear-gradient(transparent 0 calc(var(--linha) - 2px), var(--dv-tinta) 0 var(--linha)) local;
+}
+textarea.dv-campos-entrada[rows="3"] { min-height: calc(var(--linha) * 3) }
+
+/* Número: a placa de dentro e, ao lado, a caixa com as duas teclas. */
+.dv-campos-numero .dv-campos-miolo > .dv-campos-rebite { margin-inline: 4px 0 }
+.dv-campos-numero input.dv-campos-entrada { padding-right: 18px; min-width: 2ch; font-size: 48px }
+.dv-campos-passos { position: relative; isolation: isolate; display: grid; grid-template-rows: 1fr 1fr; align-content: stretch; flex: none; width: 56px; padding: 3px 3px 8px; box-sizing: border-box }
+.dv-campos-tecla { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 27px }
+.dv-campos-tecla span[data-sinal] { width: 20px; height: 13px; margin-bottom: 3px; background: var(--dv-tinta); clip-path: polygon(50% 0, 100% 100%, 0 100%) }
+.dv-campos-tecla span[data-sinal="-1"] { rotate: 180deg; margin: 0 0 3px }
+.dv-campos-tecla:active { translate: 0 2px }
+.dv-campos-tecla.dv-campos-tecla:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 1px }
+@media (pointer: coarse) { .dv-campos-tecla { min-height: 40px } }
+
+/* Caixa de marcar */
+.dv-campos-marcar { min-height: 64px; padding: 8px 9px 13px; cursor: pointer }
+.dv-campos-marcar .dv-campos-miolo { gap: 14px; min-height: 40px; padding: 2px 10px }
+.dv-campos-quadro { position: relative; isolation: isolate; flex: none; width: 42px; height: 38px }
+/* O tipo no seletor vence a caixa de marcação antiga de apps/web/app/design.css. */
+.dv-campos-quadro input.dv-nativo[type=checkbox] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; border: 0 }
+.dv-campos-quadro input.dv-nativo[type=checkbox]::after { content: none }
+.dv-campos-quadro svg { position: absolute; top: 3px; left: 8px; width: 30px; height: 30px; pointer-events: none; opacity: 0; transform: scale(1.5); transition: transform 120ms cubic-bezier(.5, 0, 1, 1), opacity 80ms }
+.dv-campos-quadro input:checked ~ svg { opacity: 1; transform: none }
+.dv-campos-marca-nome { flex: 1; min-width: 0; font: 800 28px/1.1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); overflow-wrap: anywhere }
+.dv-campos-marcar.dv-campos-marcar:has(:disabled) { cursor: not-allowed }
+
+/* Seletor: o Segmentos comum dentro do trilho grosso. */
+.dv-campos-seletor { position: relative; isolation: isolate; display: flex; align-items: center; gap: 7px; min-width: 0; box-sizing: border-box; padding: 9px 10px 17px }
+.dv-campos-seletor .dv-segmentos { flex: 1; min-width: 0 }
+.dv-campos-seletor .dv-segmentos > .dv-moldura:not(.dv-foco), .dv-campos-seletor .dv-segmentos .dv-tampa > :is(.dv-moldura, .dv-parafuso), .dv-campos-seletor .dv-segmentos > .dv-presilha { display: none }
+.dv-campos-seletor .dv-segmentos .dv-tampa { margin: 0; padding: 0; translate: none }
+.dv-campos-seletor .dv-segmento { min-height: 40px; font-size: 26px; padding-inline: 4px; white-space: normal; text-align: center }
+.dv-campos-seletor .dv-poco-corte { grid-auto-columns: minmax(0, 1fr) }
+.dv-campos-corre { position: absolute; left: 31px; bottom: -1px; width: calc((100% - 62px) / var(--n)); height: 17px; translate: calc(var(--i) * 100%) 0; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar); pointer-events: none }
+.dv-campos-corre .dv-campos-presilha { bottom: 0; left: calc(50% - 27px) }
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-campos-bloco *, .dv-campos-opcao *, .dv-campos-seletor * { transition: none !important }
+}

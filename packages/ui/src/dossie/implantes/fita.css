@@ -1,0 +1,25 @@
+/* A fita é a da folha 06; aqui só os furos e anéis no tamanho da folha 28 e a chapa que o módulo põe por cima. */
+.dv-implantes-sobrecarga { flex: none; display: grid; gap: 4px }
+/* O recorte é a boca da moldura: a chapa que sai desce por trás dela. */
+.dv-implantes-fita { position: relative; isolation: isolate; height: 54px; margin-top: 6px; clip-path: inset(-18px -3px -9px -3px) }
+.dv-implantes-divisao { position: absolute; top: 0; bottom: 0; display: grid; place-items: center }
+.dv-implantes-divisao[data-usada] { background: var(--dv-alerta) }
+.dv-implantes-divisao i { width: 32px; height: 32px; border: 1.5px solid var(--dv-tinta); border-radius: 50%; outline: 1.25px dashed var(--dv-tinta); outline-offset: -7px }
+.dv-implantes .dv-picote { width: 12px; margin-left: -1px; background: radial-gradient(circle, var(--dv-tinta) 3.6px, var(--dv-folha-luz) 4px 5.4px, transparent 5.9px) 0 0 / 12px 25% }
+
+.dv-implantes-coberta { position: absolute; isolation: isolate; z-index: 1; top: -5px; bottom: -5px }
+.dv-implantes-coberta > .dv-implantes-puxador { top: -11px; height: 18px; width: min(52px, 70%); left: 50%; translate: -50% 0 }
+.dv-implantes-coberta > .dv-parafuso { position: absolute; top: calc(50% - 7px); left: 8px }
+.dv-implantes-coberta > .dv-parafuso ~ .dv-parafuso { left: auto; right: 8px }
+[data-muitas] .dv-implantes-coberta > :is(.dv-parafuso, .dv-implantes-puxador) { display: none }
+.dv-implantes .dv-implantes-fita[data-muitas] .dv-picote { width: 6px; background: radial-gradient(circle, var(--dv-tinta) 1.3px, var(--dv-folha-luz) 1.7px 2.3px, transparent 2.8px) 0 0 / 6px 20% }
+
+/* A chapa desce para trás da moldura enquanto o módulo está solto, e volta se a remoção for cancelada. */
+.dv-implantes-coberta { transition: transform calc(var(--dv-tempo-curto) * 1.6) var(--dv-curva-assentar) }
+.dv-implantes-coberta[data-saindo] { transform: translateY(calc(100% + 20px)); transition: transform calc(var(--dv-tempo-curto) * 1.8) cubic-bezier(.5, -.3, .7, 1) }
+.dv-implantes-coberta[data-nova] { animation: dv-implantes-chapa calc(var(--dv-tempo-curto) * 1.4) var(--dv-curva-assentar) .42s backwards }
+@keyframes dv-implantes-chapa { from { transform: translateY(calc(100% + 20px)) } }
+@media (prefers-reduced-motion: reduce) { .dv-implantes-coberta { animation: none !important } }
+.dv-implantes-excesso { margin: 0; color: var(--dv-alerta-tinta); font-weight: 700; text-align: center }
+/* Muitas divisões em tela estreita: os furos viram um risco, senão a fita é só bolinha. */
+@container (max-width: 420px) { .dv-implantes .dv-implantes-fita[data-muitas] .dv-picote { width: 1.5px; margin-left: 0; background: var(--dv-tinta) } }

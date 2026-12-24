@@ -1,0 +1,40 @@
+/* Rodada, folha 10: 440 × 58. O contador fica mais alto que a caixa. */
+.dv-rodada { container-type: inline-size; min-width: 0 }
+.dv-rodada-peca { --nome: 88px; position: relative; isolation: isolate; display: flex; align-items: center; box-sizing: border-box; height: 58px; padding: 0 14px 4px 0 }
+.dv-rodada-nome { flex: none; box-sizing: border-box; width: calc(var(--nome) + 4px); padding-left: 17px; font: 900 27px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.dv-rodada-estreita { display: none }
+.dv-rodada-canto { position: absolute; top: 9px; left: 5px }
+.dv-rodada-canto:nth-of-type(even) { left: auto; right: 5px }
+.dv-rodada-canto:nth-of-type(n+3) { top: auto; bottom: 13px }
+
+.dv-visor { position: relative; isolation: isolate; flex: none; display: flex; align-items: center; gap: 2px; box-sizing: border-box; height: 38px; margin-left: 10px; padding: 0 3px }
+.dv-visor > .dv-parafuso { position: absolute; top: -8.5px; left: 9px }
+.dv-visor > .dv-parafuso:nth-of-type(even) { left: auto; right: 9px }
+.dv-visor > .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: -8.5px }
+.dv-recartilha { width: 8px; height: 28px; background: repeating-linear-gradient(var(--dv-metal-luz) 0 1.5px, var(--dv-metal) 1.5px 3.5px, var(--dv-tinta) 3.5px 4.7px) }
+.dv-visor-janela { position: relative; isolation: isolate; padding: 2px; height: 32px }
+.dv-visor .dv-rolete { gap: 2px; color: var(--dv-folha); font: 900 33px/32px var(--dv-fonte-titulo) }
+.dv-visor .dv-rolete > * { width: 30px; text-align: center; background: linear-gradient(var(--dv-tinta) 3px, var(--dv-chassi) 0) }
+.dv-visor .dv-roda-fita > i { right: 0 }
+
+.dv-rodada-teclas { flex: 1; display: flex; justify-content: flex-end; gap: 6px; margin-left: 10px }
+.dv-tecla { position: relative; isolation: isolate; flex: 0 1 auto; height: 31px; padding: 0 11px 3px; font: 800 19px/.9 var(--dv-fonte-titulo); text-align: center; white-space: nowrap }
+.dv-tecla > span:last-child { display: inline-block; scale: var(--dv-altura-letra) }
+/* A área de toque passa um pouco do desenho. */
+.dv-tecla::after { content: ""; position: absolute; inset: -4px -3px }
+.dv-tecla > :is(.dv-foco, .dv-tecla-funda) { visibility: hidden }
+.dv-tecla:is(:focus-visible, [data-estado=foco]) > .dv-foco { visibility: visible }
+@media (hover: hover) { .dv-tecla:not(:disabled):hover { translate: 0 -1px } }
+.dv-tecla:not(:disabled):is(:active, [data-estado=apertado]) { translate: 0 0; color: var(--dv-folha) }
+.dv-tecla:not(:disabled):is(:active, [data-estado=apertado]) > .dv-tecla-funda { visibility: visible }
+.dv-tecla:not(:disabled):is(:active, [data-estado=apertado]) > .dv-tecla-alta { visibility: hidden }
+
+@container (max-width: 425px) {
+  .dv-rodada-peca { --nome: 70px; padding-right: 11px }
+  .dv-rodada-larga { display: none } .dv-rodada-estreita { display: block }
+  .dv-rodada-nome { font-size: 21px; padding-left: 14px }
+  .dv-rodada-teclas { gap: 4px; margin-left: 6px }
+  .dv-tecla { padding-inline: 8px; font-size: 17px }
+}
+@media (pointer: coarse) { .dv-tecla::after { inset: -7px -3px } }
+@container (max-width: 350px) { .dv-tecla { padding-inline: 5px; font-size: 15px } .dv-rodada-nome { font-size: 19px; padding-left: 13px } }

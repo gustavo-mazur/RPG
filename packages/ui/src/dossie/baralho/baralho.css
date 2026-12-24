@@ -1,0 +1,84 @@
+/* Caixa do baralho, folha 24. As cores de naipe repetem as de conjuracao/carta.css. */
+@import './pilha.css';
+@import './persiana.css';
+.dv-baralho { container-type: inline-size; position: relative; isolation: isolate; display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; margin-bottom: 14px; padding: 0 18px 12px }
+.dv-baralho > .dv-moldura { top: 16px }
+.dv-baralho-orelha.dv-baralho-orelha { position: absolute; top: 36%; left: -6px; width: 19px; height: 108px; flex-direction: column; justify-content: space-between; padding: 10px 0; box-sizing: border-box }
+.dv-baralho-orelha::after { content: ""; width: 11px; height: 11px; border: 2px solid var(--dv-tinta); border-radius: 50%; box-sizing: border-box; background: var(--dv-metal-sombra) }
+.dv-baralho-orelha ~ .dv-baralho-orelha { left: auto; right: -6px }
+.dv-baralho-base { position: absolute; z-index: -1; isolation: isolate; left: 34px; right: 34px; bottom: -14px; height: 17px }
+.dv-baralho ul { margin: 0; padding: 0; list-style: none }
+.dv-baralho-grade { position: relative; isolation: isolate }
+.dv-baralho-grade > .dv-moldura { top: 24px }
+.dv-baralho-canto { position: absolute; z-index: 1; top: 19px; left: -7px; width: 40px; height: 40px; pointer-events: none }
+.dv-baralho-canto ~ .dv-baralho-canto:nth-of-type(2) { left: auto; right: -7px; scale: -1 1 }
+.dv-baralho-canto ~ .dv-baralho-canto:nth-of-type(3) { top: auto; bottom: -8px; scale: 1 -1 }
+.dv-baralho-canto ~ .dv-baralho-canto:nth-of-type(4) { top: auto; bottom: -8px; left: auto; right: -7px; scale: -1 -1 }
+.dv-baralho ul.dv-baralho-naipes { --z: 1; display: grid; grid-template-columns: var(--colunas, repeat(4, minmax(0, 1fr))); padding: 0 1px }
+.dv-baralho-naipe { --c-naipe: #a8323e; position: relative; display: flex; flex-direction: column; min-width: 0 }
+.dv-baralho-naipe[data-naipe=copas] { --c-naipe: #2a5fa0 }
+.dv-baralho-naipe[data-naipe=paus] { --c-naipe: #23786c }
+.dv-baralho-naipe[data-naipe=ouros] { --c-naipe: #8f520a }
+
+/* Placa do naipe: baixa, menor que o vão, montada sobre a borda. */
+.dv-baralho-placa { position: relative; isolation: isolate; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 5px; box-sizing: border-box; height: 40px; width: calc(100% - 30px); max-width: 190px; margin: 0 auto -6px; padding: 0 8px 4px; color: var(--dv-tinta); font: 900 27px/1 var(--dv-fonte-titulo) }
+.dv-baralho-placa svg:not(.dv-parafuso) { flex: none; width: 25px; height: 25px; margin-left: auto; color: var(--c-naipe) }
+.dv-baralho-placa span { margin-right: auto; scale: var(--dv-altura-letra) }
+
+/* Abas de "Nova carta" e "Fechar", presas na barra de baixo do vão. */
+.dv-baralho-labio { position: relative; z-index: 2; display: flex; align-items: flex-start; justify-content: center; gap: 6px; height: 32px; padding: 0 10px; color: var(--dv-folha) }
+/* Parafusos no alto e no pé de cada barra; a última coluna fecha a barra da direita. */
+.dv-baralho-rebite.dv-baralho-rebite { position: absolute; z-index: 1; bottom: 12px; left: -7px }
+.dv-baralho-rebite:nth-of-type(n+3) { bottom: auto; top: 42px }
+.dv-baralho-rebite.dv-baralho-rebite:nth-of-type(even) { display: none }
+.dv-baralho-naipe:last-child .dv-baralho-rebite.dv-baralho-rebite:nth-of-type(even) { display: block; left: auto; right: -7px }
+.dv-baralho-nova, .dv-baralho-fechar { box-sizing: border-box; height: 26px; min-width: 0; white-space: nowrap; font: 800 17px/1 var(--dv-fonte-titulo) }
+.dv-baralho-nova.dv-baralho-nova, .dv-baralho-fechar.dv-baralho-fechar { position: relative; padding: 0 9px 2px; border: 2.5px solid var(--dv-tinta); border-top: 0; background: var(--dv-chassi-face); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px)) }
+:is(.dv-baralho-nova, .dv-baralho-fechar).dv-nativo:focus-visible { outline: 3px solid var(--dv-folha-luz); outline-offset: -5px }
+@media (hover: hover) { :is(.dv-baralho-nova.dv-baralho-nova, .dv-baralho-fechar.dv-baralho-fechar):hover { background: var(--dv-chassi) } }
+.dv-baralho-nova.dv-baralho-nova:active, .dv-baralho-fechar.dv-baralho-fechar:active { translate: 0 2px }
+@media (pointer: coarse) { .dv-baralho-nova, .dv-baralho-fechar { height: 32px } }
+
+.dv-baralho-rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px; min-height: 40px; padding-top: 8px }
+.dv-baralho-placar { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: min(100%, 190px); box-sizing: border-box; height: 38px; margin: 0; padding: 0 11px 3px; color: var(--dv-tinta); font: 900 24px/1 var(--dv-fonte-titulo) }
+.dv-baralho-placar span { scale: var(--dv-altura-letra); white-space: nowrap }
+.dv-baralho-placar[data-passou] { --dv-folha: var(--dv-alerta); --dv-folha-sombra: var(--dv-alerta) }
+.dv-baralho-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; min-width: 0; color: var(--dv-folha) }
+.dv-baralho-acoes strong { font: 800 22px/1.1 var(--dv-fonte-titulo); overflow-wrap: anywhere; min-width: 0 }
+.dv-baralho-acoes .dv-botao { color: var(--dv-tinta) }
+
+/* Editor. */
+.dv-baralho-editor { isolation: isolate; box-sizing: border-box; width: min(560px, calc(100vw - 16px)); max-height: calc(100svh - 16px); overflow: auto; padding: 24px 24px 30px; border: 0; background: none; color: var(--dv-tinta) }
+.dv-baralho-editor[open] { display: grid; gap: 14px }
+.dv-baralho-editor::backdrop { background: color-mix(in srgb, var(--dv-chassi) 70%, transparent) }
+.dv-baralho-editor h2 { margin: 0; font: 900 30px/1 var(--dv-fonte-titulo) }
+.dv-baralho-editor label { display: grid; gap: 4px; min-width: 0; font: 400 var(--dv-letra-rotulo)/1.4 var(--dv-fonte-rotulo) }
+.dv-baralho-campo { position: relative; isolation: isolate; display: flex; font: 400 16px/1.3 var(--dv-fonte-texto) }
+.dv-baralho-campo > .dv-foco { visibility: hidden }
+.dv-baralho-campo:focus-within > .dv-foco { visibility: visible }
+.dv-baralho-campo :is(input, textarea) { width: 100%; min-height: 40px; padding: 8px 10px; resize: vertical; cursor: text }
+.dv-baralho-linha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px }
+.dv-baralho-nome { flex: 1 1 200px }
+.dv-baralho-custo { display: flex; align-items: center; gap: 8px }
+.dv-baralho-custo output { min-width: 62px; text-align: center; font: 900 36px/1 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums }
+.dv-baralho-custo small { font-size: 18px }
+.dv-baralho-editor .dv-segmentos { max-width: 100% }
+.dv-baralho-editor .dv-segmento { padding: 0 8px }
+.dv-baralho-alerta { margin: 0; padding: 6px 10px; background: var(--dv-alerta); border: 2px solid var(--dv-tinta) }
+.dv-baralho-fim { justify-content: flex-end; align-items: center }
+
+@container (max-width: 696px) { .dv-baralho ul.dv-baralho-naipes { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 4px } }
+@container (max-width: 326px) { .dv-baralho ul.dv-baralho-naipes { grid-template-columns: minmax(0, 1fr) } }
+@container (max-width: 420px) {
+  .dv-baralho-grade { margin-inline: -10px }
+  .dv-baralho-placa { width: calc(100% - 14px); padding-inline: 4px; gap: 2px; font-size: 21px }
+  .dv-baralho-placa svg:not(.dv-parafuso) { width: 18px; height: 18px }
+  .dv-baralho-labio { gap: 3px; padding: 0 7px }
+  .dv-baralho-nova, .dv-baralho-fechar { font-size: 15px }
+  .dv-baralho-nova.dv-baralho-nova, .dv-baralho-fechar.dv-baralho-fechar { padding: 0 5px 2px }
+}
+@media (max-width: 420px) {
+  .dv-baralho-editor { padding: 18px 14px 26px }
+  .dv-baralho-editor .dv-segmentos .dv-tampa { padding-inline: 8px }
+  .dv-baralho-editor .dv-segmento { padding: 0 4px; font-size: 17px }
+}

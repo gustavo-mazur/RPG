@@ -1,0 +1,26 @@
+/* A moldura fica atrás do conteúdo da peça. O dono dela precisa de `position` e `isolation`. */
+.dv-moldura, .dv-moldura > i { position: absolute; inset: 0; pointer-events: none }
+.dv-moldura { z-index: -1 }
+.dv-parafuso, .dv-furo, .dv-trava, .dv-trinco { display: block; flex: none }
+
+.dv-presilha, .dv-orelha, .dv-trilho, .dv-plaqueta { position: relative; isolation: isolate; display: block; flex: none }
+.dv-presilha { width: 32px; height: 13px }
+.dv-orelha { width: 18px; height: 28px; display: grid; place-items: center }
+.dv-trilho { height: 14px }
+.dv-plaqueta { display: inline-flex; align-items: center; justify-content: space-between; gap: 5px; padding: 0 6px; height: 38px; color: var(--dv-tinta) }
+.dv-plaqueta b { font: 900 38px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+
+.dv-divisoria { display: block; flex: none; align-self: stretch; border: 0 solid currentColor }
+.dv-divisoria[data-direcao=vertical] { border-left-width: 1.5px }
+.dv-divisoria[data-direcao=horizontal] { border-top-width: 1.5px }
+.dv-divisoria[data-tracejada] { border-style: dashed }
+
+.dv-campos { display: flex; margin: 0 }
+.dv-campo { padding: 0 var(--dv-esp-3) }
+.dv-campo:first-child { padding-left: 0 }
+.dv-campo + .dv-campo { border-left: 1.5px solid }
+.dv-campo dt { font: 400 var(--dv-letra-rotulo)/1.4 var(--dv-fonte-rotulo) }
+.dv-campo dd { margin: 0; font: 800 var(--dv-letra-nome)/1.1 var(--dv-fonte-titulo) }
+
+.dv-carimbo { display: inline-block; rotate: -5deg }
+.dv-carimbo-tinta { position: relative; isolation: isolate; display: block; padding: 7px 16px 8px; font: 800 26px/1 var(--dv-fonte-carimbo); letter-spacing: .04em; text-transform: uppercase }

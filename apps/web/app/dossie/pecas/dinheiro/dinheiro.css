@@ -1,0 +1,4 @@
+.gal-din { width: min(500px, 100%); margin-inline: auto }
+.gal-din-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 40px 24px; align-items: start }
+.gal-din-grade .gal-mostra { justify-items: stretch; text-align: center; align-content: start }
+.gal-din-estreita { width: min(300px, 100%); margin-inline: auto }

@@ -1,0 +1,63 @@
+/* Carta, folha 14. As cores de naipe só existem aqui: não são tokens de significado. */
+.dv-carta {
+  --c-naipe: #a8323e; --c-claro: #f4cac4;
+  --giro: 0deg; --desce: 0px; --sobe-carta: 0px;
+  display: block; flex: none; width: 150px; height: 235px;
+}
+.dv-carta[data-naipe=copas] { --c-naipe: #2a5fa0; --c-claro: var(--dv-folha) }
+.dv-carta[data-naipe=paus] { --c-naipe: #23786c; --c-claro: #d7e8d9 }
+.dv-carta[data-naipe=ouros] { --c-naipe: #8f520a; --c-claro: #f8e9cb }
+
+/* O corpo não recebe o ponteiro: quem recebe é o botão, que não se mexe. */
+.dv-carta-corpo {
+  position: relative; isolation: isolate; display: block; width: 100%; height: 100%; perspective: 700px; pointer-events: none;
+  rotate: var(--giro); translate: 0 calc(var(--desce) + var(--sobe-carta)); transform-origin: 50% 100%;
+  transition: rotate var(--dv-tempo-curto) var(--dv-curva-assentar), translate var(--dv-tempo-curto) var(--dv-curva-assentar);
+}
+.dv-carta .dv-foco { visibility: hidden }
+.dv-carta:is(:focus-visible, [data-estado=foco]) .dv-foco { visibility: visible }
+.dv-carta-base { transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+
+.dv-carta[aria-pressed=true]:not([data-usada]) { --sobe-carta: -6px }
+.dv-carta:not(:disabled):is(:focus-visible, [data-estado=cima], [data-estado=foco]) { --sobe-carta: -12px; --giro: 0deg !important }
+.dv-carta:not(:disabled):is(:focus-visible, [data-estado=cima], [data-estado=foco]) .dv-carta-corpo { z-index: 5 }
+.dv-carta:not(:disabled):is(:focus-visible, [data-estado=cima], [data-estado=foco]) .dv-carta-base { translate: 0 7px }
+@media (hover: hover) {
+  .dv-carta:not(:disabled):hover { --sobe-carta: -12px; --giro: 0deg !important }
+  .dv-carta:not(:disabled):hover .dv-carta-corpo { z-index: 6 }
+  .dv-carta:not(:disabled):hover .dv-carta-base { translate: 0 7px }
+}
+.dv-carta:not(:disabled):active { --sobe-carta: -4px }
+
+.dv-carta-frente, .dv-carta-verso { position: absolute; inset: 0; isolation: isolate }
+.dv-carta-frente { display: flex; flex-direction: column; box-sizing: border-box; padding: 43px 8px 15px }
+/* Frente e verso têm espessura própria, que gira com eles. */
+.dv-carta[data-usada] .dv-carta-base { visibility: hidden }
+.dv-carta[data-usada] .dv-carta-frente { opacity: 0 }
+.dv-carta-indice { position: absolute; top: 14px; left: 14px; width: 21px; display: grid; justify-items: center; justify-content: center; color: var(--c-naipe); font-family: var(--dv-fonte-titulo) }
+.dv-carta-indice b { font-size: 29px; font-weight: 900; line-height: .72; scale: var(--dv-altura-letra) }
+.dv-carta-indice[data-largo] b { font-size: 25px }
+.dv-carta-indice small { margin-top: 4px; color: var(--dv-tinta); font: 800 13px/1 var(--dv-fonte-texto) }
+.dv-carta-indice svg { margin-top: 1px }
+.dv-carta-nome { position: absolute; top: 12px; right: 13px; left: 38px; max-height: 32px; font: 900 27px/1 var(--dv-fonte-titulo); letter-spacing: -.015em; text-align: right; text-transform: uppercase; color: var(--dv-tinta); overflow-wrap: anywhere; hyphens: auto; scale: var(--dv-altura-letra); transform-origin: 100% 0 }
+.dv-carta-nome[data-longo] { font-size: 22px }
+.dv-carta-nome[data-longo=muito] { font-size: 16px; line-height: .92 }
+.dv-carta-arte { flex: 1 1 0; width: 100%; min-height: 58px; color: var(--c-naipe) }
+.dv-carta-texto { flex: 0 1 auto; min-height: 29px; text-align: left; padding: 1px 5px 0 7px; font: 400 13px/1.12 var(--dv-fonte-texto); letter-spacing: -.02em; color: var(--dv-tinta); overflow-wrap: anywhere }
+.dv-carta-texto[data-rola] { overflow-y: auto; scrollbar-width: thin; pointer-events: auto }
+
+/* Furo e fita da carta escolhida. */
+.dv-carta-furo { position: absolute; top: -21px; left: 50%; width: 24px; height: 44px; margin-left: -12px }
+.dv-carta-furo i { position: absolute; bottom: 0; left: 0; width: 24px; height: 14px; border-radius: 0 0 12px 12px; background: var(--dv-tinta) }
+.dv-carta[aria-pressed=true] .dv-carta-frente { padding-top: 51px }
+.dv-carta-fita { position: absolute; top: 0; left: 0; fill: var(--dv-magia-claro); stroke: var(--dv-tinta); stroke-width: 1.5 }
+.dv-carta[aria-pressed=true] .dv-carta-nome { top: 26px; font-size: 22px }
+.dv-carta[aria-pressed=true] .dv-carta-nome[data-longo] { font-size: 19px }
+.dv-carta[aria-pressed=true] .dv-carta-nome[data-longo=muito] { font-size: 15px }
+
+.dv-carta-verso { display: grid; place-items: center; color: var(--dv-folha); padding-bottom: 5px }
+.dv-carta-verso svg { width: 116px }
+
+/* Não conhecida: o lugar dela, em contorno. */
+.dv-carta-vaga { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: color-mix(in srgb, var(--dv-folha) 45%, var(--dv-mesa)); stroke: var(--dv-tinta); stroke-width: 2; stroke-dasharray: 7 4.5 }
+.dv-carta[data-desconhecida] :is(.dv-carta-nome, .dv-carta-texto) { color: var(--dv-tinta-fraca) }

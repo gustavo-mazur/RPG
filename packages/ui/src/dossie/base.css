@@ -1,0 +1,33 @@
+/* Raiz e controles nativos. Os seletores dobrados vencem `button:disabled` e
+   `:focus-visible` de apps/web/app/base.css e design.css, venha qual CSS vier antes. */
+.dv {
+  color: var(--dv-tinta);
+  font: 400 var(--dv-letra-texto)/1.35 var(--dv-fonte-texto);
+  color-scheme: light;
+}
+.dv-nativo {
+  appearance: none; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: none; color: inherit; font: inherit; text-align: inherit; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.dv-nativo.dv-nativo:focus-visible { outline: none }
+.dv-nativo.dv-nativo:disabled { opacity: 1; cursor: not-allowed }
+.dv-oculto {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Peça desligada: o desenho inteiro empalidece trocando os tons, sem opacidade. */
+.dv-desligada {
+  color: var(--dv-tinta);
+  --dv-tinta: #4a5b5a;
+  --dv-folha: #d3dcd1; --dv-folha-luz: #e3e9e0; --dv-folha-sombra: #b9c5ba;
+  --dv-chassi: #d3dcd1; --dv-chassi-face: #7d8d8b; --dv-chassi-aresta: #9fafab; --dv-chassi-fundo: #a9b7b1;
+  --dv-metal: #c3cdcb; --dv-metal-luz: #dde4e0; --dv-metal-sombra: #a3b0ae;
+}
+
+/* Alto contraste do sistema: o desenho fica, e o foco volta a ser um contorno do navegador. */
+@media (forced-colors: active) {
+  .dv-moldura, .dv svg { forced-color-adjust: none }
+  .dv-nativo.dv-nativo:focus-visible { outline: 3px solid Highlight; outline-offset: 3px }
+}

@@ -1,0 +1,62 @@
+/* Bancada de manifestação, folha 23. */
+@import "./circuito.css";
+@import "./cursor.css";
+@import "./recibo.css";
+@import "./ficha.css";
+
+.dv-bancada { container-type: inline-size; min-width: 0; width: 100%; max-width: 1480px }
+.dv-bancada-grade {
+  position: relative; isolation: isolate; display: grid; grid-template-rows: auto auto auto; gap: 10px 0; padding: 0 34px 34px;
+  grid-template-areas: "titulo titulo titulo recibo" "circuito tronco cursores recibo" "ficha ficha ficha recibo";
+  grid-template-columns: auto 72px minmax(0, 1fr) 260px;
+}
+.dv-bancada-chassi { position: absolute; inset: 42px 0 0; z-index: -1; isolation: isolate }
+.dv-bancada-alca { position: absolute; top: 14px; left: 5%; width: 156px; height: 34px; z-index: -1 }
+.dv-bancada-garra { position: absolute; bottom: -4px; left: calc(50% - 92px); width: 184px; height: 40px }
+.dv-bancada-grade > .dv-parafuso { position: absolute }
+.dv-bancada-canto-a { top: 66px; left: 25px }
+.dv-bancada-canto-b { top: 66px; right: 25px }
+.dv-bancada-canto-c { bottom: 34px; left: 25px }
+.dv-bancada-canto-d { bottom: 34px; right: 25px }
+
+.dv-bancada-titulo { grid-area: titulo; justify-self: center; position: relative; isolation: isolate; display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: min(720px, 100%); height: 112px; padding: 6px 26px 12px }
+.dv-bancada-presa { position: absolute; top: 28px; width: 30px; height: 62px }
+.dv-bancada-presa-e { left: -10px }
+.dv-bancada-presa-d { right: -10px; scale: -1 1 }
+.dv-bancada-sinal { flex: none; color: var(--dv-magia) }
+.dv-bancada-nome { flex: 1; min-width: 0; display: flex; align-items: center; height: 78px; margin-block: 0 2px; border-block: 3px solid var(--dv-tinta) }
+.dv-bancada-titulo input {
+  width: 100%; min-width: 0; padding: 0 0 4px; border: 0; border-radius: 0; background: none; color: inherit;
+  text-align: center; text-overflow: ellipsis; font: 900 92px/.82 var(--dv-fonte-titulo); height: 76px; scale: 1 1.04;
+}
+.dv-bancada-titulo input[data-longo] { font-size: 56px }
+.dv-bancada-titulo input[data-longo=muito] { font-size: 29px }
+.dv-bancada-titulo input::placeholder { font-size: .55em }
+.dv-bancada :is(input[type=text], textarea):focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+
+.dv-bancada-cursores { grid-area: cursores; position: relative; display: grid; grid-auto-rows: 1fr; gap: 16px; min-width: 0; padding-block: 12px }
+
+.dv-bancada-escolha { position: absolute; inset: 0; z-index: 3; isolation: isolate; display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 20px; color: var(--dv-tinta) }
+.dv-bancada-escolha header { display: flex; align-items: center; gap: 10px }
+.dv-bancada-escolha h4 { flex: 1; margin: 0; font: 900 32px/1 var(--dv-fonte-titulo) }
+.dv-bancada-escolha ul { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--dv-chassi) var(--dv-folha-sombra); display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); align-content: start; justify-items: center; gap: 12px; margin: 0; padding: 8px 6px; list-style: none }
+.dv-bancada-escolha li { width: 100%; max-width: 112px }
+.dv-bancada-escolha .dv-cartuchos-cartucho { width: 100% }
+
+@container (max-width: 1199px) {
+  .dv-bancada-grade { grid-template-areas: "titulo titulo" "circuito recibo" "cursores cursores" "ficha ficha"; grid-template-columns: minmax(0, 1fr) 260px; grid-template-rows: auto auto auto auto; padding-inline: 30px }
+  .dv-bancada-tronco { display: none }
+  .dv-bancada-circuito { justify-self: center }
+}
+@container (max-width: 679px) {
+  .dv-bancada-grade { grid-template-areas: "titulo" "circuito" "cursores" "ficha" "recibo"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding-inline: 16px }
+  .dv-bancada-canto-a, .dv-bancada-canto-b, .dv-bancada-alca { display: none }
+  .dv-bancada-titulo { gap: 8px; padding-inline: 16px; height: 96px }
+  .dv-bancada-titulo > .dv-parafuso, .dv-bancada-presa { display: none }
+  .dv-bancada-nome { height: 62px }
+  .dv-bancada-titulo input { height: 56px; font-size: 44px }
+  .dv-bancada-titulo input[data-longo] { font-size: 26px }
+  .dv-bancada-titulo input[data-longo=muito] { font-size: 18px }
+  .dv-bancada-sinal { width: 52px; height: 52px }
+  .dv-bancada-escolha { bottom: auto; min-height: 100% }
+}

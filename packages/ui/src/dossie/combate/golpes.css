@@ -1,0 +1,85 @@
+/* Ataque (folha 08) e reação (folha 09). Mesmos estados; a cor e o mecanismo mudam. */
+.dv-golpe {
+  --g-face: var(--dv-folha); --g-borda: var(--dv-folha-luz); --g-fio: var(--dv-tinta);
+  position: relative; isolation: isolate; display: block; width: 100%; user-select: none;
+}
+.dv-ataque { --g-cor: var(--dv-pv) }
+.dv-reacao { --g-cor: var(--dv-pe) }
+.dv-golpe[aria-pressed=true] {
+  --g-face: var(--dv-chassi); --g-borda: var(--dv-folha); --g-fio: transparent;
+  color: var(--dv-folha);
+}
+.dv-ataque[aria-pressed=true] { --g-cor: var(--dv-pv-claro); --g-borda: linear-gradient(var(--dv-chassi) calc(100% - 26px), var(--dv-folha) 0); --g-fio: var(--dv-folha) }
+.dv-reacao[aria-pressed=true] { --g-cor: var(--dv-pe-claro) }
+.dv-golpe.dv-desligada { --g-cor: var(--dv-tinta) }
+.dv-golpe .dv-foco { visibility: hidden }
+.dv-golpe:is(:focus-visible, [data-estado=foco]) .dv-foco { visibility: visible }
+
+.dv-golpe-icone { display: grid; place-items: center; flex: none; color: var(--g-cor) }
+.dv-golpe-texto { display: grid; gap: 1px; min-width: 0; font: 400 14px/1.15 var(--dv-fonte-texto); letter-spacing: -.01em }
+.dv-golpe-texto > * { min-width: 0; overflow-wrap: anywhere }
+.dv-golpe-texto b { font: 900 22.5px/1 var(--dv-fonte-titulo); letter-spacing: 0; scale: var(--dv-altura-letra) }
+.dv-golpe-texto b[data-longo] { font-size: 19px }
+.dv-golpe-barra { position: absolute; isolation: isolate; height: 9px }
+
+/* O fio interno para perto do parafuso: um pedaço da cor da face passa por trás dele. */
+.dv-golpe-parafuso { position: absolute; padding: 3px 0; background: var(--g-face) }
+.dv-golpe[aria-pressed=true] .dv-golpe-parafuso { --dv-tinta: var(--dv-chassi); --dv-metal: var(--dv-folha); --dv-metal-sombra: var(--dv-folha) }
+
+/* Ataque */
+.dv-ataque { height: 100%; min-height: 96px; padding-top: 12px; display: grid }
+.dv-ataque-placa { position: relative; display: grid; transform-origin: 50% 0; transition: transform var(--dv-tempo-curto) var(--dv-curva-assentar); transform: perspective(1200px) rotateX(var(--abre, 0deg)) }
+.dv-ataque-tampa { position: relative; isolation: isolate; display: flex; align-items: center; gap: 9px; box-sizing: border-box; padding: 24px 17px 17px 20px; transform-origin: 50% 0 }
+.dv-ataque-caixa { position: absolute; isolation: isolate; inset: 20px 5px 1px; translate: 0 var(--desce, 0px); transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-ataque .dv-dobradica { position: absolute; top: 0; left: 50%; margin-left: -42px }
+.dv-ataque .dv-golpe-icone { width: 40px; height: 36px }
+.dv-ataque .dv-golpe-icone > svg { width: 36px; height: 36px }
+.dv-ataque .dv-divisoria { height: 38px; align-self: center }
+.dv-ataque .dv-golpe-texto { flex: 1; translate: 0 var(--baixa, 0) }
+.dv-ataque .dv-golpe-barra { left: 24%; right: 24%; bottom: 8.5px; height: 8px }
+.dv-ataque .dv-golpe-parafuso { left: 5.5px; top: 25px }
+.dv-ataque .dv-golpe-parafuso:is([data-canto="1"], [data-canto="3"]) { left: auto; right: 5.5px }
+.dv-ataque .dv-golpe-parafuso:is([data-canto="2"], [data-canto="3"]) { top: auto; bottom: 28px }
+.dv-ataque .dv-plaqueta { height: 38px; padding: 0 3px; gap: 1px }
+.dv-ataque .dv-plaqueta b { font-size: 32px }
+.dv-ataque:not(:disabled):is([data-estado=cima], [data-estado=foco], :focus-visible) { --abre: 30deg; --desce: 4px; --baixa: 1px }
+@media (hover: hover) { .dv-ataque:not(:disabled):hover { --abre: 30deg; --desce: 4px; --baixa: 1px } }
+.dv-ataque:not(:disabled):is([data-estado=apertado], :active) { --abre: 0deg; --desce: 0px; --baixa: 0px }
+.dv-ataque:not(:disabled):is([data-estado=apertado], :active) .dv-ataque-tampa { translate: 0 2px }
+
+/* Reação */
+.dv-reacao { height: 100%; min-height: 172px }
+.dv-reacao-etiqueta { position: relative; display: grid; height: 100%; transform-origin: 50% 17px }
+.dv-reacao-corpo { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; box-sizing: border-box; margin-top: 19px; padding: 33px 12px 24px; text-align: center }
+.dv-reacao .dv-argola { position: absolute; top: 0; left: 50%; margin-left: -40px }
+.dv-reacao .dv-golpe-icone > svg { width: 42px; height: 42px }
+.dv-reacao .dv-golpe-texto { gap: 4px; width: 100%; text-wrap: balance }
+.dv-reacao .dv-golpe-texto > span { margin-inline: -2px }
+.dv-reacao .dv-golpe-barra { left: 23%; right: 23%; bottom: 10px }
+.dv-reacao .dv-golpe-parafuso { --canto: 6px; left: 7px; top: 22px; padding: 0 }
+.dv-reacao .dv-golpe-parafuso:is([data-canto="1"], [data-canto="3"]) { left: auto; right: 7px }
+.dv-reacao .dv-golpe-parafuso:is([data-canto="2"], [data-canto="3"]) { top: auto; bottom: 22px }
+.dv-reacao-total { position: relative; isolation: isolate; display: flex; align-items: center; gap: 3px; box-sizing: border-box; height: 42px; margin-inline: -6px; padding: 0 5px 2px; color: var(--dv-tinta) }
+.dv-reacao-total .dv-golpe-icone { color: var(--dv-pe) }
+.dv-reacao-total .dv-golpe-icone > svg { width: 22px; height: 22px }
+.dv-reacao-total .dv-divisoria { align-self: center; height: 28px }
+.dv-reacao-total b { font: 900 31px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); padding-left: 1px }
+.dv-reacao[data-estado=cima] .dv-reacao-etiqueta { rotate: 6deg }
+.dv-reacao:not(:disabled):is([data-estado=apertado], :active) .dv-reacao-corpo { translate: 0 2px }
+
+/* Conjunto de 440 × 200. As bordas soltas dão lugar ao balanço e ao anel de foco sem cortar. */
+.dv-golpes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; height: 200px }
+.dv-golpes > ul { display: grid; align-content: start; gap: 8px; margin: -7px; padding: 7px; list-style: none }
+/* Dois ataques e duas reações cabem inteiros. Só rola a partir do terceiro: assim o balanço não é cortado. */
+.dv-golpes > ul:has(> li:nth-child(3)) { overflow: hidden auto }
+.dv-golpes-reacoes { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.dv-golpes-reacoes > li { min-height: 200px }
+.dv-golpes li { display: grid }
+/* Estreito: os ataques ficam em cima e as reações embaixo, sem rolagem dentro da página. */
+.dv-golpes-espaco { container-type: inline-size; min-width: 0 }
+@container (max-width: 410px) {
+  .dv-golpes { grid-template-columns: minmax(0, 1fr); height: auto }
+  .dv-golpes > ul:has(> li:nth-child(3)) { overflow: visible }
+  .dv-golpes-reacoes > li { min-height: 178px }
+  .dv-reacao .dv-golpe-texto > span { margin-inline: 6px }
+}

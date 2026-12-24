@@ -1,0 +1,42 @@
+/* Atributos e Defesa, folha 03. */
+.dv-atributos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 57px; gap: 6px; margin: 0; padding: 0; list-style: none }
+.dv-atributos > li { min-width: 0 }
+.dv-atributo { position: relative; isolation: isolate; display: block; width: 100%; height: 57px }
+.dv-atributo[data-leitura] { cursor: default }
+.dv-atributo[data-levantada] { z-index: 3 }
+.dv-atributo-clipe { position: absolute; top: 0; left: calc(50% - 16px) }
+.dv-atributo-placa {
+  position: absolute; inset: 4px 0 0; isolation: isolate; box-sizing: border-box; padding: 8px 9px 6px 11px;
+  display: grid; grid-template: 14px 1fr / 28px auto 1fr auto; column-gap: 6px; align-items: center;
+  transform: perspective(180px) rotateX(0deg); transform-origin: 50% 4px;
+  transition: transform var(--dv-tempo-curto) var(--dv-curva-assentar);
+}
+.dv-atributo[data-levantada] .dv-atributo-placa { transform: perspective(180px) rotateX(30deg) }
+.dv-atributo:is(button):active:not(:disabled) .dv-atributo-placa { transform: perspective(180px) rotateX(12deg) }
+.dv-atributo-placa > .dv-foco { visibility: hidden }
+.dv-atributo:focus-visible .dv-foco { visibility: visible }
+.dv-atributo-placa > .dv-rebite { position: absolute; top: 5.5px; left: 6px }
+.dv-atributo-placa > .dv-rebite:nth-of-type(even) { left: auto; right: 6px }
+.dv-atributo-placa > .dv-rebite:nth-of-type(n+3) { top: auto; bottom: 7px }
+.dv-sinal { fill: none; stroke: var(--dv-magia); stroke-width: 2 }
+.dv-atributo .dv-sinal { grid-area: 1 / 1 / 3 / 2; justify-self: center; stroke-linecap: round }
+.dv-desligada .dv-sinal { stroke: currentColor }
+.dv-atributo .dv-divisoria { grid-area: 1 / 2 / 3 / 3; margin: 2px 0 3px }
+.dv-atributo-sigla { grid-area: 1 / 3 / 2 / 5; padding-left: 2px; font: 900 16px/1 var(--dv-fonte-titulo); translate: 0 1.5px; scale: var(--dv-altura-letra) }
+.dv-atributo-valor { grid-area: 2 / 3; display: grid; justify-items: start; padding-left: 2px; font: 900 31px/24px var(--dv-fonte-titulo) }
+.dv-atributo-dado { grid-area: 2 / 4; align-self: end; padding: 0 3px 3px 0; font: 700 16px/1 var(--dv-fonte-titulo) }
+.dv-atributo-placa[data-longo] > .dv-atributo-valor { font-size: 25px; letter-spacing: -.04em }
+.dv-atributo-placa[data-longo] > .dv-atributo-dado { font-size: 13px; padding-right: 1px }
+.dv-atributo-bandeja { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 27px; isolation: isolate; visibility: hidden; box-sizing: border-box; padding: 0 9px 3px; display: flex; align-items: center; justify-content: space-between; color: var(--dv-folha); transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar), visibility 0s var(--dv-tempo-curto) }
+.dv-atributo-bandeja b { font: 800 19px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.dv-atributo-bandeja .dv-parafuso { align-self: end; margin: 0 -5px -1px }
+.dv-atributo[data-levantada] .dv-atributo-bandeja { visibility: visible; translate: 0 24px; transition-delay: 0s }
+/* O anel de foco tem 6 px, e a bandeja desce mais para o dado continuar à vista. */
+.dv-atributo[data-levantada]:focus-visible .dv-atributo-bandeja { translate: 0 31px }
+
+.dv-defesa { position: relative; isolation: isolate; flex: none; display: grid; justify-items: center; align-content: center; box-sizing: border-box; width: 88px; height: 94px; padding: 14px 0 9px; overflow: hidden; color: var(--dv-folha-luz) }
+.dv-defesa > .dv-parafuso { position: absolute; top: 5px; left: 16px }
+.dv-defesa > .dv-parafuso:nth-of-type(2) { left: auto; right: 16px }
+.dv-defesa b { font: 900 52px/40px var(--dv-fonte-titulo) }
+.dv-defesa b[data-longo] { font-size: 42px }
+.dv-defesa-nome { font: 800 20px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }

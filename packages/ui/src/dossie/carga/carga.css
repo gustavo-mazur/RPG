@@ -1,0 +1,112 @@
+/* Estojo de carga, folha 25. */
+.dv-carga { container-type: inline-size; min-width: 0; width: 100%; --arco: 0 }
+.dv-carga[data-acima] { --arco: 1 }
+:where(.dv-carga) :where(ul, p) { margin: 0; padding: 0; list-style: none }
+
+/* Medidas que acompanham a largura: na folha, a 620 px, o encaixe tem 84 px. */
+.dv-carga-estojo, .dv-carga-fora {
+  --L: clamp(11px, 3cqi, 19px); --topo: clamp(9px, 2.3cqi, 14px); --placa: clamp(46px, 10.7cqi, 66px);
+  --linha: clamp(46px, 13.6cqi, 86px); --lado: clamp(14px, 3.6cqi, 22px);
+}
+
+/* O que sobrou sai por trás da tampa. O lugar fica reservado para a peça não pular. */
+.dv-carga-fora { display: flex; justify-content: flex-end; align-items: end; gap: 3px; height: calc(var(--linha) * .55); padding: 0 8% }
+.dv-carga-fora li { flex-basis: 0; min-width: 0 }
+.dv-carga-fora .dv-carga-bloco.dv-carga-bloco { height: calc(var(--linha) * .8); margin-bottom: calc(var(--linha) * -.35); --face: var(--dv-alerta); --face-luz: var(--dv-alerta); --face-sombra: var(--dv-alerta-tinta) }
+.dv-carga-fora .dv-carga-bloco > .dv-moldura:first-child > i:first-child { outline: 2px solid var(--dv-tinta) }
+
+.dv-carga-estojo { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 clamp(6px, 1.5cqi, 9px) clamp(26px, 6.4cqi, 40px); padding-bottom: clamp(24px, 5.5cqi, 34px) }
+.dv-carga-corpo { position: absolute; z-index: -2; inset: calc(var(--topo) + var(--placa) - 8px) 0 0; isolation: isolate }
+/* Fio de luz da face, logo abaixo da placa de baixo. */
+.dv-carga-estojo::after { content: ""; position: absolute; z-index: -1; left: 24px; right: 24px; bottom: calc(clamp(24px, 5.5cqi, 34px) - 8px); height: 2.5px; background: var(--dv-trilho) }
+
+.dv-carga-alcalado { position: absolute; z-index: 1; top: 40%; translate: 0 -50%; left: clamp(-9px, -1.5cqi, -6px); width: clamp(18px, 4.6cqi, 28px); line-height: 0 }
+.dv-carga-alcalado svg { width: 100%; height: auto }
+.dv-carga-alcalado ~ .dv-carga-alcalado { left: auto; right: clamp(-9px, -1.5cqi, -6px) }
+
+.dv-carga-escora { position: absolute; z-index: -1; left: 0; top: calc(var(--topo) + var(--placa) - var(--L) - 14px); width: clamp(24px, 6cqi, 38px); line-height: 0;
+  transform-origin: 50% 100%; scale: 1 var(--arco); opacity: calc(var(--arco) * 5) }
+.dv-carga-escora svg { width: 100%; height: auto }
+.dv-carga-escora ~ .dv-carga-escora { left: auto; right: 0; transform: scaleX(-1) }
+
+.dv-carga-tampa { position: relative; isolation: isolate; height: calc(var(--topo) + var(--placa)) }
+.dv-carga-aba, .dv-carga-chapa { position: absolute; inset: calc(-1 * var(--L)) 0 0; pointer-events: none }
+.dv-carga-aba { z-index: -1 }
+.dv-carga-aba i, .dv-carga-chapa i { position: absolute; inset: 0 }
+.dv-carga-placa { position: absolute; isolation: isolate; left: var(--lado); right: var(--lado); top: var(--topo); height: var(--placa); display: flex; align-items: center; padding: 0 clamp(6px, 1.7cqi, 11px) }
+.dv-carga-chapa { z-index: -1 }
+/* Os rebites sobem com as pontas. */
+.dv-carga-placa > .dv-parafuso { flex: none; translate: 0 calc(var(--arco) * var(--L) * -.9) }
+.dv-carga .dv-carga-titulo { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: baseline; gap: .17em; white-space: nowrap; font: 850 clamp(27px, 8.8cqi, 55px)/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); font-variant-numeric: proportional-nums }
+.dv-carga-titulo b { font-size: 1.22em; font-weight: 900; line-height: .9 }
+.dv-carga-de { font-size: .9em }
+/* Cheia: filete de alerta no pé da placa, que entra depois de a tampa assentar. */
+.dv-carga-placa::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 3px; height: clamp(5px, 1.5cqi, 9px); background: var(--dv-alerta); border-top: 1.75px solid var(--dv-tinta); opacity: 0 }
+.dv-carga[data-cheia] .dv-carga-placa::after { opacity: 1; transition: opacity var(--dv-tempo-curto) 420ms }
+.dv-carga[data-cheia] .dv-carga-titulo { margin-top: -9px; font-size: clamp(25px, 8cqi, 50px) }
+@media (prefers-reduced-motion: reduce) { .dv-carga .dv-carga-placa::after, .dv-carga .dv-carga-rasgo { transition: none } }
+
+.dv-carga-bandeja { position: relative; isolation: isolate; margin: clamp(4px, 1cqi, 6px) var(--lado) 0; min-height: var(--linha); padding: 5px }
+.dv-carga-grade { display: grid; grid-template-columns: repeat(calc(var(--colunas) * 2), minmax(0, 1fr)); grid-auto-rows: var(--linha); row-gap: 3px }
+.dv-carga-grade[data-rola] { max-height: calc(var(--linha) * 3 + 6px); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--dv-metal) var(--dv-chassi) }
+.dv-carga-grade li { position: relative; isolation: isolate; min-width: 0; padding: clamp(4px, 1.1cqi, 7px) clamp(5px, 1.3cqi, 8px) }
+.dv-carga-grade li > .dv-moldura { inset: 0 1.5px; z-index: -1 }
+.dv-carga-grade li[data-saindo] { z-index: 2; pointer-events: none }
+
+.dv-carga-bloco.dv-carga-bloco { position: relative; isolation: isolate; display: block; width: 100%; height: 100%; transform-origin: 50% 100%;
+  --face: var(--dv-metal-sombra); --face-luz: var(--dv-metal); --face-sombra: var(--dv-trilho-sombra) }
+.dv-carga-bloco[data-preparado] { --face: var(--dv-folha); --face-luz: var(--dv-folha-luz); --face-sombra: var(--dv-folha-sombra) }
+.dv-carga-bloco[aria-pressed=true] { --face: var(--dv-chassi-face); --face-luz: var(--dv-chassi-aresta); --face-sombra: var(--dv-chassi) }
+.dv-carga-bloco > .dv-foco { display: none }
+.dv-carga-bloco:focus-visible > .dv-foco { display: block; inset: 5px }
+.dv-carga-cinta { position: absolute; left: 1.75px; right: 1.75px; top: calc(50% - var(--linha) * .11); height: calc(var(--linha) * .22); box-sizing: border-box; background: var(--dv-chassi); border-block: 1.75px solid var(--dv-tinta) }
+.dv-carga-bloco[aria-pressed=true] .dv-carga-cinta { background: var(--dv-chassi-fundo) }
+.dv-carga-trinco { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(calc(var(--linha) * .34), 72%); height: auto; overflow: visible }
+.dv-carga-rasgo { position: absolute; z-index: 1; left: -16px; bottom: -6px; height: calc(100% + 8px); width: auto; overflow: visible; pointer-events: none;
+  clip-path: inset(100% -20% -20% -20%); transition: clip-path var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-carga-bloco[data-rasgado] .dv-carga-rasgo { clip-path: inset(-20%); transition-delay: 260ms }
+@media (hover: hover) { .dv-carga-bloco:not(:disabled):hover { translate: 0 var(--dv-sobe) } }
+.dv-carga-bloco:not(:disabled):active { translate: 0 2px }
+
+.dv-carga-pe { position: relative; isolation: isolate; display: flex; align-items: center; gap: 8px; min-height: clamp(40px, 8.6cqi, 53px); margin: clamp(4px, 1.1cqi, 7px) var(--lado) 0; padding: 0 clamp(6px, 1.7cqi, 11px);
+  background: var(--dv-folha); border: 3px solid var(--dv-tinta); box-shadow: inset 0 -3px 0 var(--dv-folha-sombra) }
+/* Pontas cortadas da placa de baixo, com a tinta acompanhando o corte. */
+.dv-carga-pe { border: 0; box-shadow: none; --c: clamp(10px, 2.4cqi, 15px); background: var(--dv-tinta);
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)) }
+.dv-carga-pe::before, .dv-carga-pe::after { content: ""; position: absolute; z-index: -1; inset: 3px; background: var(--dv-folha-sombra);
+  clip-path: polygon(calc(var(--c) - 1px) 0, calc(100% - var(--c) + 1px) 0, 100% calc(var(--c) - 1px), 100% calc(100% - var(--c) + 1px), calc(100% - var(--c) + 1px) 100%, calc(var(--c) - 1px) 100%, 0 calc(100% - var(--c) + 1px), 0 calc(var(--c) - 1px)) }
+.dv-carga-pe::after { bottom: 6px; background: var(--dv-folha) }
+.dv-carga-pe > .dv-parafuso { flex: none }
+.dv-carga .dv-carga-contas, .dv-carga .dv-carga-nome { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-evenly; gap: 4px; font: 850 clamp(15px, 4.4cqi, 28px)/1 var(--dv-fonte-titulo); font-variant-numeric: proportional-nums }
+.dv-carga .dv-carga-contas { scale: var(--dv-altura-letra); word-spacing: .03em }
+.dv-carga-contas span { white-space: nowrap }
+.dv-carga-contas b, .dv-carga-nome b { font-size: 1.22em; font-weight: 900 }
+.dv-carga-contas .dv-divisoria { height: 26px }
+.dv-carga .dv-carga-nome { justify-content: center; gap: 14px; scale: var(--dv-altura-letra) }
+.dv-carga-nome span { min-width: 0; overflow-wrap: anywhere; line-height: 1.05; max-height: 2.1em; overflow: hidden }
+.dv-carga-nome b { flex: none; white-space: nowrap }
+
+.dv-carga-fivela { position: absolute; z-index: 2; bottom: clamp(-15px, -2.3cqi, -9px); left: 22%; width: clamp(36px, 9.2cqi, 58px); aspect-ratio: 56 / 58 }
+.dv-carga-fivela[data-fecha] { left: auto; right: 22% }
+.dv-carga-fivela svg, .dv-carga-voa { position: absolute; display: block; overflow: visible; inset: 0; width: 100%; height: 100% }
+.dv-carga-fivela[data-solta] .dv-carga-voa { translate: 160% 30% }
+.dv-carga-fivela[data-solta] .dv-carga-alca { rotate: 58deg }
+.dv-carga-fivela .dv-carga-riscos { inset: auto; left: 64%; top: 42%; width: 92%; height: 70%; opacity: 0 }
+.dv-carga-fivela[data-solta] .dv-carga-riscos { opacity: 1 }
+
+/* Aviso: plaqueta de alerta, no lugar reservado abaixo do estojo. */
+.dv-carga-avisos { min-height: 58px; margin-inline: clamp(6px, 1.5cqi, 9px) }
+.dv-carga-aviso { position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; padding: 8px 11px 12px }
+.dv-carga-aviso > .dv-moldura { z-index: -1 }
+.dv-carga-aviso > .dv-parafuso { flex: none }
+.dv-carga-recado { flex: 1; min-width: 0; max-height: calc(1.4em * 3); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--dv-tinta) transparent; text-align: center; overflow-wrap: anywhere; font-size: 14px; line-height: 1.4 }
+
+@container (max-width: 440px) {
+  .dv-carga-grade li { padding: 3px }
+  .dv-carga-grade li > .dv-moldura { inset: 0 .5px }
+  .dv-carga-bandeja { padding: 3px }
+  .dv-carga .dv-carga-contas { gap: 2px; scale: 1 1.14 }
+  .dv-carga-contas .dv-divisoria { height: 18px }
+  .dv-carga-pe { gap: 3px }
+  .dv-carga-placa > .dv-parafuso, .dv-carga-pe > .dv-parafuso { width: 10px; height: 10px }
+}

@@ -1,0 +1,4 @@
+.gal-implantes { max-width: 860px }
+.gal-implantes-estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px 16px; align-items: end }
+.gal-implantes-estados .gal-mostra { justify-items: stretch; text-align: center }
+.gal-implantes-baixa { height: 620px; display: flex; flex-direction: column }

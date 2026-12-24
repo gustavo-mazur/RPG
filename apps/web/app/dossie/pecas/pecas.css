@@ -1,0 +1,7 @@
+/* Página que junta todas as vitrines. */
+.gal-tudo { background: var(--dv-mesa) }
+.gal-tudo .gal { min-height: 0; padding-bottom: 40px }
+.gal-tudo > section { scroll-margin-top: 104px; border-bottom: 5px solid var(--dv-tinta) }
+.gal-indice { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 12px clamp(14px, 3vw, 48px); background: var(--dv-chassi); border-bottom: 3px solid var(--dv-tinta) }
+.gal-indice a { color: var(--dv-folha); font: 800 21px/1.3 var(--dv-fonte-titulo); text-underline-offset: 3px }
+@media (max-width: 700px) { .gal-indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap } .gal-tudo > section { scroll-margin-top: 56px } }

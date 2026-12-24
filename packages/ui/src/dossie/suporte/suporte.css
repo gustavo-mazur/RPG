@@ -1,0 +1,119 @@
+/* Suporte do equipado, folha 27. */
+.dv-suporte { position: relative; isolation: isolate; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 26px 16px 24px; container-type: inline-size }
+.dv-suporte-presilha { position: absolute; top: -16px; left: 50%; width: min(168px, 60%); height: auto; translate: -50% 0; overflow: visible }
+
+.dv-suporte-grade { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(min-content, 1fr); gap: 12px; min-height: 0; margin: 0; padding: 4px; overflow: hidden auto; list-style: none; scrollbar-width: thin; scrollbar-color: var(--dv-chassi-aresta) transparent }
+.dv-suporte[data-defesa] .dv-suporte-grade { grid-template-rows: minmax(min-content, 1fr) 24px; row-gap: 0 }
+.dv-suporte-nada { flex: 1; color: var(--dv-folha); text-align: center }
+
+/* A banda é baixa: os braços e a placa sobram por cima dos lugares. */
+.dv-suporte-banda { position: relative; z-index: 6; grid-column: 1 / -1; min-width: 0; pointer-events: none }
+.dv-suporte-bracos { position: absolute; top: 50%; left: 50%; width: min(304px, 80%); height: auto; translate: -50% -50% }
+.dv-suporte-banda > .dv-defesa { position: absolute; top: 50%; left: 50%; translate: -50% -50%; zoom: 1.55 }
+
+.dv-suporte-lugar { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 232px; padding: 17px 11px 19px }
+.dv-suporte-lugar h3 { position: relative; margin: 0 13px 0 6px; padding: 0 0 5px 19px; border-bottom: 3px solid var(--dv-tinta); font: 900 36px/1 var(--dv-fonte-titulo); overflow-wrap: anywhere }
+.dv-suporte-lugar h3::after { content: ""; position: absolute; bottom: -3px; left: calc(100% - 1px); width: 18px; height: 3px; background: var(--dv-tinta); transform-origin: 0 50%; rotate: 45deg }
+.dv-suporte-furos { position: absolute; top: 22px; bottom: 84px; left: 17px; width: 11px; background: radial-gradient(circle at 50% 50%, var(--dv-tinta) 5.3px, transparent 6px) 0 0 / 11px 35px no-repeat space }
+/* Placas do lado da Defesa cedem o canto a ela. */
+.dv-suporte[data-defesa] .dv-suporte-lugar:nth-child(1) .dv-suporte-base { margin-right: 30px }
+.dv-suporte[data-defesa] .dv-suporte-lugar:nth-child(2) .dv-suporte-base { margin-left: 30px }
+.dv-suporte[data-defesa] .dv-suporte-lugar:nth-child(5) h3 { padding-left: 46px }
+
+/* O botão cobre o lugar inteiro, menos o título. */
+.dv-suporte-alvo { position: absolute; z-index: 3; inset: 44px 6px 6px }
+.dv-suporte-lugar > .dv-foco { visibility: hidden }
+.dv-suporte-lugar:is(:has(.dv-suporte-alvo:focus-visible), [data-estado=foco]) > .dv-foco { visibility: visible }
+.dv-suporte-palco { position: relative; display: block; flex: 1 0 100px; margin: 4px 0 2px 16px; container-type: size; overflow-x: clip }
+.dv-suporte-cena { position: absolute; top: 50%; left: 50%; width: min(100cqw, 141cqh, 290px); aspect-ratio: 240 / 170; translate: -50% -50% }
+.dv-suporte-ganchos { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.dv-suporte-traco { stroke: var(--dv-tinta); stroke-width: 3.5; stroke-linejoin: round }
+.dv-suporte-plano { fill: none; stroke: var(--dv-tinta); stroke-width: 2 }
+.dv-suporte-lingueta { transform-box: view-box; transform-origin: 0 22px; transition: rotate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+
+.dv-suporte-vazio, .dv-suporte-voo { position: absolute; inset: 0; display: block; transform-origin: 50% 25% }
+.dv-suporte-lugar:not([data-ocupado]) .dv-suporte-voo { opacity: 0 }
+.dv-suporte-objeto { position: absolute; top: 19%; left: 0; display: block; width: 100%; aspect-ratio: 240 / 130; transition: rotate var(--dv-tempo-curto) var(--dv-curva-assentar), translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-suporte-objeto svg { position: absolute; inset: 0; width: 100%; height: 100% }
+/* Sombra chapada do objeto na folha, e o lugar vazio na mesma cor do metal fosco. */
+.dv-suporte-objeto .dv-suporte-projecao { translate: 2.5% 4% }
+.dv-suporte-projecao .dv-itens-labio, .dv-suporte-projecao .dv-itens-borda, .dv-suporte-sombra .dv-itens-labio, .dv-suporte-sombra .dv-itens-borda { display: none }
+.dv-suporte-objeto .dv-suporte-projecao .dv-itens-fundo path { fill: var(--dv-folha-sombra) }
+.dv-suporte-objeto .dv-suporte-sombra .dv-itens-fundo path { fill: var(--dv-trilho) }
+
+[data-tipo=arma] .dv-suporte-objeto { top: -1%; rotate: -21deg; scale: .97; translate: -2% 0 }
+/* Cabo escuro e haste de metal, como na folha 27. */
+.dv-suporte-lugar[data-tipo=arma] .dv-itens-objeto:not(.dv-suporte-sombra) { --o-creme: var(--dv-chassi-face); --o-creme-luz: var(--dv-chassi-aresta); --o-creme-sombra: var(--dv-chassi) }
+/* O escudo vai deitado, como foi desenhado. */
+[data-tipo=escudo] .dv-suporte-objeto { top: 14% }
+[data-tipo=armadura] .dv-suporte-objeto { top: 15% }
+.dv-suporte-lugar[data-tipo=arma]:not([data-ocupado]) .dv-suporte-vazio .dv-suporte-objeto { top: 14%; rotate: 12deg }
+.dv-suporte-lugar[data-tipo=arma][data-encaixando] .dv-suporte-voo .dv-suporte-objeto { rotate: 8deg; translate: 0 9% }
+.dv-suporte-lugar:not([data-tipo=arma])[data-encaixando] .dv-suporte-voo .dv-suporte-objeto { rotate: 9deg; translate: 0 9% }
+
+/* Vazio: os dois abrem. Ocupado: só o da direita solta. */
+.dv-suporte-lugar:not(.dv-desligada, [data-ocupado]):is(:has(.dv-suporte-alvo:focus-visible), [data-estado=cima], [data-estado=foco]) [data-lado=esquerdo] { rotate: 52deg }
+.dv-suporte-lugar:not(.dv-desligada, [data-escolhido]):is(:has(.dv-suporte-alvo:focus-visible), [data-estado=cima], [data-estado=foco], [data-encaixando]) [data-lado=direito] { rotate: -52deg }
+
+.dv-suporte-base { position: relative; flex: none; min-width: 0; margin-inline: 6px; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-suporte-placa, .dv-suporte-vaga { position: relative; isolation: isolate; container-type: inline-size; display: flex; flex-direction: column; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; min-width: 0; min-height: 56px; overflow: hidden; text-align: center }
+.dv-suporte-placa { padding: 5px 24px 7px }
+.dv-suporte-placa > .dv-parafuso { position: absolute; top: calc(50% - 5px); left: 9px }
+.dv-suporte-placa > .dv-parafuso + .dv-parafuso { right: 9px; left: auto }
+.dv-suporte-placa > :is(strong, span:not(.dv-moldura)) { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere }
+.dv-suporte-placa strong { padding-block: .06em; font: 900 32px/1 var(--dv-fonte-titulo); font-size: min(32px, 14.5cqi) }
+.dv-suporte-placa strong[data-longo] { font-size: min(21px, 13cqi) }
+.dv-suporte-placa > span:not(.dv-moldura) { font: 700 16px/1.2 var(--dv-fonte-texto); font-size: min(16px, 9cqi) }
+.dv-suporte-placa em { margin-top: 3px; padding: 0 6px; border: 2px solid var(--dv-tinta); background: var(--dv-alerta); color: var(--dv-tinta); font: 800 15px/1.2 var(--dv-fonte-titulo); font-style: normal }
+.dv-suporte-lugar[data-escolhido] .dv-suporte-placa { color: var(--dv-folha) }
+
+.dv-suporte-vaga { padding: 6px 8px 10px }
+.dv-suporte-vaga > .dv-moldura { visibility: hidden }
+.dv-suporte-vaga > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--dv-tinta); stroke-width: 3; stroke-dasharray: 10 7 }
+.dv-suporte-vaga rect { width: calc(100% - 3px); height: calc(100% - 3px) }
+.dv-suporte-vaga b { position: relative; max-width: 100%; font: 900 32px/1 var(--dv-fonte-titulo); font-size: min(32px, 16cqi); overflow-wrap: anywhere }
+.dv-suporte-vaga > span:not(.dv-moldura) { position: relative; font: 400 14px/1.2 var(--dv-fonte-texto) }
+.dv-suporte-lugar:not(.dv-desligada):is(:has(.dv-suporte-alvo:focus-visible), [data-estado=cima], [data-estado=foco]) .dv-suporte-vaga > .dv-moldura { visibility: visible }
+.dv-suporte-lugar:not(.dv-desligada):is(:has(.dv-suporte-alvo:focus-visible), [data-estado=cima], [data-estado=foco]) .dv-suporte-vaga > svg { visibility: hidden }
+.dv-suporte-lugar:is([data-estado=apertado], :has(.dv-suporte-alvo:not(:disabled):active)) .dv-suporte-base { translate: 0 3px }
+
+@media (hover: hover) {
+  .dv-suporte-lugar:not(.dv-desligada, [data-ocupado], [data-recem]):has(.dv-suporte-alvo:hover) [data-lado=esquerdo] { rotate: 52deg }
+  .dv-suporte-lugar:not(.dv-desligada, [data-escolhido], [data-recem]):has(.dv-suporte-alvo:hover) [data-lado=direito] { rotate: -52deg }
+  .dv-suporte-lugar:not(.dv-desligada):has(.dv-suporte-alvo:hover) .dv-suporte-vaga > .dv-moldura { visibility: visible }
+  .dv-suporte-lugar:not(.dv-desligada):has(.dv-suporte-alvo:hover) .dv-suporte-vaga > svg { visibility: hidden }
+}
+/* Enquanto anima, quem manda nos ganchos é a linha do tempo. */
+.dv-suporte-lugar[data-movendo][data-movendo] .dv-suporte-lingueta { rotate: 0deg; transition: none }
+
+/* Trocar e Guardar saem de trás da borda de cima da placa, sem empurrar nada. */
+.dv-suporte-acoes { position: absolute; z-index: 4; right: -6px; bottom: 100%; left: -6px; display: flex; justify-content: center; gap: 6px; padding: 8px 2px 4px; overflow: hidden; pointer-events: none }
+.dv-suporte-acoes > .dv-botao { visibility: hidden; translate: 0 115%; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar), visibility 0s var(--dv-tempo-curto) }
+.dv-suporte-acoes[data-aberto] > .dv-botao { visibility: visible; translate: 0; pointer-events: auto; transition: translate 220ms var(--dv-curva-assentar) }
+.dv-suporte-acoes[data-aberto] > .dv-botao + .dv-botao { transition-delay: 70ms }
+
+.dv-suporte-rodape { position: absolute; isolation: isolate; bottom: -8px; left: 50%; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-sizing: border-box; min-width: min(146px, 70%); max-width: 90%; height: 34px; padding: 0 14px 3px; translate: -50% 0 }
+.dv-suporte-rodape > .dv-parafuso { flex: none }
+.dv-suporte-rodape > b { overflow: hidden; font: 900 18px/1 var(--dv-fonte-titulo); white-space: nowrap; text-overflow: ellipsis }
+
+@media (prefers-reduced-motion: reduce) { .dv-suporte :is(.dv-suporte-lingueta, .dv-suporte-objeto, .dv-suporte-base, .dv-suporte-acoes > .dv-botao) { transition: none } }
+
+@container (max-width: 440px) {
+  .dv-suporte-grade { gap: 8px; padding: 2px }
+  .dv-suporte-lugar { min-height: 214px; padding: 15px 11px 17px }
+  .dv-suporte-lugar h3 { margin-inline: 2px 6px; padding-left: 5px; font-size: 28px }
+  .dv-suporte-furos { display: none }
+  .dv-suporte-palco { margin-left: 0 }
+  .dv-suporte-base { margin-inline: 2px }
+  .dv-suporte-placa { padding-inline: 6px }
+  .dv-suporte-placa > .dv-parafuso { display: none }
+  .dv-suporte[data-defesa] .dv-suporte-grade { grid-template-rows: minmax(min-content, 1fr) 66px }
+  .dv-suporte[data-defesa] .dv-suporte-lugar .dv-suporte-base { margin-inline: 2px }
+  .dv-suporte[data-defesa] .dv-suporte-lugar:nth-child(5) h3 { padding-left: 5px }
+  .dv-suporte-banda > .dv-defesa { zoom: 1 }
+  .dv-suporte-acoes { gap: 2px }
+  .dv-suporte-acoes .dv-parafuso { display: none }
+  .dv-suporte-acoes .dv-botao .dv-tampa { padding: 0 1px }
+  .dv-suporte-acoes .dv-botao .dv-botao-texto { padding: 0 5px 2px; font-size: 18px }
+}
+@container (max-width: 330px) { .dv-suporte-acoes { flex-direction: column; align-items: center } }

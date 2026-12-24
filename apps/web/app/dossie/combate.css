@@ -1,0 +1,23 @@
+/* Vitrine do grupo combate. */
+.gal-area { background: var(--dv-mesa) }
+.gal-area-meio { display: flex; flex-wrap: wrap; align-items: stretch; gap: 16px 20px; padding-top: 34px }
+.gal-area-combate { display: grid; grid-template: 200px 58px minmax(0, 1fr) / minmax(0, 1fr); gap: 9px; width: min(440px, 100%); height: 380px }
+.gal-area-meio > .dv-painel { width: min(440px, 100%); height: 380px; margin-top: 0 }
+.gal-topos { display: grid; gap: 24px }
+.gal-390 { width: min(390px, 100%) }
+.gal-combate-440 { width: min(440px, 100%) }
+.gal-juntos { display: flex; flex-wrap: wrap; gap: 32px }
+.gal-juntos .gal-mostra { width: min(440px, 100%) }
+.gal-ataques, .gal-reacoes { display: flex; flex-wrap: wrap; gap: 24px 20px }
+.gal-ataques .gal-mostra > div { width: 215px; height: 96px }
+.gal-reacoes .gal-mostra > div { width: 105px; height: 200px }
+.gal-proporcao { display: flex; flex-wrap: wrap; gap: 20px }
+.gal-proporcao > div { width: 215px; height: 163px }
+.gal-proporcao > div:last-child { width: 145px; height: 184px }
+.gal-condicoes, .gal-habilidades { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 440px)); gap: 28px 32px }
+.gal-condicoes .gal-mostra, .gal-habilidades .gal-mostra { justify-items: stretch; text-align: center; align-content: start }
+.gal-condicoes .gal-mostra > :not(figcaption), .gal-habilidades .gal-mostra > :not(figcaption) { text-align: left }
+.gal-paineis-340 .dv-painel { height: 340px; margin-top: 16px }
+.gal-rolete { padding: 0 8px; background: var(--dv-chassi); color: var(--dv-folha); font: 900 48px/1.1 var(--dv-fonte-titulo) }
+.gal-so-abas { width: min(720px, 100%); height: 52px; background: var(--dv-tinta) }
+@media (max-width: 480px) { .gal-area-combate { grid-template-rows: auto 58px auto; height: auto } .gal-area-meio { row-gap: 40px } .gal-area-meio > .dv-painel { height: auto } }

@@ -1,0 +1,65 @@
+/* Perícia em gaveta, folha 12. */
+.dv-pericia {
+  --altura: 57px; --sai: 50px;
+  --p-face: var(--dv-folha); --p-luz: var(--dv-folha-luz); --p-sombra: var(--dv-folha-sombra); --p-fio: transparent;
+  --g-metal: var(--dv-metal); --g-luz: var(--dv-metal-luz); --g-fio: transparent;
+  position: relative; isolation: isolate; display: block; width: 100%; height: var(--altura); text-align: left;
+}
+.dv-pericia[aria-pressed=true][data-aberta] .dv-placa { --dv-chassi-face: var(--dv-tinta) }
+/* Aberta, ela passa por cima das vizinhas sem empurrar nada. */
+.dv-pericia[data-aberta] { z-index: 2 }
+.dv-pericia:hover { z-index: 3 }
+.dv-pericia[aria-pressed=true] {
+  --p-face: var(--dv-chassi); --p-luz: var(--dv-chassi-aresta); --p-sombra: var(--dv-chassi); --p-fio: var(--dv-folha);
+  --g-metal: var(--dv-chassi); --g-luz: var(--dv-chassi); --g-fio: var(--dv-folha);
+  color: var(--dv-folha);
+}
+.dv-pericia[aria-pressed=true]:not([data-aberta]) { --g-fio: transparent }
+
+.dv-placa { position: relative; isolation: isolate; display: flex; align-items: center; gap: 6px; box-sizing: border-box; height: 100%; padding: 0 8px 5px; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-placa > .dv-foco { visibility: hidden }
+.dv-pericia:focus-visible .dv-foco { visibility: visible }
+.dv-pericia:not(:disabled):active .dv-placa { translate: 0 2px }
+.dv-pericia .dv-furo { --dv-furo: var(--dv-metal) }
+.dv-pericia[aria-pressed=true] .dv-placa > .dv-furo { --dv-tinta: var(--dv-chassi); --dv-furo: var(--dv-metal-luz) }
+.dv-grau { flex: none; margin-left: 2px }
+.dv-pericia-nome { flex: 1; display: flex; gap: 5px; min-width: 0; font: 800 22px/1.25 var(--dv-fonte-titulo); white-space: nowrap; padding-bottom: 1px; scale: var(--dv-altura-letra) }
+.dv-pericia-nome[data-longo] { font-size: 19px }
+.dv-pericia-nome > span { overflow: hidden; text-overflow: ellipsis }
+.dv-pericia-nome b { font-weight: 800; color: var(--dv-alerta-tinta) }
+.dv-pericia[aria-pressed=true] .dv-pericia-nome b { color: var(--dv-alerta) }
+.dv-placa > .dv-divisoria { align-self: center; height: 26px }
+.dv-pericia-atributo { flex: none; width: 32px; font: 400 13px/1 var(--dv-fonte-rotulo); letter-spacing: -.03em }
+/* A coluna cabe três dados. Quatro ou cinco ocupam duas linhas, para o nome não ser cortado. */
+.dv-pericia-dados { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; align-content: center; gap: 1px; width: 56px }
+.dv-pericia-dados .dv-plaqueta { width: 100%; box-sizing: border-box; height: 32px; padding: 0 4px; gap: 2px }
+.dv-pericia-dados .dv-plaqueta b { font-size: 26px }
+.dv-pericia[data-muitos] .dv-pericia-dados { width: 47px }
+
+/* Fechada, a gaveta cabe inteira atrás da placa. */
+.dv-gaveta { position: absolute; top: 2px; left: 11px; right: 11px; height: 52px; isolation: isolate; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 2px 22px 14px; color: var(--dv-folha); pointer-events: none }
+.dv-pericia[data-aberta] .dv-gaveta { top: calc(2px + var(--sai)) }
+.dv-pericia:not([data-aberta]) .dv-gaveta > :not(.dv-moldura) { visibility: hidden }
+.dv-corredica { position: absolute; top: 0; left: 3px; width: 10px; height: 24px; border-bottom: 1.5px solid var(--dv-tinta); background: linear-gradient(90deg, var(--dv-metal-sombra) 0 2.5px, var(--dv-tinta) 0 4px, var(--dv-metal-luz) 0 6.5px, var(--dv-tinta) 0 8px, var(--dv-metal) 0) }
+.dv-corredica + .dv-corredica { left: auto; right: 3px; scale: -1 1 }
+.dv-pericia[aria-pressed=true] .dv-corredica { display: none }
+.dv-bercos { flex: 1; display: flex; justify-content: center; align-items: center; gap: 8px }
+.dv-berco { position: relative; isolation: isolate; display: grid; place-items: center; flex: 0 1 42px; height: 33px }
+.dv-pericia[data-muitos] .dv-bercos { gap: 5px }
+.dv-pericia[aria-pressed=true] .dv-gaveta:not(:has(.dv-plaqueta)) .dv-berco { flex-basis: 54px }
+.dv-gaveta > .dv-divisoria { height: 32px; align-self: center }
+.dv-gaveta > .dv-plaqueta { height: 35px }
+.dv-gaveta > .dv-plaqueta b { font-size: 34px }
+.dv-sem-dados { font: 400 13px/1 var(--dv-fonte-rotulo) }
+
+.dv-trinco-e, .dv-trinco-d { position: absolute; z-index: 1; top: 9px; pointer-events: none }
+.dv-trinco-e { left: -8px } .dv-trinco-d { right: -8px }
+.dv-pericia[data-aberta] :is(.dv-trinco-e, .dv-trinco-d) { top: 40px }
+.dv-pericia[data-aberta] .dv-trinco-e { left: 2px } .dv-pericia[data-aberta] .dv-trinco-d { right: 2px }
+
+/* No toque a gaveta recebe o dedo, para que ele não caia na perícia que está embaixo dela. */
+@media (pointer: coarse) { .dv-pericia[data-aberta] .dv-gaveta { pointer-events: auto } }
+
+.dv-pericias { container-type: inline-size }
+.dv-pericias ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 12px; margin: 0; padding: 0; list-style: none }
+@container (min-width: 540px) { .dv-pericias ul { grid-template-columns: repeat(2, minmax(0, 1fr)) } }

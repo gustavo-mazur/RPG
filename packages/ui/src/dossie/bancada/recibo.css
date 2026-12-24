@@ -1,0 +1,50 @@
+/* Recibo: impressora de metal, papel serrilhado e os botões de placa. */
+.dv-bancada-recibo { grid-area: recibo; align-self: start; position: relative; display: flex; flex-direction: column; min-width: 0; margin: 62px 20px 0 0; color: var(--dv-tinta) }
+.dv-bancada-impressora { position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible; pointer-events: none }
+.dv-bancada-boca { position: relative; margin: -35px 40px 0 }
+.dv-bancada-saida { overflow: clip; min-height: 90px; padding-bottom: 4px }
+.dv-bancada-tira, .dv-bancada-velho { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 11px 14px; text-align: center }
+.dv-bancada-tira { position: relative; isolation: isolate }
+.dv-bancada-velho { position: absolute; top: 0; left: 0; right: 0; z-index: 2; transform-origin: 0 0; pointer-events: none }
+.dv-bancada-velho { isolation: isolate }
+.dv-bancada-papel-fundo { position: absolute; top: 0; left: 0; z-index: -1; overflow: visible }
+.dv-bancada-recibo p { margin: 0 }
+.dv-bancada-total { display: flex; align-items: baseline; justify-content: center; gap: 6px; font: 900 56px/1 var(--dv-fonte-titulo) }
+.dv-bancada-total b { font-size: 112px; line-height: .86; font-variant-numeric: tabular-nums }
+.dv-bancada-total[data-longo] { gap: 3px; font-size: 40px }
+.dv-bancada-total[data-longo] b { font-size: 88px; line-height: 1.1 }
+.dv-bancada-dt { align-self: stretch; margin-inline: 6px !important; padding-top: 4px; border-top: 3.5px solid var(--dv-tinta); font: 700 24px/1.2 var(--dv-fonte-rotulo) }
+.dv-bancada-erros { margin: 0; padding: 0; list-style: none; font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--dv-alerta-tinta) }
+.dv-bancada-conta { align-self: stretch; margin: 2px 0 0; border-top: 2px dashed var(--dv-tinta) }
+.dv-bancada-conta div { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 24px }
+.dv-bancada-conta dt { font: 400 var(--dv-letra-rotulo)/1.3 var(--dv-fonte-rotulo) }
+.dv-bancada-conta dd { display: flex; align-items: center; gap: 6px; margin: 0; font: 900 24px/1 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums }
+.dv-bancada-conta dd > b { min-width: 22px; text-align: center }
+.dv-bancada-conta .dv-botao { scale: .74; margin: -1px -6px }
+@media (pointer: coarse) { .dv-bancada-conta .dv-botao { scale: 1; margin: 2px 0 } }
+.dv-bancada-selo { margin-top: 2px; color: var(--dv-magia) }
+
+.dv-bancada-acoes { display: grid; justify-items: center; gap: 8px; margin-top: 10px }
+.dv-nativo.dv-bancada-usar {
+  position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 60px; padding: 0 16px 4px;
+  font: 900 33px/1 var(--dv-fonte-titulo); text-align: center; white-space: nowrap; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar);
+}
+.dv-bancada-usar > span { flex: 1; scale: var(--dv-altura-letra) }
+.dv-nativo.dv-bancada-menor { justify-content: center; width: 62%; min-height: max(42px, var(--dv-alvo)); font-size: 21px }
+@media (hover: hover) { .dv-nativo.dv-bancada-usar:not(:disabled):hover { translate: 0 -2px } }
+.dv-nativo.dv-bancada-usar:not(:disabled):active { translate: 0 3px }
+.dv-nativo.dv-bancada-usar:focus-visible { outline: 3px solid var(--dv-folha-luz); outline-offset: 3px }
+.dv-nativo.dv-bancada-usar:disabled { color: var(--dv-tinta-fraca) }
+.dv-nativo.dv-bancada-usar:disabled .dv-moldura { --dv-folha: #b9c5ba; --dv-folha-luz: #d3dcd1; --dv-folha-sombra: #9fafab }
+
+.dv-bancada-confirma { align-self: stretch; display: grid; justify-items: center; gap: 8px; padding-top: 6px }
+.dv-bancada-recibo .dv-bancada-titulo-papel { margin: 0; font: 900 48px/1 var(--dv-fonte-titulo) }
+.dv-bancada-confirma p { max-width: 100%; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere }
+.dv-bancada-confirma p b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden }
+.dv-bancada-confirma .dv-bancada-usar { justify-content: center; padding-inline: 4px; font-size: 19px; min-height: 46px }
+.dv-bancada-confirma .dv-bancada-menor { width: 84% }
+/* A pergunta vem em foco claro: sobre papel, o anel precisa ser escuro. */
+.dv-bancada-confirma .dv-bancada-usar:focus-visible { outline-color: var(--dv-tinta) }
+
+@container (max-width: 1199px) { .dv-bancada-recibo { margin: 0 } }
+@container (max-width: 679px) { .dv-bancada-recibo { justify-self: center; width: min(260px, 100%) } }

@@ -1,0 +1,6 @@
+/* Só a vitrine. */
+.gal-bancada-estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr)); gap: 32px 24px }
+.gal-bancada-estados .gal-bancada-caso > div { width: 1480px; zoom: .365 }
+.gal-bancada-caso { justify-items: stretch; margin-bottom: 40px; text-align: center }
+.gal-bancada-aviso { min-height: 1.4em; margin: 8px 0 0 }
+@media (max-width: 679px) { .gal-bancada-estados .gal-bancada-caso > div { width: 100%; zoom: 1 } }

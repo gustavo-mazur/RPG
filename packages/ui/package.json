@@ -7,6 +7,7 @@
     "@rpg/catalog": "workspace:*",
     "@rpg/rules": "workspace:*",
     "@rpg/schemas": "workspace:*",
+    "animejs": "~5.1.0",
     "cannon-es": "^0.20.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

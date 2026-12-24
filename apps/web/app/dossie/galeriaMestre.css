@@ -1,0 +1,1 @@
+.gal-mestre { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 440px)); gap: 48px 14px; padding-bottom: 40px }

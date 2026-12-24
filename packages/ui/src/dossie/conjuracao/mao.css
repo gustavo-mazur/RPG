@@ -1,0 +1,11 @@
+/* Mão em leque. Cada carta ocupa uma coluna mais estreita que ela e passa por baixo da seguinte. */
+.dv-mao { container-type: inline-size; min-width: 0 }
+.dv-mao ul { display: grid; justify-content: safe center; box-sizing: border-box; max-width: calc((var(--cartas) - 1) * 154px + 166px); margin: 0 auto; padding: 18px 8px 9px; list-style: none; isolation: isolate }
+.dv-mao li { min-width: 0 }
+.dv-mao .dv-carta { --giro: var(--g); --desce: var(--d) }
+.dv-mao[data-muitas] { overflow: auto hidden; scrollbar-width: thin; margin-top: -24px; padding-top: 24px }
+.dv-mao-vazia { position: relative; isolation: isolate; display: grid; place-items: center; box-sizing: border-box; width: 150px; height: 235px; margin: 18px auto 9px; padding: 20px; font: 800 20px/1.1 var(--dv-fonte-titulo); text-align: center }
+
+/* Estreito: a mão rola para o lado, com espaço para a carta que sobe. */
+@media (max-width: 560px) { .dv-mao { overflow: auto hidden; scrollbar-width: thin; margin-top: -24px; padding-top: 24px }
+  .dv-mao ul { padding-inline: 14px; padding-bottom: 14px } }

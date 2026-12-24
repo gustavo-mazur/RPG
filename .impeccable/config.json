@@ -31,6 +31,15 @@
         ],
         "createdAt": "2026-12-18T18:04:38.214Z",
         "reason": "Na prévia, a linha de 1 px da grade de abas é a moldura dos botões unidos. Medição no Chrome em 320 a 1120 px confirmou ao menos 9 px nas laterais e 13 px verticais para o texto, com controles de 44 px."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "packages/ui/src/dossie/bancada/cursor.css"
+        ],
+        "createdAt": "2026-12-24T19:18:45.717Z",
+        "reason": "Codex: o seletor de irmãos .dv-bancada-dente + .dv-bancada-dente usa 2px de tinta para separar opções de rádio adjacentes no trilho."
       }
     ]
   }

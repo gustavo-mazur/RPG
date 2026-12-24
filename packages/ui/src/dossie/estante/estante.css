@@ -1,0 +1,77 @@
+/* Estante de habilidades, folha 20. Placa e armário são um móvel só. */
+.dv-estante { display: flex; flex-direction: column; height: 100%; max-height: 100%; min-width: 0; min-height: 0; container-type: inline-size }
+.dv-estante-placa, .dv-estante-armario, .dv-estante-pasta, .dv-estante-ficha { position: relative; isolation: isolate }
+
+.dv-estante-placa { z-index: 1; flex: none; display: flex; align-items: center; justify-content: center; gap: 13px; box-sizing: border-box; min-height: 104px; padding: 16px 22px 22px }
+.dv-estante-placa > .dv-parafuso { flex: none }
+.dv-estante-placa > .dv-parafuso:first-of-type { margin-right: auto }
+.dv-estante-placa > .dv-parafuso:last-of-type { margin-left: auto }
+.dv-estante-marca { display: grid; flex: none; width: min(60px, 13cqw) }
+.dv-estante-marca > svg { width: 100%; height: auto }
+.dv-estante-placa > .dv-divisoria { flex: none; height: 54px; align-self: center; border-left-width: 3.5px }
+.dv-estante-placa :is(h2, h3, h4) { margin: 0; min-width: 0; font: 900 min(64px, calc((100cqw - 180px) / (var(--dv-letras) * .38)))/1 var(--dv-fonte-titulo); white-space: nowrap; scale: var(--dv-altura-letra) }
+/* Emendas das cantoneiras, por cima do metal. */
+.dv-estante-placa::after, .dv-estante-armario::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; --risco: linear-gradient(var(--dv-tinta), var(--dv-tinta)) no-repeat }
+.dv-estante-placa::after { background: var(--risco) 2px 31px / 12px 2.5px, var(--risco) calc(100% - 2px) 31px / 12px 2.5px, var(--risco) 2px calc(100% - 34px) / 12px 2.5px, var(--risco) calc(100% - 2px) calc(100% - 34px) / 12px 2.5px }
+
+/* O armário entra por baixo da placa: os montantes saem dela. */
+.dv-estante-armario { --dv-falta: 0px; flex: 1; display: flex; flex-direction: column; min-height: 0; margin-top: -30px; padding: 33px 8px 25px 17px }
+.dv-estante-armario::after { background: var(--risco) 2px calc(100% - 37px - var(--dv-falta)) / 12px 2.5px, var(--risco) calc(100% - 2px) calc(100% - 37px - var(--dv-falta)) / 12px 2.5px, var(--risco) 31px calc(100% - 8px - var(--dv-falta)) / 2.5px 11px, var(--risco) calc(100% - 31px) calc(100% - 8px - var(--dv-falta)) / 2.5px 11px }
+.dv-estante-armario ul { flex: 1; min-height: 0; margin: 0; padding: 0 21px 0 12px; list-style: none; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--dv-metal) var(--dv-chassi-fundo); display: flex; flex-direction: column; gap: 3px }
+.dv-estante-vazio { margin: 0 9px 0 0; padding: 18px; border: 2px dashed var(--dv-chassi-aresta); color: var(--dv-folha); text-align: center }
+.dv-estante:has(.dv-estante-placa) .dv-estante-armario ul { padding-top: 1px }
+/* Sem placa, o móvel fica inteiro. */
+.dv-estante > .dv-estante-armario:first-child { margin-top: 0; padding-top: 18px }
+
+.dv-estante-pasta { --dv-falta: 0px; --sai: 0px; flex: none; min-width: 0; padding: 6px 13px 7px 10px }
+.dv-estante-ficha { min-width: 0; translate: var(--sai) 0; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-estante-ficha :is(h3, h4, h5) { margin: 0; font: inherit }
+.dv-estante-cabeca { display: flex; align-items: center; gap: 11px; box-sizing: border-box; width: 100%; min-height: 56px; padding: 0 16px 5px 10px; text-align: left }
+.dv-estante-furo { flex: none; width: 13px; height: 13px; box-sizing: border-box; border: 3px solid var(--dv-tinta); border-radius: 50%; background: var(--dv-metal) }
+.dv-estante-nivel { flex: none; min-width: 25px; margin-left: 6px; text-align: center; font: 900 37px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.dv-estante-cabeca > .dv-divisoria { flex: none; align-self: center; height: 33px; border-left-width: 3px; margin-right: 4px }
+.dv-estante-rotulo { flex: 1; min-width: 0; position: relative; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding-block: 6px }
+.dv-estante-nome { font: 900 min(32px, 7.6cqw)/1.04 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: left; overflow-wrap: anywhere; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+/* A primeira linha da regra mora embaixo do nome e só aparece; nada muda de tamanho. */
+.dv-estante-resumo { position: absolute; left: 0; right: 0; bottom: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 13px/16px var(--dv-fonte-texto); opacity: 0; transition: opacity var(--dv-tempo-curto) }
+.dv-estante-falta { font: 700 13px/1.2 var(--dv-fonte-texto); color: var(--dv-alerta-tinta); padding-top: 3px }
+.dv-estante-texto { padding: 2px 16px 16px 20px; font: 400 14px/1.35 var(--dv-fonte-texto); overflow-wrap: anywhere }
+.dv-estante-texto p { margin: 0 0 6px }
+.dv-estante-texto .dv-botao { margin-top: 2px }
+
+/* Ponteiro e foco: a pasta solta desliza para fora e mostra a primeira linha. */
+.dv-estante-pasta[data-situacao=disponivel]:not([data-fechando]):is([data-estado=cima], [data-estado=foco], :has(.dv-estante-cabeca:focus-visible)) { --sai: 9px }
+.dv-estante-pasta:not([data-aberta]):is([data-estado=cima], [data-estado=foco], :has(.dv-estante-cabeca:focus-visible)) :is(.dv-estante-nome:has(~ .dv-estante-resumo)) { translate: 0 -8px }
+.dv-estante-pasta:not([data-aberta]):is([data-estado=cima], [data-estado=foco], :has(.dv-estante-cabeca:focus-visible)) .dv-estante-resumo { opacity: 1 }
+@media (hover: hover) {
+  .dv-estante-pasta[data-situacao=disponivel]:not([data-fechando]):hover { --sai: 9px }
+  .dv-estante-pasta:not([data-aberta]):hover .dv-estante-nome:has(~ .dv-estante-resumo) { translate: 0 -8px }
+  .dv-estante-pasta:not([data-aberta]):hover .dv-estante-resumo { opacity: 1 }
+}
+.dv-estante-pasta[data-fechando] .dv-estante-ficha { transition: none }
+.dv-estante-cabeca:active { translate: 0 1px }
+.dv-estante-ficha > .dv-foco { visibility: hidden }
+.dv-estante-ficha:has(.dv-estante-cabeca:focus-visible) > .dv-foco, .dv-estante-pasta[data-estado=foco] .dv-foco { visibility: visible }
+
+.dv-estante-pasta[data-situacao=aprendida] .dv-estante-ficha { color: var(--dv-folha) }
+.dv-estante-pasta[data-situacao=aprendida] .dv-estante-furo { border-color: var(--dv-folha); background: var(--dv-chassi) }
+.dv-estante-pasta[data-situacao=aprendida] .dv-divisoria { border-color: var(--dv-folha) }
+.dv-estante-pasta:is([data-situacao=aprendida], [data-fechando]) .dv-estante-cabeca { padding-right: 46px }
+.dv-estante-pasta:is([data-situacao=bloqueada], [data-estado=destravando], [data-caindo]) .dv-estante-cabeca { min-height: 64px; padding-right: 98px }
+
+/* Presilha e cadeado são do móvel: ficam na altura do cabeçalho e não correm com a pasta. */
+.dv-estante-presilha { position: absolute; top: 2px; right: -16px; z-index: 1; display: grid; pointer-events: none; transform-origin: right center }
+.dv-estante-trava { position: absolute; top: -12px; left: 0; right: 0; bottom: 2px; z-index: 1; overflow: hidden; pointer-events: none }
+.dv-estante-cadeado { position: absolute; top: 14px; right: 20px; overflow: visible }
+.dv-estante-queda { transform-origin: 43px 22px }
+.dv-estante-curto { font: 900 20px var(--dv-fonte-titulo); fill: var(--dv-tinta) }
+.dv-estante-pasta[data-estado=destravando] .dv-estante-trava { overflow: visible }
+
+/* Estreita: o cadeado e os respiros encolhem para o nome não partir no meio. */
+@container (max-width: 390px) {
+  .dv-estante-cabeca { gap: 8px; padding-left: 8px }
+  .dv-estante-nivel { margin-left: 0; font-size: 32px }
+  .dv-estante-cabeca > .dv-divisoria { margin-right: 0 }
+  .dv-estante-cadeado { scale: .78; transform-origin: top right; right: 16px }
+  .dv-estante-pasta:is([data-situacao=bloqueada], [data-estado=destravando], [data-caindo]) .dv-estante-cabeca { min-height: 58px; padding-right: 74px }
+}

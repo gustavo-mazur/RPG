@@ -1,0 +1,7 @@
+/* Só a vitrine. A gaveta recebe a altura que terá na tela de 1919 × 909. */
+.gal-arquivo-tela { height: 800px }
+.gal-arquivo-estados { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 48px 16px }
+.gal-arquivo-estados figure { margin: 0; display: grid; gap: 14px; justify-items: center; min-width: 0 }
+.gal-arquivo-estados figure > div { display: grid; width: min(236px, calc(100% - 160px)); height: 600px }
+.gal-arquivo-estados figcaption { font: 400 13px/1.3 var(--dv-fonte-rotulo) }
+@media (max-width: 760px) { .gal-arquivo-tela { height: auto } .gal-arquivo-estados figure > div { width: calc(100% - 40px) } }

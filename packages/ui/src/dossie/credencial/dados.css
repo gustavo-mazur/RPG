@@ -1,0 +1,112 @@
+/* Metade dos dados. */
+.dv-credencial-dados { container: dv-credencial-dados / inline-size }
+.dv-credencial .dv-credencial-dados { gap: 8px; padding: 34px 36px 46px }
+.dv-credencial .dv-credencial-nome { flex: none; margin: 0; padding: 0 0 10px; border-bottom: 3px solid; text-align: center; font: 850 clamp(34px, 13.6cqi, 88px)/.9 var(--dv-fonte-titulo) }
+.dv-credencial-nome > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 6px; margin-bottom: -6px; scale: var(--dv-altura-letra) }
+.dv-credencial .dv-credencial-nome[data-tamanho=medio] { font-size: clamp(30px, 9cqi, 56px) }
+.dv-credencial .dv-credencial-nome[data-tamanho=pequeno] { font-size: clamp(26px, 7cqi, 42px) }
+.dv-credencial .dv-credencial-nome[data-tamanho=minimo] { font-size: clamp(22px, 5.5cqi, 32px) }
+
+/* Plaquinha do nível: placa com duas abas. O eixo só existe enquanto vira, e é a borda de cima da janela. */
+.dv-credencial-nivel { --eixo: 11px; --aba: 44px; position: relative; flex: none; align-self: center; width: min(430px, 96%); height: 100px; margin-top: 16px }
+.dv-credencial-orelha { position: absolute; isolation: isolate; top: calc(50% - 30px); left: 0; display: grid; align-items: center; box-sizing: border-box; width: calc(var(--aba) + 8px); height: 58px; padding: 0 0 4px 12px }
+.dv-credencial-orelha + .dv-credencial-orelha { left: auto; right: 0; justify-items: end; padding: 0 12px 4px 0 }
+.dv-credencial-nivel p { position: absolute; isolation: isolate; inset: 0 var(--aba); display: grid; place-items: center; margin: 0; padding-bottom: 3px; color: #edebde }
+.dv-credencial-nivel b, .dv-credencial-aba > span { font: 850 70px/1 var(--dv-fonte-titulo); letter-spacing: .02em; word-spacing: .05em; translate: 0 1px }
+.dv-credencial-nivel b { scale: var(--dv-altura-letra) }
+.dv-credencial-virada { position: absolute; inset: 0 var(--aba); pointer-events: none }
+.dv-credencial-corte { position: absolute; z-index: 1; top: calc(var(--eixo) - 44px); bottom: 14px; left: 11px; right: 11px; clip-path: inset(0 -20px); perspective: 600px; perspective-origin: 50% 44px }
+.dv-credencial-aba { position: absolute; inset: 44px 0 0; transform-origin: 50% 0; transform-style: preserve-3d }
+.dv-credencial-aba > span { position: absolute; isolation: isolate; inset: 0; display: grid; place-items: center; color: #edebde; backface-visibility: hidden; translate: none }
+/* O verso já nasce virado; o número fica na ponta, longe do eixo. */
+.dv-credencial-aba > span + span { transform: rotateX(180deg); place-items: start center; padding-top: 3px; font-style: italic }
+.dv-credencial-eixo { position: absolute; z-index: 2; top: var(--eixo); left: 0; right: 0 }
+.dv-credencial-eixo > i { position: absolute; top: -5px; left: 10px; right: 10px; height: 10px; box-sizing: border-box; border: 2px solid var(--dv-tinta); background: linear-gradient(var(--dv-metal-luz) 0 2px, var(--dv-trilho) 2px 4px, var(--dv-trilho-sombra) 0) }
+.dv-credencial-pino { position: absolute; top: -18px; left: -17px; scale: -1 1 }
+.dv-credencial-pino:last-of-type { left: auto; right: -17px; scale: 1 }
+.dv-credencial-nivel[data-virando] .dv-credencial-aba { transform: rotateX(123deg) }
+
+.dv-credencial-colunas { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, .85fr); border-block: 3px solid; padding: 7px 0; text-align: center }
+.dv-credencial-colunas > div { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 0 6px }
+.dv-credencial-colunas > div + div { border-left: 2px solid }
+.dv-credencial-colunas :is(label, span), .dv-credencial-nome-campo label { font: 400 clamp(12px, 3.4cqi, 20px)/1.4 var(--dv-fonte-rotulo) }
+.dv-credencial-colunas b { max-width: 100%; max-height: 2.2em; overflow: hidden; overflow-wrap: anywhere; font: 850 clamp(19px, 6.6cqi, 42px)/1.1 var(--dv-fonte-titulo) }
+.dv-credencial-barra { position: relative; isolation: isolate; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; width: min(132px, 100%); height: 28px; margin-top: auto; padding: 0 7px 2px }
+.dv-credencial-vaga { width: min(170px, 100%); height: 30px; margin-top: auto }
+.dv-credencial-vaga svg { display: block; width: 100%; height: 100%; overflow: visible }
+.dv-credencial-vaga rect { width: 100%; height: 100%; rx: 5px; fill: none; stroke: var(--dv-tinta); stroke-width: 2.5px; stroke-dasharray: 9 6 }
+
+.dv-credencial-dados :is(input, textarea) { box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--dv-alvo); margin: 0; border: 2px solid var(--dv-tinta); border-radius: 0; background: var(--dv-folha-luz); color: var(--dv-tinta); padding: 2px 8px; font: 400 16px/1.4 var(--dv-fonte-texto); resize: none }
+.dv-credencial-dados :is(input, textarea):focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+.dv-credencial-nome-campo { flex: none; display: grid }
+.dv-credencial-nome-campo input { font: 800 30px/1.2 var(--dv-fonte-titulo) !important }
+.dv-credencial-colunas input { text-align: center; margin-bottom: auto }
+
+/* Rolagem desenhada: trilho fino com o cursor em metal, sem as setas do sistema. */
+.dv-credencial-dados :is(textarea, p, .dv-credencial-pauta)::-webkit-scrollbar { width: 9px }
+.dv-credencial-dados :is(textarea, p, .dv-credencial-pauta)::-webkit-scrollbar-thumb { background: var(--dv-trilho-sombra); border: 1.5px solid var(--dv-tinta); border-radius: 2px }
+.dv-credencial-dados :is(textarea, p, .dv-credencial-pauta)::-webkit-scrollbar-track { background: transparent }
+@supports not selector(::-webkit-scrollbar) {
+  .dv-credencial-dados :is(textarea, p, .dv-credencial-pauta) { scrollbar-width: thin; scrollbar-color: var(--dv-trilho-sombra) transparent }
+}
+
+.dv-credencial-motivo { position: relative; isolation: isolate; flex: none; align-self: center; width: min(100%, 490px); box-sizing: border-box; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 30px; color: #edebde }
+.dv-credencial-motivo > .dv-parafuso { position: absolute; top: 10px; left: 11px }
+.dv-credencial-motivo > .dv-parafuso:nth-of-type(even) { left: auto; right: 11px }
+.dv-credencial-motivo > .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 10px }
+.dv-credencial-motivo > :is(label, span) { flex: none; align-self: stretch; display: flex; align-items: center; padding-right: 14px; border-right: 2px solid; font: 400 clamp(12px, 3.1cqi, 19px) var(--dv-fonte-rotulo) }
+.dv-credencial-motivo p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; text-align: center; font: 850 clamp(28px, 8cqi, 48px)/1.15 var(--dv-fonte-titulo) }
+.dv-credencial-motivo p[data-longo] { max-height: 66px; overflow-y: auto; padding-right: 8px; font: 400 15px/22px var(--dv-fonte-texto); text-align: left }
+.dv-credencial-motivo p:focus-visible { outline: 2px solid var(--dv-folha); outline-offset: 2px }
+.dv-credencial-motivo textarea { height: 56px; scroll-padding: 4px }
+
+.dv-credencial-textos { flex: 1; min-height: 140px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 14px; padding-top: 12px }
+.dv-credencial-folha { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 24px 24px 16px; --titulo: 41px; container-type: size }
+.dv-credencial-grampo { position: absolute; top: -13px; left: 50%; translate: -50% 0 }
+.dv-credencial-folha h3 { flex: none; height: var(--titulo); box-sizing: border-box; margin: 0; white-space: nowrap; font: 850 34px/1.1 var(--dv-fonte-titulo) }
+/* A altura é um número inteiro de linhas: nenhuma aparece cortada ao meio. */
+.dv-credencial-folha .dv-credencial-pauta { flex: none; box-sizing: content-box; height: round(down, calc(100cqh - var(--titulo)), 26px); min-height: 0; overflow-y: auto; overflow-wrap: anywhere; white-space: pre-wrap; padding-right: 6px; font: 400 15px/26px var(--dv-fonte-texto); background: repeating-linear-gradient(transparent 0 24px, var(--dv-tinta) 24px 26px) local }
+.dv-credencial-folha textarea.dv-credencial-pauta { border-width: 0; box-shadow: none; padding: 0 6px; background-color: var(--dv-folha-luz) }
+.dv-credencial-folha div.dv-credencial-pauta > span { color: var(--dv-tinta-fraca) }
+.dv-credencial-folha div.dv-credencial-pauta:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+
+.dv-credencial-rodape { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px }
+.dv-credencial-rodape [role=status] { flex: 1; min-width: 0; font: 400 12px/1.4 var(--dv-fonte-rotulo) }
+
+/* Lado a lado, a metade tem altura fixa: quando ela é baixa, as placas encolhem e as folhas ficam com o resto. */
+@container dv-credencial (min-width: 760px) {
+  .dv-credencial-dados { container-type: size }
+}
+@container dv-credencial-dados (max-height: 650px) {
+  .dv-credencial .dv-credencial-nome { font-size: clamp(30px, 9cqi, 56px); padding-bottom: 6px }
+  .dv-credencial .dv-credencial-nome:is([data-tamanho=pequeno], [data-tamanho=minimo]) { font-size: clamp(22px, 5cqi, 30px) }
+  .dv-credencial-nivel { height: 78px; margin-top: 10px }
+  .dv-credencial-nivel b, .dv-credencial-aba > span { font-size: 48px }
+  .dv-credencial-orelha { top: calc(50% - 24px); height: 46px }
+  .dv-credencial-colunas { padding-block: 4px }
+  .dv-credencial-colunas > div { gap: 0 }
+  .dv-credencial-colunas b { font-size: clamp(18px, 5cqi, 29px) }
+  .dv-credencial-barra { height: 22px }
+  .dv-credencial-vaga { height: 22px }
+  .dv-credencial-motivo { min-height: 60px; padding-block: 6px }
+  .dv-credencial-motivo p[data-longo] { max-height: 44px }
+  .dv-credencial-textos { min-height: 110px }
+  .dv-credencial-folha { padding: 20px 16px 10px; --titulo: 30px }
+  .dv-credencial-folha h3 { font-size: 24px }
+}
+
+/* Empilhadas, a página cresce e cada folha tem altura própria. */
+@container dv-credencial (max-width: 759px) {
+  .dv-credencial .dv-credencial-dados { padding-inline: 28px }
+  .dv-credencial-textos { flex: none; grid-template-rows: 250px }
+}
+@container dv-credencial (max-width: 500px) {
+  .dv-credencial-textos { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, 230px); gap: 22px }
+  .dv-credencial-motivo { flex-direction: column; gap: 4px; padding-block: 12px }
+  .dv-credencial-motivo > :is(label, span) { align-self: auto; border: 0; padding: 0 }
+  .dv-credencial-motivo p, .dv-credencial-motivo textarea { flex: none; width: 100% }
+  .dv-credencial-colunas > div { padding-inline: 3px }
+  .dv-credencial-colunas input { padding-inline: 2px; font-size: 14px }
+  .dv-credencial-nivel b, .dv-credencial-aba > span { font-size: 52px }
+  .dv-credencial-folha { padding-inline: 16px }
+}

@@ -1,0 +1,11 @@
+.gal-distribuir { max-width: 1420px }
+.gal-distribuir-estados { display: flex; flex-wrap: wrap; gap: 36px 24px; margin: 0 }
+.gal-distribuir-estados figure { margin: 0 }
+.gal-distribuir-estados figcaption { font: 400 13px/1.6 var(--dv-fonte-rotulo) }
+.gal-distribuir-estados ul { display: block; width: 200px; margin: 0; padding: 0; list-style: none }
+.gal-distribuir-estados .dv-distribuir-item { min-height: 470px }
+.gal-distribuir-estados figcaption { margin-top: 8px }
+.gal-distribuir-estados ul.dv-distribuir { container-type: normal }
+.gal-cima [aria-label^="Somar"] { --y: var(--dv-sobe) }
+.gal-somando .dv-distribuir-vaga:nth-child(4) .dv-distribuir-peso { rotate: -9deg; translate: 0 -9px }
+.gal-somando .dv-distribuir-tampa { display: none }

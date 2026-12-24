@@ -1,0 +1,107 @@
+/* Credencial, folha 30. A moldura cresce; só a foto e as folhas de texto esticam. */
+@import "./dados.css";
+
+.dv-credencial { container: dv-credencial / inline-size; width: 100%; height: 100%; min-height: 640px; outline: none; text-align: left }
+.dv-credencial-livro { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; perspective: 2800px }
+/* Fechada, o livro é só a metade direita, no meio: a capa está virada por cima dos dados. */
+.dv-credencial[data-aberta=false] .dv-credencial-livro { transform: translateX(calc(-25% - 7px)) }
+.dv-credencial-folhagiro { position: relative; z-index: 1; grid-area: 1 / 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; transform-origin: calc(100% + 14px) 50% }
+.dv-credencial[data-movendo] .dv-credencial-folhagiro { transform-style: preserve-3d }
+.dv-credencial[data-aberta=false] .dv-credencial-folhagiro { transform: rotateY(180deg); transform-style: preserve-3d }
+.dv-credencial-folhagiro > * { grid-area: 1 / 1; backface-visibility: hidden }
+.dv-credencial-dados { grid-area: 1 / 3 }
+
+.dv-credencial-metade { position: relative; isolation: isolate; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 32px 38px 52px }
+.dv-credencial-retrato { align-items: center }
+.dv-credencial-parafuso { position: absolute; top: 28px; left: 30px; display: block; height: 24px }
+.dv-credencial-parafuso:is([data-canto="1"], [data-canto="3"]) { left: auto; right: 30px }
+.dv-credencial-parafuso:is([data-canto="2"], [data-canto="3"]) { display: none }
+.dv-credencial-ecee { position: relative; isolation: isolate; flex: none; padding: 4px 24px 3px; font: 800 40px/1.05 var(--dv-fonte-carimbo); letter-spacing: .08em; color: var(--dv-tinta) }
+
+.dv-credencial-capa { display: flex; justify-content: center; align-items: flex-start; position: relative; isolation: isolate; box-sizing: border-box; width: 100%; height: 100%; padding-top: 70px }
+/* O verso da folha que gira: por isso já nasce virado. */
+.dv-credencial-capa.dv-credencial-capa { transform: rotateY(180deg) }
+.dv-credencial-capa > .dv-foco { visibility: hidden }
+.dv-credencial-capa:focus-visible > .dv-foco { visibility: visible }
+.dv-credencial-capa .dv-credencial-parafuso { display: block; top: 14px; left: 14px }
+.dv-credencial-capa .dv-credencial-parafuso:is([data-canto="1"], [data-canto="3"]) { left: auto; right: 14px }
+.dv-credencial-capa .dv-credencial-parafuso:is([data-canto="2"], [data-canto="3"]) { top: auto; bottom: 30px }
+.dv-credencial-capa .dv-credencial-ecee { font-size: 46px }
+.dv-credencial-lombo { display: none }
+.dv-credencial-fecho { position: absolute; top: calc(50% - 48px); right: -20px; overflow: visible }
+.dv-credencial-trinco { transform-box: fill-box; transform-origin: center; transition: rotate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+@media (hover: hover) { .dv-credencial-capa:hover .dv-credencial-trinco { rotate: 10deg } }
+.dv-credencial-capa:focus-visible .dv-credencial-trinco { rotate: 10deg }
+
+.dv-credencial-janela { flex: 1; min-height: 230px; width: 100%; display: flex; justify-content: center; container-type: size }
+/* Janela em degrau. A moldura da peça comum sai; a foto é recortada pela desta folha. */
+.dv-credencial-escada { position: relative; isolation: isolate; width: min(100cqw, 76cqh); height: 100% }
+.dv-credencial-escada .dv-foto > .dv-moldura { display: none }
+.dv-credencial-escada .dv-foto-recorte { clip-path: var(--recorte) !important }
+.dv-credencial-escada > .dv-credencial-escada-linhas { z-index: 1; pointer-events: none }
+.dv-credencial-escada > .dv-foco { visibility: hidden }
+.dv-credencial-escada:has(.dv-foto:focus-visible) > .dv-foco { visibility: visible }
+.dv-credencial-quadro { position: absolute; z-index: 2; inset: 28px; border: 2px solid var(--dv-folha-luz); touch-action: none; cursor: grab; outline: none }
+.dv-credencial-quadro:active { cursor: grabbing }
+.dv-credencial-quadro:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 12px }
+.dv-credencial-canto { position: absolute; top: -10px; left: -10px }
+.dv-credencial-canto:nth-of-type(2) { left: auto; right: -10px; rotate: 90deg }
+.dv-credencial-canto:nth-of-type(3) { top: auto; left: auto; bottom: -10px; right: -10px; rotate: 180deg }
+.dv-credencial-canto:nth-of-type(4) { top: auto; bottom: -10px; rotate: 270deg }
+.dv-credencial-zoom { display: flex; align-items: center; gap: 12px }
+.dv-credencial-zoom output { min-width: 56px; text-align: center; font: 700 14px var(--dv-fonte-rotulo) }
+
+.dv-credencial-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; width: 100% }
+.dv-credencial-acoes > .dv-credencial-botao { flex: 1 1 160px; max-width: 250px }
+.dv-credencial-botao { position: relative; isolation: isolate; display: grid; min-height: 88px }
+.dv-credencial-botao > .dv-foco { visibility: hidden }
+.dv-credencial-botao:focus-visible > .dv-foco { visibility: visible }
+.dv-credencial-tampo { position: relative; isolation: isolate; display: grid; place-items: center; padding: 0 24px 4px; color: #edebde; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-credencial-tampo > span:last-child { font: 800 37px/1 var(--dv-fonte-titulo); white-space: nowrap; scale: var(--dv-altura-letra) }
+.dv-credencial-tampo > .dv-parafuso { position: absolute; top: 11px; left: 12px }
+.dv-credencial-tampo > .dv-parafuso:nth-of-type(even) { left: auto; right: 12px }
+.dv-credencial-tampo > .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 16px }
+@media (hover: hover) { .dv-credencial-botao:not(:disabled):hover > .dv-credencial-tampo { translate: 0 -2px } }
+.dv-credencial-botao:not(:disabled):active > .dv-credencial-tampo { translate: 0 3px }
+.dv-credencial-botao.dv-desligada .dv-credencial-tampo { color: var(--dv-tinta) }
+
+/* Dobradiça: o eixo é o meio do vão. As asas esquerdas são da folha que gira. */
+.dv-credencial-dobradica { position: relative; z-index: 2; grid-area: 1 / 2; pointer-events: none }
+.dv-credencial-dobradica > i { position: absolute; top: calc(22% - 78px); bottom: calc(22% - 78px); left: -2px; width: 32px; border: 3px solid var(--dv-tinta); border-radius: 7px; box-sizing: border-box; background: linear-gradient(90deg, var(--dv-metal-sombra) 0 3px, var(--dv-metal) 3px 7px, var(--dv-metal-luz) 7px 9px, var(--dv-folha-luz) 9px 13px, var(--dv-metal-luz) 13px 15px, var(--dv-metal) 15px 19px, var(--dv-metal-sombra) 19px 23px, var(--dv-trilho-sombra) 0) }
+/* Os anéis das pontas, acima da primeira garra e abaixo da última. */
+.dv-credencial-dobradica > i::before, .dv-credencial-dobradica > i::after { content: ""; position: absolute; top: 11px; left: -3px; right: -3px; height: 3px; background: var(--dv-tinta) }
+.dv-credencial-dobradica > i::after { top: auto; bottom: 11px }
+.dv-credencial-garra { position: absolute; left: calc(50% - 50px); top: calc(22% - 35px) }
+.dv-credencial-garra[data-n="1"] { top: calc(50% - 35px) }
+.dv-credencial-garra[data-n="2"] { top: calc(78% - 35px) }
+.dv-credencial-garra-esquerda { display: none }
+.dv-credencial-asa { position: absolute; z-index: 1; top: calc(22% - 35px); pointer-events: none }
+.dv-credencial-asa[data-n="1"] { top: calc(50% - 35px) }
+.dv-credencial-asa[data-n="2"] { top: calc(78% - 35px) }
+.dv-credencial-asa[data-lado=esquerda] { right: -1px }
+.dv-credencial-asa[data-lado=direita] { left: -1px }
+/* Fechada, as asas da capa são as únicas presas nela: as do lado de baixo ficam cobertas. */
+.dv-credencial[data-estado=abrindo] .dv-credencial-folhagiro { transform-style: preserve-3d }
+
+@container dv-credencial (max-width: 759px) {
+  .dv-credencial-livro { --dv-credencial-empilhada: 1; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 26px auto; height: auto; perspective: none }
+  .dv-credencial[data-aberta=false] .dv-credencial-livro { transform: none; grid-template-rows: auto }
+  .dv-credencial-folhagiro { grid-area: 1 / 1; perspective: 1600px }
+  .dv-credencial-folhagiro.dv-credencial-folhagiro { transform-style: flat }
+  .dv-credencial[data-aberta=false] .dv-credencial-folhagiro { transform: none; min-height: 560px }
+  .dv-credencial-capa.dv-credencial-capa { z-index: 3; transform: none; transform-origin: -6px 50%; width: calc(100% - 40px); margin-left: 20px }
+  .dv-credencial-dados { grid-area: 3 / 1 }
+  .dv-credencial-metade { padding: 32px 28px 50px }
+  .dv-credencial-janela { flex: none; height: 340px }
+  .dv-credencial-dobradica { grid-area: 2 / 1 }
+  .dv-credencial[data-aberta=false] .dv-credencial-dobradica { display: none }
+  .dv-credencial-dobradica > i::before, .dv-credencial-dobradica > i::after { display: none }
+  .dv-credencial-dobradica > i { top: 3px; bottom: auto; left: 16px; right: 16px; width: auto; height: 20px; border-radius: 7px; background: linear-gradient(var(--dv-metal-luz) 0 6px, var(--dv-metal) 6px 11px, var(--dv-metal-sombra) 0) }
+  .dv-credencial-garra[data-n] { top: -19px; left: calc(22% - 50px); rotate: 90deg; scale: .7 }
+  .dv-credencial-garra[data-n="1"] { left: calc(50% - 50px) }
+  .dv-credencial-garra[data-n="2"] { left: calc(78% - 50px) }
+  .dv-credencial-garra-esquerda { display: inline }
+  .dv-credencial-asa { display: none }
+  .dv-credencial-capa .dv-credencial-asa { display: block; left: -16px }
+  .dv-credencial-lombo { display: block; position: absolute; z-index: -1; top: 30px; bottom: 44px; left: -10px; width: 18px; border: 3px solid var(--dv-tinta); background: var(--dv-metal) }
+}

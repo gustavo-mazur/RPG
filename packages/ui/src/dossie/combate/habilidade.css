@@ -1,0 +1,43 @@
+/* Habilidade, folha 11. A lista passa por cima da borda do painel para o botão poder sair do trilho sem ser cortado. */
+.dv-habilidades { position: relative; isolation: isolate; height: 100%; min-width: 0 }
+.dv-habilidades ul { box-sizing: border-box; height: 100%; margin: 0 -11px 0 -8px; padding: 0 11px 0 0; list-style: none; overflow: hidden auto }
+.dv-habilidades li + li { border-top: 1.5px solid var(--dv-tinta) }
+.dv-habilidades[data-quadro] { height: auto; padding: 8px 9px 10px 13px }
+.dv-habilidades[data-quadro] ul { margin: 0 -20px 0 0; padding-right: 20px }
+
+.dv-habilidade { --sai: 0px; position: relative; display: flex; align-items: center; gap: 7px; padding: 6px 0 6px 1px }
+.dv-habilidade-margem { align-self: stretch; display: flex; flex-direction: column; justify-content: space-evenly; padding-block: 3px; --dv-furo: var(--dv-tinta) }
+.dv-habilidade-marca { display: grid; place-items: center; width: 35px; flex: none }
+.dv-habilidade > .dv-divisoria { align-self: stretch }
+.dv-habilidade-miolo { flex: 1; min-width: 0; margin-left: 2px }
+.dv-habilidade-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px }
+.dv-habilidade :is(h3, h4, h5) { margin: 0; font: 900 22px/1.1 var(--dv-fonte-titulo); transform: scaleY(1.14); overflow-wrap: anywhere; min-width: 0 }
+.dv-habilidade-custo { font: 400 12px/1.25 var(--dv-fonte-rotulo); letter-spacing: -.02em }
+.dv-habilidade-impedimento { display: block; font: 700 14px/1.2 var(--dv-fonte-texto); color: var(--dv-alerta-tinta) }
+.dv-habilidade-texto { font: 400 14px/1.2 var(--dv-fonte-texto); letter-spacing: -.01em; overflow-wrap: anywhere }
+.dv-habilidade-texto > p { margin: 0 }
+.dv-habilidade-furo { flex: none; margin: 0 -3px 0 -2px }
+.dv-habilidade-furo .dv-furo { --dv-furo: var(--dv-mesa) }
+
+.dv-usar { position: relative; isolation: isolate; flex: none; min-width: 66px; height: 36px; margin-right: 6px }
+.dv-usar-tampa { position: relative; isolation: isolate; display: flex; align-items: center; height: 100%; translate: var(--sai) 0; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-usar-tampa > span:not(.dv-moldura) { flex: 1; padding: 0 6px 3px 9px; text-align: center; white-space: nowrap; font: 800 20px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.dv-usar-tampa > svg { flex: none; width: 13px; height: 100% }
+.dv-usar .dv-foco { visibility: hidden }
+.dv-usar:focus-visible .dv-foco, .dv-habilidade[data-estado=foco] .dv-foco { visibility: visible }
+.dv-habilidade:is([data-estado], :has(.dv-usar:focus-visible)) { --sai: 17px }
+@media (hover: hover) { .dv-habilidade:hover:has(.dv-usar:not(:disabled)) { --sai: 17px } }
+.dv-usar:not(:disabled):active .dv-usar-tampa { translate: calc(var(--sai) - 6px) 1px }
+.dv-usar:disabled .dv-usar-trilho { visibility: hidden }
+.dv-habilidade[data-usada] .dv-usar { min-width: 60px }
+
+.dv-habilidade[data-compacta] { padding: 4px 0 5px 1px }
+.dv-habilidade[data-compacta] > .dv-usar { align-self: flex-start }
+.dv-habilidade[data-compacta] > .dv-habilidade-marca { align-self: flex-start; height: 36px }
+.dv-habilidade[data-compacta] .dv-habilidade-topo { min-height: 36px; align-content: center }
+.dv-habilidade-abrir { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; position: relative }
+.dv-habilidade-abrir::after { content: ""; position: absolute; inset: -5px -4px }
+.dv-habilidade-abrir:focus-visible::after { border: 3px solid var(--dv-tinta) }
+.dv-habilidade-abrir svg { flex: none; transition: rotate var(--dv-tempo-toque) }
+.dv-habilidade-abrir[aria-expanded=true] svg { rotate: 180deg }
+@media (pointer: coarse) { .dv-usar { height: 44px } .dv-habilidade-abrir::after { inset: -10px -4px } }

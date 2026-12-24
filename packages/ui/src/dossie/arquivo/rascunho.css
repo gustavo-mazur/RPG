@@ -1,0 +1,28 @@
+/* Ficha de rascunho. */
+.dv-arquivo-rascunho { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; outline: none }
+.dv-arquivo-rascunho:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+.dv-arquivo-papel { position: relative; isolation: isolate; padding: 18px 18px 24px }
+.dv-arquivo-papel header { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 2px solid var(--dv-tinta); padding-bottom: 3px }
+.dv .dv-arquivo-papel h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 850 42px/1.1 var(--dv-fonte-titulo) }
+.dv-arquivo-papel h3::before { content: ""; width: 11px; height: 11px; background: radial-gradient(circle, var(--dv-metal) 1.5px, var(--dv-tinta) 2px 4.5px, transparent 5px) }
+.dv-arquivo-miudas { display: flex; gap: 4px; opacity: 0 }
+.dv-arquivo-miudas > button { min-height: var(--dv-alvo); padding: 0 5px; font: 800 20px/1 var(--dv-fonte-titulo); text-decoration: underline; text-underline-offset: 3px }
+.dv-arquivo-miudas > button:focus-visible { outline: 3px solid var(--dv-tinta) !important; outline-offset: -1px }
+.dv-arquivo-miudas > button:disabled { color: var(--dv-tinta-fraca); text-decoration: none }
+.dv-arquivo-rascunho:focus-within .dv-arquivo-miudas { opacity: 1 }
+@media (hover: hover) { .dv-arquivo-rascunho:hover .dv-arquivo-miudas { opacity: 1 } }
+@media (hover: none) { .dv-arquivo-miudas { opacity: 1 } }
+
+.dv-arquivo-passo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 2px; padding-top: 8px }
+.dv-arquivo-passo p { grid-column: 1 / -1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dv-arquivo-rnome { font-size: 19px }
+.dv-arquivo-etapa { font: 400 13px/1.5 var(--dv-fonte-rotulo) }
+.dv-arquivo-pontos { display: flex; gap: 3px }
+.dv-arquivo-pontos > i { flex: none; width: 15px; height: 15px; box-sizing: border-box; border: 2px solid var(--dv-tinta); border-radius: 50% }
+.dv-arquivo-pontos > i[data-feito] { background: var(--dv-tinta) }
+/* Continuar é de metal, como na folha. */
+.dv-arquivo-passo .dv-botao:not(.dv-desligada) { --dv-folha: var(--dv-metal); --dv-folha-luz: var(--dv-metal-luz); --dv-folha-sombra: var(--dv-metal-sombra) }
+.dv-arquivo-papel > .dv-arquivo-confirma { padding-top: 8px }
+.dv .dv-arquivo-passo .dv-botao .dv-tampa { min-height: 46px }
+.dv .dv-arquivo-passo .dv-botao .dv-botao-texto { font-size: 27px }
+@media (max-width: 1300px) { .dv .dv-arquivo-papel h3 { font-size: 34px } .dv .dv-arquivo-passo .dv-botao .dv-tampa { min-height: 38px } .dv .dv-arquivo-passo .dv-botao .dv-botao-texto { font-size: 21px } .dv-arquivo-pontos > i { width: 12px; height: 12px } }

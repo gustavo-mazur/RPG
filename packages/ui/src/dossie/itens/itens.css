@@ -1,0 +1,118 @@
+/* Itens, folha 26. */
+.dv-itens {
+  position: relative; isolation: isolate; display: flex; box-sizing: border-box; width: 100%; min-width: 0; height: 100%; min-height: 196px; padding: 0 8px;
+}
+.dv-itens > .dv-foco { inset: 0 8px; visibility: hidden }
+.dv-itens:is(:focus-visible, [data-estado=foco]) > .dv-foco { visibility: visible }
+.dv-itens-caixa {
+  position: relative; isolation: isolate; display: flex; flex: 1; flex-direction: column; min-width: 0; box-sizing: border-box; padding: 21px 21px 15px;
+  translate: 0; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar);
+}
+.dv-itens-caixa > .dv-parafuso { position: absolute; top: 14px; left: 14px }
+.dv-itens-caixa > .dv-parafuso:nth-of-type(2), .dv-itens-caixa > .dv-parafuso:nth-of-type(4) { right: 14px; left: auto }
+.dv-itens-caixa > .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 18px }
+.dv-itens-travas { position: absolute; inset: 0; z-index: 2; pointer-events: none }
+.dv-itens-travas > span { position: absolute; isolation: isolate; top: calc(46% - 25px); left: 0; width: 19px; height: 50px }
+.dv-itens-travas > span + span { right: 0; left: auto }
+.dv-itens-travas > span > i { position: absolute; top: 9px; left: 6.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--dv-metal-sombra); box-shadow: 0 0 0 1.5px var(--dv-tinta) }
+.dv-itens-travas > span > i + i { top: auto; bottom: 11px }
+.dv-itens:not(:disabled):active :is(.dv-itens-caixa, .dv-itens-travas), .dv-itens[data-estado=apertado] :is(.dv-itens-caixa, .dv-itens-travas) { translate: 0 3px }
+
+.dv-itens-espuma { position: relative; isolation: isolate; display: flex; flex: 1 0 auto; align-items: center; justify-content: center; min-height: 144px; container-type: inline-size }
+.dv-itens-espuma > .dv-itens-objeto { position: absolute; inset: 5px 0 7px; width: 100%; height: calc(100% - 12px) }
+/* No cartão largo o escudo cresce junto, como na folha. */
+/* Cresce pela altura, para a caixa do desenho não passar da largura da janela. */
+@container (min-width: 380px) { .dv-itens-espuma > .dv-itens-objeto[data-tipo=escudo] { top: calc(5px - 6%); height: calc(112% - 12px) } }
+/* Dois rebites nos cantos cortados de baixo da janela. */
+.dv-itens-espuma > .dv-parafuso { position: absolute; bottom: -5px; left: -9px }
+.dv-itens-espuma > .dv-parafuso:last-child { right: -9px; left: auto }
+
+/* Materiais do objeto: tons chapados, com borda dura. */
+.dv-itens-objeto {
+  --o-tinta: var(--dv-tinta); --o-folha: var(--dv-folha); --o-luz: var(--dv-folha-luz);
+  --o-creme: color-mix(in srgb, color-mix(in srgb, var(--dv-folha-sombra) 66%, var(--dv-alerta)) 74%, var(--dv-metal-sombra));
+  --o-creme-luz: color-mix(in srgb, var(--o-creme) 58%, var(--dv-folha));
+  --o-creme-sombra: color-mix(in srgb, var(--o-creme) 72%, var(--dv-chassi-aresta));
+  --o-metal: var(--dv-metal); --o-metal-luz: var(--dv-metal-luz); --o-metal-sombra: var(--dv-metal-sombra);
+  --o-ferro: color-mix(in srgb, var(--dv-metal) 45%, var(--dv-metal-sombra));
+  --o-aco: var(--dv-trilho-sombra); --o-aco-luz: var(--dv-trilho); --o-aco-sombra: var(--dv-chassi-aresta);
+  --o-lona: color-mix(in srgb, var(--o-creme) 56%, var(--dv-chassi-aresta));
+  --o-lona-luz: color-mix(in srgb, var(--o-creme) 82%, var(--dv-chassi-aresta));
+  --o-lona-sombra: color-mix(in srgb, var(--o-creme) 36%, var(--dv-chassi));
+  --o-fita-sombra: var(--dv-chassi-face);
+  display: block; overflow: visible; stroke: var(--dv-tinta); stroke-linejoin: round; stroke-linecap: round; pointer-events: none;
+}
+.dv-itens-fora path { fill: var(--dv-tinta); stroke-width: calc(8.5px * var(--k)) }
+.dv-itens-labio path { fill: var(--dv-chassi-face); stroke: var(--dv-chassi-face); stroke-width: calc(8px * var(--k)) }
+.dv-itens-labio { translate: 0 2.5px }
+.dv-itens-borda path { fill: var(--dv-tinta); stroke-width: calc(6px * var(--k)) }
+.dv-itens-fundo path { fill: var(--dv-chassi-fundo); stroke: none }
+/* A machadinha do suporte fica menos inclinada, para descansar nos dois ganchos. */
+.dv-suporte-lugar[data-tipo=arma] .dv-itens-objeto { rotate: -10deg }
+
+.dv-itens-tira { fill: var(--dv-chassi-face); stroke-width: 3 }
+.dv-itens-tira-luz { fill: var(--dv-chassi-aresta); stroke: none }
+.dv-itens-tira-sombra { fill: var(--dv-chassi); stroke: none }
+.dv-itens-furo { fill: var(--dv-tinta); stroke: var(--dv-chassi-aresta); stroke-width: 1 }
+.dv-itens-fivela { fill: var(--dv-metal); stroke-width: 3 }
+.dv-itens-fivela-luz { fill: var(--dv-metal-luz); stroke: none }
+.dv-itens-fivela-sombra { fill: var(--dv-metal-sombra); stroke: none }
+.dv-itens-pino { fill: var(--dv-metal-luz); stroke-width: 2 }
+
+/* Movimento. Fechada é o repouso: os tempos daqui valem para guardar (desce o objeto, voltam as pontas,
+   entra o pino). Os do estado aberto valem para soltar (sai o pino, abrem as pontas, sobe o objeto). */
+.dv-itens-levanta { transform-box: view-box; transform-origin: 120px 65px; transition: translate 240ms var(--dv-curva-assentar), rotate 240ms var(--dv-curva-assentar) }
+.dv-itens-meia { transform: translate(var(--cx), var(--cy)) rotate(var(--ca)); transition: transform 260ms var(--dv-curva-assentar) 150ms, opacity var(--dv-tempo-curto) 100ms }
+.dv-itens-pino { transform-box: fill-box; transform-origin: 50% 0; transition: rotate 110ms var(--dv-curva-assentar) 400ms, translate 110ms var(--dv-curva-assentar) 400ms }
+
+.dv-itens:is([data-uso], :not(:disabled):is(:focus-visible, [aria-pressed=true], [data-estado=cima], [data-estado=foco])) {
+  .dv-itens-pino { rotate: -55deg; translate: 0 -3px; transition-delay: 0s }
+  .dv-itens-meia { transition-delay: 90ms, 0s }
+  .dv-itens-meia[data-lado=fivela] { transform: translate(calc(6px + var(--acima)), 108px) rotate(-90deg) }
+  .dv-itens-meia[data-lado=furos] { transform: translate(var(--fx), 108px) rotate(var(--fa)) }
+  .dv-itens-levanta { translate: 0 -34px; rotate: -4deg; transition: translate 300ms var(--dv-curva-assentar) 190ms, rotate 300ms var(--dv-curva-assentar) 190ms }
+}
+@media (hover: hover) {
+  .dv-itens:not(:disabled):hover {
+    .dv-itens-pino { rotate: -55deg; translate: 0 -3px; transition-delay: 0s }
+    .dv-itens-meia { transition-delay: 90ms, 0s }
+    .dv-itens-meia[data-lado=fivela] { transform: translate(calc(6px + var(--acima)), 108px) rotate(-90deg) }
+    .dv-itens-meia[data-lado=furos] { transform: translate(var(--fx), 108px) rotate(var(--fa)) }
+    .dv-itens-levanta { translate: 0 -34px; rotate: -4deg; transition: translate 300ms var(--dv-curva-assentar) 190ms, rotate 300ms var(--dv-curva-assentar) 190ms }
+  }
+}
+.dv-itens[data-uso] .dv-itens-meia { opacity: 0 }
+.dv-itens[data-uso] .dv-itens-solto { opacity: 0; visibility: hidden; transition: visibility 0s 420ms }
+@media (prefers-reduced-motion: reduce) { .dv-itens :is(.dv-itens-levanta, .dv-itens-meia, .dv-itens-pino, .dv-itens-solto) { transition: none !important } }
+
+.dv-itens-ficha { position: relative; isolation: isolate; display: grid; justify-items: center; align-content: start; gap: 3px; margin-top: 11px; padding: 10px 8px 22px; text-align: center; container-type: inline-size }
+.dv-itens-ficha strong { max-width: 100%; margin-bottom: 4px; font: 900 34px/.92 var(--dv-fonte-titulo); font-size: clamp(24px, 17cqi, 34px); scale: var(--dv-altura-letra); transform-origin: 50% 0; overflow-wrap: anywhere }
+.dv-itens-ficha strong[data-medio] { font-size: clamp(22px, 12cqi, 34px) }
+/* Nome comprido: letra menor e sem esticar, para a altura que sobe ser a altura que ocupa. */
+.dv-itens-ficha strong[data-longo] { font-size: 24px; line-height: 1; scale: none }
+.dv-itens-ficha > span:not(.dv-moldura) { max-width: 100%; font: 400 14px/1.2 var(--dv-fonte-texto); overflow-wrap: anywhere }
+.dv-itens[aria-pressed=true] .dv-itens-ficha { color: var(--dv-folha) }
+
+.dv-itens-placa {
+  position: relative; isolation: isolate; z-index: 1; display: flex; flex: none; align-self: center; align-items: center; justify-content: space-between; gap: 7px;
+  box-sizing: border-box; min-width: min(134px, 100%); max-width: 100%; min-height: 32px; margin-top: -18px; padding: 2px 8px 4px;
+}
+.dv-itens-placa > .dv-parafuso { flex: none }
+.dv-itens-placa[data-alerta] { max-width: calc(100% + 18px); gap: 4px; padding-inline: 6px }
+.dv-itens-placa[data-alerta] b { font-size: 18px; white-space: nowrap }
+.dv-itens-placa b { min-width: 0; font: 800 21px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); text-align: center }
+.dv-itens-placa[data-escura] { color: var(--dv-folha) }
+
+/* Sem ficha, o cartão é deitado, como na fileira de estados da folha. */
+.dv-itens:is([data-compacto], .dv-itens-vaga) { min-height: 156px }
+.dv-itens:is([data-compacto], .dv-itens-vaga) .dv-itens-espuma { min-height: 108px }
+.dv-itens[data-compacto] .dv-itens-placa { min-width: min(118px, 100%) }
+/* Vaga: o lugar em tracejado. */
+.dv-itens-vaga .dv-itens-caixa { padding-bottom: 18px }
+.dv-itens[data-compacto] .dv-itens-placa { margin-top: -20px }
+.dv-itens-vaga .dv-itens-espuma { color: var(--dv-folha) }
+.dv-itens-vaga .dv-itens-espuma > svg { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 9 7 }
+.dv-itens-vaga .dv-itens-espuma > svg path { vector-effect: non-scaling-stroke }
+.dv-itens-vaga b { position: relative; padding: 0 12px; font: 800 26px/1 var(--dv-fonte-titulo); text-align: center; scale: var(--dv-altura-letra) }
+.dv-itens-vaga:not(:disabled):is(:focus-visible, [data-estado=cima], [data-estado=foco]) .dv-itens-espuma > svg { stroke-dasharray: none }
+@media (hover: hover) { .dv-itens-vaga:not(:disabled):hover .dv-itens-espuma > svg { stroke-dasharray: none } }

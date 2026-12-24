@@ -1,0 +1,30 @@
+/* Removendo: o módulo sobe inclinado por cima da borda e deixa a baia à vista, com os cabos e os botões.
+   Nada muda de tamanho: célula, painel e fita ficam onde estavam. O .66 é o SUBIDA de gestos.ts. */
+[data-removendo] { z-index: 3 }
+.dv-implantes-corpo[data-erguido] { z-index: 4; transform: translateY(calc(var(--h) * -.66)) rotate(-5deg) }
+.dv-implantes-corpo[data-erguido] .dv-implantes-contatos { bottom: -3px }
+.dv-implantes-corpo[data-erguido] .dv-implantes-contatos b { display: none }
+.dv-implantes-camada { position: absolute; z-index: 5; inset: 0; pointer-events: none }
+/* Só o módulo recebe o ponteiro: o encaixe vazio da camada não pode tapar os botões de baixo. */
+.dv-implantes-erguido { position: absolute; container-type: inline-size }
+.dv-implantes-erguido .dv-implantes-corpo { pointer-events: auto }
+
+.dv-implantes-acoes { position: absolute; z-index: 2; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 6px }
+
+.dv-implantes-cabos { position: absolute; z-index: 0; left: 4px; width: calc(100% - 8px); top: calc(var(--h) * .34 - 8px); height: calc(var(--h) * .66 + 8px - var(--dv-alvo) - 6px); fill: none; overflow: visible }
+.dv-implantes-cabos path { stroke-linecap: round; stroke-linejoin: round }
+.dv-implantes-cabos .dv-implantes-capa { stroke: var(--dv-tinta); stroke-width: 18 }
+.dv-implantes-cabos .dv-implantes-alma { stroke: var(--dv-metal-luz); stroke-width: 10 }
+.dv-implantes-cabos .dv-implantes-pe { fill: var(--dv-metal); stroke: var(--dv-tinta); stroke-width: 3.5 }
+.dv-implantes-cabos .dv-implantes-fio .dv-implantes-capa { stroke-width: 8 }
+.dv-implantes-cabos .dv-implantes-fio .dv-implantes-alma { stroke-width: 3.5 }
+.dv-implantes-cabos .dv-implantes-fiapo { stroke: var(--dv-metal-luz); stroke-width: 3.5 }
+.dv-implantes-cabo { transform-origin: 40px 66px }
+.dv-implantes-inteiro { transform-origin: 160px 66px; opacity: 0 }
+.dv-implantes-partido { transform-origin: 160px 66px }
+.dv-implantes-toco { transform-origin: 121px 8px }
+.dv-implantes-fio[data-lado="-1"] { transform-origin: 144px 36px }
+.dv-implantes-fio[data-lado="0"] { transform-origin: 146px 34px }
+.dv-implantes-fio[data-lado="1"] { transform-origin: 150px 34px }
+/* Sobre a baia escura, a aba escura ganha aro claro para não sumir. */
+.dv-implantes-acoes [data-firme] { border-color: var(--dv-metal); background: var(--dv-chassi-face) }

@@ -1,0 +1,8 @@
+.gal-itens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); gap: 20px 10px; max-width: 1100px }
+.gal-itens-estados { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 28px 10px; max-width: 860px }
+.gal-itens-mostra { justify-items: stretch; align-content: space-between; text-align: center }
+.gal-itens-tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; max-width: 1100px }
+.gal-itens-poco { display: block; padding: 14px 10px; background: var(--dv-chassi) }
+.gal-itens-poco svg { width: 100%; height: auto }
+/* A folha dá ao escudo um cartão largo; quem decide isso é a grade da tela. */
+@media (min-width: 620px) { .gal-itens > [data-tipo=escudo] { grid-column: span 2 } }

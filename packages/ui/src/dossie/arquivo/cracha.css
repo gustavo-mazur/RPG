@@ -1,0 +1,40 @@
+/* Crachá em pé e a vaga de criar. */
+.dv-arquivo-cracha { position: relative; isolation: isolate; min-width: 0; min-height: 0; display: grid; outline: none }
+.dv-arquivo-corpo, .dv-arquivo-vaga {
+  position: relative; isolation: isolate; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px;
+  z-index: 1; padding: 36px 12px 20px 38px; translate: 0 0; transition: translate 200ms var(--dv-curva-assentar) 90ms;
+}
+.dv-arquivo-vaga { width: 100%; height: 100%; text-align: center }
+.dv-arquivo-corpo > .dv-foco, .dv-arquivo-vaga > .dv-foco { visibility: hidden }
+.dv-arquivo-cracha:is(:focus-visible, :has(.dv-arquivo-abrir:focus-visible)) .dv-arquivo-corpo > .dv-foco, .dv-arquivo-vaga:focus-visible > .dv-foco { visibility: visible }
+.dv-arquivo-presilha { position: absolute; z-index: 1; top: -9px; left: 50%; translate: -50% 0; line-height: 0 }
+.dv-arquivo-presilha > svg { position: static; width: 92px; height: 35px }
+.dv-arquivo-furos { position: absolute; top: 34px; bottom: 26px; left: 19px; width: 12px; background: radial-gradient(circle, var(--dv-tinta) 5px, transparent 5.5px) center / 12px 40px space }
+.dv-arquivo-foto { position: relative; flex: 1; min-height: 170px }
+.dv-arquivo-foto > .dv-foto { position: absolute; inset: 0; min-height: 0 }
+
+.dv-arquivo-quem { display: flex; align-items: center; gap: 4px; border-bottom: 2px solid var(--dv-tinta); padding-bottom: 6px; min-height: 68px }
+.dv-arquivo-quem > .dv-roda-mini { flex: none }
+/* Um tamanho só para os nomes comuns; só nome longo de verdade reduz. */
+.dv .dv-arquivo-nome { flex: 1; min-width: 0; margin: 0; font: 850 28px/.92 var(--dv-fonte-titulo) }
+.dv .dv-arquivo-nome:is([data-tamanho=pequeno], [data-tamanho=minimo]) { font-size: 21px; line-height: .95 }
+.dv-arquivo-nome > button { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding: 3px 0 1px; margin-bottom: 4px; scale: var(--dv-altura-letra) }
+.dv-arquivo-nome:is([data-tamanho=pequeno], [data-tamanho=minimo]) > button { -webkit-line-clamp: 3 }
+/* O nome é o botão, e a área de clique é o crachá inteiro. */
+.dv-arquivo-nome > button::after { content: ""; position: absolute; inset: 0; z-index: 1 }
+.dv-arquivo-nome > button { position: static }
+.dv-arquivo-posto { display: grid; margin: 0; font: 400 13px/1.45 var(--dv-fonte-rotulo) }
+.dv-arquivo-posto > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dv-arquivo-medidores { display: grid; gap: 4px; zoom: .72 }
+
+.dv-arquivo-tracejado { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 0 }
+.dv-arquivo-tracejado > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.dv-arquivo-tracejado rect { x: 1px; y: 1px; width: calc(100% - 2px); height: calc(100% - 2px); rx: 8px; fill: none; stroke: var(--dv-tinta); stroke-width: 2px; stroke-dasharray: 9 6 }
+.dv-arquivo-tracejado b { width: min-content; font: 850 37px/.95 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+
+/* Confirmação: ocupa o lugar do posto e dos medidores. */
+.dv-arquivo-corpo > .dv-arquivo-confirma { position: relative; z-index: 3; flex: 0 1 280px; min-height: 0; padding-top: 6px }
+.dv-arquivo-confirma { display: flex; flex-wrap: wrap; align-content: start; gap: 8px; box-sizing: border-box }
+.dv-arquivo-confirma-texto { flex: 1 1 100%; max-height: 260px; overflow-y: auto; overflow-wrap: anywhere }
+.dv-arquivo-confirma-texto p { margin: 0 0 8px }
+.dv-arquivo-confirma-texto p:first-child { font: 850 27px/1 var(--dv-fonte-titulo) }

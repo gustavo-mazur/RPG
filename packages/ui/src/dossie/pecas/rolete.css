@@ -1,0 +1,6 @@
+/* Rolete da folha 10. Herda letra, tamanho e cor de quem o contém. */
+.dv-rolete { display: inline-flex; font-variant-numeric: tabular-nums }
+/* A janela corta só em cima e embaixo; o algarismo largo não perde a lateral. */
+.dv-roda { display: block; overflow-x: visible; overflow-y: clip }
+.dv-roda-fita { position: relative; display: block; white-space: nowrap }
+.dv-roda-fita > i { position: absolute; left: 0; font-style: normal }

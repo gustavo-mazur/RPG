@@ -1,0 +1,117 @@
+/* Roleta da Essência, folha 21. A roda é um contêiner: tudo dentro mede em cqw. */
+.dv-roleta { display: grid; justify-items: center; width: 100%; max-width: var(--dv-roleta-lado, 500px); min-width: 0; margin: 0 auto }
+.dv-roleta-roda { container-type: inline-size; width: 100% }
+.dv-roleta-mostrador { position: relative; aspect-ratio: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none }
+.dv-roleta-desenho { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.dv-roleta-ferragens { z-index: 2 }
+
+/* Ligação violeta: cresce do sinal até o escolhido pelo recorte. */
+.dv-roleta-ligacao { clip-path: inset(calc((var(--topo) + (1 - var(--liga, 1)) * (53 - var(--topo))) * 1%) 0 0 0) }
+.dv-roleta-mostrador[data-arrastando] .dv-roleta-ligacao { clip-path: inset(53% 0 0 0); transition: clip-path var(--dv-tempo-toque) }
+/* Garra: cada mandíbula gira no seu pino. */
+.dv-roleta-garra { z-index: 3 }
+.dv-roleta-mandibula { transform-box: view-box; transform-origin: 458px 34px; transform: rotate(calc(var(--abre, 0) * 17deg)) }
+.dv-roleta-mandibula[data-lado=d] { transform-origin: 542px 34px; transform: rotate(calc(var(--abre, 0) * -17deg)) }
+.dv-roleta-garra[data-aberta] { --abre: 1 }
+.dv-roleta-mostrador[data-arrastando=efeito] .dv-roleta-garra { --abre: 1 }
+.dv-roleta-mostrador[data-arrastando] .dv-roleta-mandibula { transition: transform var(--dv-tempo-toque) var(--dv-curva-assentar) }
+
+.dv-roleta-anel { position: absolute; inset: 0; pointer-events: none }
+.dv-roleta-item {
+  --g: calc(var(--a) + var(--giro) + var(--sobra, 0deg) + var(--arrasto, 0deg));
+  position: absolute; left: 50%; top: 50%; display: block; width: calc(var(--disco) * 1cqw); aspect-ratio: 1; pointer-events: auto;
+  transform: translate(-50%, -50%) rotate(var(--g)) translateY(calc(var(--raio) * -1cqw)) rotate(calc(var(--g) * -1));
+}
+.dv-nativo.dv-roleta-item { border-radius: 50%; text-align: center; touch-action: pan-y }
+.dv-roleta-item[aria-checked=true] { z-index: 1 }
+/* Ficha: espessura, aro de metal em três planos e o miolo de porcelana. */
+.dv-roleta-disco {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2cqw;
+  border: 3px solid var(--dv-tinta); border-radius: 50%; color: var(--dv-tinta);
+  --aro-luz: var(--dv-metal-luz); --aro: var(--dv-metal); --aro-sombra: var(--dv-metal-sombra);
+  background: linear-gradient(155deg, var(--aro-luz) 0 34%, var(--aro) 34% 66%, var(--aro-sombra) 66%) border-box;
+  box-shadow: 0 1cqw 0 -2px var(--aro-sombra), 0 1cqw 0 1px var(--dv-tinta);
+  isolation: isolate; translate: 0 0; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar);
+}
+.dv-roleta-disco::before {
+  content: ""; position: absolute; z-index: -1; inset: 5.5%; border: 1.75px solid var(--dv-tinta); border-radius: 50%; background: var(--dv-folha);
+  box-shadow: inset 0 3px 0 var(--dv-folha-luz), inset 0 -4px 0 var(--dv-folha-sombra);
+}
+.dv-roleta-disco > * { position: relative }
+.dv-roleta-disco .dv-roleta-icone { width: 44%; height: 44% }
+.dv-roleta-disco b { max-width: 96%; font: 800 max(12px, calc(var(--disco) * var(--letra) * 1cqw))/1 var(--dv-fonte-titulo); white-space: nowrap; scale: var(--dv-altura-letra) }
+.dv-roleta-anel[data-anel=forma] .dv-roleta-icone { width: 40%; height: 40% }
+.dv-roleta-anel[data-anel=forma] b { letter-spacing: -.012em }
+.dv-roleta-disco:has(b) { gap: 0; padding-bottom: calc(var(--disco) * .06cqw) }
+/* Duas linhas: o ícone encolhe e o conjunto sobe para a parte larga do círculo. */
+.dv-roleta-disco b[data-duas] { line-height: .9; margin-top: calc(var(--disco) * .08cqw) }
+@container (min-width: 441px) { .dv-roleta-anel:not([data-cheio]) .dv-roleta-disco:has(b[data-duas]) .dv-roleta-icone { width: 33%; height: 33% } }
+.dv-roleta-item[aria-checked=true] .dv-roleta-disco { --aro-luz: var(--dv-magia-claro); --aro: var(--dv-magia); --aro-sombra: var(--dv-magia) }
+.dv-roleta-item[aria-checked=true] .dv-roleta-disco::before { background: var(--dv-magia-claro); box-shadow: none }
+@media (hover: hover) { button.dv-roleta-item:hover:enabled .dv-roleta-disco { translate: 0 var(--dv-sobe) } }
+button.dv-roleta-item:active:enabled .dv-roleta-disco { translate: 0 1cqw; box-shadow: 0 0 0 1px var(--dv-tinta) }
+.dv-nativo.dv-roleta-item:focus-visible .dv-roleta-disco { outline: 3px solid var(--dv-folha-luz); outline-offset: 2px; box-shadow: 0 0 0 8px var(--dv-tinta) }
+.dv-nativo.dv-roleta-item:focus-visible { z-index: 2 }
+/* Vaga: a mesma ficha, um pouco menor, com o miolo tracejado. */
+.dv-roleta-vaga .dv-roleta-disco { inset: 3%; font: 700 calc(var(--disco) * .36cqw)/1 var(--dv-fonte-titulo) }
+.dv-roleta-vaga .dv-roleta-disco::after { content: ""; position: absolute; inset: 16%; border: 2px dashed var(--dv-tinta); border-radius: 50% }
+
+/* Etiqueta do nome: só quando o anel está cheio demais para escrever nas fichas. */
+.dv-roleta-nome {
+  display: none; position: absolute; left: 50%; top: calc(100% + 3px); translate: -50% 0; padding: 1px 8px 3px; white-space: nowrap; pointer-events: none;
+  border: 2px solid var(--dv-tinta); box-shadow: 0 3px 0 var(--dv-tinta); background: var(--dv-folha-luz); color: var(--dv-tinta); font: 800 17px/1.15 var(--dv-fonte-titulo);
+}
+/* A do escolhido monta na borda de baixo da própria ficha: não há vaga entre os dois anéis para ela. */
+.dv-roleta-item[aria-checked=true] .dv-roleta-nome { top: calc(100% - 13px) }
+[data-anel=efeito] .dv-roleta-item[aria-checked=true] { z-index: 2 }
+/* Com o anel cheio a ficha é miúda e sobra vão embaixo dela: a etiqueta não tapa o ícone. */
+.dv-roleta-anel[data-muitos] .dv-roleta-item[aria-checked=true] .dv-roleta-nome { top: calc(100% - 2px) }
+.dv-roleta-item[data-baixo] .dv-roleta-nome { top: auto; bottom: calc(100% + 3px) }
+.dv-roleta-anel[data-cheio] b { display: none }
+.dv-roleta-anel[data-cheio] .dv-roleta-icone { width: 58%; height: 58% }
+.dv-roleta-anel[data-cheio] [aria-checked=true] .dv-roleta-nome, .dv-roleta-anel[data-cheio] button:focus-visible .dv-roleta-nome { display: block }
+@media (hover: hover) {
+  .dv-roleta-anel[data-cheio] button:hover .dv-roleta-nome { display: block }
+  .dv-roleta-anel[data-cheio] .dv-roleta-item:hover { z-index: 2 }
+}
+/* Na roda pequena o nome não cabe com 12 px: fica o ícone, e a etiqueta no escolhido, no ponteiro e no foco. */
+@container (max-width: 440px) {
+  @media (hover: hover) { button.dv-roleta-item:hover .dv-roleta-nome { display: block } }
+  .dv-roleta-disco b { display: none }
+  .dv-roleta-disco:has(b) .dv-roleta-icone { width: 58%; height: 58% }
+  [data-anel=efeito] [aria-checked=true] .dv-roleta-nome, button.dv-roleta-item:focus-visible .dv-roleta-nome { display: block }
+  /* A forma escolhida já tem o nome no visor; etiqueta nela taparia o sinal. */
+}
+
+/* A placa fica atrás da garra de baixo; a gaveta dos visores sai de baixo dela. Uma máquina só. */
+.dv-roleta-placa { position: relative; isolation: isolate; z-index: 1; width: 78%; min-width: min(100%, 300px); margin-top: -2.4%; padding: 18px 40px 21px; box-sizing: border-box; text-align: center }
+.dv-roleta-roda { position: relative; z-index: 2 }
+.dv-roleta-placa > .dv-parafuso { position: absolute; top: calc(50% - 11px); left: 17px }
+.dv-roleta-placa > .dv-parafuso + .dv-parafuso { left: auto; right: 17px }
+.dv-roleta-placa h3 { margin: 0; padding: 0 0 3px; border-bottom: 2.5px solid; font: 900 40px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); overflow-wrap: anywhere }
+.dv-roleta-placa h3[data-longo] { font-size: 26px }
+.dv-roleta-placa dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); row-gap: 4px; margin: 6px 0 0; text-align: left }
+.dv-roleta-placa dl div { min-width: 0; padding: 0 8px }
+.dv-roleta-placa dl div + div { border-left: 2.5px solid }
+.dv-roleta-placa dt { font: 400 var(--dv-letra-rotulo)/1.3 var(--dv-fonte-rotulo) }
+.dv-roleta-placa dd { margin: 0; font: 800 var(--dv-letra-nome)/1.05 var(--dv-fonte-titulo); overflow-wrap: anywhere }
+
+.dv-roleta-visores { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: -4px; padding: 10px 10px 15px; box-sizing: border-box }
+.dv-roleta-visor { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 5px }
+.dv-roleta-visor p { position: relative; isolation: isolate; align-self: stretch; display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 40px; margin: 0; padding: 2px 6px; text-align: center }
+.dv-roleta-visor small { display: block; font: 400 var(--dv-letra-rotulo)/1.25 var(--dv-fonte-rotulo) }
+.dv-desligada .dv-roleta-visor[data-anel=efeito] p { color: var(--dv-tinta) }
+.dv-roleta-conta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.dv-roleta-visor strong { display: block; font: 800 18px/1.05 var(--dv-fonte-titulo); overflow-wrap: anywhere }
+.dv-roleta-visor strong[data-longo] { font-size: 15px }
+.dv-roleta-visor[data-anel=efeito] p { color: var(--dv-magia-claro) }
+/* Os botões de metal trazem mais e menos; aqui eles apontam para os lados. */
+.dv-roleta-visor .dv-tampa svg:not(.dv-parafuso) { display: none }
+.dv-roleta-volta .dv-tampa::after, .dv-roleta-avanca .dv-tampa::after { content: ""; width: 12px; height: 16px; background: var(--dv-tinta); clip-path: polygon(100% 0, 100% 100%, 0 50%) }
+.dv-roleta-avanca .dv-tampa::after { clip-path: polygon(0 0, 100% 50%, 0 100%) }
+.dv-roleta-aviso { display: flex; align-items: center; gap: 8px; margin: 10px 0 0 }
+
+@media (max-width: 500px) {
+  .dv-roleta-placa { width: 100% }
+  .dv-roleta-visores { grid-template-columns: minmax(0, 1fr) }
+}

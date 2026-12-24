@@ -1,0 +1,119 @@
+/* Caixa de dinheiro: roletes, chave, campos encaixados e alavanca. */
+.dv-dinheiro-rebite { position: absolute; width: 7px; height: 7px; box-sizing: border-box; border: 1.75px solid var(--dv-tinta); border-radius: 50%; background: linear-gradient(135deg, var(--dv-metal-luz) 50%, var(--dv-metal-sombra) 0) }
+
+/* Mostrador: janela de metal, cilindro em faixas com borda serrilhada e a luva do eixo de cada lado. */
+.dv-dinheiro-mostrador { flex: 1 1 190px; min-width: 0; container-type: inline-size }
+.dv-dinheiro-mostrador > span {
+  --roda: min(63px, calc((100cqw - 8px - var(--marcas) * 9px - (var(--rodas) - 1) * 5px) / var(--rodas)));
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.dv-dinheiro-mostrador[data-longo] { flex-basis: 100% }
+.dv-dinheiro .dv-dinheiro-topo:has([data-longo]) h2 { border-right: 0 }
+.dv-dinheiro-janela { position: relative; isolation: isolate; flex: none; width: var(--roda); height: 83px; box-sizing: border-box; padding: 10px 7px 11px }
+.dv-dinheiro-janela > .dv-dinheiro-rebite { top: 4px; left: 5px; width: 6px; height: 6px; border-width: 1.5px }
+.dv-dinheiro-janela > .dv-dinheiro-rebite:nth-of-type(even) { left: auto; right: 5px }
+.dv-dinheiro-janela > .dv-dinheiro-rebite:nth-of-type(n+3) { top: auto; bottom: 7px }
+.dv-dinheiro-eixo { position: absolute; top: 25px; left: -4px; width: 11px; height: 30px; box-sizing: border-box; border: 2.5px solid var(--dv-tinta); border-radius: 3px; background: linear-gradient(var(--dv-metal-luz) 6px, var(--dv-metal) 6px 16px, var(--dv-trilho) 16px 20px, var(--dv-trilho-sombra) 20px) }
+.dv-dinheiro-eixo:last-child { left: auto; right: -4px }
+/* Eixo entre duas rodas. */
+.dv-dinheiro-janela + .dv-dinheiro-janela::before { content: ""; position: absolute; right: 100%; top: 31px; width: 6px; height: 18px; box-sizing: border-box; border-block: 2.5px solid var(--dv-tinta); background: linear-gradient(var(--dv-metal-luz) 4px, var(--dv-metal) 4px 8px, var(--dv-trilho-sombra) 8px) }
+.dv-dinheiro-visor { position: relative; isolation: isolate; display: block; height: 100%; padding: 3px }
+.dv-dinheiro-cilindro {
+  position: relative; display: grid; place-items: center; height: 100%; overflow: hidden;
+  background: linear-gradient(var(--dv-trilho) 2px, var(--dv-folha-sombra) 2px 9px, var(--dv-folha) 9px calc(100% - 9px), var(--dv-folha-sombra) calc(100% - 9px) calc(100% - 2px), var(--dv-trilho) calc(100% - 2px));
+}
+/* Serrilha das duas bordas do cilindro e a sombra da boca da janela, por cima dos algarismos. */
+.dv-dinheiro-cilindro::before, .dv-dinheiro-cilindro::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 4px; z-index: 1; border-right: 1.25px solid var(--dv-tinta); background: repeating-linear-gradient(var(--dv-metal-luz) 0 2px, var(--dv-trilho) 2px 3.5px) }
+.dv-dinheiro-cilindro::after { left: auto; right: 0; border-right: 0; border-left: 1.25px solid var(--dv-tinta) }
+.dv-dinheiro-visor .dv-rolete { font: 900 min(58px, calc(var(--roda) * .95))/58px var(--dv-fonte-titulo) }
+.dv-dinheiro-visor .dv-roda { height: 58px; scale: var(--dv-altura-letra) }
+.dv-dinheiro-marca { width: 9px; flex: none; align-self: end; text-align: center; font: 900 38px/1 var(--dv-fonte-titulo) }
+
+/* Muitas rodas em pouco espaço: saem a serrilha e as luvas, que cobririam os algarismos. */
+.dv-dinheiro-mostrador[data-longo] .dv-dinheiro-eixo { width: 8px; left: -3px }
+.dv-dinheiro-mostrador[data-longo] .dv-dinheiro-eixo:last-child { left: auto; right: -3px }
+@container (max-width: 330px) {
+  .dv-dinheiro-mostrador[data-longo] .dv-dinheiro-eixo { display: none }
+  .dv-dinheiro-mostrador[data-longo] .dv-dinheiro-janela { padding-inline: 4px }
+  .dv-dinheiro-mostrador[data-longo] .dv-dinheiro-cilindro::before, .dv-dinheiro-mostrador[data-longo] .dv-dinheiro-cilindro::after { display: none }
+  .dv-dinheiro-mostrador[data-longo] .dv-dinheiro-janela > .dv-dinheiro-rebite { display: none }
+}
+
+/* Chave de saída e entrada. */
+.dv-dinheiro-chave { position: relative; isolation: isolate; flex: none; box-sizing: border-box; width: 166px; height: 62px; margin: 0; padding: 8px 9px 12px }
+.dv-dinheiro-chave-poco { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; height: 100% }
+.dv-dinheiro-chave-poco label { display: grid; place-items: center; min-width: 0; cursor: pointer; font: 900 22px/1 var(--dv-fonte-titulo) }
+.dv-dinheiro-chave-poco label > span { scale: var(--dv-altura-letra); transition: color var(--dv-tempo-curto) }
+.dv-dinheiro-chave-poco input:checked + span { color: var(--dv-folha) }
+.dv-dinheiro-chave-poco label:has(:focus-visible) > span { text-decoration: underline 2.5px; text-underline-offset: 2px }
+.dv-dinheiro-chave-marca { position: absolute; z-index: -0; inset: 2.5px 50% 2.5px 2.5px; background: var(--dv-tinta); clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-dinheiro-chave-poco label { position: relative; z-index: 1 }
+.dv-dinheiro-chave[data-tipo=entrada] .dv-dinheiro-chave-marca { translate: 100% 0; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%) }
+.dv-dinheiro-chave > .dv-dinheiro-rebite { top: 24px; left: 6px; width: 8px; height: 8px }
+.dv-dinheiro-chave > .dv-dinheiro-rebite:last-of-type { left: auto; right: 6px }
+.dv-dinheiro-cursor { position: absolute; isolation: isolate; left: 55px; bottom: -5px; width: 56px; height: 17px; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-dinheiro-chave[data-tipo=entrada] .dv-dinheiro-cursor { translate: 14px 0 }
+.dv-dinheiro-chave > .dv-foco { visibility: hidden }
+.dv-dinheiro-chave:has(:focus-visible) > .dv-foco { visibility: visible }
+.dv-dinheiro-chave:disabled { opacity: .55 }
+.dv-dinheiro-chave:disabled label { cursor: not-allowed }
+
+/* Campos: placa encaixada. Sombra no alto, luz embaixo e o tracejado de cantos cortados em volta. */
+.dv-dinheiro-campo {
+  --c: 10px; --risco: var(--dv-tinta); position: relative; isolation: isolate; box-sizing: border-box; flex: 1 1 74px; max-width: 80px; min-width: 0;
+  display: grid; align-content: center; justify-items: stretch; padding: 4px 5px 2px; height: 64px; cursor: text;
+}
+.dv-dinheiro-campo[data-campo=motivo] { flex: 2 1 108px; max-width: none }
+.dv-dinheiro-campo::before {
+  content: ""; position: absolute; inset: 1px; z-index: -1;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  background: linear-gradient(var(--dv-folha-sombra) 5px, var(--dv-folha) 5px calc(100% - 3px), var(--dv-folha-luz) calc(100% - 3px));
+}
+.dv-dinheiro-campo::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  --h: repeating-linear-gradient(90deg, var(--risco) 0 6px, transparent 6px 9px);
+  --v: repeating-linear-gradient(var(--risco) 0 6px, transparent 6px 9px);
+  --a: linear-gradient(45deg, transparent calc(50% - 1.1px), var(--risco) 0 calc(50% + 1.1px), transparent 0);
+  --b: linear-gradient(-45deg, transparent calc(50% - 1.1px), var(--risco) 0 calc(50% + 1.1px), transparent 0);
+  background:
+    var(--h) var(--c) 0 / calc(100% - 2 * var(--c)) 2px no-repeat, var(--h) var(--c) 100% / calc(100% - 2 * var(--c)) 2px no-repeat,
+    var(--v) 0 var(--c) / 2px calc(100% - 2 * var(--c)) no-repeat, var(--v) 100% var(--c) / 2px calc(100% - 2 * var(--c)) no-repeat,
+    var(--a) 0 100% / var(--c) var(--c) no-repeat, var(--a) 100% 0 / var(--c) var(--c) no-repeat,
+    var(--b) 0 0 / var(--c) var(--c) no-repeat, var(--b) 100% 100% / var(--c) var(--c) no-repeat;
+}
+.dv-dinheiro-campo > span:not(.dv-moldura) { font: 850 20px/1 var(--dv-fonte-titulo); text-align: center; scale: var(--dv-altura-letra) }
+.dv-dinheiro-campo input { width: 100%; min-width: 0; height: 33px; min-height: 0; border: 0; padding: 0; background: none; color: inherit; text-align: center; text-overflow: ellipsis; font: 900 clamp(13px, calc(140px / var(--letras, 1)), 31px)/1 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums }
+.dv-dinheiro-campo input::placeholder { color: var(--dv-tinta-fraca); font-size: 23px }
+.dv-dinheiro-campo input:focus, .dv-dinheiro-campo input:focus-visible { outline: none }
+.dv-dinheiro-campo > .dv-foco { visibility: hidden }
+.dv-dinheiro-campo:focus-within > .dv-foco { visibility: visible }
+.dv-dinheiro-campo input:disabled { cursor: not-allowed }
+
+/* Alavanca: placa, fenda, haste, carro e punho. O CSS usa translate e scale; o movimento, transform. */
+.dv-dinheiro-alavanca.dv-dinheiro-alavanca { grid-area: alavanca; align-self: start; position: relative; isolation: isolate; width: 50px; height: 161px; margin: 20px 0 -31px }
+.dv-dinheiro-alavanca > :is(.dv-dinheiro-fenda, .dv-dinheiro-haste, .dv-dinheiro-gola, .dv-dinheiro-punho, .dv-dinheiro-trava) { position: absolute; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar), scale var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-dinheiro-alavanca > .dv-dinheiro-rebite { top: 5px; left: 5px }
+.dv-dinheiro-alavanca > .dv-dinheiro-rebite:nth-of-type(even) { left: auto; right: 5px }
+.dv-dinheiro-alavanca > .dv-dinheiro-rebite:nth-of-type(n+3) { top: auto; bottom: 9px }
+.dv-dinheiro-alavanca > .dv-foco { visibility: hidden }
+.dv-dinheiro-alavanca:is(:focus-visible, [data-estado=foco]) > .dv-foco { visibility: visible }
+.dv-dinheiro-fenda { left: 15px; top: 17px; width: 20px; height: 125px; box-sizing: border-box; border-radius: 7px; background: var(--dv-tinta); box-shadow: 0 2.5px 0 var(--dv-folha-luz) }
+.dv-dinheiro-haste { left: 18px; top: 33px; height: 59px; width: 14px; box-sizing: border-box; border: 2.5px solid var(--dv-tinta); transform-origin: bottom; background: linear-gradient(90deg, var(--dv-metal-luz) 3px, var(--dv-metal) 3px 7px, var(--dv-trilho-sombra) 7px) }
+.dv-dinheiro-gola { left: 6px; top: 75px }
+.dv-dinheiro-punho { left: 6px; top: 11px }
+.dv-dinheiro-trava { left: -1px; top: 89px; width: 52px; height: 20px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; box-sizing: border-box; isolation: isolate }
+.dv-dinheiro-alavanca:disabled { cursor: not-allowed }
+.dv-dinheiro-alavanca[data-travada] { cursor: not-allowed }
+
+.dv-dinheiro-alavanca:not(:disabled, [data-travada])[data-estado=cima] > .dv-dinheiro-punho { translate: 0 -17px }
+.dv-dinheiro-alavanca:not(:disabled, [data-travada])[data-estado=cima] > .dv-dinheiro-haste { scale: 1 1.29 }
+@media (hover: hover) {
+  .dv-dinheiro-alavanca:not(:disabled, [data-travada], [data-movendo]):hover > .dv-dinheiro-punho { translate: 0 -17px }
+  .dv-dinheiro-alavanca:not(:disabled, [data-travada], [data-movendo]):hover > .dv-dinheiro-haste { scale: 1 1.29 }
+}
+/* Apertar só firma a mão; quem puxa é a confirmação. */
+.dv-dinheiro-alavanca:not(:disabled, [data-travada], [data-movendo]):active > .dv-dinheiro-punho { translate: 0 6px }
+.dv-dinheiro-alavanca:not(:disabled, [data-travada], [data-movendo]):active > .dv-dinheiro-haste { scale: 1 .9 }
+.dv-dinheiro-alavanca[data-estado=puxando] > .dv-dinheiro-punho { translate: 0 124px; scale: 1.14 }
+.dv-dinheiro-alavanca[data-estado=puxando] > .dv-dinheiro-gola { translate: 0 36px }
+.dv-dinheiro-alavanca[data-estado=puxando] > .dv-dinheiro-haste { translate: 0 36px; scale: 1 -.5 }

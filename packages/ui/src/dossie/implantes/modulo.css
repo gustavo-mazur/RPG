@@ -1,0 +1,109 @@
+/* A célula, o módulo encaixado e a vaga livre. */
+.dv-implantes-vaga { --h: 138px; position: relative; isolation: isolate; box-sizing: border-box; container-type: inline-size; min-width: 0; padding: 9px 7px 12px }
+.dv-implantes-vaga[data-solta] { margin: 0 6px; padding: 17px 17px 24px }
+.dv-implantes-baia, .dv-implantes-livre { --h: clamp(138px, 61cqi, 190px); position: relative }
+.dv-implantes-baia { height: var(--h) }
+.dv-implantes-puxador { position: absolute; z-index: 1; top: -2px; left: calc(50% - 35px); width: 70px; height: 13px; isolation: isolate; pointer-events: none }
+.dv-implantes-puxador[data-baixo] { top: auto; bottom: -3px }
+
+.dv-implantes-fundo { position: absolute; isolation: isolate; inset: 0 }
+.dv-implantes-baia > .dv-implantes-fundo { inset: 2px }
+/* Trilhos por onde o módulo corre. */
+.dv-implantes-fundo > i { position: absolute; top: 10px; bottom: 14px; left: 14px; width: 6px; background: var(--dv-metal-sombra); border: 2px solid var(--dv-tinta) }
+.dv-implantes-fundo > i ~ i { left: auto; right: 14px }
+
+.dv-implantes-corpo { position: relative; z-index: 1; display: grid; outline: 0; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-implantes-modulo {
+  position: relative; isolation: isolate; box-sizing: border-box; width: 100%; height: var(--h);
+  display: grid; grid-template-columns: 39% auto minmax(0, 1fr); align-items: center; gap: 4px; padding: 7px 7px 21px 8px;
+}
+.dv-implantes-modulo > .dv-parafuso { position: absolute; top: 9px; left: 11px }
+.dv-implantes-modulo > .dv-parafuso:nth-of-type(even) { left: auto; right: 11px }
+.dv-implantes-modulo > .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 22px }
+.dv-implantes-modulo > .dv-foco { display: none }
+.dv-implantes-modulo:focus-visible > .dv-foco, [data-estado=foco] .dv-implantes-modulo > .dv-foco { display: block }
+.dv-implantes-modulo.dv-nativo:focus-visible { outline: 0 !important }
+.dv-implantes-arte { display: grid; place-items: center; min-width: 0; height: calc(var(--h) - 40px); margin-left: 2px }
+.dv-implantes-modulo > .dv-divisoria { height: 62%; align-self: center; border-left-width: 2px }
+.dv-implantes-texto { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; padding-top: 12px; text-align: center }
+.dv-implantes-texto strong, .dv-implantes-texto small { max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere }
+.dv-implantes-texto strong { font: 900 clamp(19px, 8.9cqi, 29px)/.95 var(--dv-fonte-titulo); scale: 1 1.24; margin-bottom: 2px; padding-block: 1px }
+.dv-implantes-texto strong[data-longo] { font-size: clamp(18px, 8.2cqi, 27px) }
+.dv-implantes-texto strong[data-longo=muito] { font-size: clamp(15px, 7cqi, 21px); -webkit-line-clamp: 3 }
+/* Nome comprido: três linhas, e o resto do texto cede para a plaqueta não descer sobre o pente. */
+.dv-implantes-texto:has([data-longo=muito]) { gap: 2px; padding-top: 4px }
+.dv-implantes-texto strong[data-longo=muito] { line-height: .92; margin: 0 }
+.dv-implantes-texto strong[data-longo=muito] + small { -webkit-line-clamp: 1 }
+.dv-implantes-texto strong[data-longo=muito] ~ .dv-implantes-custo { height: clamp(30px, 14cqi, 40px) }
+.dv-implantes-texto strong[data-longo=muito] ~ .dv-implantes-custo b { font-size: clamp(24px, 11cqi, 32px) }
+.dv-implantes-texto small { font: 600 clamp(12px, 5.8cqi, 16px)/1.08 var(--dv-fonte-titulo); letter-spacing: .01em }
+.dv-implantes-custo { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; min-width: clamp(74px, 34cqi, 108px); height: clamp(37px, 18cqi, 52px); padding: 0 9px; margin-top: 1px }
+.dv-implantes-custo b { font: 900 clamp(29px, 14cqi, 42px)/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); font-variant-numeric: tabular-nums; padding: 0 6px 2px }
+
+/* Pente encaixado na base, com a boca do trilho na borda. */
+.dv-implantes-contatos { position: absolute; bottom: 0; left: calc(50% - 41px); width: 82px; height: 16px; pointer-events: none }
+.dv-implantes-contatos i { position: absolute; left: 3px; right: 3px; top: 1px; height: 11px; background: repeating-linear-gradient(90deg, var(--dv-metal-sombra) 0 5px, transparent 5px 11.6px); filter: none }
+.dv-implantes-contatos i::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 5px, var(--dv-chassi-fundo) 5px 11.6px) }
+.dv-implantes-contatos .dv-implantes-aceso { background: repeating-linear-gradient(90deg, var(--dv-alerta) 0 5px, transparent 5px 11.6px) }
+.dv-implantes-contatos b { position: absolute; left: 0; right: 0; bottom: -2px; height: 6px; box-sizing: border-box; background: var(--dv-folha-luz); border: 2px solid var(--dv-tinta) }
+[data-fora] .dv-implantes-aceso { display: none }
+
+/* Aba de remover: sai de dentro da base do próprio módulo. */
+.dv-implantes-aba { position: absolute; right: 8px; bottom: -11px; height: var(--dv-alvo); overflow: hidden; padding: 0; display: flex; pointer-events: none }
+.dv-implantes-aba .dv-implantes-acao { translate: 0 -102%; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar); height: var(--dv-alvo); min-width: 68px; padding: 0 8px; font-size: 17px }
+.dv-implantes-baia:focus-within .dv-implantes-aba, [data-estado] .dv-implantes-aba { pointer-events: auto }
+.dv-implantes-baia:focus-within .dv-implantes-aba .dv-implantes-acao, [data-estado] .dv-implantes-aba .dv-implantes-acao { translate: 0 0 }
+@media (hover: hover) {
+  .dv-implantes-baia:hover .dv-implantes-aba { pointer-events: auto }
+  .dv-implantes-baia:hover .dv-implantes-aba .dv-implantes-acao:not(:disabled) { translate: 0 0 }
+  .dv-implantes-vaga:not([data-removendo]) .dv-implantes-corpo:has(.dv-implantes-modulo:not(:disabled):hover) { translate: 0 var(--dv-sobe) }
+}
+[data-estado=cima] .dv-implantes-corpo { translate: 0 var(--dv-sobe) }
+.dv-implantes-vaga:not([data-removendo]) .dv-implantes-corpo:has(.dv-implantes-modulo:active:not(:disabled)) { translate: 0 2px }
+
+/* Vaga livre: a tampa corre para cima e mostra as tomadas. Ida e volta são a mesma transição. */
+.dv-implantes-livre { display: block; width: 100%; height: var(--h) }
+.dv-implantes-livre > .dv-implantes-fundo { display: flex; align-items: flex-end; justify-content: center; gap: 8%; padding: 0 9% 9% }
+.dv-implantes-fundo > .dv-implantes-tomada { position: relative; width: 38%; max-width: 108px; height: auto }
+.dv-implantes-corte { position: absolute; inset: 0; clip-path: polygon(5px -7px, calc(100% - 5px) -7px, calc(100% + 6px) 4px, calc(100% + 6px) calc(100% + 6px), -6px calc(100% + 6px), -6px 4px) }
+.dv-implantes-corte > .dv-implantes-beiral { z-index: 1; inset: -7px 0 auto; height: 24px; clip-path: inset(0 0 14px 0); opacity: 0; transition: opacity var(--dv-tempo-toque) linear }
+.dv-implantes-tampa, .dv-implantes-dizer { position: absolute; inset: 0; transition: transform calc(var(--dv-tempo-curto) * 1.7) cubic-bezier(.5, -.22, .25, 1.12) }
+.dv-implantes-tampa { isolation: isolate }
+.dv-implantes-dizer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0 22px; text-align: center }
+.dv-implantes-tampa .dv-implantes-tracejado { inset: 11px 12px; transition: opacity var(--dv-tempo-toque) linear }
+.dv-implantes-tampa b { font: 900 clamp(31px, 16cqi, 44px)/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); white-space: nowrap }
+.dv-implantes-tampa small { font-size: 13px; line-height: 1.2; max-width: 26ch }
+.dv-implantes-tampa > .dv-rebite { position: absolute; top: 8px; left: 8px; transition: transform calc(var(--dv-tempo-curto) * 1.7) var(--dv-curva-assentar) }
+.dv-implantes-tampa > .dv-rebite:nth-of-type(even) { left: auto; right: 8px }
+.dv-implantes-tampa > .dv-rebite:nth-of-type(n+3) { top: auto; bottom: 8px }
+.dv-implantes-tampa > .dv-implantes-puxador[data-baixo] { bottom: -4px }
+.dv-implantes-tampa b { transition: transform calc(var(--dv-tempo-curto) * 1.7) var(--dv-curva-assentar) }
+
+.dv-implantes-livre:is(:focus-visible, :active) .dv-implantes-tampa, [data-estado] .dv-implantes-tampa { transform: translateY(calc(48px - 100% - 4px)) }
+.dv-implantes-livre:is(:focus-visible, :active) .dv-implantes-dizer, [data-estado] .dv-implantes-dizer { transform: translateY(calc(50% - 25px)) }
+.dv-implantes-livre:is(:focus-visible, :active) .dv-implantes-tracejado, [data-estado] .dv-implantes-tracejado { opacity: 0 }
+.dv-implantes-livre:is(:focus-visible, :active) .dv-implantes-beiral, [data-estado] .dv-implantes-beiral { opacity: 1; transition-delay: var(--dv-tempo-curto) }
+.dv-implantes-livre:is(:focus-visible, :active) .dv-implantes-tampa b, [data-estado] .dv-implantes-tampa b { transform: scale(.74) }
+.dv-implantes-livre:is(:focus-visible, :active) .dv-implantes-tampa > .dv-rebite:nth-of-type(n+3), [data-estado] .dv-implantes-tampa > .dv-rebite:nth-of-type(n+3) { transform: translateY(-13px) }
+.dv-implantes-livre:is(:focus-visible, :active) .dv-implantes-tampa > .dv-rebite:nth-of-type(-n+2), [data-estado] .dv-implantes-tampa > .dv-rebite:nth-of-type(-n+2) { transform: scale(0) }
+@media (hover: hover) {
+  .dv-implantes-livre:not(:disabled):hover .dv-implantes-tampa { transform: translateY(calc(48px - 100% - 4px)) }
+  .dv-implantes-livre:not(:disabled):hover .dv-implantes-dizer { transform: translateY(calc(50% - 25px)) }
+  .dv-implantes-livre:not(:disabled):hover .dv-implantes-tracejado { opacity: 0 }
+  .dv-implantes-livre:not(:disabled):hover .dv-implantes-beiral { opacity: 1; transition-delay: var(--dv-tempo-curto) }
+  .dv-implantes-livre:not(:disabled):hover .dv-implantes-tampa b { transform: scale(.74) }
+  .dv-implantes-livre:not(:disabled):hover .dv-implantes-tampa > .dv-rebite:nth-of-type(n+3) { transform: translateY(-13px) }
+  .dv-implantes-livre:not(:disabled):hover .dv-implantes-tampa > .dv-rebite:nth-of-type(-n+2) { transform: scale(0) }
+}
+.dv-implantes-livre.dv-nativo:focus-visible { outline: 3px solid var(--dv-tinta) !important; outline-offset: 3px }
+.dv-implantes-livre:disabled :is(.dv-implantes-fundo) { visibility: hidden }
+
+/* Abas de metal. */
+.dv-implantes-acao {
+  box-sizing: border-box; min-height: var(--dv-alvo); min-width: 84px; padding: 0 12px; text-align: center; font: 900 19px/1 var(--dv-fonte-titulo); color: var(--dv-tinta); white-space: nowrap;
+  background: linear-gradient(var(--dv-metal-luz) 0 5px, var(--dv-metal) 0 calc(100% - 7px), var(--dv-metal-sombra) 0); border: 3px solid var(--dv-tinta);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px));
+}
+.dv-implantes-acao[data-firme] { background: var(--dv-chassi); color: var(--dv-folha) }
+.dv-implantes-acao.dv-nativo:focus-visible { outline: 2.5px solid var(--dv-tinta) !important; outline-offset: -8px }
+.dv-implantes-acao[data-firme].dv-nativo:focus-visible { outline-color: var(--dv-folha-luz) !important }

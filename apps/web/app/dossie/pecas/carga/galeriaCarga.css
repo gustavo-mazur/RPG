@@ -1,0 +1,4 @@
+.gal-carga-viva { display: grid; gap: 16px; width: min(620px, 100%) }
+.gal-carga { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 32px 24px; align-items: end }
+.gal-carga .gal-mostra { grid-template-columns: minmax(0, 1fr) }
+.gal-carga figcaption { text-align: center }

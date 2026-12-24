@@ -1,0 +1,74 @@
+/* Ficha de conjuração, folha 16. */
+.dv-ficha { --f-quadro: var(--dv-folha); --f-acao: var(--dv-chassi); --f-acao-luz: var(--dv-chassi-aresta); position: relative; isolation: isolate; display: flex; box-sizing: border-box; width: 100%; min-width: 0; min-height: 262px; padding: 23px 50px 22px 26px; margin: 0; text-align: left }
+.dv-ficha > .dv-moldura { top: 7px }
+.dv-ficha-presilha { position: absolute; top: 0; left: 50%; margin-left: -51px }
+.dv-ficha-parafuso { position: absolute; top: 18px; left: 11px }
+.dv-ficha-parafuso:nth-of-type(even) { left: auto; right: 11px }
+.dv-ficha-parafuso:nth-of-type(n+3) { top: auto; bottom: 12px }
+
+.dv-ficha-trilho { position: absolute; top: 46px; bottom: 74px; right: 24px; width: 11px; border-radius: 6px; background: var(--dv-tinta) }
+.dv-ficha-trilho::before { content: ""; position: absolute; inset: 2px; border-radius: 4px; background: linear-gradient(90deg, var(--dv-trilho-sombra) 2.5px, var(--dv-chassi-aresta) 0) }
+.dv-ficha-trilho::after { content: ""; position: absolute; inset: 6px 0 6px auto; width: 6px; background: radial-gradient(circle at 100% 50%, var(--dv-folha) 2.4px, var(--dv-tinta) 2.8px 4.4px, transparent 4.8px) 0 0 / 100% 13px repeat-y }
+.dv-ficha-cursor { position: absolute; z-index: 1; left: -12px; top: 0; display: grid; place-items: center; width: 34px; height: 27px; margin-top: -9px }
+.dv-ficha-cursor > * { grid-area: 1 / 1 }
+.dv-ficha-cursor > .dv-parafuso { margin-top: -3px }
+.dv-ficha-cursor[data-etapa="1"] { top: 38% }
+.dv-ficha-cursor[data-etapa="2"] { top: 68% }
+.dv-ficha-cursor[data-etapa="3"] { top: calc(100% - 9px) }
+
+.dv-ficha-miolo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px }
+.dv-ficha-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 34px; padding: 0 6px 3px; border-bottom: 1.5px solid var(--dv-tinta) }
+.dv-ficha-topo :is(h2, h3, h4) { min-width: 0; margin: 0; padding-top: 12px; font: 900 28px/.9 var(--dv-fonte-titulo); overflow-wrap: anywhere; scale: var(--dv-altura-letra); transform-origin: 0 100% }
+.dv-ficha-topo [data-longo] { padding-top: 16px; font-size: 21px }
+.dv-ficha-topo > span { flex: none; font: 400 15px/1 var(--dv-fonte-texto) }
+.dv-ficha-topo > span b { display: inline-block; margin-left: 4px; font: 900 31px/.8 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: 0 100% }
+.dv-ficha-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 0 6px; font: 400 15px/1.2 var(--dv-fonte-texto) }
+.dv-ficha-pe { justify-content: flex-start; flex-wrap: wrap; gap: 0 6px }
+
+/* Na ficha os controles da base ficam chatos: a peça que tem volume é a prancheta. */
+.dv-ficha .dv-segmentos { width: 100% }
+.dv-ficha .dv-segmentos > .dv-moldura:not(.dv-foco), .dv-ficha .dv-segmentos .dv-tampa > :is(.dv-moldura, .dv-parafuso), .dv-ficha .dv-segmentos > .dv-presilha, .dv-ficha .dv-ligacao .dv-presilha { display: none }
+.dv-ficha .dv-segmentos .dv-tampa { margin: 0; padding: 0 }
+.dv-ficha .dv-poco-corte { grid-template-columns: 1fr .85fr 1.2fr }
+.dv-ficha .dv-segmento { min-height: 32px; padding: 0 4px 1px; font-size: 18px }
+.dv-ficha .dv-segmento-marca { margin: 3px }
+.dv-ficha .dv-ligacao { --y: 0px !important; display: inline-flex; align-items: center; min-height: 32px; margin: -5px 0; padding: 0 }
+.dv-ficha .dv-ligacao-texto { padding: 0; font: 700 15px/1.2 var(--dv-fonte-texto); scale: none; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px }
+.dv-ficha .dv-ligacao .dv-regua { display: none }
+
+.dv-ficha-quadro { position: relative; isolation: isolate; flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; min-height: 33px; padding: 3px 10px }
+.dv-ficha-quadro[data-falta] { --f-quadro: var(--dv-alerta) }
+.dv-ficha-quadro > strong { flex: none; font: 800 21px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.dv-ficha-cartas { min-width: 0; font: 800 20px/1.05 var(--dv-fonte-titulo); text-align: center; overflow-wrap: anywhere }
+.dv-ficha-cartas[data-muitas] { font: 700 13px/1.15 var(--dv-fonte-texto); text-align: left }
+.dv-ficha-quadro .dv-carimbo { flex: none }
+.dv-ficha-quadro .dv-carimbo-tinta { padding: 5px 11px 5px; font-size: 20px }
+
+.dv-ficha-acao { position: relative; isolation: isolate; display: block; flex: none; width: 100%; margin-top: 1px }
+.dv-ficha-acao > .dv-foco { visibility: hidden }
+.dv-ficha-acao:focus-visible > .dv-foco { visibility: visible }
+.dv-ficha-acao-tampa { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 40px; margin-bottom: 4px; padding: 0 10px; color: var(--dv-folha); font: 800 25px/1 var(--dv-fonte-titulo); text-align: center; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-ficha-acao-tampa > span:last-child { scale: var(--dv-altura-letra) }
+@media (hover: hover) { .dv-ficha-acao:not(:disabled):hover .dv-ficha-acao-tampa { translate: 0 var(--dv-sobe) } }
+.dv-ficha-acao:not(:disabled):active .dv-ficha-acao-tampa { translate: 0 4px }
+.dv-ficha-acao:disabled { --f-acao: #5b6b69; --f-acao-luz: #5b6b69 }
+.dv-ficha-acao:disabled .dv-ficha-acao-tampa { translate: 0 2px; color: var(--dv-folha-luz) }
+
+/* Laudo de teste */
+.dv-laudo-dados { flex: 1 0 auto; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px 10px; margin: 0; padding: 4px 0 0; list-style: none }
+.dv-laudo-dados li { display: grid; justify-items: center; gap: 3px }
+.dv-laudo-dado { position: relative; isolation: isolate; display: grid; place-items: center; box-sizing: border-box; min-width: 54px; height: 50px; padding: 0 6px 4px; font: 900 36px/1 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums }
+.dv-laudo-dados [data-fora] .dv-laudo-dado { border: 2px dashed var(--dv-tinta-fraca); color: var(--dv-tinta-fraca); font-weight: 600 }
+.dv-laudo-dados small { display: flex; align-items: center; gap: 3px; font: 400 12px/1 var(--dv-fonte-rotulo) }
+.dv-laudo-dados [data-fora] small { letter-spacing: -.06em }
+.dv-laudo-dados[data-muitos] .dv-laudo-dado { min-width: 38px; height: 36px; font-size: 25px }
+.dv-laudo-dados .dv-laudo-sem { font: 400 15px/1 var(--dv-fonte-texto) }
+.dv-laudo-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 14px; margin: 0; font: 400 16px/1.1 var(--dv-fonte-texto) }
+.dv-laudo-total strong { display: inline-block; margin-left: 5px; font: 900 36px/.95 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.dv-laudo-total em { font: 800 20px/1 var(--dv-fonte-titulo); padding: 2px 8px; border: 1.5px solid var(--dv-tinta) }
+
+@media (pointer: coarse) {
+  .dv-ficha .dv-segmento { min-height: 44px }
+  .dv-ficha .dv-ligacao { --y: 0px !important; min-height: 44px; margin: -8px 0 }
+  .dv-ficha-acao-tampa { min-height: 44px }
+}

@@ -1,0 +1,7 @@
+.gal-credencial-tela { max-width: 1240px; height: 760px; margin: 0 auto }
+.gal-credencial { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 820px), 1fr)); gap: 40px 32px }
+.gal-credencial-caso { grid-template-columns: minmax(0, 1fr); grid-template-rows: 660px auto; justify-items: stretch; text-align: center }
+@media (max-width: 800px) {
+  .gal-credencial-tela { height: auto }
+  .gal-credencial-caso { grid-template-rows: auto auto }
+}

@@ -1,0 +1,78 @@
+/* Botões da folha 17. A tampa sobe no ponteiro e afunda na caixa ao apertar; a presilha corre para o lado. */
+.dv-botao {
+  --lateral: 7px; --y: 0px; --presilha: 0px;
+  position: relative; isolation: isolate; display: inline-block; vertical-align: top; user-select: none;
+}
+.dv-tampa {
+  position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between;
+  box-sizing: border-box; min-width: 100%; margin-bottom: var(--lateral); translate: 0 var(--y);
+  transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar);
+}
+.dv-botao-texto { white-space: nowrap; font-family: var(--dv-fonte-titulo); line-height: 1; text-align: center; flex: 1; scale: var(--dv-altura-letra) }
+.dv-botao > .dv-presilha, .dv-regua > .dv-presilha {
+  position: absolute; left: 50%; bottom: 0; translate: calc(-50% + var(--presilha)) 0;
+  transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar);
+}
+
+.dv-botao > .dv-foco { visibility: hidden }
+.dv-botao:is(:focus-visible, [data-estado=foco]) > .dv-foco,
+.dv-segmentos:has(:focus-visible) > .dv-foco { visibility: visible }
+
+.dv-botao:not(:disabled)[data-estado=cima] { --y: var(--dv-sobe); --presilha: -24px }
+@media (hover: hover) { .dv-botao:not(:disabled):hover { --y: var(--dv-sobe); --presilha: -24px } }
+.dv-botao:not(:disabled):is([data-estado=apertado], :active) { --y: var(--dv-afunda) }
+.dv-botao > .dv-tampa { z-index: 1 }
+.dv-botao > .dv-presilha { z-index: 2 }
+.dv-botao:not(:disabled):is([data-estado=apertado], :active) > .dv-presilha { visibility: hidden }
+.dv-botao:disabled { --y: 2px }
+.dv-botao:disabled > .dv-presilha { width: 42px }
+
+.dv-botao[data-tipo=principal] .dv-tampa { min-height: 78px; padding: 12px 0 0; color: var(--dv-folha) }
+.dv-botao[data-tipo=principal] .dv-botao-texto { font-size: 31px; font-weight: 750; padding: 0 18px 6px }
+.dv-botao[data-tipo=principal].dv-desligada .dv-tampa { color: inherit }
+/* As orelhas passam da borda, como peça parafusada por cima. */
+.dv-botao[data-tipo=principal] .dv-orelha { margin-inline: -2px }
+.dv-alca { position: absolute; top: 5px; left: 50%; width: 46px; height: 10px; translate: -50% 0; background: var(--dv-tinta); clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 100%, 0 100%) }
+.dv-alca::after { content: ""; position: absolute; inset: 2px 4px 1.5px; background: var(--dv-chassi-face); clip-path: inherit }
+
+.dv-botao[data-tipo=secundario] .dv-tampa { min-height: 45px; padding: 0 9px }
+.dv-botao[data-tipo=secundario] .dv-botao-texto { font-size: 25px; font-weight: 800; padding: 0 14px 2px }
+
+.dv-botao[data-tipo=pequeno] .dv-tampa { min-height: 34px; padding: 0 7px }
+.dv-botao[data-tipo=pequeno] .dv-botao-texto { font-size: 20px; font-weight: 800; padding: 0 9px 2px }
+.dv-botao[data-tipo=pequeno] > .dv-presilha { width: 24px; height: 11px }
+
+.dv-metalico { --lateral: 5px; --dv-afunda: 3px }
+.dv-metalico .dv-tampa { width: 34px; height: 34px; justify-content: center }
+.dv-metalico .dv-parafuso { position: absolute; top: 5px; left: 5px }
+.dv-metalico .dv-parafuso:nth-of-type(even) { left: auto; right: 5px }
+.dv-metalico .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 5px }
+
+.dv-segmentos { min-inline-size: 0; cursor: default }
+.dv-segmentos .dv-tampa { padding: 7px 11px 8px }
+.dv-segmentos .dv-tampa > .dv-parafuso { position: absolute; top: 5px; left: 5px }
+.dv-segmentos .dv-tampa > .dv-parafuso:nth-of-type(even) { left: auto; right: 5px }
+.dv-segmentos .dv-tampa > .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 5px }
+.dv-poco { position: relative; isolation: isolate; flex: 1 }
+.dv-poco-corte { position: relative; display: grid; grid-auto-columns: auto }
+.dv-poco-borda.dv-poco-borda { z-index: 1 }
+.dv-segmento-marca { position: relative; background: var(--dv-chassi) }
+.dv-segmento { position: relative; display: grid; place-items: center; min-height: 35px; padding: 0 12px 1px; font: 700 20px/1 var(--dv-fonte-titulo); white-space: nowrap; cursor: pointer; transition: color var(--dv-tempo-toque) }
+.dv-segmento > span { scale: var(--dv-altura-letra) }
+.dv-segmento + .dv-segmento::before { content: ""; position: absolute; inset: 0 auto 0 -.75px; width: 1.5px; background: var(--dv-tinta) }
+.dv-segmento:has(:checked) { color: var(--dv-folha) }
+.dv-segmentos:disabled .dv-segmento { cursor: not-allowed }
+.dv-segmentos.dv-desligada .dv-segmento-marca { background: var(--dv-tinta) }
+
+.dv-ligacao { display: inline-grid; gap: 1px; padding: 2px 0 3px; --dv-afunda: 1px }
+.dv-ligacao-texto { padding: 0 6px; font: 800 25px/1.1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); translate: 0 var(--y); transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-regua { position: relative; isolation: isolate; display: block; height: 8px }
+.dv-regua > .dv-presilha { bottom: -3px; width: 26px; height: 12px }
+.dv-ligacao:not(:disabled):is([data-estado=apertado], :active) .dv-presilha { visibility: hidden }
+
+@media (pointer: coarse) {
+  .dv-botao[data-tipo=pequeno] .dv-tampa { min-height: 40px }
+  .dv-metalico .dv-tampa { width: 44px; height: 40px }
+  .dv-segmento { min-height: 44px }
+  .dv-ligacao { min-height: 44px; align-content: center }
+}

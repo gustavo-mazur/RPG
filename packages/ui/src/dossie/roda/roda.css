@@ -1,0 +1,69 @@
+/* Roda de aspectos, folha 19: o disco. A placa fica em placa.css.
+   `.dv-roda` e `.dv-roda-fita` são do Rolete: não usar aqui. */
+
+/* Exceção às cores de significado, pedida pelo dono: os seis matizes são os da roda original,
+   um pouco mais cheios para o ponto gasto se destacar do vazio. */
+.dv-roda-cores {
+  --dv-roda-combate: #e9898b;
+  --dv-roda-defesa: #78a8e8;
+  --dv-roda-criacao: #a97fd2;
+  --dv-roda-introspeccao: #ffae62;
+  --dv-roda-manipulacao: #d6cf58;
+  --dv-roda-adaptacao: #58bdb2;
+}
+.dv-roda-cores [data-aspecto=combate] { --cor: var(--dv-roda-combate) }
+.dv-roda-cores [data-aspecto=defesa] { --cor: var(--dv-roda-defesa) }
+.dv-roda-cores [data-aspecto=criacao] { --cor: var(--dv-roda-criacao) }
+.dv-roda-cores [data-aspecto=introspeccao] { --cor: var(--dv-roda-introspeccao) }
+.dv-roda-cores [data-aspecto=manipulacao] { --cor: var(--dv-roda-manipulacao) }
+.dv-roda-cores [data-aspecto=adaptacao] { --cor: var(--dv-roda-adaptacao) }
+
+/* Vazio: quase branco, contorno fino. Gasto: cor cheia, espessura e contorno próprio. */
+.dv-roda-vaga { fill: color-mix(in srgb, var(--cor) 22%, var(--dv-folha-luz)); stroke: var(--dv-tinta); stroke-width: 3 }
+.dv-roda-lado { fill: color-mix(in srgb, var(--cor) 58%, var(--dv-tinta)) }
+.dv-roda-face { fill: var(--cor) }
+.dv-roda-risco { fill: none; stroke: var(--dv-tinta); stroke-width: 6; stroke-linejoin: round }
+.dv-roda-saindo { visibility: hidden }
+.dv-roda-mini { display: inline-block; flex: none; vertical-align: middle }
+.dv-roda-mini .dv-roda-vaga { stroke-width: 7 }
+.dv-roda-mini .dv-roda-risco { stroke-width: 13 }
+
+/* Setor */
+.dv-roda-setor { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent }
+.dv-roda-alvo { fill: transparent }
+.dv-roda-salto-face, .dv-roda-salto-lado { visibility: hidden; stroke: var(--dv-tinta); stroke-width: 7; stroke-linejoin: round }
+.dv-roda-salto-face { fill: var(--cor) }
+.dv-roda-salto-lado { fill: color-mix(in srgb, var(--cor) 58%, var(--dv-tinta)) }
+.dv-roda-salto-miolo { stroke: none }
+.dv-roda-salto-luz { fill: none; stroke: color-mix(in srgb, var(--cor) 35%, var(--dv-folha-luz)); stroke-width: 5; visibility: hidden }
+.dv-roda-rotulo { fill: var(--dv-folha-luz); font: 850 58px var(--dv-fonte-titulo); pointer-events: none }
+.dv-roda-de-baixo, .dv-roda-setor[data-baixo] .dv-roda-de-cima { visibility: hidden }
+.dv-roda-setor[data-baixo] .dv-roda-de-baixo { visibility: visible }
+.dv-roda-setor:is([data-salta], [data-sobre]) :is(.dv-roda-salto-face, .dv-roda-salto-luz, .dv-roda-salto-lado) { visibility: visible }
+.dv-roda-setor:is([data-salta], [data-sobre]) .dv-roda-rotulo { fill: var(--dv-tinta) }
+/* Cada pedaço salta para fora, na direção dele; no ponteiro, só se ergue de leve. */
+.dv-roda-salto { transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-roda-setor[data-sobre] .dv-roda-salto { translate: calc(var(--sx) * .4) calc(var(--sy) * .4) }
+.dv-roda-setor[data-salta] .dv-roda-salto { translate: var(--sx) var(--sy) }
+.dv-roda-setor[data-aspecto=combate] { --sx: 7px; --sy: -12px }
+.dv-roda-setor[data-aspecto=defesa] { --sx: 14px; --sy: 0px }
+.dv-roda-setor[data-aspecto=criacao] { --sx: 7px; --sy: 12px }
+.dv-roda-setor[data-aspecto=introspeccao] { --sx: -7px; --sy: 12px }
+.dv-roda-setor[data-aspecto=manipulacao] { --sx: -14px; --sy: 0px }
+.dv-roda-setor[data-aspecto=adaptacao] { --sx: -7px; --sy: -12px }
+/* Ao trocar, o pedaço antigo abaixa e perde a cor antes de o disco girar. */
+.dv-roda-arranjo[data-placa=girando] .dv-roda-salto { transition: translate 150ms ease-in }
+.dv-roda-arranjo[data-placa=girando] .dv-roda-setor:not([data-salta]) :is(.dv-roda-salto-face, .dv-roda-salto-luz, .dv-roda-salto-lado) { transition: visibility 0s 150ms }
+.dv-roda-arranjo[data-placa=girando] .dv-roda-rotulo { transition: fill 0s 150ms }
+/* Ao fechar: a placa recolhe, o bico sai e só então o pedaço volta, ainda pintado. */
+.dv-roda-setor[data-solto] .dv-roda-salto { transition-delay: 240ms }
+.dv-roda-setor[data-solto]:not([data-sobre]) :is(.dv-roda-salto-face, .dv-roda-salto-luz, .dv-roda-salto-lado) { transition: visibility 0s 420ms }
+.dv-roda-setor[data-solto] .dv-roda-rotulo { transition: fill 0s 420ms }
+.dv-roda-foco, .dv-roda-foco-fora { fill: none; visibility: hidden; pointer-events: none }
+.dv-roda-foco-fora { stroke: var(--dv-tinta); stroke-width: 15 }
+.dv-roda-foco { stroke: var(--dv-folha-luz); stroke-width: 7 }
+.dv-roda-setor:focus-visible :is(.dv-roda-foco, .dv-roda-foco-fora) { visibility: visible }
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-roda-peca * { transition: none !important }
+}

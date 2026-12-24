@@ -1,0 +1,36 @@
+/* Descrição, resolução e dano: três placas encaixadas no chassi, com os campos rebaixados. */
+.dv-bancada-ficha { grid-area: ficha; display: grid; grid-template-columns: minmax(0, 1fr) auto 230px; gap: 12px; min-width: 0; margin-left: 24px; color: var(--dv-tinta); cursor: default }
+.dv-bancada-campo { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 20px 19px; text-align: left }
+.dv-bancada-campo > .dv-parafuso { position: absolute; top: 12px; right: 13px }
+.dv-bancada-campo > .dv-parafuso + .dv-parafuso { right: 31px }
+.dv-bancada-campo > span:not(.dv-bancada-rasgo), .dv-bancada-campo label > span:not(.dv-bancada-rasgo) { font: 900 22px/1.05 var(--dv-fonte-titulo) }
+.dv-bancada-rasgo { position: relative; isolation: isolate; display: flex; min-width: 0; padding: 3px }
+.dv-bancada-descricao .dv-bancada-rasgo { flex: 1 }
+.dv-bancada-campo :is(textarea, input[type=text]) {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--dv-alvo); margin-block: 3px 2px; padding: 0 9px; border: 0; border-radius: 0;
+  background: none; color: inherit; font: 400 var(--dv-letra-texto)/1.3 var(--dv-fonte-texto);
+}
+.dv-bancada-campo input[type=text] { padding-top: 2px }
+.dv-bancada-campo textarea { resize: none; height: 100%; min-height: 46px; scrollbar-width: thin; scrollbar-color: var(--dv-chassi) transparent }
+.dv-bancada-resolucao { align-items: flex-start; width: 368px }
+.dv-bancada-resolucao p { align-self: stretch; width: 0; min-width: 100%; margin: 0; font-size: 12.5px; line-height: 1.2 }
+.dv-bancada-dano label:first-of-type { display: grid; gap: 4px }
+.dv-bancada-dano .dv-bancada-marca { display: flex; align-items: center; gap: 8px; min-height: var(--dv-alvo); cursor: pointer }
+.dv-bancada-marca input {
+  flex: none; appearance: none; display: grid; place-content: center; width: 24px; height: 24px; margin: 0; cursor: pointer;
+  border: 3px solid var(--dv-tinta); border-radius: 4px; background: var(--dv-folha-luz); box-shadow: inset 0 3px 0 var(--dv-folha-sombra);
+}
+.dv-bancada-marca input:checked { background: var(--dv-chassi); box-shadow: inset 0 0 0 2px var(--dv-chassi-aresta) }
+.dv-bancada-marca input:checked::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--dv-folha); border-width: 0 3px 3px 0; rotate: 45deg }
+.dv-bancada-marca input:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+.dv-bancada-ficha:disabled { color: var(--dv-tinta-fraca) }
+
+@container (max-width: 1199px) {
+  .dv-bancada-ficha { grid-template-columns: minmax(0, 1fr) auto; margin-right: 24px }
+  .dv-bancada-resolucao { width: auto }
+  .dv-bancada-descricao { grid-column: 1 / -1 }
+}
+@container (max-width: 679px) {
+  .dv-bancada-ficha { grid-template-columns: minmax(0, 1fr); margin-inline: 0 }
+  .dv-bancada-campo { padding-inline: 18px }
+}

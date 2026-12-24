@@ -1,0 +1,33 @@
+/* Painel e busca, folha 13. */
+.dv-painel { container-type: inline-size; position: relative; isolation: isolate; display: flex; flex-direction: column; box-sizing: border-box; margin-top: 16px; padding: 14px 16px 20px; min-width: 0 }
+.dv-painel-trilho { position: absolute; top: -1px; left: 22px; right: 22px }
+.dv-painel-trava { position: absolute; top: -7px; left: 50%; translate: -50% 0 }
+.dv-painel:has(.dv-painel-acoes) > .dv-painel-trava { left: 36% }
+.dv-painel-furo { position: absolute; top: 24px; left: 11px; --dv-furo: var(--dv-mesa) }
+.dv-painel-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--dv-esp-3); min-height: 30px }
+.dv-aba { position: relative; isolation: isolate; display: flex; align-items: flex-start; gap: 13px; box-sizing: border-box; height: 43px; margin: -30px 0 0 18px; padding: 7px 8px 0; color: var(--dv-tinta) }
+.dv-aba span { font: 800 var(--dv-letra-titulo)/1 var(--dv-fonte-titulo); white-space: nowrap; padding-top: 1px; scale: var(--dv-altura-letra) }
+.dv-painel-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--dv-esp-3); flex: 1; min-width: 0; margin-top: 5px }
+.dv-painel-miolo { flex: 1; min-height: 0; margin-top: 6px }
+
+.dv-busca { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--dv-esp-2); box-sizing: border-box; height: 42px; min-width: min(100%, 200px); padding: 0 12px 4px 8px; cursor: text }
+.dv-busca > .dv-foco { visibility: hidden }
+.dv-busca:is(:has(:focus-visible), [data-estado=foco]) > .dv-foco { visibility: visible }
+.dv-fenda { position: relative; isolation: isolate; flex: none; width: 60px; height: 17px }
+.dv-cursor { position: absolute; isolation: isolate; top: 50%; left: 0; display: grid; place-items: center; width: 35px; height: 27px; margin-top: -13.5px; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-cursor .dv-parafuso { position: absolute; top: 3px; left: 3px }
+.dv-cursor .dv-parafuso:nth-of-type(even) { left: auto; right: 3px }
+.dv-cursor .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 3px }
+.dv-busca:is(:focus-within, [data-estado=foco]) .dv-cursor { translate: 12.5px 0 }
+.dv-busca[data-preenchida] .dv-cursor { translate: 25px 0 }
+.dv-busca input { flex: 1; width: 0; min-width: 0; height: 100%; font: 400 16px/1 var(--dv-fonte-texto); text-align: left; caret-color: var(--dv-tinta); cursor: inherit }
+.dv-busca[data-preenchida] input { font-weight: 700 }
+.dv-busca input::placeholder { color: var(--dv-tinta-fraca); opacity: 1; font-weight: 400 }
+.dv-busca.dv-desligada input::placeholder { color: inherit }
+.dv-busca input::-webkit-search-cancel-button {
+  appearance: none; width: 14px; height: 14px; margin-left: 4px; background: var(--dv-tinta); cursor: pointer;
+  clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%);
+}
+/* Estreito: a trava vai para a direita e as ações descem para a linha de baixo. */
+@container (max-width: 480px) { .dv-painel > .dv-painel-trava.dv-painel-trava { left: 74% } .dv-painel-topo { flex-wrap: wrap; row-gap: 0 } .dv-painel-acoes { flex-basis: 100% } }
+@media (pointer: coarse) { .dv-busca { height: 48px } }

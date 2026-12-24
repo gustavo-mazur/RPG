@@ -1,0 +1,67 @@
+/* Barra do topo, folha 01: 52 px. Os 12 de baixo são o trilho de metal e a folha onde a aba ativa se encaixa. */
+.dv-topo { container: dv-topo / inline-size; min-width: 0 }
+.dv-topo-peca { position: relative; isolation: isolate; display: flex; align-items: stretch; box-sizing: border-box; height: 52px; padding: 0 14px; background: var(--dv-tinta); color: var(--dv-folha) }
+.dv-topo-lado { flex: 1 1 0; display: flex; align-items: center; gap: 4px; min-width: max-content; height: 40px }
+.dv-topo-lado[data-lado=direita] { justify-content: flex-end }
+
+.dv-topo-trilho { position: absolute; z-index: -1; inset: auto 0 0; height: 14px; background: linear-gradient(var(--dv-tinta) 1.5px, var(--dv-metal-luz) 0 3px, var(--dv-metal-sombra) 0 7px, var(--dv-tinta) 0 9px, var(--dv-folha) 0 12.5px, var(--dv-tinta) 0) }
+/* Encaixes do trilho. Descem por cima da folha. */
+.dv-topo-trilho i { position: absolute; top: 3px; left: 12%; width: 48px; height: 7.5px; background: linear-gradient(var(--dv-metal-sombra) 5.5px, var(--dv-tinta) 0); clip-path: polygon(0 0, 100% 0, 100% 3px, calc(100% - 4px) 100%, 4px 100%, 0 3px) }
+.dv-topo-trilho i:nth-child(2) { left: 62% } .dv-topo-trilho i:nth-child(3) { left: 88% }
+
+.dv-topo-abas { flex: none; min-width: 0 }
+.dv-topo-abas ul { display: flex; align-items: stretch; height: 100%; margin: 0; padding: 0 8px; list-style: none }
+.dv-topo-abas li { display: flex; min-width: 0 }
+.dv-topo-abas li:has([aria-current]) { position: relative; z-index: 1; margin-inline: -5px }
+.dv-topo-aba {
+  --t-face: var(--dv-chassi); --t-luz: var(--dv-metal-sombra); --t-aresta: var(--dv-trilho-sombra); --sobe: 0px;
+  position: relative; display: block; min-width: 0; color: var(--dv-folha); font: 750 20px/1 var(--dv-fonte-titulo);
+}
+.dv-topo-aba:not([aria-current]) { clip-path: inset(-4px -4px 12.5px) }
+.dv-topo-aba-corpo { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; height: 42px; margin-top: 6px; padding: 0 14px 9px; translate: 0 var(--sobe); transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-topo-aba-nome { scale: var(--dv-altura-letra); white-space: nowrap }
+.dv-topo-aba .dv-parafuso { position: absolute; left: 5px; bottom: 11px }
+.dv-topo-aba .dv-parafuso + .dv-parafuso { left: auto; right: 5px }
+.dv-topo-aba svg:not(.dv-parafuso) { flex: none }
+.dv-topo-aba .dv-foco { visibility: hidden }
+.dv-topo-aba:is(:focus-visible, [data-estado=foco]) .dv-foco { visibility: visible }
+.dv-topo-aba:not([aria-current]):is([data-estado=cima], [data-estado=foco], :focus-visible) { --sobe: -4px; --t-face: var(--dv-chassi-aresta); --t-luz: var(--dv-folha-luz); --t-aresta: var(--dv-metal) }
+@media (hover: hover) { .dv-topo-aba:not([aria-current]):hover { --sobe: -4px; --t-face: var(--dv-chassi-aresta); --t-luz: var(--dv-folha-luz); --t-aresta: var(--dv-metal) } }
+.dv-topo-aba:not([aria-current]):active { --sobe: 1px }
+.dv-topo-aba[aria-current] { color: var(--dv-tinta) }
+.dv-topo-aba[aria-current] .dv-topo-aba-corpo { height: 47.5px; margin-top: 2px; padding: 0 23px 9px }
+.dv-topo-aba[aria-current] .dv-parafuso { left: 13px; top: 5px; bottom: auto }
+.dv-topo-aba[aria-current] .dv-parafuso + .dv-parafuso { left: auto; right: 13px }
+
+.dv-topo-acao, .dv-topo-salvo { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 9px; white-space: nowrap; color: var(--dv-folha); font: 650 18px/1 var(--dv-fonte-titulo) }
+.dv-topo-acao-nome, .dv-topo-pendencia b { scale: var(--dv-altura-letra) }
+.dv-topo-acao .dv-foco { visibility: hidden }
+.dv-topo-acao:is(:focus-visible, [data-estado=foco]) .dv-foco { visibility: visible }
+.dv-topo-acao:disabled { color: var(--dv-metal-sombra) }
+@media (hover: hover) { .dv-topo-acao:not(:disabled, [data-destaque], .dv-topo-pendencia):hover { background: var(--dv-chassi-face); box-shadow: inset 0 -2px var(--dv-metal) } .dv-topo-acao:is([data-destaque], .dv-topo-pendencia):not(:disabled):hover { translate: 0 -1px } }
+.dv-topo-acao:not(:disabled):active { translate: 0 1px }
+.dv-topo-acao[data-destaque] { margin-left: 6px; padding: 0 16px 3px; color: var(--dv-tinta); font-weight: 800; font-size: 20px }
+.dv-topo-acao[data-destaque]:disabled { opacity: .6 }
+.dv-topo-salvo[data-situacao=erro] { color: var(--dv-alerta) }
+.dv-topo-pendencia { margin-left: 6px; padding: 0 12px 0 19px; color: var(--dv-tinta); height: 30px }
+.dv-topo-pendencia b { font-weight: 800; font-size: 19px }
+.dv-topo-pendencia::after { content: ""; position: absolute; inset: -4px 0 }
+.dv-topo-risco { width: 1.5px; height: 26px; margin: 0 6px; background: var(--dv-metal-sombra) }
+
+/* Falta espaço: primeiro somem os nomes das ações, depois a barra vira duas linhas. */
+@container dv-topo (max-width: 1420px) { .dv-topo-acao-nome:not([data-fixo]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } .dv-topo-lado { gap: 0 } }
+@container dv-topo (max-width: 1120px) {
+  .dv-topo-peca { flex-wrap: wrap; height: auto; padding: 0 8px }
+  .dv-topo-lado { height: 46px; flex: 1 1 auto } .dv-topo-abas { order: 3; flex: 1 0 100%; height: 52px }
+  .dv-topo-abas ul { justify-content: center }
+}
+@container dv-topo (max-width: 720px) {
+  .dv-topo-abas ul { padding: 0 } .dv-topo-abas li { flex: 1 1 0 } .dv-topo-abas li:has([aria-current]) { flex: 0 0 auto }
+  .dv-topo-aba { width: 100% }
+  .dv-topo-aba:not([aria-current]) .dv-topo-aba-corpo { padding-inline: 0 }
+  .dv-topo-aba:not([aria-current]) .dv-topo-aba-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .dv-topo-aba .dv-parafuso { width: 5px; height: 5px }
+  .dv-topo-pendencia-nome { display: none }
+  .dv-topo-salvo > .dv-topo-acao-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+}
+@media (pointer: coarse) { .dv-topo-acao { height: 44px; min-width: 44px; justify-content: center } .dv-topo-acao.dv-topo-pendencia { height: 32px } .dv-topo-pendencia::after { inset: -6px 0 } }

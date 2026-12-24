@@ -1,0 +1,82 @@
+/* O vão tem o tamanho da carta mais 12px de folga. --z é a escala da caixa (medida.ts). */
+.dv-baralho-vao { position: relative; isolation: isolate; flex: none; height: calc(235px * var(--z, 1) + 34px); margin: 0 7px }
+.dv-baralho-poco { position: absolute; z-index: 0; inset: 3px; overflow: hidden }
+
+/* Pilha em diagonal: a de trás acima e à esquerda, a da frente abaixo e à direita. --fz encolhe a carta. */
+.dv-baralho ul.dv-baralho-pilha { --zp: calc(var(--z, 1) * var(--fz)); --faixa: min(57px, (235px * (1 - var(--fz)) + 4px / var(--z, 1)) / var(--ns) / var(--fz)); position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; overflow: hidden; padding: 10px max(8px, 50% - 75px * var(--zp) - 32px); scroll-padding: 10px 0 calc(10px + 235px * var(--zp)) }
+.dv-baralho ul.dv-baralho-pilha[data-rola] { overflow: hidden auto; scroll-snap-type: y proximity; scrollbar-width: thin; scrollbar-color: var(--dv-metal) transparent }
+.dv-baralho-pilha > li { position: relative; z-index: 0; flex: none; width: 150px; height: var(--faixa); zoom: var(--zp); scroll-snap-align: start }
+.dv-baralho ul.dv-baralho-pilha[data-pilha]:not([data-rola]) { padding: 12px }
+.dv-baralho-pilha[data-pilha] > li { align-self: flex-start }
+.dv-baralho-pilha[data-curta]:not([data-rola]) > li:nth-child(2):not([data-frente]) { align-self: center }
+.dv-baralho-pilha > li[data-frente] { order: 1; position: sticky; bottom: 0; z-index: 1; height: 235px; scroll-snap-align: none }
+.dv-baralho-pilha[data-pilha] > li[data-frente] { align-self: flex-end }
+/* Pilha que rola: tudo no mesmo eixo, para as faixas passarem inteiras por trás da carta da frente. */
+.dv-baralho .dv-baralho-pilha[data-rola] > li { align-self: center }
+/* As faixas que ainda vão rolar passam por trás da carta da frente: a borda de baixo as cobre. */
+.dv-baralho-pilha > li[data-frente]::after { content: ""; position: absolute; top: 100%; left: -200px; right: -200px; height: 14px; background: var(--dv-chassi) }
+/* O foco rola a faixa, não a carta inteira que passa por baixo dela. */
+.dv-baralho-pilha > li:not([data-frente]) .dv-carta { scroll-margin-bottom: calc(var(--faixa) - 235px) }
+/* Com três ou mais, "1 PE" vai numa linha só e cabe na faixa baixa. */
+.dv-baralho-pilha[data-curta] > li:not([data-frente]) .dv-carta-indice { width: auto; grid-auto-flow: column; align-items: end; gap: 3px }
+.dv-baralho-pilha[data-curta] > li:not([data-frente]) .dv-carta-indice small { margin: 0 }
+.dv-baralho-pilha[data-curta] > li:not([data-frente]) .dv-carta-indice svg { display: none }
+.dv-baralho .dv-baralho-pilha[data-curta] > li:not([data-frente]) .dv-carta .dv-carta-nome { left: 54px; right: 10px; top: 12px; display: block; white-space: nowrap; text-overflow: ellipsis; text-align: left; font-size: 16px; line-height: 1.1 }
+.dv-baralho .dv-baralho-pilha[data-curta] > li:not([data-frente]) .dv-carta:has([data-largo]) .dv-carta-nome { left: 66px }
+.dv-baralho-peca { position: relative; width: 150px; height: 235px; transform-origin: 50% 50% }
+.dv-baralho-fantasma { position: absolute; z-index: 4; width: 150px; height: 235px; pointer-events: none }
+
+/* O título nunca passa de duas linhas: a faixa de trás continua limpa. */
+.dv-baralho .dv-carta .dv-carta-nome { top: 9px; max-height: none; padding-top: 3px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden }
+.dv-baralho .dv-carta .dv-carta-nome[data-longo=muito] { text-align: left } /* à direita, o "…" sai da caixa */
+.dv-baralho .dv-carta-corpo { transform-origin: 50% 50% }
+.dv-baralho-pilha > li[data-nova]:not([data-frente]) .dv-carta-nome { color: var(--dv-tinta-fraca); text-decoration: underline dashed 1.5px; text-underline-offset: 2px }
+
+/* Frente: levanta e gira um pouco, dentro da margem. Pilha: a carta é puxada de lado, sem cobrir o título de cima. */
+.dv-baralho li[data-frente] .dv-carta:not(:disabled):is(:focus-visible, [data-estado=cima], [data-estado=foco]) { --sobe-carta: -6px; --giro: -2deg !important }
+.dv-baralho-pilha > li:not([data-frente]) .dv-carta:not(:disabled):is(:focus-visible, :active, [data-estado]) { --sobe-carta: 0px; --giro: 0deg !important }
+.dv-baralho-pilha > li:not([data-frente]) .dv-carta:is(:focus-visible, [data-estado]) .dv-carta-corpo { translate: 8px 0 }
+@media (hover: hover) {
+  .dv-baralho li[data-frente] .dv-carta:not(:disabled):hover { --sobe-carta: -6px; --giro: -2deg !important }
+  .dv-baralho-pilha > li:not([data-frente]) .dv-carta:not(:disabled):hover { --sobe-carta: 0px; --giro: 0deg !important }
+  .dv-baralho-pilha > li:not([data-frente]) .dv-carta:hover .dv-carta-corpo { translate: 8px 0 }
+}
+/* Presa pelas garras, ela não se mexe. */
+.dv-baralho li[data-escolhida] .dv-carta.dv-carta:not(:disabled) { --sobe-carta: 0px; --giro: 0deg !important }
+.dv-baralho li[data-escolhida] .dv-carta.dv-carta .dv-carta-base { translate: none }
+
+/* Fita "na mão": dobrada sobre a borda de cima, acima do título e do custo. */
+.dv-baralho-fita, .dv-baralho-etiqueta { z-index: 7; pointer-events: none; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar), rotate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-baralho-fita { position: absolute; top: -5px; left: 58px; transform-origin: 17px 122px; fill: var(--dv-magia); stroke: var(--dv-tinta); stroke-width: 2.5; stroke-linejoin: round }
+.dv-baralho-fita path + path { fill: var(--dv-magia-claro); stroke: none }
+.dv-baralho-fita path:last-child { fill: none; stroke: var(--dv-magia-claro); stroke-width: 1; stroke-dasharray: 3 2 }
+.dv-baralho-etiqueta { position: absolute; top: 74px; right: 9px; padding: 2px 6px; background: var(--dv-tinta); color: var(--dv-folha); font: 400 12px/1.3 var(--dv-fonte-rotulo); transform-origin: -6px 44px }
+.dv-baralho-pilha > li:not([data-frente]) .dv-baralho-etiqueta { display: none }
+.dv-baralho li[data-frente]:not([data-escolhida]):has(.dv-carta:is(:focus-visible, [data-estado])) :is(.dv-baralho-fita, .dv-baralho-etiqueta) { translate: 0 -6px; rotate: -2deg }
+.dv-baralho-pilha > li:not([data-frente]):has(.dv-carta:is(:focus-visible, [data-estado])) .dv-baralho-fita { translate: 8px 0 }
+@media (hover: hover) {
+  .dv-baralho li[data-frente]:not([data-escolhida]):has(.dv-carta:hover) :is(.dv-baralho-fita, .dv-baralho-etiqueta) { translate: 0 -6px; rotate: -2deg }
+  .dv-baralho-pilha > li:not([data-frente]):has(.dv-carta:hover) .dv-baralho-fita { translate: 8px 0 }
+}
+
+/* Garras: saem das barras, à meia altura da carta da frente. As bordas dela são medidas em Vao.tsx. */
+.dv-baralho-garras { position: absolute; z-index: 4; inset: 0 -5px; overflow: hidden; pointer-events: none }
+.dv-baralho-garra { position: absolute; left: 0; bottom: calc(var(--m, 50%) - 20px); display: flex; align-items: center; width: calc(var(--e, 20px) + 14px); min-width: 28px; height: 40px; visibility: hidden }
+.dv-baralho-garra + .dv-baralho-garra { left: auto; right: 0; width: calc(var(--d, 20px) + 14px); scale: -1 1 }
+.dv-baralho-garras[data-fechadas] .dv-baralho-garra { visibility: visible }
+.dv-baralho-garra svg { flex: none; position: relative; z-index: 1 }
+.dv-baralho-garras[data-atras] { z-index: 0 }
+/* A camada de cima só existe na borda da carta da frente: fora dali a garra passa por trás de todas. */
+.dv-baralho-garras:not([data-atras]) { clip-path: inset(0 calc(var(--d, 20px) - 4px) 0 calc(var(--e, 20px) - 4px)) }
+.dv-baralho-garras:not([data-atras]) :is(svg:first-child, i) { visibility: hidden }
+.dv-baralho-garra i { flex: 1; min-width: 0; height: 13px; margin: 0 -2px; box-sizing: border-box; border-block: 2.5px solid var(--dv-tinta); background: linear-gradient(var(--dv-metal-luz) 0 3px, var(--dv-metal) 3px 6px, var(--dv-metal-sombra) 6px) }
+
+/* Vaga: o contorno tracejado, no lugar da carta da frente. */
+.dv-baralho-vazia.dv-baralho-vazia { position: absolute; top: 0; bottom: 0; left: 0; right: 0; zoom: var(--z, 1); isolation: isolate; display: grid; place-content: center; justify-items: center; gap: 4px; width: 150px; height: 235px; margin: auto; text-align: center; font: 800 22px/1 var(--dv-fonte-titulo); color: var(--dv-tinta) }
+.dv-baralho-vazia svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: var(--dv-folha); stroke: var(--dv-tinta); stroke-width: 3; stroke-dasharray: 9 6 }
+.dv-baralho-vazia b { font-size: 40px; line-height: .8 }
+button.dv-baralho-vazia.dv-baralho-vazia:focus-visible { outline: 3px solid var(--dv-folha-luz); outline-offset: 3px }
+@media (hover: hover) { button.dv-baralho-vazia:hover svg { stroke-dasharray: none } }
+button.dv-baralho-vazia:is(:focus-visible, :active) svg { stroke-dasharray: none }
+
+@media (prefers-reduced-motion: reduce) { .dv-baralho-fita, .dv-baralho-etiqueta { transition: none } }

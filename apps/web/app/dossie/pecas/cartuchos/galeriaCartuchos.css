@@ -1,0 +1,9 @@
+.gal-cartuchos-mesa { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px }
+.gal-cartuchos-mesa > :first-child { flex: 0 1 408px }
+.gal-cartuchos-mesa > :last-child { flex: 1 1 320px; max-width: 700px }
+.gal-cartuchos-fila { display: flex; flex-wrap: wrap; align-items: end; gap: 40px 24px; margin: 32px 0 0 }
+.gal-cartuchos-icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 8px; margin: 0; padding: 0; list-style: none }
+.gal-cartuchos-icones li { display: grid; justify-items: center; align-content: start; gap: 8px; text-align: center; font: 800 20px/1 var(--dv-fonte-titulo) }
+.gal-cartuchos-icones li div { display: flex; align-items: end; gap: 12px }
+.gal-cartuchos-escuro { padding: 16px; background: var(--dv-chassi); color: var(--dv-folha) }
+.gal-cartuchos-mesa { max-width: 1132px }

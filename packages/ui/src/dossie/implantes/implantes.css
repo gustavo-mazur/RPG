@@ -1,0 +1,39 @@
+/* Baia de implantes, folha 28. */
+@import "./modulo.css";
+@import "./removendo.css";
+@import "./fita.css";
+.dv-implantes {
+  position: relative; isolation: isolate; box-sizing: border-box; container-type: inline-size; min-width: 0; margin: 0 7px;
+  display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 32px; max-height: 100%;
+}
+.dv-implantes-trava { position: absolute; isolation: isolate; z-index: 1; top: calc(50% - 26px); left: -6px; box-sizing: border-box; width: 18px; height: 52px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 6px 0 9px }
+.dv-implantes-trava[data-lado=dir] { left: auto; right: -6px }
+.dv-implantes > .dv-implantes-trava { top: 72px; left: -7px; width: 20px; height: 62px }
+.dv-implantes > .dv-implantes-trava[data-lado=dir] { left: auto; right: -7px }
+.dv-implantes > .dv-parafuso { position: absolute; top: 16px; left: 15px }
+.dv-implantes > .dv-parafuso:nth-of-type(even) { left: auto; right: 15px }
+.dv-implantes > .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 25px }
+
+.dv-implantes-alto { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 58px; padding: 0 8px }
+.dv-implantes-icone { display: grid; color: var(--dv-alerta-tinta) }
+.dv-implantes-alto > .dv-divisoria { height: 52px; align-self: center; border-left-width: 3.5px }
+.dv-implantes-alto h2 { flex: 1; margin: 0; font: 900 clamp(42px, 8cqi, 60px)/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: 0 60% }
+.dv-implantes-limite {
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: 14px; min-height: max(40px, var(--dv-alvo));
+  margin: 0; padding: 0 10px 1px; font: 400 16px/1.2 var(--dv-fonte-rotulo);
+}
+.dv-implantes-limite b { font-weight: 700; font-variant-numeric: tabular-nums }
+.dv-implantes-motivo { margin: 0; padding: 0 4px; font-size: var(--dv-letra-texto) }
+
+/* Só o meio rola: o cabeçalho e a fita ficam parados. */
+.dv-implantes-grade {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 218px), 1fr)); gap: 5px; align-content: start; align-items: start;
+  flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--dv-metal-sombra) transparent;
+}
+.dv-implantes-grade > li { display: grid; min-width: 0 }
+
+@container (max-width: 520px) {
+  .dv-implantes-alto .dv-implantes-icone svg { width: 46px; height: 46px }
+  .dv-implantes-limite { width: 100%; justify-content: space-between; font-size: 13px }
+}

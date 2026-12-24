@@ -1,0 +1,23 @@
+/* Painel do mestre. O cartão só posiciona peças que já existem. */
+.dv-cartao { position: relative; isolation: isolate; box-sizing: border-box; width: 100%; min-width: 0; padding: 17px 17px 21px 20px; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; transition: translate .16s cubic-bezier(.2, .9, .3, 1) }
+.dv-cartao > .dv-foco { visibility: hidden }
+.dv-cartao:has(.dv-cartao-nome button:focus-visible) > .dv-foco { visibility: visible }
+.dv-cartao-pessoa { min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 6px }
+.dv-cartao-foto { position: relative; min-height: 0 }
+.dv-cartao-foto > .dv-foto { position: absolute; inset: 0; min-height: 0 }
+.dv-cartao-foto > svg { position: absolute; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); fill: none; stroke-linejoin: bevel }
+.dv-cartao-foto > svg path:nth-child(1) { stroke: var(--dv-tinta); stroke-width: 3.4 }
+.dv-cartao-foto > svg path:nth-child(2) { stroke: var(--dv-folha-luz); stroke-width: 1.5 }
+.dv-cartao-foto > svg path:nth-child(3) { fill: var(--dv-tinta); stroke: var(--dv-folha-luz); stroke-width: 1.5 }
+.dv .dv-cartao-nome { margin: 0; font: 850 25px/.92 var(--dv-fonte-titulo) }
+.dv-cartao-nome button { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 2px 0; text-align: left; overflow-wrap: anywhere }
+/* O nome é o botão, e a área de clique é o cartão inteiro. */
+.dv-cartao-nome button::after { content: ""; position: absolute; inset: 0; z-index: 2 }
+.dv-cartao-base { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-top: 2px solid var(--dv-tinta); padding-top: 6px; font-size: 15px }
+.dv-cartao-base > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dv-cartao-base > .dv-defesa { flex: none; zoom: .68 }
+.dv-cartao-medidores { min-width: 0; display: grid; gap: 4px }
+.dv-cartao-condicoes { position: absolute; z-index: 1; left: 22px; right: 22px; top: calc(100% - 9px); display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; zoom: .72; pointer-events: none }
+.dv-cartao-condicoes .dv-etiqueta > strong { max-width: none; white-space: nowrap }
+@media (hover: hover) { .dv-cartao:hover { translate: 0 -5px } .dv-cartao:hover .dv-cartao-nome button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px } }
+@media (prefers-reduced-motion: reduce) { .dv-cartao { transition: none } }

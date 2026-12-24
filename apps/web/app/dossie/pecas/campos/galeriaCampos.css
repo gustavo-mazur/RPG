@@ -1,0 +1,6 @@
+.gal-campos-vivo { display: grid; gap: 20px; width: min(420px, 100%) }
+.gal-campos-linha { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 14px; align-items: start }
+.gal-campos-ataque { color: var(--dv-pv) }
+.gal-campos-estados .gal-mostra { justify-items: stretch; text-align: center }
+@media (max-width: 500px) { .gal-campos-linha { grid-template-columns: minmax(0, 1fr) } }
+.gal-campos-alta { padding-top: 220px }

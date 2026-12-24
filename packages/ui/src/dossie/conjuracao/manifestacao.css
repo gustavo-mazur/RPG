@@ -1,0 +1,96 @@
+/* Manifestação: bilhete com canhoto, folha 07. */
+.dv-selo { display: block; flex: none }
+.dv-manifestacao {
+  --canhoto: 76px;
+  --m-face: var(--dv-folha); --m-luz: var(--dv-folha-luz); --m-texto: var(--dv-tinta); --m-selo: var(--dv-magia);
+  --m-aro: var(--dv-trilho); --m-aro-luz: var(--dv-metal); --m-aro-fio: var(--dv-metal-luz); --m-aro-lado: var(--dv-chassi-aresta);
+  position: relative; isolation: isolate; container-type: inline-size; display: block; width: 100%; min-height: 140px; color: var(--m-texto); text-align: left;
+}
+/* container-type tira a altura do conteúdo só no eixo da largura; a altura continua livre. */
+.dv-manifestacao > .dv-foco { visibility: hidden }
+.dv-manifestacao:is(:focus-visible, [data-estado=foco]) > .dv-foco { visibility: visible }
+.dv-manifestacao[aria-pressed=true] { --m-face: var(--dv-chassi); --m-luz: var(--dv-chassi-aresta); --m-texto: var(--dv-folha); --m-selo: var(--dv-magia-claro) }
+.dv-manifestacao[data-falta]:not([aria-pressed=true]) { --m-texto: var(--dv-tinta-fraca); --m-selo: color-mix(in srgb, var(--dv-magia) 78%, var(--dv-folha)) }
+.dv-manifestacao.dv-desligada { --m-selo: var(--dv-tinta); --m-aro-fio: transparent }
+
+.dv-bilhete, .dv-bilhete-canhoto { position: absolute; inset: 0; isolation: isolate; pointer-events: none }
+.dv-bilhete { z-index: -1; clip-path: inset(-12px var(--canhoto) -12px -12px) }
+.dv-bilhete-picote { position: absolute; top: 13px; bottom: 14px; right: calc(var(--canhoto) - 1px); width: 0; border-left: 2px dashed var(--m-texto) }
+.dv-manifestacao[data-falta]:not([aria-pressed=true]) .dv-bilhete-picote { border-color: var(--dv-tinta) }
+.dv-bilhete-rasgo { position: absolute; top: 0; right: calc(var(--canhoto) - 4px); width: 12px; height: 100%; overflow: visible; fill: none; stroke: var(--dv-tinta); stroke-width: 2px; stroke-linejoin: round }
+.dv-bilhete-rasgo polyline { vector-effect: non-scaling-stroke }
+
+.dv-bilhete-canhoto {
+  color: var(--m-texto); clip-path: inset(-12px -12px -12px calc(100% - var(--canhoto)));
+  transform-origin: calc(100% - var(--canhoto) / 2) 50%;
+}
+.dv-manifestacao[data-usada] .dv-bilhete-canhoto { opacity: 0 }
+.dv-manifestacao[data-falta] .dv-bilhete-canhoto { --m-face: var(--dv-alerta); --m-luz: var(--dv-folha-luz); color: var(--dv-tinta) }
+.dv-bilhete-canhoto-texto { position: absolute; inset: 0 9px 0 auto; width: calc(var(--canhoto) - 13px); display: grid; align-content: center; justify-items: center; font-family: var(--dv-fonte-titulo); text-align: center }
+.dv-bilhete-canhoto-texto b { font-size: 86px; font-weight: 900; line-height: .84; font-variant-numeric: tabular-nums; scale: var(--dv-altura-letra) }
+.dv-bilhete-canhoto-texto[data-largo] b { font-size: 60px; letter-spacing: -.02em }
+.dv-bilhete-canhoto-texto > span { margin-top: 1px; font-size: 27px; font-weight: 800; line-height: 1; scale: var(--dv-altura-letra) }
+.dv-bilhete-canhoto-texto small { max-width: 52px; font-size: 16px; font-weight: 800; line-height: .95; margin-top: 3px }
+.dv-manifestacao[data-falta] .dv-bilhete-canhoto-texto b { font-size: 60px }
+.dv-manifestacao[data-falta] .dv-bilhete-canhoto-texto > span { font-size: 21px }
+
+/* Solto, o canhoto gira e mostra a espessura do papel. */
+.dv-bilhete-canhoto-lado { position: absolute; top: 11px; bottom: 2px; right: 41px; width: 16px; background: var(--dv-tinta); clip-path: polygon(0 20px, 100% 0, 100% 100%, 0 calc(100% - 24px)); scale: 0 1; transform-origin: 100% 50%; visibility: hidden }
+.dv-bilhete-canhoto-lado::after { content: ""; position: absolute; inset: 2.5px 2px 2.5px 2px; background: linear-gradient(90deg, var(--dv-trilho-sombra) 3px, var(--dv-trilho) 0); clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 calc(100% - 22px)) }
+.dv-bilhete-canhoto { transition: transform var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-bilhete-canhoto-lado { transition: scale var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-manifestacao:not([data-travada], [data-usada], :disabled):is(:focus-visible, [data-estado=cima], [data-estado=foco]) .dv-bilhete-canhoto { transform: translateX(18px) skewY(-12deg) scaleX(.58) }
+.dv-manifestacao:not([data-travada], [data-usada], :disabled):is(:focus-visible, [data-estado=cima], [data-estado=foco]) .dv-bilhete-canhoto-lado { scale: 1 1; visibility: visible }
+@media (hover: hover) {
+  .dv-manifestacao:not([data-travada], [data-usada], :disabled):hover .dv-bilhete-canhoto { transform: translateX(18px) skewY(-12deg) scaleX(.58) }
+  .dv-manifestacao:not([data-travada], [data-usada], :disabled):hover .dv-bilhete-canhoto-lado { scale: 1 1; visibility: visible }
+}
+/* O anime.js move o canhoto arrancado, então a transição sai do caminho. */
+.dv-manifestacao[data-usada] .dv-bilhete-canhoto { transition: none }
+.dv-manifestacao:not(:disabled):active { translate: 0 2px }
+
+/* Grampo que prende o canhoto. */
+.dv-bilhete-grampo { position: absolute; top: 9px; right: calc(var(--canhoto) - 13px); display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 26px; height: 12px; padding: 0 3px; border: 1.5px solid var(--dv-tinta); background: linear-gradient(var(--dv-metal-luz) 3px, var(--dv-metal) 0 7px, var(--dv-metal-sombra) 0) }
+
+.dv-bilhete-miolo { display: flex; align-items: stretch; gap: 9px; box-sizing: border-box; min-height: 140px; padding: 11px calc(var(--canhoto) + 8px) 13px 19px }
+.dv-bilhete-furos { flex: none; display: flex; flex-direction: column; justify-content: space-around; width: 12px }
+.dv-bilhete-furos i { width: 12px; height: 12px; border-radius: 50%; background: var(--dv-tinta) }
+.dv-manifestacao[aria-pressed=true] .dv-bilhete-furos i { background: var(--dv-folha) }
+.dv-bilhete-miolo > .dv-selo { align-self: center; width: 107px; height: 107px; color: var(--m-selo) }
+.dv-bilhete-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding-left: 3px }
+.dv-bilhete-texto strong { font: 900 43px/.86 var(--dv-fonte-titulo); overflow-wrap: anywhere; hyphens: auto; scale: var(--dv-altura-letra); transform-origin: 0 100% }
+.dv-bilhete-texto strong[data-longo] { font-size: 28px; line-height: .95; padding-top: 5px }
+.dv-bilhete-frase { font: 400 15px/1.13 var(--dv-fonte-texto); overflow-wrap: anywhere }
+.dv-bilhete-campos { overflow: hidden; display: flex; flex-wrap: wrap; margin-top: auto; padding-top: 4px; border-top: 1.5px solid currentColor }
+/* A divisória fica à esquerda de cada campo; a do começo da linha cai fora e é cortada, mesmo quando a linha quebra. */
+.dv-bilhete-campos > span { flex: 1 1 auto; margin-left: -9px; padding: 0 16px 0 7.5px; border-left: 1.5px solid currentColor }
+.dv-bilhete-campos > span:last-child { padding-right: 0 }
+.dv-bilhete-campos small { display: block; font: 400 12px/1.1 var(--dv-fonte-rotulo) }
+.dv-bilhete-campos b { display: block; font: 800 22px/1 var(--dv-fonte-titulo) }
+
+/* Estreito: o selo encolhe e os furos saem primeiro. */
+@container (max-width: 455px) { .dv-bilhete-texto strong[data-longo] { font-size: 23px } .dv-bilhete-furos { display: none } .dv-bilhete-miolo > .dv-selo { width: 76px; height: 76px } .dv-bilhete-miolo { padding-left: 16px } }
+@container (max-width: 330px) { .dv-bilhete-miolo > .dv-selo { width: 48px; height: 48px } .dv-bilhete-texto strong { font-size: 28px } }
+
+/* Compacta */
+.dv-manifestacao[data-compacta] { --canhoto: 52px; min-height: 48px }
+.dv-manifestacao[data-compacta] .dv-bilhete-miolo { min-height: 48px; padding: 5px calc(var(--canhoto) + 6px) 6px 12px; gap: 7px }
+.dv-manifestacao[data-compacta] .dv-bilhete-miolo > .dv-selo { width: 34px; height: 34px }
+.dv-manifestacao[data-compacta] .dv-bilhete-texto strong { font-size: 22px; font-weight: 800; transform-origin: 0 50% }
+.dv-manifestacao[data-compacta] .dv-bilhete-texto strong[data-longo] { font-size: 18px; padding: 0 }
+.dv-manifestacao[data-compacta] .dv-bilhete-texto strong[data-longo=muito] { font-size: 15px }
+.dv-manifestacao[data-compacta] .dv-bilhete-picote { top: 9px; bottom: 10px }
+.dv-manifestacao[data-compacta] .dv-bilhete-canhoto-texto { inset: 0 5px 1px auto; width: calc(var(--canhoto) - 7px); display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; justify-content: center; column-gap: 2px }
+.dv-manifestacao[data-compacta] .dv-bilhete-canhoto-texto b { font-size: 27px; line-height: 1 }
+.dv-manifestacao[data-compacta] .dv-bilhete-canhoto-texto > span { font-size: 14px; margin: 0 }
+.dv-manifestacao[data-compacta][data-falta] .dv-bilhete-canhoto-texto b { font-size: 20px; line-height: .8 }
+.dv-manifestacao[data-compacta] .dv-bilhete-canhoto-texto small { font-size: 12px; margin: 0 }
+.dv-manifestacao[data-compacta] .dv-bilhete-canhoto-lado { width: 9px; right: 27px }
+.dv-manifestacao[data-compacta] .dv-bilhete-grampo { top: 3px; height: 9px; width: 20px; padding: 0 1px; right: calc(var(--canhoto) - 10px) }
+
+.dv-manifestacoes { container-type: inline-size }
+.dv-manifestacoes ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 16px; margin: 0; padding: 0; list-style: none }
+.dv-manifestacoes li { display: grid }
+@container (min-width: 760px) { .dv-manifestacoes ul { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@container (min-width: 1200px) { .dv-manifestacoes ul { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+.dv-manifestacoes[data-compactas] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr)); gap: 8px 12px }

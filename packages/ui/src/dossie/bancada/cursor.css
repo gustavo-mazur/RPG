@@ -1,0 +1,54 @@
+/* Cursor que trava nos dentes: os dentes são rádios e o trilho corre por baixo. */
+.dv-bancada-cursor {
+  --esq: 104px; position: relative; isolation: isolate; display: grid; grid-template: "rotulo dentes" auto "regua regua" auto / var(--esq) minmax(0, 1fr);
+  align-content: center; min-width: 0; padding: 14px 20px 18px; color: var(--dv-tinta); cursor: default;
+}
+.dv-bancada-rotulo { grid-area: rotulo; align-self: center; padding-left: 4px; font: 900 38px/1 var(--dv-fonte-titulo); scale: 1 1.08 }
+.dv-bancada-dentes { grid-area: dentes; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); border: 3px solid var(--dv-tinta); border-radius: 8px; background: var(--dv-folha); overflow: hidden; box-shadow: inset 0 3px 0 var(--dv-folha-sombra) }
+.dv-bancada-dente { display: grid; place-content: center; justify-items: center; gap: 3px; min-width: 0; min-height: 66px; padding: 3px 2px; text-align: center; cursor: pointer }
+.dv-bancada-dente + .dv-bancada-dente { border-left: 2px solid var(--dv-tinta) }
+.dv-bancada-dente span { font: 800 21px/.92 var(--dv-fonte-titulo); overflow-wrap: anywhere }
+.dv-bancada-dente b { font: 900 30px/1 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums }
+.dv-bancada-dente:has(:checked) { background: var(--dv-chassi); color: var(--dv-folha); box-shadow: inset 0 0 0 2px var(--dv-tinta), inset 0 0 0 4px var(--dv-chassi-aresta) }
+.dv-bancada-dente:has(:focus-visible) { outline: 3px solid var(--dv-folha-luz); outline-offset: -7px }
+.dv-bancada-dente:not(:has(:checked)):has(:focus-visible) { outline-color: var(--dv-tinta) }
+@media (hover: hover) { .dv-bancada-cursor:not(:disabled) .dv-bancada-dente:not(:has(:checked)):hover { background: var(--dv-folha-luz) } }
+
+/* Trilho: barra de metal com ganchos nas pontas e um dente sob cada opção, num contorno só. */
+.dv-bancada-regua { grid-area: regua; position: relative; height: 48px }
+.dv-bancada-barra, .dv-bancada-passos > i, .dv-bancada-barra::before, .dv-bancada-barra::after {
+  box-sizing: border-box; border: 3.5px solid var(--dv-tinta); background: var(--dv-metal); box-shadow: inset 0 3px 0 var(--dv-metal-luz);
+}
+.dv-bancada-barra { position: absolute; left: 4px; right: 4px; bottom: 7px; height: 19px; border-radius: 3px; box-shadow: inset 0 3px 0 var(--dv-metal-luz), inset 0 -4px 0 var(--dv-metal-sombra), 0 3px 0 var(--dv-folha-sombra) }
+.dv-bancada-barra::before, .dv-bancada-barra::after { content: ""; position: absolute; bottom: 100%; margin-bottom: -5px; width: 17px; height: 16px; border-bottom: 0; border-radius: 4px 4px 0 0; left: -3.5px }
+.dv-bancada-barra::after { left: auto; right: -3.5px }
+.dv-bancada-passos { position: absolute; top: 0; bottom: 0; left: var(--esq); right: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)) }
+.dv-bancada-passos > i { align-self: end; justify-self: center; width: 16px; height: 17px; margin-bottom: 22px; border-bottom: 0; border-radius: 4px 4px 0 0 }
+.dv-bancada-passos > i:last-of-type { visibility: hidden }
+.dv-bancada-botao {
+  position: absolute; bottom: 0; width: 74px; max-width: calc(100% / var(--n) + 8px); height: 62px; translate: -50% 0;
+  left: calc((var(--i) + .5) * 100% / var(--n)); pointer-events: none;
+}
+.dv-bancada-carro { display: block; width: 100%; height: 100%; overflow: visible }
+/* O controle de arrastar fica invisível por cima; a ponta dele tem a largura do botão. */
+.dv-bancada-regua input {
+  position: absolute; top: 0; height: 100%; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; appearance: none;
+  left: calc(var(--esq) + (100% - var(--esq)) / var(--n) / 2 - 37px);
+  width: calc((100% - var(--esq)) * (1 - 1 / var(--n)) + 74px);
+}
+.dv-bancada-regua input::-webkit-slider-thumb { appearance: none; width: 74px; height: 48px }
+.dv-bancada-regua input::-moz-range-thumb { width: 74px; height: 48px }
+.dv-bancada-cursor:disabled :is(.dv-bancada-dente, input) { cursor: not-allowed }
+.dv-bancada-cursor:disabled { color: var(--dv-tinta-fraca) }
+.dv-bancada-cursor:disabled .dv-bancada-dente:has(:checked) { background: var(--dv-tinta-fraca) }
+
+/* Estreito: o rótulo sobe, os dentes viram grade de três e o trilho sai. */
+@container (max-width: 679px) {
+  .dv-bancada-cursor { grid-template: "rotulo" auto "dentes" auto / minmax(0, 1fr); gap: 8px; padding-inline: 14px }
+  .dv-bancada-rotulo { font-size: 28px }
+  .dv-bancada-dentes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: var(--dv-tinta); box-shadow: none }
+  .dv-bancada-dente { background: var(--dv-folha) }
+  .dv-bancada-dente + .dv-bancada-dente { border: 0 }
+  .dv-bancada-dente:last-child:nth-child(3n + 2) { grid-column: span 2 }
+  .dv-bancada-regua { display: none }
+}

@@ -1,0 +1,14 @@
+/* Só a vitrine do grupo de conjuração. */
+.gal-bilhetes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 495px), 495px)); gap: 28px 20px }
+.gal-bilhetes .gal-mostra, .gal-fichas .gal-mostra, .gal-maos .gal-mostra { grid-template-columns: minmax(0, 1fr); justify-items: stretch; align-content: start; text-align: center }
+.gal-selos { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 24px; color: var(--dv-magia) }
+.gal-selos figcaption { color: var(--dv-tinta) }
+.gal-escuro { margin-top: 24px; padding: 16px; background: var(--dv-chassi); color: var(--dv-magia-claro) }
+.gal-cartas { display: flex; flex-wrap: wrap; gap: 36px 24px; padding-top: 20px }
+.gal-maos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 600px), 1fr)); gap: 40px 24px }
+.gal-mao { width: min(600px, 100%); margin: 0 auto }
+.gal-fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 350px)); gap: 32px 24px }
+.gal-faixa { max-width: 1517px }
+.gal-faixa-baixo { display: grid; grid-template-columns: minmax(0, 600px) 545px 350px; align-items: center; gap: 11px; margin-top: 16px }
+.gal-caixa { height: 262px; min-width: 0 }
+@media (max-width: 1600px) { .gal-faixa-baixo { grid-template-columns: minmax(0, 1fr); justify-items: stretch; max-width: 600px } }

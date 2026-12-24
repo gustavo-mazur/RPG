@@ -1,0 +1,30 @@
+/* Só a vitrine. Nada daqui vai para as telas. */
+.gal { min-height: 100svh; box-sizing: border-box; padding: 24px clamp(14px, 3vw, 48px) 80px; background: var(--dv-mesa) }
+.gal h1 { margin: 0 0 8px; font: 800 48px/1 var(--dv-fonte-titulo) }
+.gal h2 { margin: 0 0 24px; font: 800 30px/1.1 var(--dv-fonte-titulo) }
+.gal-bloco > h3:not(.dv-aba) { margin: 40px 0 16px; font: 800 24px/1.1 var(--dv-fonte-titulo) }
+.gal-bloco { padding: 32px 0 }
+.gal-mostra { display: grid; justify-items: center; align-content: end; gap: 12px; margin: 0; min-width: 0 }
+.gal-mostra figcaption { font: 400 13px/1.3 var(--dv-fonte-rotulo) }
+.gal-jogar { width: min(635px, 100%) }
+.gal-jogar .dv-busca { flex: 1 1 200px; max-width: 220px }
+#jogar { padding-bottom: 60px }
+.gal-acao { margin: 24px 0 0 }
+.gal-estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 24px 16px; margin-bottom: 32px }
+.gal-pericias { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 296px), 296px)); gap: 28px 24px }
+.gal-pericias .gal-mostra { grid-template-columns: minmax(0, 1fr); justify-items: stretch; align-content: start; text-align: center }
+.gal-pericias figcaption { margin-top: 44px }
+.gal-paineis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px }
+.gal-vazio { height: 110px }
+.gal-buscas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 24px 16px; margin-top: 32px }
+.gal-buscas .gal-mostra { justify-items: stretch; text-align: center }
+.gal-pecas, .gal-vivos { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 40px }
+.gal-par { display: flex; align-items: center; gap: 8px }
+.gal-par output { min-width: 40px; text-align: center; font: 900 var(--dv-letra-valor)/1 var(--dv-fonte-titulo) }
+.gal-trilho { position: relative; display: block; width: 200px; padding: 7px 0 }
+.gal-trilho .dv-trava { position: absolute; top: 0; left: 62px }
+.gal-divisorias { display: flex; gap: 16px; height: 40px }
+.gal-icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 24px 8px; margin: 0; padding: 0; list-style: none }
+.gal-icones li { display: grid; justify-items: center; gap: 8px; font: 800 22px/1 var(--dv-fonte-titulo) }
+.gal-miudos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 0 }
+.gal-miudos span { width: 48px; font: 400 13px/1 var(--dv-fonte-rotulo) }

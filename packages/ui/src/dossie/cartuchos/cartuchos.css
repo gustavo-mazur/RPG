@@ -1,0 +1,138 @@
+/* Cartuchos de forma e efeito, folha 22. */
+.dv-cartuchos-cartucho {
+  --largura: 150px; --c-face: var(--dv-folha); --c-luz: var(--dv-folha-luz); --c-texto: var(--dv-tinta); --salto: -14%;
+  position: relative; display: block; width: var(--largura); max-width: 100%; aspect-ratio: var(--w) / calc(var(--h) + var(--contato)); color: var(--c-texto); text-align: center;
+}
+.dv-cartuchos-cartucho[data-tipo=forma] { --largura: 172px }
+.dv-cartuchos-cartucho[data-compacta] { --largura: 112px; --salto: -16% }
+.dv-cartuchos-cartucho[data-compacta][data-tipo=forma] { --largura: 118px }
+.dv-cartuchos-cartucho[data-berco] { --largura: 188px; --salto: -20%; aspect-ratio: calc(var(--w) + 40) / calc(var(--h) + 52) }
+.dv-cartuchos-cartucho[data-berco][data-tipo=forma] { --largura: 210px }
+.dv-cartuchos-cartucho[data-berco][data-compacta] { --largura: 140px }
+.dv-cartuchos-cartucho[data-berco][data-compacta][data-tipo=forma] { --largura: 146px }
+.dv-cartuchos-cartucho[data-escolhido] { --c-face: var(--dv-chassi); --c-luz: var(--dv-chassi-aresta); --c-texto: var(--dv-folha) }
+/* Desligado: os tons empalidecem pela classe comum; aqui o cartucho também perde a espessura. */
+.dv-cartuchos-cartucho.dv-desligada { color: var(--dv-tinta) }
+.dv-cartuchos-cartucho.dv-desligada .dv-cartuchos-espessura { display: none }
+
+.dv-cartuchos-encaixe { position: absolute; inset: 0; display: block; container-type: inline-size }
+.dv-cartuchos-cartucho[data-berco] .dv-cartuchos-encaixe { inset: auto; left: calc(2000% / (var(--w) + 40)); width: calc(var(--w) * 100% / (var(--w) + 40)); top: calc(800% / (var(--h) + 52)); aspect-ratio: var(--w) / calc(var(--h) + var(--contato)) }
+.dv-cartuchos-berco, .dv-cartuchos-desenho { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.dv-cartuchos-salto, .dv-cartuchos-assento { position: absolute; inset: 0; display: block }
+.dv-cartuchos-fio { fill: var(--c-luz) }
+.dv-cartuchos-face { fill: var(--c-face) }
+.dv-cartuchos-filete { fill: none; stroke: var(--dv-chassi-aresta); stroke-width: 1.5 }
+.dv-cartuchos-filete-escolhido { visibility: hidden }
+.dv-cartuchos-cartucho[data-escolhido] .dv-cartuchos-filete-escolhido { visibility: visible }
+/* Sobe passando um pouco do ponto e assenta. Os pinos ficam parados embaixo e só aparecem com o cartucho fora. */
+.dv-cartuchos-salto { transition: translate 240ms cubic-bezier(.3, 1.5, .5, 1) }
+.dv-cartuchos-pinos { visibility: hidden; transition: visibility 0s 240ms }
+
+.dv-cartuchos-anel, .dv-cartuchos-anel-fora { visibility: hidden; fill: none }
+.dv-cartuchos-anel { stroke: var(--dv-folha-luz); stroke-width: 3.5 }
+.dv-cartuchos-anel-fora { stroke: var(--dv-tinta); stroke-width: 7 }
+.dv-cartuchos-cartucho:is(:focus-visible, [data-estado=foco]) :is(.dv-cartuchos-anel, .dv-cartuchos-anel-fora) { visibility: visible }
+
+/* Fora do encaixe: o cartucho sobe, os pinos aparecem e cada contato se solta um instante depois. */
+.dv-cartuchos-cartucho[data-vivo]:not([data-vaga], [data-escolhido], :disabled):is(:focus-visible, [data-estado=cima], [data-estado=foco]) .dv-cartuchos-salto { translate: 0 var(--salto) }
+.dv-cartuchos-cartucho:not([data-vaga], [data-escolhido]):is(:focus-visible, [data-estado=cima], [data-estado=foco]) .dv-cartuchos-pinos { visibility: visible; transition: none }
+.dv-cartuchos-cartucho[data-vivo]:not([data-vaga], [data-escolhido], :disabled):focus-visible .dv-cartuchos-contato { animation: dv-cartuchos-solta 320ms var(--dv-curva-assentar) }
+.dv-cartuchos-cartucho[data-vivo]:not([data-vaga], [data-escolhido], :disabled):focus-visible .dv-cartuchos-contato-d { animation-delay: 60ms }
+@media (hover: hover) {
+  .dv-cartuchos-cartucho[data-vivo]:not([data-vaga], [data-escolhido], :disabled):hover .dv-cartuchos-salto { translate: 0 var(--salto) }
+  .dv-cartuchos-cartucho[data-vivo]:not([data-vaga], [data-escolhido], :disabled):hover .dv-cartuchos-pinos { visibility: visible; transition: none }
+  .dv-cartuchos-cartucho[data-vivo]:not([data-vaga], [data-escolhido], :disabled):hover .dv-cartuchos-contato { animation: dv-cartuchos-solta 320ms var(--dv-curva-assentar) }
+  .dv-cartuchos-cartucho[data-vivo]:not([data-vaga], [data-escolhido], :disabled):hover .dv-cartuchos-contato-d { animation-delay: 60ms }
+  .dv-cartuchos-cartucho[data-vaga][data-vivo]:not(:disabled):hover .dv-cartuchos-tracejado { stroke-dasharray: none }
+}
+@keyframes dv-cartuchos-solta { 45% { translate: 0 9px } 75% { translate: 0 -2px } }
+.dv-cartuchos-cartucho[data-vivo]:not(:disabled):active .dv-cartuchos-salto,
+.dv-cartuchos-cartucho[data-estado=apertado] .dv-cartuchos-salto { translate: 0 3px }
+/* Recém-encaixado: fica no lugar mesmo com o ponteiro em cima. */
+.dv-cartuchos-cartucho[data-assentado][data-tipo] .dv-cartuchos-salto { translate: none !important; transition: none }
+.dv-cartuchos-cartucho[data-assentado][data-tipo] .dv-cartuchos-pinos { visibility: hidden }
+.dv-cartuchos-cartucho[data-assentado][data-tipo] .dv-cartuchos-contato { animation: none !important }
+/* Escolhido assenta pelo anime.js; a transição sai do caminho, e a face só escurece quando ele chega. */
+.dv-cartuchos-cartucho[data-escolhido] .dv-cartuchos-salto { transition: none }
+@media (prefers-reduced-motion: no-preference) {
+  .dv-cartuchos-fio, .dv-cartuchos-face, .dv-cartuchos-texto { transition: fill 90ms, color 90ms }
+  .dv-cartuchos-cartucho[data-escolhido] :is(.dv-cartuchos-fio, .dv-cartuchos-face, .dv-cartuchos-texto) { transition-delay: 250ms }
+  .dv-cartuchos-cartucho[data-escolhido] .dv-cartuchos-filete-escolhido { transition: visibility 0s 250ms }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-cartuchos-salto { transition: none }
+  .dv-cartuchos-cartucho .dv-cartuchos-contato { animation: none !important }
+}
+.dv-cartuchos-cartucho:has(.dv-cartuchos-salto):is(:hover, :focus-visible) { z-index: 1 }
+
+.dv-cartuchos-tracejado { fill: none; stroke: var(--dv-folha); stroke-width: 3.5; stroke-dasharray: 12 7; stroke-linecap: round; stroke-linejoin: round }
+.dv-cartuchos-cartucho:is([data-estado=cima], [data-estado=foco], :focus-visible) .dv-cartuchos-tracejado { stroke-dasharray: none }
+
+/* --u vale 1% da largura do efeito; na forma, mais larga, a letra fica do mesmo tamanho. */
+.dv-cartuchos-texto {
+  --u: 1cqi;
+  position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: var(--w) / var(--h); box-sizing: border-box; padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; color: var(--c-texto);
+}
+.dv-cartuchos-cartucho[data-tipo=forma] .dv-cartuchos-texto { --u: .87cqi }
+.dv-cartuchos-icone { width: calc(42 * var(--u)); height: calc(42 * var(--u)); flex: none; margin-bottom: calc(1 * var(--u)) }
+.dv-cartuchos-texto strong { max-width: calc(100% + 14 * var(--u)); font: 900 calc(21 * var(--u))/.92 var(--dv-fonte-titulo); overflow-wrap: anywhere; hyphens: auto; scale: var(--dv-altura-letra); margin-block: calc(1 * var(--u)) calc(2 * var(--u)); flex: none }
+.dv-cartuchos-texto strong[data-longo] { font-size: calc(15.5 * var(--u)) }
+.dv-cartuchos-texto strong[data-longo=mais] { font-size: calc(13.2 * var(--u)) }
+.dv-cartuchos-texto strong[data-longo=muito] { font-size: calc(13 * var(--u)) }
+.dv-cartuchos-texto > span { max-width: max(92px, calc(70 * var(--u))); font: 500 max(12px, calc(8.8 * var(--u)))/1.08 var(--dv-fonte-texto); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; flex: none }
+.dv-cartuchos-cartucho[data-tipo=forma] .dv-cartuchos-texto > span { max-width: max(84px, calc(66 * var(--u))) }
+.dv-cartuchos-cartucho[data-tipo] .dv-cartuchos-texto:is([data-cheio], :has(strong[data-longo=muito])) .dv-cartuchos-icone { width: calc(28 * var(--u)); height: calc(28 * var(--u)) }
+.dv-cartuchos-cartucho[data-compacta][data-tipo] .dv-cartuchos-texto { padding: calc(3 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u)) }
+.dv-cartuchos-cartucho[data-compacta][data-tipo] .dv-cartuchos-icone { width: calc(36 * var(--u)); height: calc(36 * var(--u)) }
+.dv-cartuchos-cartucho[data-compacta] .dv-cartuchos-texto strong { font-size: calc(19 * var(--u)) }
+.dv-cartuchos-cartucho[data-compacta] .dv-cartuchos-texto strong[data-longo] { font-size: calc(14 * var(--u)) }
+.dv-cartuchos-cartucho[data-compacta] .dv-cartuchos-texto strong[data-longo=mais] { font-size: calc(12.5 * var(--u)) }
+.dv-cartuchos-cartucho[data-compacta] .dv-cartuchos-texto strong[data-longo=muito] { font-size: calc(12 * var(--u)) }
+
+/* Estojo */
+.dv-cartuchos-estojo { position: relative; isolation: isolate; box-sizing: border-box; min-width: 260px; padding: 42px 25px 40px; display: flex; flex-direction: column; gap: 22px }
+/* O furo da alça: escuro, com a luz batendo na borda de baixo. */
+.dv-cartuchos-alca { position: absolute; top: 4px; left: calc(50% - 58px); width: 116px; height: 22px; background: var(--dv-tinta); clip-path: polygon(0 0, 100% 0, 100% 45%, calc(100% - 11px) 100%, 11px 100%, 0 45%) }
+.dv-cartuchos-alca::before { content: ''; position: absolute; inset: 0 3px 3px; background: var(--dv-metal); clip-path: polygon(0 0, 100% 0, 100% 40%, calc(100% - 10px) 100%, 10px 100%, 0 40%) }
+.dv-cartuchos-alca::after { content: ''; position: absolute; top: 3px; left: 16px; right: 16px; height: 12px; box-sizing: border-box; background: var(--dv-chassi-fundo); border: 3px solid var(--dv-tinta); border-radius: 3px; box-shadow: 0 2px 0 var(--dv-metal-luz) }
+.dv-cartuchos-canto { position: absolute }
+.dv-cartuchos-canto-a { top: 64px; left: 26px }
+.dv-cartuchos-canto-b { top: 64px; right: 26px }
+.dv-cartuchos-canto-c { bottom: 31px; left: 26px }
+.dv-cartuchos-canto-d { bottom: 31px; right: 26px }
+.dv-cartuchos-placa { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-inline: 24px; padding: 7px 12px 10px; color: var(--dv-tinta); text-align: center }
+.dv-cartuchos-placa > svg { flex: none }
+.dv-cartuchos-placa h3 { margin: 0; min-width: 0; font: 900 52px/.95 var(--dv-fonte-titulo); word-spacing: normal; letter-spacing: normal; scale: var(--dv-altura-letra); overflow-wrap: anywhere }
+
+/* A grade enche a largura: o número de colunas segue o quadro e o cartucho inteiro cresce junto. A última linha fica no meio. */
+.dv-cartuchos-grade { container-type: inline-size; display: flex; flex-wrap: wrap; justify-content: center; align-content: start; gap: 24px 8px; margin: 0; padding: 0; list-style: none }
+.dv-cartuchos-grade > li { --n: 2; --col: calc((100cqi - (var(--n) - 1) * 8px) / var(--n) - .1px); display: flex; justify-content: center; width: var(--col) }
+@container (min-width: 400px) { .dv-cartuchos-grade > li { --n: 3 } }
+@container (min-width: 540px) { .dv-cartuchos-grade > li { --n: 4 } }
+@container (min-width: 800px) { .dv-cartuchos-grade > li { --n: 5 } }
+@container (min-width: 1000px) { .dv-cartuchos-grade > li { --n: 6 } }
+@container (min-width: 1240px) { .dv-cartuchos-grade > li { --n: 7 } }
+@container (min-width: 1500px) { .dv-cartuchos-grade > li { --n: 8 } }
+/* Misturada com efeitos, a forma ocupa mais largura para ter a mesma altura. */
+.dv-cartuchos-grade:has([data-tipo=efeito]) > li:has([data-tipo=forma]) { width: min(100%, calc(var(--col) * 1.15)) }
+.dv-cartuchos-grade .dv-cartuchos-cartucho { width: 100% }
+.dv-cartuchos-estojo[data-compacto] .dv-cartuchos-grade > li { --n: 3 }
+@container (min-width: 480px) { .dv-cartuchos-estojo[data-compacto] .dv-cartuchos-grade > li { --n: 4 } }
+@container (min-width: 720px) { .dv-cartuchos-estojo[data-compacto] .dv-cartuchos-grade > li { --n: 6 } }
+/* No estojo, nome e ícone na proporção da folha, e a frase longe do aro. */
+.dv-cartuchos-grade .dv-cartuchos-cartucho[data-tipo]:not([data-compacta]) .dv-cartuchos-icone { width: calc(46 * var(--u)); height: calc(46 * var(--u)) }
+.dv-cartuchos-grade .dv-cartuchos-cartucho[data-tipo]:not([data-compacta]) .dv-cartuchos-texto[data-duas] { padding-bottom: calc(14 * var(--u)) }
+.dv-cartuchos-grade .dv-cartuchos-cartucho[data-tipo]:not([data-compacta]) .dv-cartuchos-texto[data-duas] .dv-cartuchos-icone { width: calc(38 * var(--u)); height: calc(38 * var(--u)) }
+.dv-cartuchos-grade .dv-cartuchos-cartucho:not([data-compacta]) .dv-cartuchos-texto strong { width: max-content; max-width: calc(100% + 18 * var(--u)); font-size: calc(22.5 * var(--u)) }
+.dv-cartuchos-grade .dv-cartuchos-cartucho:not([data-compacta]) .dv-cartuchos-texto strong[data-longo] { font-size: calc(15 * var(--u)) }
+.dv-cartuchos-grade .dv-cartuchos-cartucho[data-tipo=forma]:not([data-compacta]) .dv-cartuchos-texto strong:not([data-longo]) { font-size: calc(21 * var(--u)) }
+.dv-cartuchos-grade .dv-cartuchos-cartucho:not([data-compacta]) .dv-cartuchos-texto strong[data-longo=mais] { font-size: calc(14 * var(--u)) }
+.dv-cartuchos-grade .dv-cartuchos-cartucho:not([data-compacta]) .dv-cartuchos-texto strong[data-longo=muito] { font-size: calc(13.5 * var(--u)) }
+.dv-cartuchos-grade .dv-cartuchos-cartucho[data-tipo] .dv-cartuchos-texto > span { max-width: 64cqi; font-size: max(12px, calc(8.4 * var(--u))); text-wrap: balance }
+.dv-cartuchos-grade .dv-cartuchos-cartucho[data-tipo=forma] .dv-cartuchos-texto > span { max-width: 57cqi }
+@media (max-width: 500px) { .dv-cartuchos-estojo { padding-inline: 22px } .dv-cartuchos-canto-a, .dv-cartuchos-canto-b { display: none } .dv-cartuchos-placa { margin-inline: 4px } .dv-cartuchos-placa h3 { font-size: 34px } }
+
+/* Vaga desligada: o encaixe empalidece, e o traço passa a ser escuro para continuar visível. */
+.dv-cartuchos-cartucho.dv-desligada .dv-cartuchos-tracejado { stroke: var(--dv-tinta) }
+.dv-cartuchos-cartucho.dv-desligada .dv-cartuchos-tracejado + path { fill: var(--dv-tinta) }

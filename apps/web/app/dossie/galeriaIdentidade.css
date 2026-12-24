@@ -1,0 +1,17 @@
+/* Vitrine do grupo identidade. */
+.gal-colunas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 340px)); gap: 48px }
+.gal-coluna-caso { display: grid; justify-items: center; gap: 14px; min-width: 0 }
+.gal-coluna { box-sizing: border-box; width: min(340px, 100%); height: 850px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto auto; gap: 6px }
+.gal-coluna > :not(.dv-cracha) { margin-inline: 11px }
+.gal-coluna > .dv-medidor { margin-inline: 15px }
+@media (pointer: coarse) { .gal-coluna { height: auto; min-height: 850px } }
+.gal-id { justify-items: stretch; align-content: start }
+.gal-id figcaption { text-align: center }
+.gal-crachas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 340px)); gap: 32px }
+.gal-crachas .dv-cracha { height: 440px }
+.gal-atributos { display: flex; flex-wrap: wrap; align-items: start; gap: 40px 32px }
+.gal-atributos figcaption { margin-top: 24px }
+.gal-seis { width: min(318px, 100vw - 28px) }
+.gal-um { width: 102px }
+.gal-atributos .gal-id { justify-items: center }
+.gal-medidores { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 318px), 318px)); gap: 24px }

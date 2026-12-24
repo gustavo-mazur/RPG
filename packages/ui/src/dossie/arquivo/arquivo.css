@@ -1,0 +1,64 @@
+/* Arquivo de personagens, folha 36. A gaveta; o crachá e os rascunhos ficam em cracha.css e rascunho.css. */
+@import "./cracha.css";
+@import "./rascunho.css";
+@import "./movimento.css";
+
+.dv-arquivo { --lado: 72px; display: grid; grid-template-rows: minmax(0, 1fr) auto; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; min-height: 0; outline: none }
+.dv-arquivo:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+.dv-arquivo-caixa { position: relative; isolation: isolate; min-height: 0; padding-top: 9px; display: grid; grid-template-rows: minmax(0, 1fr) }
+/* A parede do fundo começa abaixo do topo: os crachás sobram para cima, como na folha. */
+.dv-arquivo-caixa > .dv-moldura { top: 92px; bottom: -20px; left: calc(var(--lado) * .76); right: calc(var(--lado) * .76) }
+/* Paredes laterais. Nada do miolo passa delas: ele começa depois da largura inteira. */
+.dv-arquivo-parede { position: absolute; z-index: -1; top: 92px; left: 0; width: var(--lado); height: calc(100% - 88px) }
+.dv-arquivo-parede + .dv-arquivo-parede { left: auto; right: 0; scale: -1 1 }
+.dv-arquivo-miolo { display: flex; align-items: stretch; gap: 8px; min-width: 0; min-height: 0; margin: 0 var(--lado); overflow: hidden }
+/* A frente passa por cima da borda de baixo: o conteúdo ganha esse respiro. */
+.dv-arquivo-miolo :is(.dv-arquivo-corpo, .dv-arquivo-vaga) { padding-bottom: 36px }
+.dv-arquivo-miolo ul { margin: 0; padding: 0; list-style: none }
+.dv-arquivo-miolo > .dv-arquivo-grade {
+  flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--dv-chassi) transparent;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 208px), 1fr)); grid-auto-rows: minmax(590px, 1fr); gap: 26px 22px;
+  padding: 24px 76px 0;
+}
+.dv-arquivo-lugar { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); position: relative }
+.dv-arquivo-item-vaga { display: grid; min-width: 0 }
+.dv-arquivo-lugar:has(:focus-visible, :focus-within, [data-escolhido]) { z-index: 2 }
+@media (hover: hover) { .dv-arquivo-lugar:hover { z-index: 3 } }
+
+.dv-arquivo-lado { flex: none; width: 320px; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 24px 4px 16px 0 }
+.dv-arquivo-lado > .dv-arquivo-lugar-vaga { flex: none; height: 190px }
+/* Na coluna a vaga é baixa: o convite encolhe junto. */
+.dv-arquivo-lado .dv-arquivo-tracejado { gap: 6px }
+.dv-arquivo-lado .dv-arquivo-tracejado > .dv-icone, .dv-arquivo-lado .dv-arquivo-tracejado > svg + svg { width: 34px; height: 34px }
+.dv-arquivo-lado .dv-arquivo-tracejado b { font-size: 30px }
+.dv-arquivo-lado > .dv-arquivo-rascunhos { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--dv-chassi) transparent; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding-bottom: 14px }
+
+/* Sem fichas: a vaga e o convite, lado a lado. */
+.dv-arquivo-miolo[data-vazia] { justify-content: center; gap: 40px; padding: 0 24px }
+.dv-arquivo-miolo[data-vazia] > .dv-arquivo-grade { flex: 0 1 300px; grid-template-columns: minmax(0, 1fr); grid-auto-rows: min(100% - 24px, 470px); align-content: end; padding: 24px 0 0 }
+.dv-arquivo-convite { align-self: center; max-width: 380px; padding: 18px 22px; background: var(--dv-folha); border: 2px solid var(--dv-tinta); border-bottom-width: 6px; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px) }
+.dv .dv-arquivo-convite h2 { margin: 0 0 8px; font: 850 34px/1 var(--dv-fonte-titulo) }
+.dv-arquivo-convite p { margin: 0 }
+
+.dv-arquivo-frente { position: relative; isolation: isolate; z-index: 4; min-height: 136px; margin-top: -34px; display: grid; place-items: center; padding-top: 26px }
+.dv-arquivo-quina { position: absolute; top: 0; left: 0 }
+.dv-arquivo-quina + .dv-arquivo-quina { left: auto; right: 0; scale: -1 1 }
+.dv-arquivo-puxador { display: block; width: 300px; height: auto; max-width: 70% }
+.dv-arquivo-ocupado { position: absolute; left: 34px; right: calc(50% + 120px); top: 50%; translate: 0 -40%; margin: 0; color: var(--dv-folha); font: 700 22px/1.1 var(--dv-fonte-titulo) }
+
+@media (max-width: 1300px) {
+  .dv-arquivo { --lado: 48px }
+  .dv-arquivo-lado { width: 296px }
+  .dv-arquivo-miolo > .dv-arquivo-grade { padding-inline: 28px }
+}
+@media (max-width: 760px) {
+  .dv-arquivo { --lado: 24px; height: auto }
+  .dv-arquivo-grade > .dv-arquivo-item-vaga { height: 260px; align-self: start }
+  .dv-arquivo-miolo, .dv-arquivo-miolo[data-vazia] { flex-direction: column; overflow: visible; align-items: stretch; gap: 0; padding: 0 }
+  .dv-arquivo-grade > .dv-arquivo-lugar { min-height: 590px }
+  .dv-arquivo-miolo > .dv-arquivo-grade, .dv-arquivo-miolo[data-vazia] > .dv-arquivo-grade { flex: none; overflow: visible; grid-auto-rows: auto; padding: 24px 18px 20px }
+  .dv-arquivo-miolo[data-vazia] > .dv-arquivo-grade { grid-auto-rows: 420px; margin: 0 }
+  .dv-arquivo-lado { width: auto; padding: 0 6px 24px }
+  .dv-arquivo-convite { margin: 0 6px 30px; align-self: auto }
+  .dv-arquivo-ocupado { position: static; translate: none; text-align: center }
+}

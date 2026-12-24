@@ -1,0 +1,46 @@
+/* Excluir. A peça ocupa no fluxo só a tampa baixada; a caixa e a tampa levantada passam por cima.
+   Abrir: o fecho solta, a caixa sobe levando a tampa, a tampa gira na dobradiça e assenta. Fechar volta na ordem inversa. */
+.dv-campos-excluir { position: relative; box-sizing: border-box; width: min(100%, 320px); color: var(--dv-tinta) }
+.dv-campos-excluir:has(.dv-campos-cofre) { z-index: 5 }
+.dv-campos-carro { position: relative; z-index: 2; margin-block: 8px 2px; perspective: 800px; perspective-origin: 50% 0; translate: 0 0; transition: translate 170ms cubic-bezier(.4, 0, .6, 1) 250ms }
+.dv-campos-folhagem { position: relative; transform-style: preserve-3d; transform-origin: 50% 0; transform: rotateX(0deg); transition: transform 260ms cubic-bezier(.55, 0, .8, .5) }
+.dv-campos-tampa { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-sizing: border-box; width: 100%; min-height: 66px; padding: 20px 15px 16px; font: 800 28px/1.02 var(--dv-fonte-titulo); text-align: center; backface-visibility: hidden; translate: 0 0; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-campos-tampa > span:not(.dv-campos-presilha, .dv-moldura) { min-width: 0; overflow-wrap: anywhere; scale: var(--dv-altura-letra) }
+.dv-campos-tampa > .dv-foco { visibility: hidden }
+.dv-campos-tampa:is(:focus-visible) > .dv-foco, .dv-campos-excluir[data-estado=foco] .dv-campos-tampa > .dv-foco { visibility: visible }
+.dv-campos-excluir[data-estado=cima] .dv-campos-tampa { translate: 0 var(--dv-sobe) }
+@media (hover: hover) { .dv-campos-tampa:not(:disabled):hover { translate: 0 var(--dv-sobe) } }
+.dv-campos-tampa > .dv-campos-presilha { bottom: -4px; translate: 0 0; transition: translate 80ms cubic-bezier(.3, 1.6, .6, 1) 400ms }
+.dv-campos-verso { position: absolute; isolation: isolate; inset: 0; transform: rotateX(180deg); backface-visibility: hidden }
+.dv-campos-verso > .dv-moldura { z-index: 0 }
+
+.dv-campos-dobradica { position: absolute; isolation: isolate; z-index: 1; top: -9px; left: 34px; width: 40px; height: 25px; pointer-events: none }
+.dv-campos-dobradica[data-lado=d] { left: auto; right: 34px }
+.dv-campos-dobradica > .dv-moldura { z-index: 0 }
+.dv-campos-dobradica::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 10px; height: 2px; background: var(--dv-tinta) }
+
+.dv-campos-cofre {
+  position: absolute; isolation: isolate; z-index: 1; bottom: 0; left: 0; right: 0; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 22px 19px 22px;
+  clip-path: inset(calc(var(--subida, 100%) + 16px) 16px 10px); transition: clip-path 170ms cubic-bezier(.4, 0, .6, 1) 250ms;
+}
+.dv-campos-cofre p { position: relative; isolation: isolate; grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; min-height: 48px; padding: 5px 8px; font: 900 29px/1.02 var(--dv-fonte-titulo); text-align: center }
+.dv-campos-cofre p span { min-width: 0; overflow-wrap: anywhere }
+.dv-campos-cofre .dv-campos-face { font-size: 25px; gap: 5px; padding-inline: 7px }
+.dv-campos-cofre p { gap: 4px; padding-inline: 5px }
+
+/* Aberta */
+.dv-campos-excluir[data-aberta] .dv-campos-carro { translate: 0 calc(-1 * var(--subida)); transition: translate 190ms cubic-bezier(.45, 0, .2, 1) 60ms }
+.dv-campos-excluir[data-aberta] .dv-campos-cofre { clip-path: inset(-12px); transition: clip-path 190ms cubic-bezier(.45, 0, .2, 1) 60ms }
+.dv-campos-excluir[data-aberta] .dv-campos-folhagem { transform: rotateX(180deg); transition: transform 360ms cubic-bezier(.5, 0, .3, 1.16) 210ms }
+.dv-campos-excluir[data-aberta] .dv-campos-tampa > .dv-campos-presilha { translate: 0 7px; transition: translate 70ms ease-in }
+/* Depois de excluir, o botão afunda antes de a tampa descer. */
+.dv-campos-excluir[data-excluindo]:not([data-aberta]) .dv-campos-folhagem { transition-delay: 150ms }
+.dv-campos-excluir[data-excluindo]:not([data-aberta]) :is(.dv-campos-carro, .dv-campos-cofre) { transition-delay: 400ms }
+.dv-campos-excluir[data-excluindo]:not([data-aberta]) .dv-campos-presilha { transition-delay: 550ms }
+
+/* Sem espaço em cima: a caixa desce por cima do que vem abaixo. */
+.dv-campos-excluir[data-baixo] .dv-campos-cofre { bottom: auto; top: 8px }
+.dv-campos-excluir[data-baixo] .dv-campos-carro { translate: none }
+.dv-campos-excluir[data-estado=aberta] * { transition: none !important }
+@media (prefers-reduced-motion: reduce) { .dv-campos-excluir * { transition: none !important } }
+.dv-campos-cofre p > .dv-moldura { z-index: -1 }

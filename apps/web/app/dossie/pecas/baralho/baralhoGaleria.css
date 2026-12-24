@@ -1,0 +1,6 @@
+.gal-baralho { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 16px }
+.gal-baralho figure { width: 210px; max-width: 100%; margin: 0; font: 400 13px/1.3 var(--dv-fonte-rotulo); text-align: center }
+.gal-baralho .dv-baralho { font: 400 var(--dv-letra-texto)/1.35 var(--dv-fonte-texto); background: var(--dv-chassi); padding: 0 8px 4px }
+.gal-baralho .gal-um-naipe { grid-template-columns: minmax(0, 1fr); margin: 0 }
+.gal-baixa { max-width: 1400px }
+#baralho-viva > * { max-width: 960px }

@@ -1,0 +1,46 @@
+/* Condição, folha 10: 440 × 44. As plaquetas penduradas usam os 7 px de baixo. */
+.dv-condicoes { display: flex; flex-direction: column; min-height: 0; max-height: 100% }
+.dv-condicoes ul { min-height: 0; margin: 0; padding: 0; list-style: none }
+/* Com altura limitada, a lista rola e a vaga continua à vista. Uma etiqueta só nunca rola: assim a queda não é cortada. */
+.dv-condicoes ul:has(li + li) { overflow: hidden auto }
+.dv-condicoes li { margin-bottom: 6px }
+.dv-condicoes li[data-saindo] { position: relative; z-index: 1; pointer-events: none }
+.dv-condicao { position: relative; isolation: isolate; display: flex; align-items: center; box-sizing: border-box; min-height: 45px; padding-bottom: 7px }
+.dv-suporte { flex: none; z-index: 0 }
+.dv-etiqueta { position: relative; isolation: isolate; flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; box-sizing: border-box; min-height: 38px; margin-left: 11px; padding: 4px 12px 5px 27px; transform-origin: 14px 50%; color: var(--dv-tinta) }
+.dv-ilhos { position: absolute; left: 6px; top: 50%; margin-top: -8.5px }
+.dv-cordao { position: absolute; top: 50%; pointer-events: none }
+.dv-cordao[data-ponta=suporte] { left: 7px; margin-top: -11px }
+.dv-cordao[data-ponta=etiqueta] { left: -22px; margin-top: -7.5px }
+.dv-etiqueta > strong { font: 900 24px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); overflow-wrap: anywhere; flex: none; max-width: 45% }
+.dv-etiqueta > .dv-divisoria { align-self: center; height: 24px }
+.dv-condicao-efeito { flex: 1 1 0; min-width: 90px; font: 400 15px/1.15 var(--dv-fonte-texto); overflow-wrap: anywhere }
+.dv-condicao-prazo { flex: 0 1 auto; max-width: 34%; font: 750 15px/1.15 var(--dv-fonte-texto) }
+.dv-condicao[data-ultima] .dv-condicao-prazo { padding: 4px 8px; background: var(--dv-chassi); color: var(--dv-alerta); clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px) }
+.dv-condicao[data-longa] .dv-etiqueta { flex-wrap: wrap; row-gap: 1px; padding-block: 6px 8px }
+.dv-condicao[data-longa] .dv-condicao-efeito { order: 1; flex: 1 0 calc(100% - 20px); margin-right: 8px }
+.dv-condicao[data-longa] strong { margin-right: auto }
+.dv-condicao[data-longa] strong + .dv-divisoria { display: none }
+.dv-condicao-remover { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -7px -4px -6px }
+.dv-condicao-remover:focus-visible::before, .dv-condicao-remover:hover::before { content: ""; position: absolute; z-index: -1; inset: 4px; border: 2px solid var(--dv-tinta) }
+.dv-condicao-remover:focus-visible::before { inset: 3px; border-width: 3px; background: var(--dv-folha-luz) }
+.dv-etiqueta-plaquetas { position: absolute; z-index: -2; right: 20px; bottom: -7px; display: flex; gap: 5px }
+.dv-etiqueta-plaquetas i { position: relative; box-sizing: border-box; width: 22px; height: 17px; border: 1.8px solid var(--dv-tinta); background: linear-gradient(var(--dv-metal) 11.5px, var(--dv-metal-sombra) 0) }
+.dv-etiqueta-plaquetas i::after { content: ""; position: absolute; left: 7px; top: 9.5px; width: 4.5px; height: 4.5px; background: var(--dv-tinta); border-radius: 50% }
+.dv-condicao[data-encerrada] .dv-etiqueta { rotate: 3deg; translate: 8px 2px }
+.dv-condicoes li[data-saindo] .dv-etiqueta { rotate: none; translate: none }
+
+.dv-vaga { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 9px; box-sizing: border-box; flex: none; width: 100%; height: 36px; --traco: repeating-linear-gradient(90deg, var(--dv-tinta) 0 8px, transparent 8px 13px) }
+.dv-vaga > span:last-child { font: 900 23px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); padding-bottom: 1px }
+.dv-vaga-fio { position: absolute; left: 14px; right: 9px; top: 0; height: 2px; background: var(--traco) }
+.dv-vaga-fio + .dv-vaga-fio { top: auto; bottom: 0 }
+.dv-vaga-ponta { position: absolute; top: 0; left: 0; fill: none; stroke: var(--dv-tinta); stroke-width: 2; stroke-dasharray: 6 4 }
+.dv-vaga-ponta circle { stroke-dasharray: none }
+.dv-vaga-ponta + .dv-vaga-ponta { left: auto; right: 0 }
+.dv-vaga > .dv-foco { visibility: hidden }
+.dv-vaga:is(:focus-visible, [data-estado=foco]) > .dv-foco { visibility: visible }
+.dv-vaga:not(:disabled):is([data-estado=cima], [data-estado=foco], :focus-visible, :active) { --traco: var(--dv-tinta) }
+.dv-vaga:not(:disabled):is([data-estado=cima], [data-estado=foco], :focus-visible, :active) .dv-vaga-ponta { stroke-dasharray: none }
+@media (hover: hover) { .dv-vaga:not(:disabled):hover { --traco: var(--dv-tinta) } .dv-vaga:not(:disabled):hover .dv-vaga-ponta { stroke-dasharray: none } }
+.dv-vaga:not(:disabled):active { translate: 0 1px }
+@media (pointer: coarse) { .dv-condicao-remover { width: 44px; height: 44px; margin-block: -8px } .dv-vaga::after { content: ""; position: absolute; inset: -4px 0 } }

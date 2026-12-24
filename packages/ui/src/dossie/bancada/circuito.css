@@ -1,0 +1,52 @@
+/* Encaixes e cabos. Os cabos são um desenho por cima da grade; o nó fica no vão entre as duas fileiras. */
+.dv-bancada-circuito {
+  --vao: 14px; --col: 178px;
+  grid-area: circuito; align-self: center; display: grid; grid-template-columns: repeat(var(--colunas), minmax(0, var(--col))); grid-template-rows: auto 52px auto;
+  column-gap: var(--vao); margin: 0; padding: 0; min-width: 0; list-style: none;
+  width: calc(var(--colunas) * var(--col) + (var(--colunas) - 1) * var(--vao)); max-width: 100%;
+}
+.dv-bancada-circuito li { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 13px 12px 16px; color: var(--dv-tinta) }
+.dv-bancada-circuito li > .dv-parafuso { position: absolute; top: 16px; left: 13px }
+.dv-bancada-circuito li > .dv-parafuso:nth-of-type(even) { left: auto; right: 13px }
+.dv-bancada-circuito li > .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 18px }
+.dv-bancada-papel { font: 900 26px/1.05 var(--dv-fonte-titulo); scale: 1 1.06 }
+.dv-bancada-circuito .dv-cartuchos-cartucho { width: 100%; max-width: 120px }
+/* Na bancada o nome manda, como na folha: letra maior e ícone menor. O salto ao apontar é curto, para não soltar o plugue. */
+.dv-bancada-circuito .dv-cartuchos-cartucho[data-compacta][data-tipo] { --salto: -5% }
+.dv-bancada-circuito .dv-cartuchos-cartucho[data-compacta][data-tipo] .dv-cartuchos-icone { width: 27cqi; height: 27cqi }
+.dv-bancada-circuito .dv-cartuchos-cartucho[data-compacta][data-tipo] .dv-cartuchos-texto strong { font-size: 21cqi }
+/* Palavra longa e inteira cabe no cartucho: no hexágono sobra menos largura. */
+.dv-bancada-circuito .dv-cartuchos-cartucho[data-compacta][data-tipo] .dv-cartuchos-texto strong[data-longo] { font-size: 16.5cqi }
+.dv-bancada-circuito .dv-cartuchos-cartucho[data-compacta][data-tipo=forma] .dv-cartuchos-texto { padding-inline: 6cqi }
+
+.dv-bancada-circuito .dv-cartuchos-cartucho[data-compacta][data-tipo] .dv-cartuchos-texto strong[data-longo=mais] { font-size: 15cqi }
+
+/* O hexágono estreita embaixo: nome longo encolhe mais para não encostar nas quinas. */
+.dv-bancada-circuito .dv-cartuchos-cartucho[data-compacta][data-tipo=forma] .dv-cartuchos-texto strong:not([data-longo]) { font-size: 18cqi }
+.dv-bancada-circuito .dv-cartuchos-cartucho[data-compacta][data-tipo=forma] .dv-cartuchos-texto strong[data-longo=true] { font-size: 14cqi }
+.dv-bancada-circuito .dv-cartuchos-cartucho[data-compacta][data-tipo=forma] .dv-cartuchos-texto strong[data-longo=mais] { font-size: 12.5cqi }
+
+.dv-bancada-tronco { grid-area: tronco }
+.dv-bancada-cabos { position: absolute; top: 0; left: 0; z-index: 2; overflow: visible; pointer-events: none }
+.dv-bancada-cabos { --capa: color-mix(in srgb, var(--dv-magia-claro) 55%, var(--dv-magia)) }
+.dv-bancada-capa { stroke: var(--capa) }
+.dv-bancada-capa-funda { stroke: var(--dv-magia) }
+.dv-bancada-plugue-corpo path.dv-bancada-capa, .dv-bancada-no-capa { fill: var(--capa) }
+@container (max-width: 679px) { .dv-bancada-circuito { --col: 160px; --vao: 8px } .dv-bancada-circuito li { padding-inline: 6px } .dv-bancada-circuito li > .dv-parafuso { display: none } }
+/* Sem largura para os dois lados (ou com mais de duas colunas, que só a vitrine tem): encaixes menores e rótulo por cima. */
+@container (min-width: 1200px) and (max-width: 1359px) {
+  .dv-bancada-alca { display: none }
+  .dv-bancada-circuito { --col: 150px }
+  .dv-bancada-circuito li { padding-inline: 8px }
+  .dv-bancada-grade .dv-bancada-cursor { --esq: 0px; grid-template: "rotulo" auto "dentes" auto "regua" auto / minmax(0, 1fr); padding-inline: 16px }
+  .dv-bancada-grade .dv-bancada-rotulo { font-size: 28px }
+  .dv-bancada-grade .dv-bancada-dente span { font-size: 18px }
+}
+@container (min-width: 1400px) {
+  .dv-bancada-circuito[data-muitas] { --col: 128px; --vao: 10px }
+  .dv-bancada-circuito[data-muitas] li { padding-inline: 8px }
+  .dv-bancada-circuito[data-muitas] li > .dv-parafuso { display: none }
+  .dv-bancada-grade:has([data-muitas]) .dv-bancada-cursor { --esq: 0px; grid-template: "rotulo" auto "dentes" auto "regua" auto / minmax(0, 1fr); padding-inline: 16px }
+  .dv-bancada-grade:has([data-muitas]) .dv-bancada-rotulo { font-size: 28px }
+  .dv-bancada-grade:has([data-muitas]) .dv-bancada-dente span { font-size: 17px }
+}
