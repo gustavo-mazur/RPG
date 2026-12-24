@@ -4,15 +4,18 @@
   "version": "0.1.0",
   "main": "./src/SheetEditor.tsx",
   "dependencies": {
+    "@rpg/catalog": "workspace:*",
+    "@rpg/rules": "workspace:*",
+    "@rpg/schemas": "workspace:*",
+    "cannon-es": "^0.20.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "@rpg/schemas": "workspace:*",
-    "@rpg/rules": "workspace:*",
-    "@rpg/catalog": "workspace:*",
+    "three": "^0.188.0",
     "zod": "^4"
   },
   "devDependencies": {
     "@types/react": "^19",
-    "@types/react-dom": "^19"
+    "@types/react-dom": "^19",
+    "@types/three": "^0.188.0"
   }
 }

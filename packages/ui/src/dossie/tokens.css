@@ -1,0 +1,81 @@
+/* Dossiê vivo · tokens. Único lugar com cor, letra, medida e tempo.
+   Valem dentro de um elemento com a classe `dv`; nada aqui alcança as telas antigas. */
+@font-face { font-family: "DV Alumni"; src: url("./fontes/alumni-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap }
+@font-face { font-family: "DV Atkinson"; src: url("./fontes/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap }
+@font-face { font-family: "DV B612 Mono"; src: url("./fontes/b612-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "DV B612 Mono"; src: url("./fontes/b612-mono-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap }
+@font-face { font-family: "DV Stencil"; src: url("./fontes/big-shoulders-stencil-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap }
+
+.dv {
+  /* Tinta: todo contorno e todo texto sobre folha. */
+  --dv-tinta: #05171a;
+  --dv-tinta-fraca: #3b565c;
+
+  /* Folha: a peça clara. `luz` é a faixa do chanfro de cima; `sombra`, a de baixo. */
+  --dv-folha: #edebde;
+  --dv-folha-luz: #fdfcf5;
+  --dv-folha-sombra: #cfcdbd;
+  --dv-mesa: #cddcd0;
+
+  /* Chassi: a peça escura. `aresta` é o fio que separa as faces. */
+  --dv-chassi: #07262a;
+  --dv-chassi-face: #0f363b;
+  --dv-chassi-aresta: #3f6568;
+  --dv-chassi-fundo: #021316;
+
+  /* Metal: três tons chapados. `dv-trilho` é o metal mais escuro, dos trilhos. */
+  --dv-metal: #b9c6c8;
+  --dv-metal-luz: #e6ecec;
+  --dv-metal-sombra: #869a9d;
+  --dv-trilho: #95acab;
+  --dv-trilho-luz: #cbd6d3;
+  --dv-trilho-sombra: #638082;
+
+  /* Cores com significado fixo. `-claro` é a versão para fundo escuro. */
+  --dv-pv: #a83218;
+  --dv-pv-claro: #ff7a5c;
+  --dv-pe: #1f4dab;
+  --dv-pe-claro: #8fb4ff;
+  --dv-magia: #5e2282;
+  --dv-magia-claro: #d9a6f0;
+  --dv-alerta: #ffb84d;
+  --dv-alerta-tinta: #8f4504;
+
+  /* Letra */
+  --dv-fonte-titulo: "DV Alumni", "Arial Narrow", sans-serif;
+  --dv-fonte-texto: "DV Atkinson", Arial, sans-serif;
+  --dv-fonte-rotulo: "DV B612 Mono", Consolas, monospace;
+  --dv-fonte-carimbo: "DV Stencil", "Arial Narrow", sans-serif;
+  /* As folhas usam letra mais alta e estreita que a Alumni. Nomes e ações esticam só na vertical. */
+  --dv-altura-letra: 1 1.14;
+  --dv-letra-rotulo: 12px;
+  --dv-letra-texto: 15px;
+  --dv-letra-nome: 22px;
+  --dv-letra-acao: 24px;
+  --dv-letra-titulo: 28px;
+  --dv-letra-valor: 40px;
+
+  /* Espaço */
+  --dv-esp-1: 4px;
+  --dv-esp-2: 8px;
+  --dv-esp-3: 12px;
+  --dv-esp-4: 16px;
+  --dv-esp-5: 24px;
+
+  /* Traço do desenho. As molduras usam os mesmos números, em moldura/medidas.ts. */
+  --dv-contorno: 2px;
+  --dv-fio: 1px;
+
+  /* Quanto a peça sobe no ponteiro e afunda ao apertar. */
+  --dv-sobe: -2px;
+  --dv-afunda: 5px;
+
+  /* Tempo e curva: cópia de movimento/tempos.ts, conferida por teste. */
+  --dv-tempo-toque: 120ms;
+  --dv-tempo-curto: 180ms;
+  --dv-curva-assentar: cubic-bezier(.2, .8, .2, 1);
+
+  --dv-alvo: 32px;
+}
+@media (pointer: coarse) { .dv { --dv-alvo: 44px } }
+@media (prefers-reduced-motion: reduce) { .dv { --dv-tempo-toque: 0ms; --dv-tempo-curto: 0ms } }

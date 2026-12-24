@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caixa de dados · A Convergência</title>
+<style>
+@font-face{font-family:"Alumni Sans";src:url(../amostras-militar/fontes/alumni-sans-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:"Atkinson";src:url(../amostras-militar/fontes/atkinson-hyperlegible-next-latin-wght-normal.woff2);font-weight:200 800}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#CDDCD0;color:#05171A;font:16px/1.4 Atkinson,system-ui,sans-serif}
+h1{margin:0 0 16px;font:700 32px/1 "Alumni Sans",sans-serif}
+main{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.palco{flex:none;max-width:100%}
+.resultado{min-height:28px;margin:12px 0 0;font-variant-numeric:tabular-nums}
+.controles{display:grid;gap:16px;width:min(440px,100%)}
+fieldset{margin:0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+legend{padding:0;margin-bottom:6px;font-weight:700}
+button.b{min-height:36px;padding:0 12px;border:1px solid #05171A;border-radius:4px;background:#EDEBDE;color:inherit;font:inherit;cursor:pointer}
+button.b[aria-pressed=true],button.b:hover{background:#05171A;color:#EDEBDE}
+:focus-visible{outline:3px solid #5E2282;outline-offset:2px}
+input[type=range]{width:220px;accent-color:#05171A}
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script src="demonstracao.js"></script>
+</body>
+</html>
