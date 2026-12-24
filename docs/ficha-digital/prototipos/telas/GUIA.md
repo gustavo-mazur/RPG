@@ -1,5 +1,7 @@
 # Guia das telas novas (leia inteiro)
 
+> **Regra do dono, 23/12/2026: trate estas telas como wireframes.** Siga as ideias, a posição dos componentes e o conteúdo de cada tela. Estilo, arte, componentes e ícones mudam todos: não copie cores, fontes, formas, molduras, cartões nem desenhos daqui. O site terá visual próprio, descrito em [Estilo de arte](../../design/estilo-de-arte.md). Onde este arquivo mandar seguir o estilo do protótipo ou usar os ícones dele, vale esta regra. O código daqui também não serve de base: as telas são feitas de novo em `apps/web` e `packages/ui`, em componentes separados.
+
 Protótipo descartável em HTML estático. O foco é **layout, design e estilo**. Os dados são de exemplo.
 
 ## O que o dono já aprovou e corrigiu

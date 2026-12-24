@@ -1,0 +1,47 @@
+@font-face{font-family:"Alumni Sans";src:url(fontes/alumni-sans-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:Atkinson;src:url(fontes/atkinson-hyperlegible-next-latin-wght-normal.woff2);font-weight:200 800}
+:root{--camara:#12262B;--painel:#1C363C;--peca:#284850;--louca:#EDEBE1;--nevoa:#B5C7C4;--linha:#7E9A99;--pv:#FF7A5C;--pe:#8FB4FF;--so:#FFB84D;--ess:#D9A6F0;--sombra:#081417;accent-color:var(--ess);color-scheme:dark}
+body{background:var(--camara);color:var(--louca);font-family:Atkinson,Arial,sans-serif}
+h1,h2,.m-corpo>b,.c-nome,.r-topo>b,.atr b,.atr span,.def b,.m-custo b,.c-ind b,.atq b,.hab b,.saiu b,.total b,.forte,.somas b{font-family:"Alumni Sans",Arial,sans-serif;font-weight:750}
+.m-corpo>b,.hab b,.forte{word-spacing:-.18em}
+h1{font-size:36px!important;line-height:.86!important}h2{font-size:32px}.m-corpo>b{font-size:35px}.hab b,.atq b{font-size:23px;line-height:1}.c-nome{font-size:23px;line-height:.95}.atr span{font-size:19px}.r-topo>b,.atr b{font-size:33px}.forte{font-size:22px}.somas b{font-size:22px}
+:focus-visible{outline:3px solid var(--louca);outline-offset:3px;box-shadow:0 0 0 3px var(--camara)}
+.ic .m{fill:currentColor}.ic .l{stroke:var(--corte,var(--camara));stroke-width:2}.ic .t{stroke:currentColor;stroke-width:2}
+.dado .m{fill:var(--louca)}.dado .l{stroke:var(--camara);stroke-width:1.3}.d6 .m{fill:#9FBDBB}.d20 .m{fill:var(--ess)}
+/* Régua de porcelana: a aba ativa afunda */
+.topo{background:var(--louca);color:var(--camara);--corte:var(--louca);box-shadow:inset 0 -4px #C5CFC9}
+.topo nav a[aria-current]{background:var(--camara);color:var(--louca);--corte:var(--camara);border-radius:0 0 16px 16px;margin-bottom:-9px;padding-bottom:9px;z-index:3;position:relative}.topo nav a:not([aria-current]):hover{background:#C5CFC9}
+.pend{background:var(--so);padding:5px 11px;border-radius:14px;font-weight:600}.off{opacity:.62}.anotar{background:var(--camara);color:var(--louca);padding:8px 15px;border-radius:17px;font-weight:600}
+.lado{background:var(--painel);border-right:7px solid var(--louca)}.retrato{padding:16px 0 0;background:var(--camara)}
+.gira{animation:gira 70s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.quem{background:var(--louca);color:var(--camara);margin-bottom:10px}.quem p{color:#3B565C}.def{color:var(--louca);align-self:start!important;margin-top:4px}.def b{font-size:36px;padding-top:3px}.def span{font-size:12px;font-weight:600}
+.atr{background:var(--peca);border-radius:5px 5px 14px 14px;border-top:3px solid var(--linha)}.atr .sinal{color:var(--ess)}.atr small{color:var(--nevoa)}
+.r-max{color:var(--nevoa)}.r-pv{color:var(--louca)}.r-pv .ic{color:var(--pv)}.r-pe .ic{color:var(--pe)}.r-so .ic{color:var(--so)}.r-topo>.ic{--corte:var(--painel)}
+.pm{border-radius:50%;background:var(--louca);color:var(--camara)!important;box-shadow:inset 0 -3px #B3BFBA}.pm .ic{color:inherit!important}.pm:active{transform:translateY(2px);box-shadow:none}
+.tubo{position:relative;height:18px;border-radius:9px;background:var(--camara);border:3px solid var(--louca);overflow:hidden;margin-top:3px}.tubo i{position:absolute;inset:0 auto 0 0;background:var(--pv);transition:width .4s}.tubo u{position:absolute;top:0;width:1.5px;height:5px;background:var(--camara)}
+.vidro{fill:var(--camara);stroke:var(--linha);stroke-width:1.5}.fio{fill:none;stroke:#8FB4FF;stroke-width:3}.morto .fio{stroke:#7E9A99;stroke-width:1.5}.vivo .vidro{fill:#234270}
+.r-so .r-arte{height:36px}
+/* Câmaras de contenção */
+.man{background:var(--painel);border-radius:67px 14px 14px 67px;padding:0 22px 0 8px}.man:hover{background:var(--peca)}
+.porta{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;border:8px solid var(--louca);background:var(--camara);color:var(--linha);position:relative;box-shadow:inset 0 0 0 3px var(--linha)}.porta>*{grid-area:1/1}
+.man>.m-corpo>span:nth-child(2){color:var(--nevoa)}.m-dados i+i{border-left:2px solid var(--linha);padding-left:14px}
+.man.sel{background:var(--louca);color:var(--camara)}.man.sel .m-corpo>span{color:#3B565C!important}.man.sel .porta{border-color:var(--camara);color:var(--ess);background:var(--sombra);box-shadow:inset 0 0 26px #7B4E92}.nucleo{position:absolute;inset:0}
+/* Chaves de painel */
+.atq button{background:var(--peca);border-radius:8px;border-bottom:5px solid var(--sombra)}.atq button:hover{background:#33575F}.atq button:active{transform:translateY(3px);border-bottom-width:2px;margin-bottom:3px}.atq .ic{--corte:var(--peca)}.atq small{color:var(--nevoa)}
+.reage{border-radius:31px!important}.reage .ic{color:var(--pe)}.ataca .ic{color:var(--pv)}
+.tit button,.hab>button{background:none;border:2px solid var(--linha);border-radius:17px}.tit button:hover,.hab>button:hover{background:var(--louca);color:var(--camara);border-color:var(--louca)}
+.cond{background:var(--so);color:var(--camara);clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 68%);border-radius:0 8px 8px 0}
+/* Fichas de procedimento, com a marca do aspecto em um isolador */
+.hab{background:var(--painel);border-radius:8px;border-left:0;margin-left:20px;padding-left:0}.h-marca{width:46px;height:46px;border-radius:50%;background:var(--louca);display:grid;place-items:center;margin-left:-20px;--corte:var(--louca)}.h-defesa .ic{color:#2A4FA8}.h-combate .ic{color:#A83218}.h-introspeccao .ic{color:#7A4A00}.hab small{color:var(--nevoa)}.hab p{line-height:1.25}
+/* Quadro de ligação */
+.testar input{background:var(--sombra);border-radius:17px;box-shadow:inset 0 0 0 2px var(--linha)}input::placeholder{color:var(--nevoa);opacity:1}
+.per{background:var(--painel);border-radius:29px;padding:0 4px 0 14px}.per:hover{background:var(--peca)}.per small{color:var(--nevoa)}.per em{color:var(--so)}.per.sel{box-shadow:0 0 0 3px var(--ess)}
+.dds{background:var(--sombra);border-radius:24px;padding:10px 12px;min-width:118px;justify-content:flex-end}.grau{border:2px solid var(--louca);border-radius:50%}.g1{background:linear-gradient(90deg,var(--louca) 50%,#0000 50%)}.g2{background:var(--louca)}
+/* Placas esmaltadas; naipes como já são */
+.carta{background:var(--louca);color:var(--camara);border-radius:16px;box-shadow:inset 0 0 0 4px var(--louca),inset 0 0 0 6px currentColor,0 5px 0 var(--sombra)}.carta.sel{box-shadow:inset 0 0 0 5px var(--ess),inset 0 0 0 8px var(--camara),0 5px 0 var(--sombra)}
+.n-espadas{--np:#A8323E}.n-paus{--np:#23786C}.n-ouros{--np:#8F520A}.n-copas{--np:#2A5FA0}.carta{color:var(--np)}.c-nome,.c-texto{color:var(--camara)}.c-arte .circulo{width:112px;height:112px;opacity:.5}.c-arte .naipe{width:52px;height:52px}
+.mesa{background:linear-gradient(#0000 calc(100% - 150px),var(--sombra) calc(100% - 150px))}
+.rito>p{color:var(--nevoa)}.alt{color:var(--ess);--vao:var(--sombra)}
+.dica .lk{color:var(--louca)}.dica{color:var(--nevoa)}.somas .naipe{color:var(--ess)}
+.seg{background:var(--camara);border-radius:18px;box-shadow:inset 0 0 0 2px var(--linha);padding:3px}.seg button{height:32px;border-radius:16px}.seg .sel{background:var(--ess);color:var(--camara)}
+.forte{background:var(--louca);color:var(--camara);border-radius:24px;box-shadow:inset 0 -5px #B3BFBA}.forte:not(:disabled):hover{background:var(--ess);box-shadow:inset 0 -5px #A877C2}.forte:active{transform:translateY(2px)}

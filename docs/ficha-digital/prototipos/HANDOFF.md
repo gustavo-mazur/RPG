@@ -1,5 +1,7 @@
 # Passagem: protótipos aprovados, falta levar para o site
 
+> **Regra do dono, 23/12/2026: trate estas telas como wireframes.** Siga as ideias, a posição dos componentes e o conteúdo de cada tela. Estilo, arte, componentes e ícones mudam todos: não copie cores, fontes, formas, molduras, cartões nem desenhos daqui. O site terá visual próprio, descrito em [Estilo de arte](../design/estilo-de-arte.md). Onde este arquivo mandar seguir o estilo do protótipo ou usar os ícones dele, vale esta regra. O código daqui também não serve de base: as telas são feitas de novo em `apps/web` e `packages/ui`, em componentes separados.
+
 Escrito em 23/12/2026. Comece pelo [catálogo com fotos](TELAS.md) e pelas [decisões por tela](README.md). As funções estão no [inventário](inventario.md).
 
 ## Onde estamos

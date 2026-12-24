@@ -1,5 +1,7 @@
 # Identidade visual da ficha de A Convergência RPG
 
+> **Identidade antiga.** Vale só para as telas atuais, até serem trocadas. As telas novas seguem o [estilo de arte Dossiê vivo](docs/ficha-digital/design/estilo-de-arte.md), aprovado pelo dono em 24/12/2026.
+
 [Prévia de jogo](docs/ficha-digital/design/index.html) · [Galeria editável](docs/ficha-digital/design/componentes.html) · [Ficha de papel](Inserir%20um%20t%C3%ADtulo_20261218_114223_0000.pdf) · [Plano](docs/ficha-digital/plano.md)
 
 Abra os HTMLs no navegador. Funcionam com arquivos locais. A prévia alterna entre Ficha, Combate e Essência e mostra como consultar fórmulas. Os valores de Luna Farias são exemplos fixos. A galeria permite digitar em campos de demonstração. Nada é salvo.

@@ -1,5 +1,7 @@
 # Protótipos de layout da ficha
 
+> **Regra do dono, 23/12/2026: trate estas telas como wireframes.** Siga as ideias, a posição dos componentes e o conteúdo de cada tela. Estilo, arte, componentes e ícones mudam todos: não copie cores, fontes, formas, molduras, cartões nem desenhos daqui. O site terá visual próprio, descrito em [Estilo de arte](../design/estilo-de-arte.md). Onde este arquivo mandar seguir o estilo do protótipo ou usar os ícones dele, vale esta regra. O código daqui também não serve de base: as telas são feitas de novo em `apps/web` e `packages/ui`, em componentes separados.
+
 [Abrir](index.html) · [Catálogo com fotos](TELAS.md) · [Passagem para o próximo agente](HANDOFF.md) · [Design system](../../../DESIGN.md) · [Plano](../plano.md)
 
 **Descartável.** Dados de exemplo, nada é salvo. Abra uma aba direto com `?aba=jogar`, `personagem`, `essencia`, `mochila`, `perfil` ou `anotacoes`. O painel do mestre fica em `?v=m`. As telas fora da ficha ficam em `?tela=nome` (`personagens`, `criacao`, `campanhas`, `convite`, `campanha`, `compartilhar`, `entrada`, `avisos`), com `&sit=` para cada situação. A leitura por link é `?ler=link`.
