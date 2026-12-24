@@ -214,11 +214,12 @@ test.describe('Salvamento de uma ação', () => {
       await expect(totals(page, 'PE')).toHaveText('PE 6/8')
       await expect(page.getByRole('button', { name: /Pontos de Esforço/ })).toBeDisabled()
       await expect(page.getByRole('button', { name: /Pontos de Vida/ })).toBeDisabled()
-      await page.locator('summary').filter({ hasText: 'Identidade e motivação' }).tap()
+      await tab(page, 'Perfil').tap()
       await expect(page.getByLabel('Nome', { exact: true })).toBeDisabled()
     } finally { slow.release() }
     await expect(saved(page)).toBeVisible()
     await expect(page.getByLabel('Nome', { exact: true })).toBeEnabled()
+    await tab(page, 'Resumo').tap()
     await expect(page.getByRole('button', { name: /Pontos de Esforço/ })).toBeEnabled()
     expect((await api.get(ficha.id)).sheet).toMatchObject({ pe: 6, name: 'Vento' })
   })

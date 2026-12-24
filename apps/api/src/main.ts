@@ -3,8 +3,11 @@ import { Controller, Get, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AuthController } from './auth';
+import { CampaignsController } from './campaigns';
 import { CharactersController, SharedController } from './characters';
 import { Database } from './db';
+import { MasterNotesController, NotesController } from './notes';
+import { ProfilesController } from './profiles';
 import { Attempts, protect, SignedIn } from './security';
 
 @Controller()
@@ -16,7 +19,10 @@ class HealthController {
 }
 
 @Module({
-  controllers: [AuthController, CharactersController, SharedController, HealthController],
+  controllers: [
+    AuthController, CharactersController, ProfilesController, NotesController, MasterNotesController, CampaignsController,
+    SharedController, HealthController,
+  ],
   providers: [Database, Attempts, SignedIn],
 })
 class ApiModule {}

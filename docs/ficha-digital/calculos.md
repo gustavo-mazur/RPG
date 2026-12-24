@@ -51,7 +51,7 @@ Ao enumerar todas as distribuições válidas, mantendo a identidade de cada atr
 | [Esquiva e bloqueio, p. 20](../../regras/03_recursos/defesa.md) | Esquiva soma à Defesa metade da maior face do maior dado de Reflexos. Bloqueio reduz dano em Vigor mais metade da maior face do maior dado de Resistência. | Sem treinamento, falta o dado. [Bloqueio Firme e Esquiva Instintiva, p. 29](../../regras/05_habilidades/defesa.md) mencionam média de dois dados. Aplicar Q20 e Q21. A média sem dados de perícia continua pendente. |
 | [Deslocamento, p. 21](../../regras/03_recursos/movimento.md) | 6 m por ação de movimento. Terreno desfavorável reduz de 2 a 4 m. | Falta o fim da frase no livro. Aclimatação altera a desvantagem depois de uma rodada. |
 | [Sobrecarga, pp. 22–25](../../regras/04_sobrecarga/limite.md) | Limite igual ao atributo escolhido mais Adaptação menos 2 por implante. O excesso é possível. [Atributo, p. 7](../../regras/01_personagem/atributo-de-sobrecarga.md) permite combinar rerrolagem (+1), aumento (+1 ou +2) e manutenção (+1). | Aplicar Q15 e Q16. Faltam piso do limite, valores de recuperação e penalidades por excesso. |
-| [Ataques, p. 4](../../regras/01_personagem/atributos.md) e [inventário, p. 35](../../regras/03_recursos/inventario.md) | Somar ao dano corpo a corpo o atributo escolhido na arma, Força ou Destreza ([regra atualizada em 21/12/2026](../../notas-de-leitura.md#regras-atualizadas-depois-do-pdf)). Classificar itens em preparados e carregados. | Faltam fórmulas gerais de crítico, capacidade e espaços por item, catálogo de equipamentos e regras de proficiência. |
+| [Ataques, p. 4](../../regras/01_personagem/atributos.md) e [inventário, p. 35](../../regras/03_recursos/inventario.md) | Somar ao dano corpo a corpo o atributo escolhido na arma, Força ou Destreza ([regra atualizada em 21/12/2026](../../notas-de-leitura.md#regras-atualizadas-depois-do-pdf)). Classificar itens em preparados e carregados. | Faltam fórmulas gerais de crítico, capacidade e espaços por item, catálogo de equipamentos, o dano desarmado e o tamanho da dificuldade sem proficiência ([proficiências de 23/12/2026](mudancas-habilidades.md#proficiências)). |
 
 ## Inventário e condições
 
@@ -64,7 +64,7 @@ Ao enumerar todas as distribuições válidas, mantendo a identidade de cada atr
 | Q31 · Proteção | Recalcular [Defesa, p. 19](../../regras/03_recursos/defesa.md) ao equipar, trocar ou retirar armadura e escudo. Exibir 10, Destreza, contribuições equipadas e outros modificadores separadamente. Só aplicar penalidade de armadura ao valor configurado pela mesa. |
 | Q32 · Implantes | Registrar nome, descrição, efeitos, tipo e tempo de implantação em dias de jogo. Cada [implante instalado, p. 23](../../regras/04_sobrecarga/limite.md) reduz o limite em 2. Com [Implantes Adaptados, p. 33](../../regras/05_habilidades/adaptacao.md), reduzir em 1 apenas para os cibernéticos com mais de sete dias. Recalcular o máximo ao instalar ou remover sem apagar o desgaste atual. |
 | Q33 · Condições e efeitos | Registrar [efeitos temporários, p. 21](../../regras/03_recursos/movimento.md) com nome, descrição, origem, alvo, modificador e duração em rodadas, cenas ou até remoção manual. O jogador avança as rodadas. Aplicar somente os efeitos em vigor e retirar sua contribuição ao encerrar. |
-| Q34 · Dinheiro e proficiências | Manter saldo e histórico de entradas e saídas, além de uma lista editável de proficiências. A ficha impressa inclui esses campos. O livro não estabelece bônus automáticos para as proficiências. |
+| Q34 · Dinheiro e proficiências | Manter saldo e histórico de entradas e saídas, além de uma lista editável de proficiências. A ficha impressa inclui esses campos. O livro não estabelece bônus automáticos para as proficiências. Desde 23/12/2026 há [sete categorias marcáveis](mudancas-habilidades.md#proficiências); a lista livre vira “Outras”. |
 
 ### Exemplos de teste com valores fictícios
 
@@ -110,7 +110,7 @@ Ao enumerar todas as distribuições válidas, mantendo a identidade de cada atr
 | [Alcance, p. 50](../../regras/08_conjuracao/alcance.md) | Pessoal, toque e curto (6 m) sem acréscimo. Médio (10 m) +1, longo (14 m) +2, extremo (20 m) +3 PE. | A região afetada é distinta da distância até o ponto escolhido. |
 | [Custo, p. 51](../../regras/08_conjuracao/custo.md) | Com o subtotal dos efeitos conhecido, `máx(1, PEefeitos + PEtempo + PEalcance)`. | Q25 inclui o valor inicial em PEefeitos. Os custos ausentes continuam pendentes. |
 | [Resolução, pp. 51–53](../../regras/08_conjuracao/resolucao.md) | Trajetória usa Defesa. Efeito direto usa a resistência apropriada. Passivo usa DT igual a 10 + custo final. Sucesso e falha concluída custam o valor integral. Interrupção custa metade arredondada para cima. | Aumento de DT por interferência sem valor numérico. Ver Q19 para trajetória e efeitos diretos. |
-| [Cartas, p. 9](../../regras/01_personagem/aspectos.md) e [Introspecção, p. 30](../../regras/05_habilidades/introspeccao.md) | Introspecção determina a quantidade básica de cartas conhecidas. O limite de transportadas é o dobro da Introspecção ([regra atualizada em 18/12/2026](../../notas-de-leitura.md#regras-atualizadas-depois-do-pdf)). Ser influencia os naipes conhecidos. | Q26 permite cadastro personalizado. O livro ainda não fornece a tabela de naipes por Ser, custos individuais e limites de combinação. |
+| [Cartas, p. 9](../../regras/01_personagem/aspectos.md) e [Introspecção, p. 30](../../regras/05_habilidades/introspeccao.md) | Introspecção determina a quantidade básica de cartas conhecidas. O limite de transportadas é o dobro da Introspecção ([regra atualizada em 18/12/2026](../../notas-de-leitura.md#regras-atualizadas-depois-do-pdf)). Ser influencia os naipes conhecidos. | Q26 permite cadastro personalizado. Os efeitos conhecidos são no máximo 5, ou 7 com Domínio Aprimorado ([23/12/2026](mudancas-habilidades.md)). O livro ainda não fornece a tabela de naipes por Ser, custos individuais e limites de combinação. |
 
 ## Como reconhecer modificadores
 
@@ -118,8 +118,8 @@ Proposta para revisão. Para cada habilidade, registrar origem, alvo, gatilho, d
 
 | Aspecto | Exemplo de comportamento que a ficha precisa distinguir |
 | --- | --- |
-| [Combate, p. 28](../../regras/05_habilidades/combate.md) | Golpe Poderoso exige escolher como pagar pelo dado extra. A descrição de Atualidade com Armas de Fogo está cortada. |
-| [Defesa, p. 29](../../regras/05_habilidades/defesa.md) | Guardião usa reação ou 2 PE. Primeiro Socorros exige Medicina treinada e kit. |
+| [Combate, p. 28](../../regras/05_habilidades/combate.md) | Ataque Poderoso exige escolher como pagar pelo dado extra. Precisão Aumentada depende da categoria da arma. |
+| [Defesa, p. 29](../../regras/05_habilidades/defesa.md) | Guardião usa reação ou 1 PE. Bloqueio Firme e Esquiva Instintiva custam reação e 1 PE. Primeiro Socorros exige Medicina treinada e kit. |
 | [Introspecção, p. 30](../../regras/05_habilidades/introspeccao.md) | Afinidade e Eficiência podem ser adquiridas novamente. Versatilidade cobra 1 PE adicional por carta desconhecida ou 2 se o naipe também for desconhecido. |
 | [Manipulação, p. 31](../../regras/05_habilidades/manipulacao.md) | Sorrateiro aumenta os dados mantidos em Furtividade. Lábia Aprimorada exige reconhecer um teste social. |
 | [Criação, p. 32](../../regras/05_habilidades/criacao.md) | Limite de gambiarras igual à Cognição. Dado de uso d6. Modulador tem duração ligada ao conflito. |

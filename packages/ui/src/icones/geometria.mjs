@@ -96,7 +96,11 @@ export const abas={
    tinta('M8 13L18 3L22 2L21 6L11 16Z')+traco('M5 11L13 19M9 15L3 21M2 19L5 22',2.1)),
  'ico-essencia':icone(tinta(estrela(12,12,7,9,.19))+
    traco('M9 3L5 5L2 11L4 16M15 21L19 19L22 13L20 8',2)),
- 'nav-mochila':icone(traco('M5 10Q5 6 9 5H15Q19 6 19 10V19L17 21H7L5 19ZM9 5V2H15V5M5 10L9 13H15L19 10M5 13H2V19H5M19 13H22V19H19',1.75)+tinta('M10 12H14V17H10Z'))
+ 'nav-mochila':icone(traco('M5 10Q5 6 9 5H15Q19 6 19 10V19L17 21H7L5 19ZM9 5V2H15V5M5 10L9 13H15L19 10M5 13H2V19H5M19 13H22V19H19',1.75)+tinta('M10 12H14V17H10Z')),
+ // Busto em um retrato, para não se confundir com o da aba Resumo.
+ 'nav-perfil':icone(traco('M3 2H19L21 4V22H5L3 20Z',1.9)+tinta('M10 6H14L15.5 7.5V10.5L14 12H10L8.5 10.5V7.5ZM6.5 19.5V17L9 14.5H15L17.5 17V19.5Z')),
+ // Caderno com a encadernação à esquerda.
+ 'nav-anotacoes':icone(traco('M6 3H19L21 5V19L19 21H6ZM3 7H9M3 12H9M3 17H9',1.9)+traco('M12 8H17M12 12H17M12 16H15',1.75))
 }
 
 // Lateral do computador: Defesa (escudo meio cheio, sem a espada da aba Combate) e

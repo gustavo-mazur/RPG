@@ -31,6 +31,7 @@
 .se-actions { margin-top: 20px; flex-wrap: nowrap }
 .se-actions .se-primary { flex: 1 1 170px }
 .se-stack { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0,1fr) }
+.se-depois { margin-top: 16px }
 .se :is(.se-tabs,.se-progress) {
   display: grid;
   background: var(--tinta);
@@ -38,7 +39,10 @@
   padding: 1px;
   clip-path: var(--recorte);
 }
-.se-tabs { grid-template-columns: repeat(5, 1fr) }
+/* Duas linhas no celular: sete seções não cabem em uma. */
+.se-tabs { grid-template-columns: repeat(4, 1fr) }
+/* A última linha preenche as quatro colunas, sem casa vazia: sete seções, ou seis na leitura. */
+.se-tabs button:nth-child(7), .se-tabs button:nth-child(5):nth-last-child(2), .se-tabs button:nth-child(6):last-child { grid-column: span 2 }
 .se-progress { grid-template-columns: repeat(7, 1fr) }
 .se :is(.se-tabs,.se-progress) button {
   background: var(--papel-lilas);
@@ -135,8 +139,9 @@
 .se-formulas .se-row { padding: 5px 0; font-size: 14px }
 .se-attrs { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(120px,100%),1fr)); gap: 8px; margin-block: 16px }
 .se-attr, .se-stats > div { display: grid; justify-items: center; text-align: center; gap: 4px; font: 400 23px var(--fonte-rotulo) }
-.se-stats { display: grid; grid-template-columns: repeat(4,1fr); align-items: end; gap: 4px }
+.se-stats { display: grid; grid-template-columns: repeat(4,1fr); align-items: start; gap: 4px }
 .se-stats > div { font-size: clamp(16px,4.6cqi,21px) }
+.se-stats small { font: 13px/1.25 var(--fonte-corpo) }
 .se .atributos { margin-block: 8px }
 .se .atributos small, .se-attr small { font: 700 13px var(--fonte-corpo) }
 .se-wheel { position: relative; width: 100%; max-width: 450px; aspect-ratio: 1.05; margin: 10px auto }
@@ -208,6 +213,8 @@
   .se-totals svg { display: none }
   .se-stats { grid-template-columns: 1fr 1fr; gap: 12px }
   .se-stepper button { min-width: 40px }
+  /* Lado a lado, o texto escolhido na lista fica cortado. */
+  .se-grid:has(select) { grid-template-columns: minmax(0,1fr) }
 }
 .se .campo { white-space: nowrap }
 .se .campo input { flex: 1 }

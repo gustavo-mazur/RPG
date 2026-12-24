@@ -44,7 +44,7 @@ As [decisões Q29 a Q34](calculos.md#inventário-e-condições) definem a organi
 
 Na criação, o jogador vê as escolhas que faltam e pode voltar a qualquer etapa. Mudanças mostram seus efeitos antes da confirmação. Por exemplo, reduzir Cognição de 3 para 2 sinaliza uma escolha livre excedente e deixa o jogador decidir qual retirar.
 
-1. **Identidade** — nome do personagem, jogador, motivação, patente e esquadrão. O recruta começa sem esquadrão. Incluir nível para os cálculos.
+1. **Perfil** — nome do personagem, jogador, motivação, patente e esquadrão, mais imagem, descrição e história, que são opcionais. O recruta começa sem esquadrão. Incluir nível para os cálculos.
 2. **Atributos e aspectos** — distribuir pontos com controles de aumentar e diminuir. Mostrar o saldo de cada grupo, os dados associados, o atributo de Sobrecarga e uma prévia de PV, PE e Defesa. Manter a roda de seis cores com nomes e valores em texto.
 3. **Perícias e habilidades** — mostrar vagas obrigatórias, por aspecto e livres. Identificar a origem de cada escolha e as duas especializações iniciais. Explicar requisitos de habilidades e indicar o que falta para adquiri-las.
 4. **Essência e cartas** — registrar conceito, forma primária, efeito primário e descrição. Manter os naipes da ficha com nome e símbolo. Montar manifestações por componentes e mostrar o custo calculado, suas parcelas ou os valores pendentes.
@@ -85,6 +85,10 @@ O dono do projeto aprovou as decisões abaixo. O [registro técnico](arquitetura
 | Q45 | Regras versionadas. Cada ficha guarda a versão em que foi criada, e a migração para outra versão exige confirmação. |
 | Q46 | Docker Compose com um único comando. Hospedagem no PC do dono, com o link fixo do ngrok. |
 | Q47 | Desenvolvimento por etapas, conduzido por agentes. |
+
+## Rodada 9 aprovada
+
+As decisões Q48 a Q62, Q74 e Q75 estão em [Campanha, Perfil e anotações](campanha-perfil.md), e as Q63 a Q73, em [Habilidades e proficiências](mudancas-habilidades.md). Foram publicadas em 23/12/2026. O [plano de implementação](../superpowers/plans/2026-12-23-campanha-perfil-e-regras.md) reúne todas.
 
 ## Etapas e critérios de entrega
 

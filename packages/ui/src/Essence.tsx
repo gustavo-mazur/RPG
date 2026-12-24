@@ -125,8 +125,8 @@ export function Essence(){
       <Field label="Efeito primário" value={e.primaryEffect} set={primaryEffect=>edit({primaryEffect})} hint="Ex. Dano"/>
       <Field label="Descrição" value={e.description} multi set={description=>edit({description})}/>
       <details><summary>Formas conhecidas · {e.forms.length}</summary>{forms.map(f=><Check key={f.id} checked={e.forms.includes(f.id)} set={()=>edit({forms:toggle(e.forms,f.id)})}>{f.name}</Check>)}</details>
-      <details><summary>Efeitos conhecidos · {e.effects.length}</summary>{effects.map(x=><div key={x.id}>
-        <Check checked={e.effects.includes(x.id)} set={()=>edit({effects:toggle(e.effects,x.id)})}>{x.name}</Check>
+      <details><summary>Efeitos conhecidos · {e.effects.length} / {stats.maxEffects}</summary>{effects.map(x=><div key={x.id}>
+        <Check checked={e.effects.includes(x.id)} disabled={!e.effects.includes(x.id)&&e.effects.length>=stats.maxEffects} set={()=>edit({effects:toggle(e.effects,x.id)})}>{x.name}</Check>
         <small>{x.description} Replicação · {x.replication}</small>
       </div>)}</details>
     </Panel>

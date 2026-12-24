@@ -19,6 +19,7 @@ function recruit(): Sheet {
       { id: 'pontaria', source: 'aspect', grade: 1 }, { id: 'conjuracao', source: 'free', grade: 1 },
     ],
     abilities: [{ id: 'atualidade-marcial' }, { id: 'guardiao' }, { id: 'aclimatacao' }],
+    trained: ['brancas', 'fogo'],
     essence: { concept: 'Luz', description: '', primaryForm: 'Feixes', primaryEffect: 'dano',
       forms: ['emanacao'], effects: ['dano', 'protecao'], suits: [] },
   };
@@ -49,7 +50,7 @@ describe('Catálogo do primeiro playtest', () => {
     expect(skills.every(x => x.attributes.length && x.aspects.length)).toBe(true);
     for (const a of aspects) {
       const group = abilities.filter(x => x.aspect === a.id);
-      expect(group.map(x => x.level)).toEqual([1, 1, 1, 2, 2, 3]);
+      expect(group.map(x => x.level).sort()).toEqual([1, 1, 1, 2, 2, 3]);
     }
   });
 });
@@ -180,7 +181,7 @@ describe('Edição de uma ficha pronta', () => {
 describe('Modificadores e sessão', () => {
   it('oferece somente opções adquiridas e mostra o custo de cada alternativa', () => {
     const s = recruit();
-    expect(abilityOptions(s, 'guardiao').map(x => x.pe)).toEqual([0, 2]);
+    expect(abilityOptions(s, 'guardiao').map(x => x.pe)).toEqual([0, 1]);
     expect(abilityOptions(s, 'estrategista')).toEqual([]);
     s.abilities = [{ id: 'estrategista' }, { id: 'modulador' }];
     expect(abilityOptions(s, 'estrategista').map(x => x.overload)).toEqual([0, 1, 2, 3]);
@@ -219,7 +220,7 @@ describe('Modificadores e sessão', () => {
     s.skills[2].grade = 2;
     expect(calculate(s)).toMatchObject({ dodge: 3, block: 6 });
     s.abilities = [{id:'bloqueio-firme'}, {id:'esquiva-instintiva'}];
-    expect(calculate(s)).toMatchObject({ dodge: 5, block: 8 });
+    expect(calculate(s)).toMatchObject({ dodge: 3, dodgeBoosted: 5, block: 6, blockBoosted: 8 });
     s.skills = [];
     expect(calculate(s)).toMatchObject({ dodge: 0, block: 3 });
     expect(calculate(s).warnings).toHaveLength(2);
@@ -280,7 +281,7 @@ describe('Dados e conjuração', () => {
     expect(rollTotal(plan, values, [0,1])).toBe(17);
     expect(() => rollTotal(plan, values, [1,3])).toThrow();
     expect(() => rollTotal(plan, [12,5,6,6])).toThrow();
-    expect(rollTotal(rollPlan(s, 'reflexos', 'destreza', {activeDefense:true}), values)).toBe(23);
+    expect(rollTotal(rollPlan(s, 'reflexos', 'destreza', {activeDefense:true, defenseAbility:true}), values)).toBe(23);
     expect(rollPlan(s, 'artes', 'brio').dice).toHaveLength(1);
   });
 
@@ -326,7 +327,7 @@ describe('Dados e conjuração', () => {
     s.aspects.introspeccao = 2;
     s.abilities = [{id:'dominio-aprimorado'}, {id:'dominio-aprimorado'}, {id:'versatilidade'}];
     s.cards = [{ id:'x', name:'Onda', cost:2, description:'', known:false, carried:true, suit:'ataque' }];
-    expect(calculate(s)).toMatchObject({maxCards:5,maxCarried:4});
+    expect(calculate(s)).toMatchObject({maxCards:2,maxCarried:4});
     expect(castCost(s,tech,['x']).total).toBe(9);
     s.essence.suits = ['ataque'];
     expect(castCost(s,tech,['x']).total).toBe(8);

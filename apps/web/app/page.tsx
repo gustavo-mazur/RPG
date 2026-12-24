@@ -10,6 +10,7 @@ import { useDesktop } from '@rpg/ui/src/layout'
 import { Emblema, Icone } from '@rpg/ui/src/icones'
 import { ApiError, type Character, message, request, type User } from './client'
 import { Editor, Shared, unsaved } from './editor'
+import { Campaign, Campaigns, INVITE, Invite, MasterSheet } from './campaigns'
 
 type InstallEvent = Event & {prompt:()=>Promise<void>}
 function Install({label='Instalar no celular'}:{label?:string}){
@@ -99,19 +100,38 @@ function Auth({token}:{token:string}){
   </main>
 }
 
-function Library({user,open}:{user:User;open:(id:string)=>void}){
+/** Moldura das telas da conta: barra com Sair e as áreas Personagens e Campanhas. */
+function Screen({user,area,children}:{user:User;area:'personagens'|'campanhas';children:ReactNode}){
   const client=useQueryClient()
+  const desktop=useDesktop()
+  const [error,fail]=useState('')
+  async function logout(){
+    fail('')
+    try{
+      await request('/auth/logout','POST')
+      client.clear()
+      window.location.assign('/')
+    }catch(e){fail(message(e))}
+  }
+  const link=(to:typeof area,href:string,label:string)=><a href={href} aria-current={area===to?'page':undefined}>{label}</a>
+  return <>
+    <Header wide={desktop}>{desktop&&<span className="d-conta-nome">{user.name}</span>}<button className="bar-button" onClick={logout}><Icone nome="sair" tamanho={17}/> Sair</button></Header>
+    <main className={'library'+(desktop?' d-lista':'')}>
+      <nav className="areas" aria-label="Áreas">{link('personagens','#','Personagens')}{link('campanhas','#campanhas','Campanhas')}</nav>
+      {error&&<p role="alert" className="danger">{error}</p>}
+      {children}
+      <Install label={desktop?'Instalar aplicativo':undefined}/>
+    </main>
+  </>
+}
+
+function Library({user,open}:{user:User;open:(id:string)=>void}){
   const [error,fail]=useState('')
   const [loading,wait]=useState(false)
   const result=useQuery({queryKey:['characters',user.id],queryFn:()=>request<Character[]>('/characters')})
   async function act(task:()=>Promise<void>){
     fail('');wait(true)
     try{await task()}catch(e){fail(message(e))}finally{wait(false)}
-  }
-  async function logout(){
-    await request('/auth/logout','POST')
-    client.clear()
-    window.location.assign('/')
   }
   const desktop=useDesktop()
   const drafts=result.data?.filter(c=>!c.active)??[], playing=result.data?.filter(c=>c.active)??[]
@@ -126,6 +146,7 @@ function Library({user,open}:{user:User;open:(id:string)=>void}){
     <h2 className="tarja">{c.active?'Nível 1 · '+(c.sheet.rank||'Recruta'):'Rascunho'}</h2>
     <div className="miolo">
       <button className="open-sheet" onClick={()=>open(c.id)}>
+        {c.portrait&&<img className="retrato" alt="" src={'/api/characters/'+c.id+'/portrait/thumb?v='+c.portrait}/>}
         {desktop&&<span className="d-roda-mini" aria-hidden="true"><AspectWheel values={c.sheet.aspects} current="" pick={()=>{}}/></span>}
         <span><strong>{c.name||'Novo personagem'}</strong>
         <small>{summary(c)}</small></span><Icone nome="chevron-direita" tamanho={24}/>
@@ -136,9 +157,7 @@ function Library({user,open}:{user:User;open:(id:string)=>void}){
       </div>
     </div>
   </section>
-  return <>
-    <Header wide={desktop}>{desktop&&<span className="d-conta-nome">{user.name}</span>}<button className="bar-button" onClick={()=>act(logout)}><Icone nome="sair" tamanho={17}/> Sair</button></Header>
-    <main className={'library'+(desktop?' d-lista':'')}>
+  return <Screen user={user} area="personagens">
       <div className="lib-title"><div><h1>Personagens</h1><span>{desktop&&result.data?.length?playing.length+' em jogo · '+drafts.length+(drafts.length===1?' rascunho':' rascunhos'):user.name+' · Primeiro playtest'}</span></div>
         <button className="primary" disabled={loading} onClick={()=>act(async()=>open((await request<Character>('/characters','POST',{})).id))}><Icone nome="adicionar" tamanho={18}/>Criar personagem</button>
       </div>
@@ -152,9 +171,7 @@ function Library({user,open}:{user:User;open:(id:string)=>void}){
         {playing.length>0&&<div className="roster">{playing.map(card)}</div>}
         {drafts.length>0&&<><h2 className="d-sub">Rascunhos</h2><div className="roster">{drafts.map(card)}</div></>}
       </>}
-      <Install label={desktop?'Instalar aplicativo':undefined}/>
-    </main>
-  </>
+  </Screen>
 }
 
 function Home(){
@@ -182,11 +199,26 @@ function Home(){
     queryKey:['me'],enabled:route!==null&&!shared,
     queryFn:async()=>{try{return await request<User>('/auth/me')}catch(e){if(e instanceof ApiError&&e.status===401)return null;throw e}}
   })
+  const invite=route?.startsWith('convite=')?route.slice(8):''
+  useEffect(()=>{if(invite)sessionStorage.setItem(INVITE,invite)},[invite])
+  // Entrar ou criar a conta limpa o endereço: o convite pendente volta.
+  useEffect(()=>{
+    if(!user||window.location.hash)return
+    const pending=sessionStorage.getItem(INVITE)
+    if(pending)window.location.replace('#convite='+pending)
+  },[user,route])
   if(shared)return <Shared token={shared}/>
   if(route===null||isPending)return <main className="center-note"><Icone nome="livro-aberto" tamanho={24}/> Abrindo fichas…</main>
   if(error)return <main className="center-note">{message(error)} <button className="secondary" onClick={()=>refetch()}>Tentar novamente</button></main>
   if(!user||reset)return <Auth token={reset}/>
   if(route.startsWith('ficha='))return <Editor key={route} id={route.slice(6)} user={user} back={()=>{location.hash=''}}/>
+  if(invite)return <Screen user={user} area="campanhas"><Invite key={invite} code={invite} user={user}/></Screen>
+  if(route.startsWith('mestre=')){
+    const [campaignId,characterId='']=route.slice(7).split('/')
+    return <MasterSheet key={route} campaignId={campaignId} characterId={characterId}/>
+  }
+  if(route.startsWith('campanha='))return <Screen user={user} area="campanhas"><Campaign key={route} id={route.slice(9)} user={user}/></Screen>
+  if(route==='campanhas')return <Screen user={user} area="campanhas"><Campaigns user={user}/></Screen>
   return <Library user={user} open={id=>{location.hash='ficha='+id}}/>
 }
 export default function Page(){

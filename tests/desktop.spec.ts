@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import type { Page } from '@playwright/test'
-import { expect, guestContext, openFicha, saved, test } from './support/fixtures'
+import { expect, guestContext, openFicha, saved, test, type Api } from './support/fixtures'
 import { recruit, type SheetJson } from './support/sheets'
 
 const tab = (page: Page, name: string) =>
@@ -174,6 +175,185 @@ test.describe('Mesa', () => {
   })
 })
 
+test.describe('Fechar a Mesa em 1440 px', () => {
+  const column = (page: Page) => page.locator('.d-mesa')
+  const toggle = (page: Page) => page.getByRole('button', { name: 'Mesa · Rodada 1' })
+  const closeMesa = (page: Page) => mesa(page).getByRole('button', { name: 'Fechar Mesa' }).click()
+  const preference = (page: Page) => page.evaluate(() => localStorage.getItem('rpg:mesa'))
+  /** Distância entre o fim do conteúdo e a borda da janela. */
+  const spare = (page: Page) => page.evaluate(() => document.documentElement.clientWidth - document.querySelector('.d-meio')!.getBoundingClientRect().right)
+  const scratch = (page: Page) => mesa(page).getByRole('textbox', { name: 'Anotar algo da sessão' })
+  const save = (page: Page) => mesa(page).getByRole('button', { name: 'Salvar anotação' })
+  const recent = (page: Page) => mesa(page).getByRole('region', { name: 'Anotações' }).getByRole('listitem')
+  const notesOf = async (api: Api, id: string) =>
+    (await api.call<{ body: string }[]>('GET', `/characters/${id}/notes`)).map(n => n.body)
+
+  test('o conteúdo ocupa o espaço, o foco vai para a lateral e a escolha continua após recarregar', async ({ page, api }) => {
+    const ficha = await api.ready()
+    await openFicha(page, ficha.id)
+    await expect(toggle(page)).toHaveCount(0)
+    expect(await spare(page)).toBeGreaterThan(300)
+    await closeMesa(page)
+    await expect(column(page)).toHaveCount(0)
+    await expect(toggle(page)).toBeFocused()
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false')
+    expect(await spare(page)).toBeLessThanOrEqual(1)
+    expect(await preference(page)).toBe('fechada')
+
+    await page.reload()
+    await expect(saved(page)).toBeVisible()
+    await expect(toggle(page)).toBeVisible()
+    await expect(column(page)).toHaveCount(0)
+
+    await toggle(page).click()
+    await expect(mesa(page).getByRole('heading', { name: 'Rodada 1' })).toBeVisible()
+    await expect(mesa(page).getByRole('button', { name: 'Fechar Mesa' })).toBeFocused()
+    await expect(toggle(page)).toHaveCount(0)
+    expect(await preference(page)).toBe('aberta')
+    expect(await spare(page)).toBeGreaterThan(300)
+  })
+
+  test('fechada, uma rolagem abre a Mesa só enquanto preciso e não se perde', async ({ page, api }) => {
+    const ficha = await api.ready()
+    await openFicha(page, ficha.id)
+    await closeMesa(page)
+    await tab(page, 'Testes').click()
+    await skill(page, 'Reflexos').click()
+    await expect(mesa(page).getByRole('heading', { name: 'Reflexos', exact: true })).toBeFocused()
+    await physical(page, ['12', '5', '3', '6'])
+    expect(await preference(page)).toBe('fechada')
+
+    await mesa(page).getByRole('button', { name: 'Fechar', exact: true }).click()
+    await expect(column(page)).toHaveCount(0)
+    await expect(skill(page, 'Reflexos')).toBeFocused()
+    await toggle(page).click()
+    await mesa(page).getByRole('button', { name: 'Retomar Reflexos' }).click()
+    await expect(result(page, 18)).toBeVisible()
+
+    // Fechar a Mesa inteira com a rolagem aberta também a deixa em espera.
+    await closeMesa(page)
+    await expect(column(page)).toHaveCount(0)
+    await expect(toggle(page)).toBeFocused()
+    await toggle(page).click()
+    await mesa(page).getByRole('button', { name: 'Retomar Reflexos' }).click()
+    await expect(result(page, 18)).toBeVisible()
+  })
+
+  test('fechada, Compartilhar e Histórico abrem a coluna e ela some ao fechar', async ({ page, api }) => {
+    const ficha = await api.ready()
+    await openFicha(page, ficha.id)
+    await closeMesa(page)
+    for (const name of ['Compartilhar', 'Histórico']) {
+      await press(page, name)
+      await expect(mesa(page).getByRole('region', { name })).toBeVisible()
+      expect(await preference(page)).toBe('fechada')
+      await press(page, 'Fechar ' + name)
+      await expect(column(page)).toHaveCount(0)
+    }
+    await press(page, 'Histórico')
+    await closeMesa(page)
+    await expect(column(page)).toHaveCount(0)
+    expect(await preference(page)).toBe('fechada')
+  })
+
+  test('anota pela Mesa; a nota aparece nas 3 recentes e na aba sem recarregar', async ({ page, api }) => {
+    const ficha = await api.ready()
+    for (const body of ['Primeira.', 'Segunda.', 'Terceira.'])
+      await api.call('POST', `/characters/${ficha.id}/notes`, { id: randomUUID(), title: '', body })
+    await openFicha(page, ficha.id)
+    await expect(recent(page)).toHaveCount(3)
+    await expect(save(page)).toBeDisabled()
+    await tab(page, 'Anotações').click()
+    await expect(page.getByRole('article')).toHaveCount(3)
+
+    await scratch(page).fill('Quarta, na hora.')
+    await save(page).click()
+    await expect(scratch(page)).toHaveValue('')
+    await expect(recent(page)).toHaveCount(3)
+    await expect(recent(page).first()).toContainText('Quarta, na hora.')
+    await expect(recent(page).filter({ hasText: 'Primeira.' })).toHaveCount(0)
+    await expect(page.getByRole('article')).toHaveCount(4)
+    await expect(page.getByRole('textbox', { name: 'Texto', exact: true }).first()).toHaveValue('Quarta, na hora.')
+    expect(await notesOf(api, ficha.id)).toHaveLength(4)
+
+    await tab(page, 'Resumo').click()
+    await mesa(page).getByRole('button', { name: 'Ver todas' }).click()
+    await current(page, 'Anotações')
+  })
+
+  test('o texto não salvo continua depois de fechar, e repetir um envio sem resposta não duplica', async ({ page, api, guard }) => {
+    guard.allow(/net::ERR_FAILED/)
+    const ficha = await api.ready()
+    await openFicha(page, ficha.id)
+    await scratch(page).fill('Ainda não salvei.')
+    await closeMesa(page)
+    await toggle(page).click()
+    await expect(scratch(page)).toHaveValue('Ainda não salvei.')
+
+    // O servidor grava, mas a resposta se perde.
+    await page.route('**/api/characters/*/notes', async route => {
+      if (route.request().method() !== 'POST') return route.fallback()
+      await route.fetch()
+      await route.abort()
+    })
+    await save(page).click()
+    await expect(mesa(page).getByRole('alert')).toBeVisible()
+    await expect(scratch(page)).toHaveValue('Ainda não salvei.')
+    await page.unroute('**/api/characters/*/notes')
+    await closeMesa(page)
+    await toggle(page).click()
+    await scratch(page).fill('Ainda não salvei. Agora sim.')
+    await save(page).click()
+    await expect(scratch(page)).toHaveValue('')
+    await expect(recent(page)).toHaveCount(1)
+    expect(await notesOf(api, ficha.id)).toEqual(['Ainda não salvei. Agora sim.'])
+  })
+
+  test('no link de leitura a Mesa fecha e não há anotações', async ({ browser, api, guard }) => {
+    const ficha = await api.ready()
+    await api.call('POST', `/characters/${ficha.id}/notes`, { id: randomUUID(), title: 'xiquexique', body: 'xiquexique' })
+    const { token } = await api.call<{ token: string }>('POST', `/characters/${ficha.id}/shares`, {})
+    const guest = await guestContext(browser)
+    const reader = await guest.newPage()
+    guard.attach(reader)
+    const asked: string[] = []
+    reader.on('request', request => { asked.push(request.url()) })
+    await reader.setViewportSize({ width: 1440, height: 900 })
+    await reader.goto('/#ler=' + token)
+    await expect(mesa(reader).getByRole('heading', { name: 'Rodada 1' })).toBeVisible()
+    await expect(mesa(reader).getByRole('region', { name: 'Anotações' })).toHaveCount(0)
+    await expect(reader.getByText('xiquexique')).toHaveCount(0)
+    await closeMesa(reader)
+    await expect(column(reader)).toHaveCount(0)
+    await expect(toggle(reader)).toBeFocused()
+    await toggle(reader).click()
+    await expect(column(reader)).toBeVisible()
+    expect(asked.filter(url => url.includes('/notes'))).toEqual([])
+    await guest.close()
+  })
+
+  test('fechada, a criação mantém os valores, e em 1024 px a Mesa abre por cima e fecha com Esc', async ({ page, api }) => {
+    const ficha = await api.ready()
+    await openFicha(page, ficha.id)
+    await closeMesa(page)
+    const draft = await api.draft(recruit('Esboço'))
+    await openFicha(page, draft.id)
+    await expect(page.getByRole('complementary', { name: 'Valores da ficha' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Fechar Mesa' })).toHaveCount(0)
+
+    await openFicha(page, ficha.id)
+    await page.setViewportSize({ width: 1024, height: 768 })
+    const over = page.getByRole('dialog', { name: 'Mesa' })
+    await expect(over).toHaveCount(0)
+    await toggle(page).click()
+    await expect(over).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(over).toHaveCount(0)
+    await expect(toggle(page)).toBeFocused()
+    expect(await preference(page)).toBe('fechada')
+  })
+})
+
 test.describe('Edição por painel', () => {
   test('com Atributos em edição o resto fica desabilitado e explicado; cancela e salva', async ({ page, api }) => {
     const ficha = await api.ready()
@@ -245,6 +425,10 @@ test('atalhos trocam de seção e buscam, mas não ao digitar, com modificador o
   await page.keyboard.press('Control+4')
   await page.keyboard.press('Alt+4')
   await current(page, 'Testes')
+  await page.keyboard.press('7')
+  await current(page, 'Anotações')
+  await page.keyboard.press('6')
+  await current(page, 'Perfil')
   await page.keyboard.press('5')
   await current(page, 'Mochila')
 
@@ -270,13 +454,13 @@ test('criação completa no computador, com o que falta em cada etapa', async ({
   const step = (name: string) => page.getByRole('navigation', { name: 'Etapas de criação' }).getByRole('button', { name: new RegExp('^\\d ' + name) })
   const raise = async (name: string, times: number) => { for (let i = 0; i < times; i++) await press(page, 'Aumentar ' + name) }
   const total = (id: string) => page.locator(`.d-conta [data-valor=${id}] dt`)
-  await title('Identidade')
+  await title('Perfil')
   await expect(saved(page)).toBeVisible()
   const id = new URL(page.url()).hash.replace('#ficha=', '')
-  await expect(step('Identidade')).toContainText('falta')
+  await expect(step('Perfil')).toContainText('falta')
   await page.getByLabel('Nome', { exact: true }).fill('Aurora')
   await page.getByLabel('Jogador').fill('Marina')
-  await expect(step('Identidade')).toContainText('completa')
+  await expect(step('Perfil')).toContainText('completa')
   await next('Atributos e aspectos')
 
   await title('Atributos e aspectos')
@@ -314,6 +498,8 @@ test('criação completa no computador, com o que falta em cada etapa', async ({
   await page.getByLabel('Efeito primário').fill('Dano')
   await next('Equipamentos')
   await title('Equipamentos')
+  await page.getByRole('checkbox', { name: 'Armas de fogo' }).check()
+  await page.getByRole('checkbox', { name: 'Armas brancas e de arremesso' }).check()
   await next('Revisão')
   await expect(page.getByText('Ao entrar em jogo, você começa com 17 PV, 6 PE e zero de Sobrecarga.')).toBeVisible()
   await press(page, 'Concluir criação')
@@ -348,7 +534,7 @@ test('a leitura compartilhada não tem controles de alteração nem histórico',
   await expect(page.getByText('Somente leitura')).toBeVisible()
   await expect(mesa(page).getByRole('heading', { name: 'Rodada 1' })).toBeVisible()
   const forbidden = /^(Editar|Registrar|Gastar|Recuperar|Reduzir|Acumular|Nova |Desfazer|Atacar|Conjurar|Rolar|Condição|Usar habilidade|Compartilhar|Histórico)/
-  for (const name of ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila']) {
+  for (const name of ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila', 'Perfil']) {
     await tab(page, name).click()
     await expect(page.getByRole('button', { name: forbidden }), name).toHaveCount(0)
   }
@@ -427,8 +613,9 @@ for (const width of [1024, 1280, 1440, 1920]) {
     const long = 'Personagem de Nome Bem Comprido e Cartas de Sobra'
     const sheet = { ...armed(), name: long, squad: 'Esquadrão Contraordem Subterrânea', motivation: 'Proteger a esquadra inteira. '.repeat(8) }
     const ficha = await api.ready(sheet)
+    await api.call('POST', `/characters/${ficha.id}/notes`, { id: randomUUID(), title: long, body: 'Palavra'.repeat(80) })
     await openFicha(page, ficha.id)
-    for (const name of ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila']) {
+    for (const name of ['Resumo', 'Testes', 'Combate', 'Essência', 'Mochila', 'Perfil', 'Anotações']) {
       await tab(page, name).click()
       await openDetails()
       await check(name)

@@ -96,7 +96,7 @@ test('nenhum arquivo gráfico falta, da entrada à ficha, nos dois arranjos', as
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Personagens' })).toBeVisible()
     await openFicha(page, ficha.id)
-    for (const name of ['Testes', 'Combate', 'Essência', 'Mochila', 'Resumo']) {
+    for (const name of ['Testes', 'Combate', 'Essência', 'Mochila', 'Perfil', 'Anotações', 'Resumo']) {
       // Na lateral do computador o número do atalho faz parte do botão, mas não do nome.
       await tab(page, name).click()
       await page.waitForLoadState('networkidle')

@@ -1,12 +1,17 @@
 import { useState } from 'react'
 import { useKept } from './kept'
-import { attributes, skills } from '@rpg/catalog'
-import { advanceRound, advanceScene, meleeAttribute } from '@rpg/rules'
+import { attributes, proficiencies, skills, type ProficiencyId } from '@rpg/catalog'
+import { advanceRound, advanceScene, lacksProficiency, meleeAttribute } from '@rpg/rules'
 import type { Item, Condition } from '@rpg/schemas'
 import { Icone } from './icones'
-import { freshOpen, Panel, Check, Num, Field, Add, Delete, Select, useSheet, replace, remove, targets, uid, signed, title } from './common'
+import { freshOpen, Panel, Check, Num, Field, Add, Delete, Select, useSheet, replace, remove, toggle, targets, uid, signed, title } from './common'
 
 const kinds=[{id:'item',name:'Item'},{id:'weapon',name:'Arma'},{id:'armor',name:'Armadura'},{id:'shield',name:'Escudo'},{id:'kit',name:'Kit de primeiros socorros'}] as const
+// Q71: Proteção 1 cobre armaduras leves e escudos; Proteção 2, só armaduras pesadas.
+const categories:Record<Item['kind'],ProficiencyId[]>={
+  weapon:['brancas','disparo','fogo','ciberneticos','essencia'],armor:['protecao-1','protecao-2'],shield:['protecao-1'],
+  item:['ciberneticos','essencia'],kit:['ciberneticos','essencia'],
+}
 function Gear({item:x,i}:{item:Item,i:number}){
   const {sheet:s,update}=useSheet()
   const edit=(patch:Partial<Item>)=>{
@@ -19,13 +24,15 @@ function Gear({item:x,i}:{item:Item,i:number}){
   return <details ref={freshOpen(!x.name)}>
     <summary>{x.name||'Novo item'} × {x.quantity} {x.equipped&&'· Em uso'}</summary>
     <Field label="Nome" value={x.name} set={name=>edit({name})}/>
-    <Select<Item['kind']> label="Tipo" options={kinds} value={x.kind} set={kind=>edit({kind,equipped:false})}/>
+    <Select<Item['kind']> label="Tipo" options={kinds} value={x.kind} set={kind=>edit({kind,equipped:false,proficiency:''})}/>
     <div className="se-grid">
       <Num min={1} label="Quantidade" value={x.quantity} set={quantity=>edit({quantity})}/>
       <Num optional decimal label="Espaços por un." value={x.spaces} set={v=>edit({spaces:Number.isNaN(v)?null:v})}/>
       <Check label={"Preparado: "+(x.name||"item novo")} checked={x.prepared} set={prepared=>edit({prepared})}>Preparado</Check>
       <Check label={"Equipado: "+(x.name||"item novo")} checked={x.equipped} set={equipped=>edit({equipped})}>Equipado</Check>
     </div>
+    <Select<ProficiencyId|''> label="Categoria de proficiência" placeholder="Sem categoria" options={proficiencies.filter(p=>categories[x.kind].includes(p.id))} value={x.proficiency} set={proficiency=>edit({proficiency})}/>
+    {lacksProficiency(s,x)&&<p className="se-alert">Sem proficiência em {title(proficiencies,x.proficiency!)}. O uso é mais difícil; o mestre define quanto.</p>}
     {x.kind==='weapon'&&<>
       <Field label="Categoria" value={x.category} set={category=>edit({category})}/>
       <Check checked={!!x.melee} set={melee=>edit({melee})}>Corpo a corpo · +{s.attributes[meleeAttribute(x)]} ao dano</Check>
@@ -74,8 +81,24 @@ function Money(){
   </details>
 }
 
+export function Proficiencies({creating}:{creating:boolean}){
+  const {sheet:s,update,readOnly}=useSheet()
+  const trained=s.trained??[]
+  return <Panel name="Proficiências">
+    <p>{creating?'Escolha 2.':'Marque outra quando o mestre conceder.'}</p>
+    {proficiencies.map(p=>{
+      const marked=trained.includes(p.id)
+      return <Check key={p.id} checked={marked} disabled={creating&&!marked&&trained.length>=2} set={()=>update({trained:toggle(trained,p.id) as ProficiencyId[]})}>{p.name}</Check>
+    })}
+    <h3>Outras</h3>
+    {s.proficiencies.map((x,i)=><div className="se-row" key={i}><Field label={'Proficiência '+(i+1)} value={x} set={v=>update({proficiencies:s.proficiencies.map((p,k)=>i===k?v:p)})}/>
+      {!readOnly&&<button className="se-link" aria-label={"Retirar proficiência "+(i+1)} onClick={()=>update({proficiencies:remove(s.proficiencies,i)})}>Retirar</button>}</div>)}
+    <Add name="Proficiência" run={()=>update({proficiencies:[...s.proficiencies,'']})}/>
+  </Panel>
+}
+
 export function Inventory(){
-  const {sheet:s,stats:c,update,readOnly}=useSheet()
+  const {sheet:s,stats:c,update,active}=useSheet()
   return <>
     <Panel name="Inventário">
       <div className="se-row"><h3>Carga {s.items.some(x=>x.spaces===null)?'parcial':''}</h3><b>{Number(c.load.toFixed(2))} / {s.capacity??'?'}</b></div>
@@ -103,11 +126,7 @@ export function Inventory(){
       })}
       <Add name="Implante" run={()=>update({implants:[...s.implants,{id:uid(),name:'',description:'',installed:true,cybernetic:false,days:0}]})}/>
     </Panel>
-    <Panel name="Proficiências">
-      {s.proficiencies.map((x,i)=><div className="se-row" key={i}><Field label={'Proficiência '+(i+1)} value={x} set={v=>update({proficiencies:s.proficiencies.map((p,k)=>i===k?v:p)})}/>
-        {!readOnly&&<button className="se-link" aria-label={"Retirar proficiência "+(i+1)} onClick={()=>update({proficiencies:remove(s.proficiencies,i)})}>Retirar</button>}</div>)}
-      <Add name="Proficiência" run={()=>update({proficiencies:[...s.proficiencies,'']})}/>
-    </Panel>
+    <Proficiencies creating={!active}/>
   </>
 }
 

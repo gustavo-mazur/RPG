@@ -10,10 +10,11 @@ export * from './section';
 
 // Onde a pendência se resolve: um painel editável em jogo ou outra parte da ficha. `cards` são os
 // limites de cartas, que a mudança de um painel pode estourar.
-export type Place = Section | 'identity' | 'essence' | 'cards' | 'items' | 'adjustments';
+export type Place = Section | 'identity' | 'essence' | 'cards' | 'items' | 'adjustments' | 'proficiencies' | 'effects';
 export type Issue = { place: Place; message: string };
 
-export function creationIssues(sheet: Sheet): Issue[] {
+// `playing` é a ficha já em jogo, em que o mestre pode conceder proficiências além das 2 iniciais.
+export function creationIssues(sheet: Sheet, playing = false): Issue[] {
   const parsed = sheetSchema.safeParse(sheet);
   if (!parsed.success)
     return parsed.error.issues.map(i => ({ place: 'identity', message: i.path.join('.') + ' — ' + i.message }));
@@ -67,6 +68,11 @@ export function creationIssues(sheet: Sheet): Issue[] {
   const e = s.essence;
   if (!e.concept.trim() || !e.primaryForm.trim() || !e.primaryEffect.trim())
     issue('essence', 'Complete o conceito, a forma primária e o efeito primário da Essência.');
+  if (e.effects.length > result.maxEffects)
+    issue('effects', 'O número de efeitos conhecidos supera o limite de ' + result.maxEffects + '.');
+  const trained = s.trained?.length ?? 0;
+  if (playing ? trained < 2 : trained !== 2)
+    issue('proficiencies', 'Escolha ' + (playing ? 'pelo menos' : 'exatamente') + ' 2 proficiências.');
   if (s.cards.filter(x => x.known).length > result.maxCards)
     issue('cards', 'O número de cartas conhecidas supera o limite.');
   if (s.cards.filter(x => x.carried).length > result.maxCarried)

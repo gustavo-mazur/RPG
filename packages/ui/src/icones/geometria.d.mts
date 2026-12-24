@@ -3,7 +3,7 @@ export type NomeFixo =
   | 'voltar' | 'seta-direita' | 'chevron-esquerda' | 'chevron-direita' | 'fechar' | 'menu' | 'confirmado'
   | 'copiar' | 'compartilhar' | 'historico' | 'desfazer' | 'tentar-novamente' | 'instalar' | 'sair'
   | 'adicionar' | 'diminuir' | 'excluir' | 'livro-aberto'
-export type NomeAba = 'nav-resumo' | 'ico-dados' | 'nav-combate' | 'ico-essencia' | 'nav-mochila'
+export type NomeAba = 'nav-resumo' | 'ico-dados' | 'nav-combate' | 'ico-essencia' | 'nav-mochila' | 'nav-perfil' | 'nav-anotacoes'
 export type NomeSelo = 'selo-habilidades' | 'selo-habilidades-gerais' | 'selo-habilidades-esquadrao'
 export type NomeLateral = 'ico-defesa' | 'ico-sobrecarga'
 export type Naipe = 'espadas' | 'copas' | 'paus' | 'ouros'

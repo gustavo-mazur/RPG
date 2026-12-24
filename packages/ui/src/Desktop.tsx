@@ -6,29 +6,33 @@ import { Identity, Attributes, Wheel, PickSkills, PickAbilities } from './Charac
 import { Draft, Editable, Pending } from './Panels'
 import { Essence, Casting, ManifestationRows, pendingCast } from './Essence'
 import { Inventory, Adjustments, Round } from './Inventory'
-import { useAdjust, adjustLabels, resourceNames, Roll, rollStart, pendingRoll, useSkillList, SkillRow, Defense, DefenseModifier, Learned, AbilityUse, AttackRoll, attackRollProps, damageText, type Resource, type RollState } from './Session'
+import { unarmed, useUnarmedDamage, useAdjust, adjustLabels, resourceNames, Roll, rollStart, pendingRoll, useSkillList, SkillRow, Defense, DefenseModifier, Learned, AbilityUse, AttackRoll, attackRollProps, damageText, type Resource, type RollState } from './Session'
 import { Explanation, Review, useFormulas, type Total } from './SheetEditor'
 import { KeptContext, useTable } from './kept'
 import { useWide } from './layout'
+import { useMesaHidden } from './mesa'
 import { Icone, Pe, Pv, TrilhaSobrecarga } from './icones'
 import { steps, tabs, tabIcons } from './sections'
 
 type Props={tab:number,step:number,opened:boolean,fix:(place:Place)=>void,error:string}
 
 // Onde cada pendência da criação se resolve.
-const stepOf:Record<Place,number>={identity:0,attributes:1,aspects:1,skills:2,abilities:3,essence:4,cards:4,items:5,adjustments:5}
+const stepOf:Record<Place,number>={identity:0,attributes:1,aspects:1,skills:2,abilities:3,essence:4,effects:4,cards:4,items:5,proficiencies:5,adjustments:5}
 const sectionLabels={attributes:'Atributos',aspects:'Aspectos',skills:'Perícias',abilities:'Habilidades'}
 const storage='rpg:atalhos'
 
 /** Ficha no computador: lateral fixa, conteúdo em colunas e a Mesa à direita. */
 export function DesktopSheet({tab,step,opened,fix,error}:Props){
-  const {sheet:s,active,readOnly,locked,extra,go}=useSheet()
+  const {sheet:s,active,readOnly,locked,extra,go,profile,notes}=useSheet()
   const {draft}=useContext(Draft)!
   const table=useTable()
   const wide=useWide()
+  const [hidden,setHidden]=useMesaHidden()
   const [shortcuts,setShortcuts]=useState(()=>localStorage.getItem(storage)!=='nao')
 
-  // Atalhos 1 a 5 e "/": desligados ao digitar, com diálogo aberto ou com tecla modificadora.
+  const sections=tabs.slice(0,notes?7:6)
+
+  // Atalhos 1 a 7 e "/": desligados ao digitar, com diálogo aberto ou com tecla modificadora.
   useEffect(()=>{
     if(!shortcuts||!active)return
     const press=(e:KeyboardEvent)=>{
@@ -36,7 +40,7 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
       const target=e.target as HTMLElement
       if(target.closest?.('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]'))return
       if(document.querySelector('dialog[open],[role=dialog]'))return
-      const section=['1','2','3','4','5'].indexOf(e.key)
+      const section=sections.findIndex((_,i)=>String(i+1)===e.key)
       if(section>=0){e.preventDefault();go(section)}
       else if(e.key==='/'){
         e.preventDefault();go(1)
@@ -48,8 +52,24 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
   })
 
   // Na criação os valores ficam à direita; em telas menores, na lateral.
-  const mesa=active?(wide||opened||!!extra):(wide||!!extra)
-  return <div className={'se d-ficha'+(wide?'':' d-estreito')}>
+  // Fechada nas telas largas, a Mesa aparece só enquanto há ação, Compartilhar ou Histórico.
+  const mesa=active?(wide&&!hidden)||(opened&&(!wide||!!table.action))||!!extra:(wide||!!extra)
+  const toggle=()=>{
+    if(!mesa&&wide){
+      setHidden(false)
+      requestAnimationFrame(()=>document.getElementById('d-fechar')?.focus())
+    }else if(!mesa)table.open(table.action??'')
+    else{table.close();if(wide)extra?.close()}
+  }
+  // Nas telas largas "Fechar Mesa" vale para as próximas visitas. O que não foi confirmado fica em espera.
+  const dismiss=()=>{
+    table.close()
+    if(!wide)return
+    setHidden(true)
+    extra?.close()
+    requestAnimationFrame(()=>document.querySelector<HTMLElement>('.d-abrir')?.focus())
+  }
+  return <div className={'se d-ficha'+(wide?(mesa?'':' d-sem-mesa'):' d-estreito')}>
     <aside className="d-lado" aria-label="Personagem">
       <div className="d-nome">
         <h1>{s.name||(active?'Personagem':'Novo personagem')}</h1>
@@ -58,16 +78,16 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
       {active&&<Vitals/>}
       {draft&&<p className="d-aviso" role="status"><b>Prévia da edição, não salva.</b> Salve ou cancele para registrar dano, PE, Sobrecarga, rolagem ou rodada.</p>}
       {active?<>
-        <nav className="d-nav" aria-label="Seções da ficha">{tabs.map((label,i)=>{
+        <nav className="d-nav" aria-label="Seções da ficha">{sections.map((label,i)=>{
           return <button type="button" key={label} aria-current={i===tab?'page':undefined} aria-keyshortcuts={shortcuts?String(i+1):undefined} onClick={()=>go(i)}>
             <Icone nome={tabIcons[i]} tamanho={19}/>{label}{shortcuts&&<kbd aria-hidden="true">{i+1}</kbd>}
           </button>
         })}</nav>
-        {!wide&&<button type="button" className="se-btn d-abrir" aria-expanded={mesa} onClick={()=>mesa?table.close():table.open(table.action??'')}>Mesa · Rodada {s.round}</button>}
+        {(!wide||hidden)&&<button type="button" className="se-btn d-abrir" aria-expanded={mesa} onClick={toggle}>Mesa · Rodada {s.round}</button>}
         <label className="se-check d-atalhos"><input type="checkbox" checked={shortcuts} onChange={e=>{
           setShortcuts(e.target.checked)
           localStorage.setItem(storage,e.target.checked?'sim':'nao')
-        }}/><span>Atalhos de teclado<small>1 a 5 trocam de seção, / busca perícia</small></span></label>
+        }}/><span>Atalhos de teclado<small>1 a {sections.length} trocam de seção, / busca perícia</small></span></label>
       </>:<>
         <StepNav step={step}/>
         {!wide&&<Values step={step} first/>}
@@ -77,14 +97,23 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
     <div className="d-meio" role="region" aria-labelledby="d-titulo">
       {error&&<p role="alert" className="se-alert">{error}</p>}
       <h2 id="d-titulo" className="d-topo">{active?tabs[tab]:steps[step]}</h2>
-      {active?<fieldset disabled={!!locked} key={'tab'+tab}><div className="se-stack">
+      {active?<>{tab<5&&<fieldset disabled={!!locked} key={'tab'+tab}><div className="se-stack">
         <Pending fix={fix}/>
         {tab===0&&<Summary/>}
         {tab===1&&<Editable section="skills" edit={<PickSkills/>}><SkillGrid shortcuts={shortcuts}/></Editable>}
         {tab===2&&<Battle/>}
         {tab===3&&<Essence/>}
         {tab===4&&<div className="d-mochila"><Inventory/></div>}
-      </div></fieldset>:<>
+      </div></fieldset>}
+      {tab===5&&<div className="se-stack">
+        <Pending fix={fix}/>
+        <div className="d-grade d-perfil">
+          <fieldset disabled={!!locked||readOnly}><Identity/></fieldset>
+          <div className="d-col">{profile}</div>
+        </div>
+      </div>}
+      {tab===6&&notes}
+      </>:<>
         <fieldset disabled={!!locked} key={'step'+step}><div className={'se-stack d-passo d-passo-'+step}>
           {step===0&&<Identity/>}
           {step===1&&<><Attributes/><Wheel/></>}
@@ -94,6 +123,7 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
           {step===5&&<><div className="d-col"><Inventory/></div><div className="d-col"><Panel name="Defesa"><DefenseModifier/></Panel><Adjustments/></div></>}
           {step===6&&<Review/>}
         </div></fieldset>
+        {step===0&&<div className="d-passo-0 se-stack se-depois">{profile}</div>}
         <nav className="d-acoes" aria-label="Avançar e voltar">
           {step>0?<button className="se-btn" type="button" onClick={()=>go(step-1)}><Icone nome="chevron-esquerda" tamanho={18}/>{steps[step-1]}</button>:<span/>}
           {step<6&&<button className="se-btn se-primary" type="button" onClick={()=>go(step+1)}>Continuar para {steps[step+1]}<Icone nome="chevron-direita" tamanho={18}/></button>}
@@ -101,7 +131,7 @@ export function DesktopSheet({tab,step,opened,fix,error}:Props){
       </>}
     </div>
 
-    {mesa&&<Mesa step={step} wide={wide} readOnly={readOnly}/>}
+    {mesa&&<Mesa step={step} wide={wide} readOnly={readOnly} dismiss={dismiss}/>}
   </div>
 }
 
@@ -155,22 +185,10 @@ function Vitals(){
 }
 
 function Summary(){
-  const {sheet:s,readOnly}=useSheet()
-  const {draft}=useContext(Draft)!
   return <div className="d-grade d-resumo">
-    <div className="d-col">
-      <Editable section="attributes" edit={<Attributes/>}><Attributes/></Editable>
-      <Editable section="abilities" edit={<PickAbilities/>}><Learned/></Editable>
-    </div>
+    <div className="d-col"><Editable section="attributes" edit={<Attributes/>}><Attributes/></Editable></div>
     <div className="d-col"><Editable section="aspects" edit={<Wheel/>}><Wheel/></Editable></div>
-    <div className="d-col">
-      <Panel name="Identidade" variant="painel-lilas">
-        <p><b>Jogador</b> · {s.player||'Sem nome'}</p>
-        <p><b>Patente</b> · {s.rank||'Recruta'} · <b>Esquadrão</b> · {s.squad||'Sem designação'}</p>
-        <p>{s.motivation||'Sem motivação registrada.'}</p>
-        {!readOnly&&<details className="se-bio"><summary>Identidade e motivação</summary><fieldset disabled={!!draft}><Identity bare/></fieldset></details>}
-      </Panel>
-    </div>
+    <div className="d-col"><Editable section="abilities" edit={<PickAbilities/>}><Learned/></Editable></div>
   </div>
 }
 
@@ -200,6 +218,7 @@ function Battle(){
   const {sheet:s,stats:c,readOnly}=useSheet()
   const {action,open}=useTable()
   const {all,set}=useContext(KeptContext)
+  const damage=useUnarmedDamage()
   // "Rolar" da defesa ativa já abre com a opção marcada, sem apagar dados rolados antes.
   const react=(id:string)=>{
     if(!pendingRoll(all['test:'+id]))set('test:'+id,previous=>{
@@ -212,7 +231,10 @@ function Battle(){
     <div className="d-col">
       <Panel name="Ataques">
         {!c.attacks.length&&<p>Equipe uma arma na mochila para vê-la aqui.</p>}
-        <ul className="d-linhas">{c.attacks.map(x=>{
+        <ul className="d-linhas"><li className={action===unarmed.roll.name?'aberta':''}>
+          <div><b>{unarmed.name}</b><small>{damage}{pendingRoll(all[unarmed.roll.name])&&<em className="d-pendente">Em andamento</em>}</small></div>
+          {!readOnly&&<button type="button" className="se-btn" aria-label="Atacar com ataque desarmado" aria-pressed={action===unarmed.roll.name} onClick={()=>open(unarmed.roll.name)}>Atacar</button>}
+        </li>{c.attacks.map(x=>{
           const name='attack:'+x.id
           return <li key={x.id} className={action===name?'aberta':''}>
             <div><b>{x.name} · {damageText(x)}</b><small>{[x.damageType,'Crítico '+(x.critical||'—'),'Alcance '+(x.range||'—')].filter(Boolean).join(' · ')}{pendingRoll(all[name])&&<em className="d-pendente">Em andamento</em>}</small></div>
@@ -280,12 +302,14 @@ function Values({step,first=false}:{step:number,first?:boolean}){
 function useAction(){
   const {sheet:s,stats:c,readOnly}=useSheet()
   const {action}=useTable()
+  const damage=useUnarmedDamage()
   if(!action||readOnly)return null
   const [kind,id,extra]=action.split(':')
   if(kind==='test'){
     const skill=skills.find(x=>x.id===id)
     return skill?{title:skill.name,body:<Roll key={action} id={id} name={action}/>}:null
   }
+  if(action===unarmed.roll.name)return {title:unarmed.name,body:<div key={action}><p>{damage}</p><Roll {...unarmed.roll}/></div>}
   if(kind==='attack'){
     const x=c.attacks.find(x=>x.id===id)
     return x?{title:x.name,body:<div key={action}>{x.melee&&<AttackRoll id={x.id}/>}<Roll {...attackRollProps(x)}/></div>}:null
@@ -308,14 +332,14 @@ function usePending(){
     const [kind,id]=key.split(':')
     if(key===action)return []
     const label=kind==='test'&&pendingRoll(state)?title(skills,id)
-      :kind==='attack'&&pendingRoll(state)?c.attacks.find(x=>x.id===id)?.name
+      :kind==='attack'&&pendingRoll(state)?(key===unarmed.roll.name?unarmed.name:c.attacks.find(x=>x.id===id)?.name)
       :kind==='cast'&&pendingCast(state)?s.manifestations.find(x=>x.id===id)?.name:undefined
     return label?[{key,label}]:[]
   })
 }
 
-function Mesa({step,wide,readOnly}:{step:number,wide:boolean,readOnly:boolean}){
-  const {active,busy,locked,undoReady,onUndo,log,extra}=useSheet()
+function Mesa({step,wide,readOnly,dismiss}:{step:number,wide:boolean,readOnly:boolean,dismiss:()=>void}){
+  const {active,busy,locked,undoReady,onUndo,log,extra,quickNotes}=useSheet()
   const {draft}=useContext(Draft)!
   const {open,close}=useTable()
   const current=useAction()
@@ -339,7 +363,7 @@ function Mesa({step,wide,readOnly}:{step:number,wide:boolean,readOnly:boolean}){
     return date.toLocaleString('pt-BR',today?{hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit'})
   }
   return <aside className="d-mesa" role={wide?undefined:'dialog'} aria-label={active?'Mesa':'Valores da ficha'}>
-    {!wide&&<button type="button" id="d-fechar" className="se-link d-fechar" onClick={close}><Icone nome="fechar" tamanho={15}/>Fechar Mesa</button>}
+    {(!wide||active)&&<button type="button" id="d-fechar" className="se-link d-fechar" onClick={dismiss}><Icone nome="fechar" tamanho={15}/>Fechar Mesa</button>}
     {extra&&<section className="bloco" aria-label={extra.title}>
       <div className="d-cabeca"><h2>{extra.title}</h2><button type="button" className="se-link" aria-label={'Fechar '+extra.title} onClick={extra.close}><Icone nome="fechar" tamanho={15}/>Fechar</button></div>
       {extra.content}
@@ -362,6 +386,7 @@ function Mesa({step,wide,readOnly}:{step:number,wide:boolean,readOnly:boolean}){
         {extra?.title!=='Histórico'&&<ul className="d-log">{log.slice(0,6).map(x=><li key={x.id}><span>{x.action}</span><small><time dateTime={x.createdAt}>{time(x.createdAt)}</time></small></li>)}</ul>}
         {!log.length&&<p>Nenhuma ação registrada.</p>}
       </section>}
+      {quickNotes}
     </>:wide&&<Values step={step}/>}
   </aside>
 }

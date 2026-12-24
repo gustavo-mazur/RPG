@@ -7,9 +7,9 @@ import { useSheet, Panel, Field, Select, Check, Stepper, title, toggle, remove, 
 import { AspectWheel, sectors } from './AspectWheel'
 import { Draft } from './Panels'
 
-export function Identity({bare=false}:{bare?:boolean}){
+export function Identity(){
   const {sheet:s, update,active,readOnly}=useSheet()
-  const fields=<div className="se-ident">
+  return <Panel name="Identificação" variant="painel-lilas"><div className="se-ident">
       <label className="campo">Nome<input readOnly={readOnly} value={s.name} maxLength={80} placeholder="Nome do personagem" onChange={e=>update({name:e.target.value})}/></label>
       <Field label="Jogador" value={s.player} set={player=>update({player})}/>
       <div className="se-grid">
@@ -18,9 +18,7 @@ export function Identity({bare=false}:{bare?:boolean}){
       </div>
       <Field label="Motivação" multi value={s.motivation} hint="O que levou seu agente ao ECEE?" set={motivation=>update({motivation})}/>
       {!active&&<p>Todos começam como recrutas de nível 1. O esquadrão é escolhido após a Missão de Desígnio.</p>}
-    </div>
-  // Sem moldura quando já está dentro do painel Identidade do computador.
-  return bare?fields:<Panel name="Identificação" variant="painel-lilas">{fields}</Panel>
+    </div></Panel>
 }
 
 const glyphs:Record<string,Palavra>={forca:'For',destreza:'Des',vigor:'Vig',cognicao:'Cog',brio:'Brio',ser:'Ser'}

@@ -3,7 +3,7 @@ type: regra
 layer: B
 ordem: 26
 paginas: [35]
-tags: [espaços, itens preparados, itens carregados]
+tags: [espaços, itens preparados, itens carregados, proficiências, Proteção 1, Proteção 2]
 ---
 
 # Inventário e equipamentos
@@ -22,6 +22,8 @@ Cada personagem possui dois tipos de espaços:
 
 - **Itens preparados** — equipamentos organizados para serem acessados rapidamente durante uma situação de perigo ou necessidade.
 - **Itens carregados** — equipamentos guardados em mochilas, bolsas ou outros compartimentos, que podem ser acessados quando necessário, mas exigem mais tempo.
+
+> **Atualização do autor (23/12/2026):** as proficiências são: Armas brancas e de arremesso, Armas de disparo, Armas de fogo, Proteção 1 (armaduras leves e escudos), Proteção 2 (armaduras pesadas), Itens cibernéticos e Itens de Essência. O agente escolhe exatamente 2 na criação e marca outras quando o mestre conceder. Sem a proficiência, usar o item é mais difícil, e o mestre decide quanto.
 
 ---
 

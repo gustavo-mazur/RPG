@@ -34,6 +34,8 @@ A [p. 20](../../regras/03_recursos/defesa.md) usa a maior face do dado da períc
 
 **Livro, [pp. 19–20](../../regras/03_recursos/defesa.md) e [p. 29](../../regras/05_habilidades/defesa.md).** O cálculo comum usa metade do valor máximo do maior dado da perícia. Cada habilidade menciona a soma da média dos dois dados e concede um dado mantido adicional no teste de Defesa Ativa da respectiva modalidade.
 
+**Custo desde 23/12/2026 ([Q67](mudancas-habilidades.md)).** Cada ataque recebido custa a reação e 1 PE. Sem pagar, vale a defesa comum, sem o dado a mais. A ficha mostra os dois valores.
+
 **Interpretação aprovada pelo autor.** Usar a média dos valores máximos dos dois dados da perícia no lugar da parcela comum. A p. 29 usa “soma” e não especifica se a média substitui ou acumula com a parcela comum. Preservar a distinção entre o bônus numérico e o dado mantido adicional. Manter o Vigor na redução por bloqueio.
 
 | Perícia de grau 2 com d4 e d6 | Sem habilidade | Com a habilidade correspondente |
@@ -42,6 +44,17 @@ A [p. 20](../../regras/03_recursos/defesa.md) usa a maior face do dado da períc
 | Redução por bloqueio com Vigor 3 | 3 + 3 = 6 | 3 + 5 = 8 |
 
 A participação de um personagem destreinado que possua a habilidade exige esclarecimento porque não há dois dados para a média. Aplicar Q20 ao cálculo comum e sinalizar a parcela indefinida.
+
+## Ataques desde 23/12/2026
+
+| Técnica | Na rolagem |
+| --- | --- |
+| [Artes Marciais](mudancas-habilidades.md) | No ataque desarmado, retirar o menor dado de perícia e, se acertar, rolar o dano duas vezes. |
+| Acuidade com Armas Brancas | No corpo a corpo com arma, rerrolar um dado de perícia, uma vez por ataque. |
+| Precisão Aumentada | Em arma de fogo ou de disparo, subir um passo no menor dado de perícia. Teto d12. Gasta a ação de movimento. |
+| Ataque Poderoso | Em qualquer ataque, menos manifestações: +1 dado de dano por 2 PE ou sem o maior dado de perícia. |
+
+Primeiro se retiram dados, depois sobe o menor dos que restam.
 
 ## Q22 · Controles de sessão
 
@@ -54,7 +67,7 @@ A participação de um personagem destreinado que possua a habilidade exige escl
 | Situação | Resultado esperado |
 | --- | --- |
 | Destreza 3 e Reflexos grau 2. Resultados 12 no d20, 5 no d6 de atributo, 3 no d4 e 6 no d6 de perícia | Prévia de 18. Ao selecionar 5 em vez de 6, a soma passa a 17. |
-| Mesmo teste em esquiva ativa com Esquiva Instintiva | Manter o d20 e mais dois dados. A prévia sugere 12 + 6 + 5 = 23. |
+| Mesmo teste em esquiva ativa com Esquiva Instintiva, paga com 1 PE | Manter o d20 e mais dois dados. A prévia sugere 12 + 6 + 5 = 23. |
 | Perícia destreinada e atributo 1 | Apenas o d20. |
 | Personagem com 4 PE considera gastar 3 | Cancelar conserva 4. Confirmar uma vez deixa 1. Desfazer restaura 4. |
 | Sobrecarga atual 3 com limite 3, seguida de uma rerrolagem válida pelo atributo de Sobrecarga | Mostrar 4 de 3, com 1 ponto de excesso. |

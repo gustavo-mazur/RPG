@@ -56,7 +56,9 @@ No centro do sistema está a **Essência**:
 - **Dados físicos ou digitais**: role na mesa e informe o resultado, ou role pela ficha.
 - **Combate e conjuração** com custo em PE, Sobrecarga, histórico e opção de desfazer.
 - **Salvamento automático**: se a internet cair, a mudança fica guardada no aparelho e é enviada quando a conexão voltar.
-- **Link para o mestre**, que só permite leitura e pode ser revogado.
+- **Perfil** com imagem, descrição e história, e **anotações** que só o dono vê.
+- **Campanhas** com convite por link ou código: o mestre lê as fichas levadas pelos jogadores, num painel com PV, PE, Sobrecarga, Defesa e condições, e guarda as próprias anotações.
+- **Link de leitura** para o mestre sem conta, que pode ser revogado.
 - **Instalável no celular** como aplicativo (PWA).
 
 ## Rodar no seu PC

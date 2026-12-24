@@ -151,7 +151,8 @@ export default function SheetEditor(props:EditorProps){
     },
   }
   const fix=(place:Place)=>{
-    if(place==='cards'){go(3);return}
+    if(place==='cards'||place==='effects'){go(3);return}
+    if(place==='proficiencies'){go(4);return}
     setTab(place==='skills'?1:0)
     editing.open(place as Section)
   }
@@ -190,24 +191,31 @@ export default function SheetEditor(props:EditorProps){
         <span>{active?((sheet.rank||'Recruta')+' · Nível 1'):'Etapa '+(step+1)+' / 7'}</span>
       </header>
       {error&&<p role="alert" className="se-alert">{error}</p>}
-      {active?<nav className="se-tabs" aria-label="Seções da ficha">{tabs.map((label,i)=>{
+      {active?<nav className="se-tabs" aria-label="Seções da ficha">{tabs.slice(0,props.notes?7:6).map((label,i)=>{
         return <button type="button" key={i} aria-current={i===tab?'page':undefined} onClick={()=>go(i)}><Icone nome={tabIcons[i]} tamanho={19}/>{label}</button>
       })}</nav>:<nav className="se-progress" aria-label="Etapas de criação">{steps.map((name,i)=><button key={i} type="button" aria-label={name} title={name} className={i<step?'se-past':''} aria-current={step===i?'step':undefined} onClick={()=>go(i)}>{i+1}</button>)}</nav>}
       <Guide preview={open}/>
-      {active?<fieldset disabled={!!props.locked}><div className="se-stack" key={'tab'+tab}>
+      {active?<>{tab<5&&<fieldset disabled={!!props.locked}><div className="se-stack" key={'tab'+tab}>
         <Pending fix={fix}/>
         {tab===0&&<>
           <fieldset className="se-stack" disabled={open}><Resources/></fieldset>
           <Editable section="attributes" edit={<Attributes/>}><Attributes/></Editable>
           <Editable section="aspects" edit={<Wheel/>}><Wheel/></Editable>
-          <details className="se-bio"><summary>Identidade e motivação</summary><fieldset disabled={readOnly||open}><Identity/></fieldset></details>
           <Editable section="abilities" edit={<PickAbilities/>}><Learned/></Editable>
         </>}
         {tab===1&&<Editable section="skills" edit={<PickSkills/>}><Tests/></Editable>}
         {tab===2&&<><Combat/><Conditions/><Adjustments/></>}
         {tab===3&&<Essence/>}
         {tab===4&&<Inventory/>}
-      </div></fieldset>:<>
+      </div></fieldset>}
+      {/* Perfil e Anotações têm gravação própria: continuam utilizáveis enquanto a ficha grava. */}
+      {tab===5&&<div className="se-stack">
+        <Pending fix={fix}/>
+        <fieldset disabled={!!props.locked||readOnly}><Identity/></fieldset>
+        {props.profile}
+      </div>}
+      {tab===6&&props.notes}
+      </>:<>
         <fieldset disabled={!!props.locked}><div className="se-stack" key={'step'+step}>
           {step===0&&<Identity/>}
           {step===1&&<><Attributes/><Wheel/><Formulas/></>}
@@ -217,6 +225,7 @@ export default function SheetEditor(props:EditorProps){
           {step===5&&<><Inventory/><Panel name="Defesa"><DefenseModifier/></Panel><Adjustments/></>}
           {step===6&&<Review/>}
         </div></fieldset>
+        {step===0&&<div className="se-stack se-depois">{props.profile}</div>}
         <nav className="se-actions">
           {step>0&&<button className="se-btn" type="button" onClick={()=>go(step-1)}><Icone nome="chevron-esquerda" tamanho={18}/>Voltar</button>}
           {step<6&&<button className="se-btn se-primary" type="button" onClick={()=>go(step+1)}>Continuar<Icone nome="chevron-direita" tamanho={18}/></button>}

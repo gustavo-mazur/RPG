@@ -70,7 +70,8 @@ button svg { flex-shrink: 0 }
 .lib-title h1 { margin:0; font:400 44px/1.15 var(--fonte-rotulo) }
 .lib-title span, .workspace small, .open-sheet small { color:var(--tinta-fraca); overflow-wrap:anywhere }
 .roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr)); gap:16px }
-.roster .miolo { padding-bottom:4px }
+.roster > .painel { display:flex; flex-direction:column }
+.roster .miolo { flex:1; padding-bottom:4px }
 .open-sheet { background:transparent; border:0; padding:12px 4px 20px; width:100%; display:flex; text-align:left; justify-content:space-between; align-items:center }
 .open-sheet strong { font:400 32px/1.25 var(--fonte-rotulo); display:block; overflow-wrap:anywhere }
 .open-sheet:hover { color:var(--ameixa) }
@@ -102,3 +103,41 @@ button svg { flex-shrink: 0 }
   .portal .emblem { width:74px; margin-bottom:6px }
   .entrance .gate { gap:13px; padding-block:14px }
 }
+/* Perfil */
+.perfil-aviso { width:100% ; margin:0 }
+.perfil-imagem { display:block; max-width:100%; max-height:420px; margin:0 auto }
+.perfil-vazio { display:grid; place-items:center; min-height:140px; border:1px dashed var(--linha); color:var(--tinta-fraca) }
+.perfil-acoes { display:flex; flex-wrap:wrap; justify-content:center; gap:0 8px }
+.perfil-acoes label { cursor:pointer }
+.perfil-acoes label:focus-within { outline:3px solid var(--ameixa) }
+.perfil-quadro { position:relative; width:min(260px,100%); aspect-ratio:1; margin:0 auto; overflow:hidden; border:2px solid var(--tinta); cursor:move; touch-action:none; user-select:none }
+.perfil-quadro img { position:absolute; max-width:none }
+.perfil-zoom input { width:100%; min-height:44px }
+.perfil-texto { white-space:pre-wrap }
+.notas-aviso { width:100%; margin:0 }
+.nota { min-width:0; margin-top:14px; padding-top:12px; border-top:1px solid var(--linha) }
+.retrato { width:56px; height:56px; flex-shrink:0; object-fit:cover; border:1px solid var(--tinta); margin-right:12px }
+.open-sheet .retrato + span:not(.d-roda-mini) { flex:1; min-width:0 }
+/* Campanha */
+.areas { display:flex; gap:8px; margin-bottom:20px }
+.areas a { flex:1; display:flex; align-items:center; justify-content:center; min-height:44px; padding:8px; border:1px solid var(--tinta); background:var(--papel-claro); color:inherit; font-weight:700; text-decoration:none }
+.areas a[aria-current] { background:var(--tarja); color:white }
+.camp-entradas { margin-bottom:24px }
+.camp-sub { font:400 28px/1.2 var(--fonte-rotulo); margin:24px 0 10px }
+.camp-bloco { margin-block:24px 12px }
+/* As anotações do mestre ocupam a mesma largura dos outros blocos. */
+.se.camp-bloco { max-width:none }
+.camp-form { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding-block:14px; overflow-wrap:anywhere }
+.camp-form select { width:100%; min-width:0; min-height:46px; font-size:16px }
+.camp-form .copy-row { display:flex; padding:0 }
+.camp-ficha { display:flex; align-items:center; padding:12px 4px; overflow-wrap:anywhere }
+.camp-ficha > span { display:grid; flex:1; min-width:0 }
+.camp-ficha strong { font:400 28px/1.25 var(--fonte-rotulo) }
+.camp-ficha small { color:var(--tinta-fraca) }
+.camp-ler { width:100%; border:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer }
+.camp-ler:hover { color:var(--ameixa) }
+.camp-valores { display:flex; flex-wrap:wrap; gap:4px 14px; margin:0 0 10px; padding-inline:4px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.camp-jogador { flex-wrap:nowrap; overflow-wrap:anywhere }
+.camp-jogador span { min-width:0 }
+.d-lista .open-sheet.camp-abrir { display:flex }
+.camp-fim { margin-top:8px }

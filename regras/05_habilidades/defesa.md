@@ -26,15 +26,21 @@ Você consegue tratar ferimentos simples durante momentos de tensão. Gastando u
 
 Soma a média dos dois dados de perícia na redução de dano quando bloqueia um ataque. Sempre que bloqueia um ataque utilizando a Defesa Ativa você mantém um dado a mais no teste.
 
+> **Atualização do autor (23/12/2026):** custa a reação **e** 1 PE por ataque recebido. O pagamento cobre a média das faces máximas dos dois dados, no lugar do valor comum, e o dado a mais mantido na Defesa Ativa. Sem pagar, vale a defesa comum.
+
 #### Esquiva Instintiva
 
 Soma a média dos dois dados de perícia na sua esquiva. Sempre que esquiva utilizando a Defesa Ativa você mantém um dado a mais no teste.
+
+> **Atualização do autor (23/12/2026):** custa a reação **e** 1 PE por ataque recebido. O pagamento cobre a média das faces máximas dos dois dados, no lugar do valor comum, e o dado a mais mantido na Defesa Ativa. Sem pagar, vale a defesa comum.
 
 ### Aspecto - 2
 
 #### Guardião
 
 Você pode gastar uma reação ou 2 PE para se colocar na frente de um aliado que sofrerá um ataqua para receber o ataque no lugar dele.
+
+> **Atualização do autor (23/12/2026):** custa a reação, sem PE, **ou** 1 PE. Continua no Aspecto 2.
 
 #### Inabalável
 

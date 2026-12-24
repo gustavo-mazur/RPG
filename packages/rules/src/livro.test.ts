@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
-  abilities, aspects, attributes, effects, forms, ranges, skills, suits, times,
+  aspects, attributes, effects, forms, ranges, skills, suits, times,
 } from '@rpg/catalog';
+// O texto impresso. As mudanças do autor ficam por cima, em `@rpg/catalog`.
+import { abilities } from '../../catalog/src/book';
 
 // Compara o catálogo, item por item, com a transcrição em regras/. O livro é a autoridade.
 const root = fileURLToPath(new URL('../../../regras/', import.meta.url));
@@ -101,7 +103,8 @@ describe('Catálogo contra regras/', () => {
         if (lv) { level = Number(lv[1]); id = ''; continue; }
         if (line.startsWith('#### ')) { id = slug(line.slice(5)); found[id] = { aspect, level, page, text: '' }; continue; }
         if (line.startsWith('---') || line.startsWith('#') || line.startsWith('[Página')) { if (!line.startsWith('[Página')) id = ''; continue; }
-        if (id && line.trim()) found[id].text += (found[id].text ? '\n\n' : '') + plain(line);
+        // Os blocos `>` são atualizações do autor, fora do texto impresso.
+        if (id && line.trim() && !line.startsWith('>')) found[id].text += (found[id].text ? '\n\n' : '') + plain(line);
       }
     }
     expect(Object.keys(found)).toHaveLength(36);

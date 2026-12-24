@@ -1,5 +1,5 @@
-import { aspects, attributes, skills } from '@rpg/catalog';
-import type { Sheet } from '@rpg/schemas';
+import { aspects, attributes, proficiencies, skills } from '@rpg/catalog';
+import type { Item, Sheet } from '@rpg/schemas';
 
 export function emptySheet(): Sheet {
   return {
@@ -38,6 +38,11 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 // Regra atualizada pelo autor em 21/12/2026. O PDF (p. 4) somava sempre a Força ao dano corpo a corpo.
 // Na arma corpo a corpo o atributo escolhido vale para o teste e o dano. Sem escolha, usa a Força.
 export const meleeAttribute = (weapon: { attribute?: string }) => weapon.attribute === 'destreza' ? 'destreza' : 'forca';
+
+// Q70: sem a proficiência o uso é mais difícil, mas o livro não define quanto. Só avisa.
+export const lacksProficiency = (s: Sheet, item: Item) => !!item.proficiency && !s.trained?.includes(item.proficiency);
+const proficiencyWarning = (name: string, id: string) =>
+  name + ' sem proficiência em ' + proficiencies.find(p => p.id === id)!.name + '. O uso é mais difícil; o mestre define quanto.';
 
 export function aspectChoices(s: Sheet) {
   const scores = s.aspects;
@@ -101,13 +106,15 @@ export function calculate(s: Sheet) {
     ['dodge', 'reflexos', 'esquiva-instintiva', 'Esquiva Instintiva'],
   ]) {
     const dice = gradeDice(grade(s, id));
-    if (has(s, ability) && dice.length) add(target, name, sum(dice) / 2, 29);
-    else {
-      add(target, 'Metade da maior face', Math.max(0, ...dice) / 2, 20);
-      if (has(s, ability)) warnings.push(name + ' sem treinamento. A média dos dados está indefinida.');
-    }
+    add(target, 'Metade da maior face', Math.max(0, ...dice) / 2, 20);
+    if (has(s, ability) && !dice.length) warnings.push(name + ' sem treinamento. A média dos dados está indefinida.');
   }
   add('block', 'Vigor', a.vigor, 20);
+  // Q67: paga a reação e 1 PE, a média das duas faces máximas entra no lugar da metade da maior.
+  const boosted = (target: string, id: string, ability: string) => {
+    const dice = gradeDice(grade(s, id));
+    return has(s, ability) && dice.length ? total(target) - Math.max(...dice) / 2 + sum(dice) / 2 : null;
+  };
 
   const stress = a[s.overloadAttribute] ?? 0;
   add('overload', 'Atributo de Sobrecarga', stress, 22);
@@ -128,11 +135,18 @@ export function calculate(s: Sheet) {
   const prepared = spaces(true), carried = spaces(false);
   for (const item of s.items.filter(x => x.spaces === null))
     warnings.push((item.name || 'Item') + ' sem espaços definidos. Carga parcial.');
+  for (const item of s.items.filter(x => x.equipped && lacksProficiency(s, x)))
+    warnings.push(proficiencyWarning(item.name || 'Item', item.proficiency!));
+  if (!s.trained?.includes('ciberneticos')) {
+    for (const implant of s.implants.filter(i => i.installed && i.cybernetic))
+      warnings.push(proficiencyWarning(implant.name || 'Implante', 'ciberneticos'));
+  }
   const load = Math.round((prepared + carried) * 100) / 100;
   if (s.capacity !== null && load > s.capacity) warnings.push('Carga acima da capacidade.');
   const count = (id: string) => s.abilities.filter(a => a.id === id).length;
-  const maxCards = s.aspects.introspeccao + count('afinidade') +
-    count('dominio-aprimorado') + Number(has(s, 'dominio-aprimorado'));
+  const maxCards = s.aspects.introspeccao + count('afinidade');
+  // Q69: 5 efeitos conhecidos, contando o primário; Domínio Aprimorado ensina mais 2.
+  const maxEffects = has(s, 'dominio-aprimorado') ? 7 : 5;
   // Regra atualizada pelo autor em 18/12/2026. O PDF (p. 9) igualava as transportadas à Introspecção.
   const maxCarried = 2 * s.aspects.introspeccao;
   const attacks = s.items.filter(i => i.kind === 'weapon' && i.equipped).map(weapon => ({
@@ -141,9 +155,10 @@ export function calculate(s: Sheet) {
   return {
     maxPv: Math.max(0, total('pv')), maxPe: Math.max(0, total('pe')), maxOverload,
     baseDefense: 10 + a.destreza, defense: total('defense'), dodge: total('dodge'),
-    block: total('block'), movement: Math.max(0, total('movement')), excess,
+    block: total('block'), dodgeBoosted: boosted('dodge', 'reflexos', 'esquiva-instintiva'),
+    blockBoosted: boosted('block', 'resistencia', 'bloqueio-firme'), movement: Math.max(0, total('movement')), excess,
     attributes: a, attributesLeft: attributePoints - spent, aspectsLeft: aspectPoints - sum(Object.values(s.aspects)),
-    ...aspectChoices(s), maxCards, maxCarried, attacks,
+    ...aspectChoices(s), maxCards, maxCarried, maxEffects, attacks,
     prepared, carried, load, parts, warnings,
   };
 }

@@ -40,14 +40,14 @@ export function Editable({section,edit,children}:{section:Section,edit:ReactNode
   </fieldset>
 }
 
-const places:Partial<Record<Place,string>>={...names,cards:'Cartas'}
+const places:Partial<Record<Place,string>>={...names,cards:'Cartas',proficiencies:'Mochila',effects:'Essência'}
 
 /** O que a edição de um painel deixou quebrado em outra parte. Nada é removido automaticamente. */
 export function Pending({fix}:{fix:(place:Place)=>void}){
   const {draft,saved}=useContext(Draft)!
   const {readOnly}=useSheet()
   if(readOnly||draft)return null
-  const issues=creationIssues(saved).filter(i=>places[i.place])
+  const issues=creationIssues(saved,true).filter(i=>places[i.place])
   if(!issues.length)return null
   return <section className="se-pending" aria-label="Pendências da ficha">
     <h2>Pendências · {issues.length}</h2>

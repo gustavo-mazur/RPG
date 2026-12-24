@@ -18,6 +18,23 @@ Jogador responsável pela edição do personagem e pela concessão ou revogaçã
 **Leitura compartilhada**  
 Permissão revogável para consultar uma ficha específica sem poder alterar os dados do personagem.
 
+**Campanha**  
+Grupo permanente criado por um mestre, que reúne jogadores e as fichas que eles levam. Atravessa várias sessões. O mestre pode consultar uma ficha enquanto ela estiver na campanha.  
+_Evitar_ “party”, “sala” e “mesa” para esse grupo.
+
+**Sessão**  
+Encontro de jogo conduzido pelo mestre.  
+_Evitar_ “sessão” para o grupo permanente.
+
+**Convite**  
+Link ou código que permite entrar em uma campanha. O mestre pode trocá-lo.
+
+**Perfil**  
+Biografia do personagem. Reúne nome, jogador, patente, esquadrão, motivação, descrição, história e imagem.
+
+**Anotação**  
+Texto particular de quem o escreveu. O mestre não lê as anotações dos jogadores.
+
 **Ajuste manual**  
 Valor informado com justificativa para suprir uma regra ainda indefinida no playtest. Os custos em PE de manifestações e cartas são informados sem justificativa.
 

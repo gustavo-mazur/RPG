@@ -2,7 +2,11 @@ import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DataSource, EntityManager } from 'typeorm';
-import { Character, Operation, Reset, Session, Share, User } from './entities';
+import {
+  Campaign, CampaignCharacter, CampaignMember, Character, Note, Operation, Portrait, Profile,
+  Reset, Session, Share, User,
+} from './entities';
+import { Campaigns1797969600000 } from './migrations/campaigns';
 import { Initial1797624000000 } from './migrations/initial';
 
 @Injectable()
@@ -15,8 +19,11 @@ export class Database implements OnModuleInit, OnModuleDestroy {
     if (database !== ':memory:') mkdirSync(dirname(database), { recursive: true, mode: 0o700 });
     this.source = new DataSource({
       type: 'better-sqlite3', database, enableWAL: true, synchronize: false,
-      migrationsRun: true, migrations: [Initial1797624000000],
-      entities: [User, Session, Reset, Character, Operation, Share],
+      migrationsRun: true, migrations: [Initial1797624000000, Campaigns1797969600000],
+      entities: [
+        User, Session, Reset, Character, Operation, Share,
+        Profile, Portrait, Campaign, CampaignMember, CampaignCharacter, Note,
+      ],
     });
     await this.source.initialize();
   }
