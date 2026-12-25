@@ -1,12 +1,14 @@
 <div align="center">
 
-<img src="docs/ficha-digital/design/icones/marca-emblema-roda.svg" alt="Roda dos seis aspectos de A Convergência" width="180">
+<img src="docs/ficha-digital/design/icones/marca-emblema-roda.svg" alt="Roda dos seis aspectos de A Convergência" width="150">
 
 # A Convergência RPG
 
-**Um sistema de RPG de mesa autoral, com livro de regras e ficha digital para celular.**
+**Um RPG de mesa autoral, com livro de regras e ficha digital para computador e celular.**
 
-[Ler o livro](livro-completo.md) · [Buscar uma regra](regras/_index.md) · [Ver a ficha](#a-ficha-digital) · [Rodar no PC](#rodar-no-seu-pc)
+[Conhecer a ficha](#a-ficha-digital) · [Ler o livro](livro-completo.md) · [Buscar uma regra](regras/_index.md) · [Rodar no PC](#rodar-no-seu-pc)
+
+<img src="docs/imagens/jogar.webp" alt="Aba Jogar no computador: crachá do personagem, perícias, ataques, manifestações e cartas na mesma tela" width="100%">
 
 </div>
 
@@ -19,7 +21,7 @@
 Este repositório reúne duas coisas:
 
 - **O livro de regras** do primeiro playtest, em PDF e em texto pesquisável.
-- **A ficha digital**, um site feito por [gustavo-mazur](https://github.com/gustavo-mazur) para criar o personagem e jogar pelo celular, com as contas feitas a partir das regras do livro.
+- **A ficha digital**, um site feito por [gustavo-mazur](https://github.com/gustavo-mazur) para criar o personagem e jogar no computador ou no celular, com as contas feitas a partir das regras do livro.
 
 > [!NOTE]
 > O sistema está em **fase de playtest**. Nomes, números e fórmulas ainda podem mudar.
@@ -43,23 +45,52 @@ No centro do sistema está a **Essência**:
 
 ## A ficha digital
 
+O visual se chama **Dossiê vivo**: cada personagem é um arquivo militar do ECEE, com crachá, carimbos e circuitos, e a magia aparece por baixo do papel.
+
+### No computador
+
 <table>
   <tr>
-    <td align="center"><img src="docs/imagens/criacao.png" alt="Distribuição de pontos na roda de aspectos" width="200"><br><b>Criação guiada</b></td>
-    <td align="center"><img src="docs/imagens/resumo.png" alt="Resumo com pontos de vida, esforço e Sobrecarga" width="200"><br><b>Resumo</b></td>
-    <td align="center"><img src="docs/imagens/testes.png" alt="Lista de perícias com os dados de cada uma" width="200"><br><b>Testes</b></td>
-    <td align="center"><img src="docs/imagens/essencia.png" alt="Essência e manifestações do personagem" width="200"><br><b>Essência</b></td>
+    <td width="50%"><img src="docs/imagens/personagens.webp" alt="Lista de personagens em crachás, com um rascunho ao lado"><br><b>Personagens</b>: um crachá para cada ficha</td>
+    <td width="50%"><img src="docs/imagens/criacao.webp" alt="Etapa de atributos e aspectos da criação"><br><b>Criação</b>: sete etapas, com o que falta em cada uma</td>
+  </tr>
+  <tr>
+    <td><img src="docs/imagens/personagem.webp" alt="Aba Personagem, com aspectos, perícias e habilidades"><br><b>Personagem</b>: atributos, aspectos, perícias e habilidades</td>
+    <td><img src="docs/imagens/essencia.webp" alt="Aba Essência, com manifestações e baralho"><br><b>Essência</b>: manifestações e baralho</td>
+  </tr>
+  <tr>
+    <td><img src="docs/imagens/mochila.webp" alt="Aba Mochila, com itens, equipamento em uso e implantes"><br><b>Mochila</b>: carga, itens, implantes e dinheiro</td>
+    <td><img src="docs/imagens/campanha.webp" alt="Painel do mestre com os personagens da campanha"><br><b>Campanha</b>: o painel do mestre</td>
   </tr>
 </table>
 
-- **Criação em 7 etapas**, com os requisitos conferidos e a explicação de cada cálculo.
-- **Dados físicos ou digitais**: role na mesa e informe o resultado, ou role pela ficha.
-- **Combate e conjuração** com custo em PE, Sobrecarga, histórico e opção de desfazer.
-- **Salvamento automático**: se a internet cair, a mudança fica guardada no aparelho e é enviada quando a conexão voltar.
-- **Perfil** com imagem, descrição e história, e **anotações** que só o dono vê.
-- **Campanhas** com convite por link ou código: o mestre lê as fichas levadas pelos jogadores, num painel com PV, PE, Sobrecarga, Defesa e condições, e guarda as próprias anotações.
-- **Link de leitura** para o mestre sem conta, que pode ser revogado.
-- **Instalável no celular** como aplicativo (PWA).
+### Dados 3D
+
+<img src="docs/imagens/dados.webp" alt="Bandeja com dados 3D parados e o total da rolagem" width="100%">
+
+Os dados caem na bandeja com física de verdade. A **rolagem livre** joga até dez dados de uma vez, em qualquer aba, sem mudar a ficha.
+
+### No celular
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/imagens/celular-personagens.webp" alt="Lista de personagens no celular" width="200"><br><b>Personagens</b></td>
+    <td align="center"><img src="docs/imagens/celular-jogar.webp" alt="Aba Jogar no celular" width="200"><br><b>Jogar</b></td>
+    <td align="center"><img src="docs/imagens/celular-personagem.webp" alt="Aba Personagem no celular" width="200"><br><b>Personagem</b></td>
+    <td align="center"><img src="docs/imagens/celular-essencia.webp" alt="Aba Essência no celular" width="200"><br><b>Essência</b></td>
+  </tr>
+</table>
+
+### O que ela faz
+
+- **Cria o personagem em 7 etapas**, confere os requisitos e explica cada cálculo. O rascunho reabre onde você parou.
+- **Joga a cena em uma tela**: testes, ataques, reações, conjuração, rodada e condições, com o custo em PE e a Sobrecarga já descontados.
+- **Guarda o histórico** das ações e desfaz as últimas, uma a uma.
+- **Salva sozinha**: se a internet cair, a mudança fica no aparelho e é enviada quando a conexão voltar.
+- **Reúne a mesa em campanhas**, com convite por link ou código. O mestre acompanha PV, PE, Sobrecarga, Defesa e condições de cada personagem e guarda as próprias notas.
+- **Tem Perfil e Anotações**: imagem, descrição e história do personagem, e notas que só o dono vê.
+- **Compartilha a ficha por um link de leitura**, sem exigir conta, que pode ser revogado.
+- **Instala no celular** como aplicativo (PWA).
 
 ## Rodar no seu PC
 
@@ -87,7 +118,7 @@ Para jogar pelo celular, configurar o e-mail ou fazer cópia de segurança, siga
 | [`packages/rules`](packages/rules) | Motor com as fórmulas do livro |
 | [`packages/catalog`](packages/catalog) | Perícias, habilidades e efeitos |
 | [`packages/schemas`](packages/schemas) | Validação dos dados da ficha |
-| [`packages/ui`](packages/ui) | Telas e componentes da ficha |
+| [`packages/ui`](packages/ui) | Peças visuais do Dossiê vivo e dados 3D |
 | [`regras`](regras/CONTEXT.md) | Livro dividido por assunto |
 | [`tests`](tests) | Testes de ponta a ponta |
 
@@ -99,7 +130,9 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Leia também o [plano](docs/ficha-digital/plano.md), a [arquitetura](docs/ficha-digital/arquitetura.md), o [design system](DESIGN.md), a [manutenção do livro](CONTEXT.md) e o [guia para agentes de IA](AGENTS.md).
+Com `pnpm dev`, a vitrine das peças fica em `http://127.0.0.1:3000/dossie/pecas`.
+
+Leia também a [montagem do site](docs/ficha-digital/montagem.md), a [arquitetura](docs/ficha-digital/arquitetura.md), o [estilo de arte](docs/ficha-digital/design/estilo-de-arte.md), o [plano](docs/ficha-digital/plano.md), a [manutenção do livro](CONTEXT.md) e o [guia para agentes de IA](AGENTS.md).
 
 </details>
 
