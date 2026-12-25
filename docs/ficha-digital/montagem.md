@@ -1,6 +1,6 @@
 # Montagem do site novo
 
-Decisões aprovadas pelo dono em 24/12/2026 para trocar as telas atuais pelas do Dossiê vivo. Posição e conteúdo vêm dos [protótipos](prototipos/TELAS.md); o visual vem do [estilo de arte](design/estilo-de-arte.md) e das peças de `packages/ui/src/dossie`.
+Decisões aprovadas pelo dono em 24 e 25/12/2026 para trocar as telas atuais pelas do Dossiê vivo. Posição e conteúdo vêm dos [protótipos](prototipos/TELAS.md); o visual vem do [estilo de arte](design/estilo-de-arte.md) e das peças de `packages/ui/src/dossie`.
 
 ## Decisões
 
@@ -24,6 +24,13 @@ Decisões aprovadas pelo dono em 24/12/2026 para trocar as telas atuais pelas do
 | Dinheiro | Tem extrato |
 | Colegas de campanha | O jogador vê só a miniatura |
 | Níveis | Só o nível 1. Faltam regras no livro para os demais |
+| Defender sem rolar | Quem tem Esquiva Instintiva ou Bloqueio Firme vê "Defender sem rolar · 1 PE" no painel ([p. 29](../../regras/05_habilidades/defesa.md)) |
+| Forçar Limites | Cobrado só na rolagem ([p. 33](../../regras/05_habilidades/adaptacao.md)) |
+| Vantagem e desvantagem | Sem seletor no painel. O livro não traz regra geral |
+| Símbolos dos efeitos | Criar os 15 que faltam no estilo dos existentes. O dono aprova a folha antes do uso |
+| Padrão das telas | Barra no alto, moldura e título grande, como em Personagens e Campanhas |
+| Nova campanha | O campo mostra "Nome da campanha" |
+| Crachá no celular | Versão baixa, com foto, nome e medidores lado a lado. No computador não muda |
 
 ## Onde fica cada coisa
 
