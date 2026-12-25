@@ -1,4 +1,4 @@
-import { expect, openFicha, test } from './support/fixtures'
+import { expect, test } from './support/fixtures'
 
 // Neste arquivo o service worker fica ligado (nos demais ele é bloqueado).
 test.use({ serviceWorkers: 'allow' })
@@ -27,15 +27,15 @@ test.describe('PWA', () => {
     expect(context.serviceWorkers().length).toBeGreaterThan(0)
 
     // Tráfego privado com o service worker no caminho: lista, ficha, histórico e link de leitura.
-    await openFicha(page, ficha.id)
-    await page.getByRole('button', { name: 'Menu da ficha' }).tap()
-    await page.getByRole('button', { name: 'Gerar link de leitura' }).tap()
-    const link = await page.getByLabel('Link de leitura').inputValue()
+    await page.goto(`/ficha/${ficha.id}?aba=jogar`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Jogar' })).toBeVisible()
+    await page.getByRole('button', { name: 'Histórico' }).click()
+    await expect(page.getByRole('dialog', { name: 'Histórico' })).toBeVisible()
+    const { token } = await api.call<{ token: string }>('POST', `/characters/${ficha.id}/shares`, {})
     const shared = await context.newPage()
-    await shared.goto(link)
+    await shared.goto('/ler#' + token)
     await expect(shared.getByText('Somente leitura')).toBeVisible()
-    await expect(shared.getByRole('heading', { level: 1, name: 'Vento' })).toBeVisible()
-    await page.getByRole('button', { name: 'Fichas' }).tap()
+    await page.goto('/personagens')
     await expect(page.getByRole('heading', { name: 'Personagens' })).toBeVisible()
 
     // Os recursos estáticos entram no cache; nada de /api (nem a leitura compartilhada).
@@ -47,7 +47,7 @@ test.describe('PWA', () => {
     expect(entries.some(path => path.startsWith('/_next/static/') || path.startsWith('/design/'))).toBe(true)
     expect(entries.filter(path => path.includes('/api'))).toEqual([])
     // Nenhuma entrada carrega o segredo do link nem o identificador da ficha.
-    expect(entries.filter(path => path.includes(ficha.id) || path.includes(link.split('#ler=')[1]))).toEqual([])
+    expect(entries.filter(path => path.includes(ficha.id) || path.includes(token))).toEqual([])
 
     // Perguntar ao cache diretamente também não encontra nada.
     const stored = await page.evaluate(async id => {

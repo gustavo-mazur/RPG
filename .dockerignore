@@ -11,6 +11,10 @@
 !apps/web/*.mjs
 !apps/web/tsconfig.json
 !apps/web/app/**
+!apps/web/ficha/**
+!apps/web/rede/**
+!apps/web/telas/**
+!apps/web/traducao/**
 !apps/web/public/**
 !packages/
 !packages/*/
