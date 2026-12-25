@@ -14,6 +14,7 @@ Decisões aprovadas pelo dono em 24 e 25/12/2026 para trocar as telas atuais pel
 | Painel de rolagem | [Proposta 1](design/painel-rolagem/README.md), a mesa no centro, escolhida pelo dono em 25/12/2026 |
 | Dados 3D | Toda rolagem do site acontece na bandeja com os dados 3D já prontos (`packages/ui/src/caixa-dados`), com física de verdade. Bandeja, selo, física e dados não mudam |
 | Rolagem livre | [Aprovada](design/painel-rolagem/rolagem-livre.jpg) em 25/12/2026. O jogador escolhe quais e quantos dados joga, sem ligação com uma ação. Não gasta recurso nem muda a ficha |
+| Conjuntos de dados | O jogador escolhe entre Circuito e Astrolábio Arcano no próprio painel, ao lado do título dos dados. A escolha fica no aparelho e vale para todas as rolagens |
 | Botão "Dados" | Sempre visível no alto da ficha, em qualquer aba. Abre a rolagem livre |
 | Barra da ficha | Sem "Anotar" e sem "?" de atalhos |
 | Convite aberto pelo mestre | "Voltar" no lugar de "Recusar" |
@@ -90,6 +91,7 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Recuperar senha | A mensagem é a mesma exista ou não a conta. O convite pendente não acompanha o link do e-mail |
 | Tablet e notebook | Até 1199 px, Personagem, Mochila e Criação se empilham como no celular. Em notebook, a Mochila rola. Em 1919 × 909 nada muda |
 | Toque nos cartões | O crachá, o rascunho, a própria ficha na campanha e a habilidade que só se lê respondem no cartão inteiro, com um toque. Duplicar e Excluir ficam sempre à vista no toque |
+| Nova nota | Enquanto o servidor não cria a nota, a anterior sai da folha, para nada ser escrito nela sem querer |
 | Tamanho no toque | Botões novos ou corrigidos com 44 px e campos com 16 px, para o iPhone não aproximar a tela |
 
 ### Troca para o site novo

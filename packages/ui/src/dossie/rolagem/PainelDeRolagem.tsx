@@ -1,11 +1,12 @@
 'use client'
 
-import { useCallback, useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
-import { CaixaDeDados, type Conjuracao, type Conjunto, type ControleDaCaixa, type LanceSorteado } from '../../caixa-dados/CaixaDeDados'
-import { CORES_DO_DADO } from '../../caixa-dados/cores'
+import { useCallback, useContext, useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { CaixaDeDados, type Conjuracao, type ControleDaCaixa, type LanceSorteado } from '../../caixa-dados/CaixaDeDados'
+import { COR_DO_CONJUNTO } from '../../caixa-dados/cores'
 import { useJanela } from '../janela/useJanela'
 import { Moldura } from '../moldura/Moldura'
 import { ParafusoForte } from '../pecas/ParafusoForte'
+import { ContextoDoConjunto } from './ConjuntoDeDados'
 import { BARRA, BASE, BASE_P, FOLHA, FOLHA_P, TITULO } from './formas'
 import { PlacaDoResultado, type ResultadoDaRolagem } from './PlacaDoResultado'
 
@@ -17,7 +18,6 @@ export type MesaDaRolagem = {
   /** Os dados já tinham sido jogados: aparecem parados. */
   direto?: boolean
   aoTerminar: () => void
-  conjunto?: Conjunto
   custo?: number
   motivo?: string
   inscricao?: string
@@ -52,15 +52,13 @@ export type PropsPainelDeRolagem = {
   rodape?: ReactNode
 }
 
-/** O amarelo é só dos dados: vem do mesmo lugar que a cena 3D usa. */
-const AMARELO = { '--r-dado': CORES_DO_DADO.corpo } as CSSProperties
-
 /**
  * Moldura comum do teste, do ataque, da conjuração e da rolagem livre. A bandeja é a `CaixaDeDados` de sempre.
  * Cada parte tem lugar fixo: nada muda de tamanho entre antes e depois de rolar.
  */
 export function PainelDeRolagem({ aberto, aoFechar, ...props }: PropsPainelDeRolagem) {
   const id = useId()
+  const conjunto = useContext(ContextoDoConjunto)?.conjunto ?? 'circuito'
   const { montada, vez, dialogo } = useJanela({ aberta: aberto, aoFechar })
   // Enquanto sai, o painel continua mostrando o último conteúdo.
   const ultimo = useRef(props)
@@ -81,7 +79,7 @@ export function PainelDeRolagem({ aberto, aoFechar, ...props }: PropsPainelDeRol
   }, [])
 
   return <dialog {...dialogo} className="dv dv-rolagem" aria-labelledby={id}>
-    {montada && <div key={vez} className="dv-rolagem-corpo" style={AMARELO} data-rolando={rolando || undefined}>
+    {montada && <div key={vez} className="dv-rolagem-corpo" style={{ '--r-dado': COR_DO_CONJUNTO[conjunto] } as CSSProperties} data-rolando={rolando || undefined}>
       <Moldura desenho={BASE} className="dv-rolagem-larga" /><Moldura desenho={BASE_P} className="dv-rolagem-estreita" />
       <header className="dv-rolagem-titulo">
         <Moldura desenho={TITULO} />
@@ -98,7 +96,7 @@ export function PainelDeRolagem({ aberto, aoFechar, ...props }: PropsPainelDeRol
         <p className="dv-rolagem-trava">{trava}</p>
       </section>
       <div className="dv-rolagem-bandeja">
-        <CaixaDeDados ref={controle} {...caixa} reduzirMovimento={direto || undefined} />
+        <CaixaDeDados ref={controle} conjunto={conjunto} {...caixa} reduzirMovimento={direto || undefined} />
       </div>
       <PlacaDoResultado ref={placa} resultado={rolando ? null : resultado} rolando={rolando} espera={espera} aoPular={pular} />
       <section className="dv-rolagem-dados" aria-label="Dados"><Moldura desenho={FOLHA_P} />{dados}</section>

@@ -35,11 +35,13 @@ export type PropsFichario = {
   /** No caderno do mestre, cada área é um personagem, e quem não vê são os jogadores. */
   dono?: 'jogador' | 'mestre'
   situacao?: string
+  /** A nota nova foi pedida e ainda não chegou: a anterior sai da folha, para nada ser escrito nela sem querer. */
+  criando?: boolean
   /** Por que não dá para criar outra nota (limite atingido, por exemplo). */
   motivoSemNova?: string
 }
 
-export function Fichario({ areas, notas, area, nota, somenteLeitura, dono = 'jogador', situacao, motivoSemNova, ...p }: PropsFichario) {
+export function Fichario({ areas, notas, area, nota, somenteLeitura, dono = 'jogador', situacao, criando, motivoSemNova, ...p }: PropsFichario) {
   const [busca, setBusca] = useState('')
   const [passo, setPasso] = useState<'lista' | 'folha'>('lista')
   const [perguntando, setPerguntando] = useState<string | null>(null)
@@ -50,7 +52,7 @@ export function Fichario({ areas, notas, area, nota, somenteLeitura, dono = 'jog
   const rasgo = useRef<ReturnType<typeof rasgar>>(null)
 
   const mostradas = visiveis(notas, area, busca)
-  const aberta = notas.find(n => n.id === nota)
+  const aberta = criando ? undefined : notas.find(n => n.id === nota)
   const arrumar = useArrumar(lista, '.dv-fichario-item', mostradas.map(n => n.id).join('|'))
   /** Guarda a folha como está antes de um gesto que troca a nota. */
   const guardar = () => { if (folha.current && aberta && !semMovimento()) virando.current = copiarFolha(folha.current) }
@@ -59,7 +61,7 @@ export function Fichario({ areas, notas, area, nota, somenteLeitura, dono = 'jog
     const antiga = virando.current
     virando.current = null
     if (antiga && pagina.current) virarFolha(pagina.current, antiga)
-  }, [nota])
+  }, [aberta?.id])
   // A placa rasgada some junto com o item; se quem usa não o tirar, ela volta inteira.
   useEffect(() => () => rasgo.current?.desfazer(), [])
 
@@ -105,7 +107,7 @@ export function Fichario({ areas, notas, area, nota, somenteLeitura, dono = 'jog
         <span className="dv-fichario-beira" aria-hidden><Moldura desenho={BEIRA} /></span>
         <div className="dv-fichario-barra-de-baixo">
           <Busca rotulo="Buscar nas anotações" dica="Buscar" valor={busca} aoMudar={setBusca} />
-          {!somenteLeitura && p.aoCriarNota && <button type="button" className="dv-nativo dv-fichario-vaga" disabled={!!motivoSemNova}
+          {!somenteLeitura && p.aoCriarNota && <button type="button" className="dv-nativo dv-fichario-vaga" disabled={!!motivoSemNova || criando}
             onClick={() => { guardar(); setBusca(''); setPasso('folha'); p.aoCriarNota!(area) }}>
             <Desenho nome="mais" tamanho={18} />Nova nota
           </button>}
@@ -113,7 +115,7 @@ export function Fichario({ areas, notas, area, nota, somenteLeitura, dono = 'jog
         {motivoSemNova && <p className="dv-fichario-motivo">{motivoSemNova}</p>}
       </div>
       <section ref={pagina} className="dv-fichario-pagina" aria-label="Nota aberta">
-        <Folha ref={folha} areas={areas} nota={aberta} somenteLeitura={somenteLeitura} dono={dono} situacao={situacao} confirmando={!!aberta && perguntando === aberta.id}
+        <Folha ref={folha} areas={areas} nota={aberta} somenteLeitura={somenteLeitura} dono={dono} situacao={situacao} criando={criando} confirmando={!!aberta && perguntando === aberta.id}
           aoMudar={m => aberta && p.aoMudarNota?.(aberta.id, m)}
           aoFixar={() => { if (aberta) { arrumar(); p.aoFixar?.(aberta.id, !aberta.fixada) } }}
           aoPedirExclusao={() => aberta && setPerguntando(aberta.id)} aoCancelar={() => setPerguntando(null)}

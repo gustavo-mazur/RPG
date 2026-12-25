@@ -415,6 +415,24 @@ test.describe('perfil', () => {
   })
 })
 
+test('nova nota com a rede lenta: nada do que se digita vai para a nota anterior', async ({ page, api }) => {
+  const ficha = await api.ready(recruit('Nivaldo'))
+  await criar(api, ficha, { title: 'Sessão 1', body: 'O elevador parou.' })
+  await abrir(page, ficha.id, 'anotacoes', 'Anotações')
+  await expect(page.getByRole('list', { name: 'Notas' }).getByRole('listitem')).toHaveCount(1)
+  let soltar = () => {}
+  const espera = new Promise<void>(ok => { soltar = ok })
+  await page.route(`**/api/characters/${ficha.id}/notes`, async rota => { if (rota.request().method() === 'POST') await espera; await rota.continue() })
+  await page.getByRole('button', { name: 'Nova nota' }).click()
+  await expect(page.getByText('Abrindo a nota nova…')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Título' })).toHaveCount(0)
+  await page.keyboard.type('Setor 4')
+  soltar()
+  await page.getByRole('textbox', { name: 'Título' }).fill('Setor 4')
+  await page.getByRole('textbox', { name: 'Texto da nota' }).fill('Luz fria.')
+  await expect.poll(async () => (await notasDe(api, ficha)).map(n => n.title + ': ' + n.body).sort()).toEqual(['Sessão 1: O elevador parou.', 'Setor 4: Luz fria.'])
+})
+
 test('compartilhar: criar, copiar, abrir, avisar no Perfil e revogar', async ({ page, api, context, guard }, info) => {
   guard.allow(/status of (404|503)/)
   const projeto = info.project.name

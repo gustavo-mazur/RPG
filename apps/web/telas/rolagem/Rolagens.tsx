@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { AcaoTopo, IconeDado } from '@rpg/ui/src/dossie'
+import { AcaoTopo, ContextoDoConjunto, IconeDado } from '@rpg/ui/src/dossie'
 import { useFichaAberta } from '../../app/_rotas/ficha'
 import { andamentoAtual } from './andamento'
 import { PainelDaConjuracao } from './PainelDaConjuracao'
@@ -8,6 +8,7 @@ import { PainelDaHabilidade } from './PainelDaHabilidade'
 import { PainelDoTeste } from './PainelDoTeste'
 import { destinos, prepararReacao, testeDoPedido, type Destino, type PedidoDeRolagem } from './pedido'
 import { LIVRE, RolagemLivre } from './RolagemLivre'
+import { useConjunto } from './useConjunto'
 import './rolagem.css'
 
 /** Só a leitura da ficha usa por fora: nela, tocar explica em vez de rolar. */
@@ -43,6 +44,7 @@ export function Rolagens({ children }: { children: ReactNode }) {
   const { sessao, estado: { ficha } } = useFichaAberta()
   const [atual, mudar] = useState<{ pedido: PedidoDeRolagem; vez: number; aberto: boolean } | null>(null)
   const [livre, mudarLivre] = useState(LIVRE)
+  const conjunto = useConjunto()
   const mostrar = useCallback((pedido: PedidoDeRolagem) => mudar(a => ({ pedido, vez: (a?.vez ?? 0) + 1, aberto: true })), [])
   const fechar = useCallback(() => mudar(a => a && { ...a, aberto: false }), [])
 
@@ -84,7 +86,7 @@ export function Rolagens({ children }: { children: ReactNode }) {
     const alvo = testeDoPedido(ficha, pedido)
     return alvo && <PainelDoTeste key={key} {...resto} alvo={alvo} />
   }, [atual, ficha, livre, fechar, ir])
-  return <ContextoDeRolagem value={abrirRolagem}><Ocupada value={aberto || saindo}>{children}</Ocupada>{painel}</ContextoDeRolagem>
+  return <ContextoDeRolagem value={abrirRolagem}><Ocupada value={aberto || saindo}>{children}</Ocupada><ContextoDoConjunto value={conjunto}>{painel}</ContextoDoConjunto></ContextoDeRolagem>
 }
 
 /** O botão "Dados" do alto da ficha: abre a rolagem livre em qualquer aba. */

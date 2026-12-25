@@ -15,6 +15,7 @@ export type PropsFolha = {
   dono?: 'jogador' | 'mestre'
   /** "Texto salvo", "Gravando o texto…". */
   situacao?: string
+  criando?: boolean
   confirmando: boolean
   aoMudar: (mudanca: MudancaDaNota) => void
   aoFixar: () => void
@@ -24,7 +25,7 @@ export type PropsFolha = {
   aoVoltar: () => void
 }
 
-export function Folha({ nota, areas, somenteLeitura, dono = 'jogador', situacao, confirmando, aoMudar, aoFixar, aoPedirExclusao, aoCancelar, aoExcluir, aoVoltar, ref }:
+export function Folha({ nota, areas, somenteLeitura, dono = 'jogador', situacao, criando, confirmando, aoMudar, aoFixar, aoPedirExclusao, aoCancelar, aoExcluir, aoVoltar, ref }:
   PropsFolha & { ref?: Ref<HTMLDivElement> }) {
   const [area, semArea, privado] = dono === 'mestre' ? ['Sobre', 'Ninguém em especial', 'Os jogadores não têm acesso.'] : ['Área', 'Sem área', 'O mestre não tem acesso.']
   const titulo = useRef<HTMLTextAreaElement>(null)
@@ -61,7 +62,7 @@ export function Folha({ nota, areas, somenteLeitura, dono = 'jogador', situacao,
       <p className="dv-fichario-data"><span>{nota.quando}</span><span role="status">{somenteLeitura ? 'Somente leitura' : situacao}</span></p>
       <textarea key={nota.id} className="dv-nativo dv-fichario-texto dv-fichario-rola" maxLength={20_000} aria-label="Texto da nota"
         placeholder={somenteLeitura ? '' : 'Escreva aqui'} value={nota.texto} readOnly={somenteLeitura} onChange={e => aoMudar({ texto: e.target.value })} />
-    </> : <p className="dv-fichario-sem">Nenhuma nota aberta.</p>}
+    </> : <p className="dv-fichario-sem">{criando ? 'Abrindo a nota nova…' : 'Nenhuma nota aberta.'}</p>}
     <div ref={rodape} className="dv-fichario-pe" onKeyDown={e => { if (confirmando && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelar() } }}>
       {nota && !confirmando && (somenteLeitura
         ? <p className="dv-fichario-area">{area} <b>{areas.find(a => a.id === nota.areaId)?.nome ?? semArea}</b></p>

@@ -19,6 +19,9 @@ export const CORES_DO_DADO={
   sombra:'#CDA400',
 }
 
+/** Uma cor só para cada conjunto, nos ícones em volta da bandeja. */
+export const COR_DO_CONJUNTO={circuito:CORES_DO_DADO.corpo,astrolabio:'#FF51C8'}
+
 /** Cópia dos tokens de `dossie/tokens.css`, porque a cena não lê variável CSS. Um teste confere. */
 export const CORES_DA_CAIXA={
   tinta:'#05171a',

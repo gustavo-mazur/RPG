@@ -272,12 +272,14 @@ test('conjurar pela tela: cartas no custo, dano em dados e o carimbo; desfazer l
 test('recursos: vários toques viram uma ação, e desfazer traz de volta', async ({ page, api }) => {
   const ficha = await preparar(page, api)
   const tecla = (nome: string) => page.locator('.jogar-coluna').getByRole('button', { name: nome, exact: true })
-  for (let i = 0; i < 3; i++) await tecla('Diminuir PV').click()
+  // De uma vez, na página: com a máquina ocupada, três cliques do Playwright passam da pausa que junta os toques.
+  const tresToques = (nome: string) => tecla(nome).evaluate((b: HTMLElement) => { for (let i = 0; i < 3; i++) b.click() })
+  await tresToques('Diminuir PV')
   await expect(page.locator('.dv-medidor[data-tipo=pv] .dv-medidor-valor')).toHaveText(String(ficha.sheet.pv - 3))
   await expect.poll(async () => (await folha(api, ficha.id)).pv).toBe(ficha.sheet.pv - 3)
   await tecla('Diminuir PE').click()
   await expect.poll(async () => (await folha(api, ficha.id)).pe).toBe(ficha.sheet.pe - 1)
-  for (let i = 0; i < 3; i++) await tecla('Aumentar Sobrecarga').click()
+  await tresToques('Aumentar Sobrecarga')
   await expect.poll(async () => (await folha(api, ficha.id)).overload).toBe(3)
   expect((await acoes(api, ficha.id)).slice(0, 3)).toEqual(['Sobrecarga +3', 'PE −1', 'PV −3'])
   await expect(page.locator('.dv-rasgo')).toHaveText('+1')

@@ -66,9 +66,14 @@ O visual se chama **Dossiê vivo**: cada personagem é um arquivo militar do ECE
 
 ### Dados 3D
 
-<img src="docs/imagens/dados.webp" alt="Bandeja com dados 3D parados e o total da rolagem" width="100%">
+<table>
+  <tr>
+    <td width="50%"><img src="docs/imagens/dados.webp" alt="Bandeja com os dados amarelos do conjunto Circuito"><br><b>Circuito</b></td>
+    <td width="50%"><img src="docs/imagens/dados-astrolabio.webp" alt="Bandeja com os dados roxos do conjunto Astrolábio Arcano"><br><b>Astrolábio Arcano</b></td>
+  </tr>
+</table>
 
-Os dados caem na bandeja com física de verdade. A **rolagem livre** joga até dez dados de uma vez, em qualquer aba, sem mudar a ficha.
+Os dados caem na bandeja com física de verdade, em dois conjuntos à escolha: **Circuito** e **Astrolábio Arcano**. A **rolagem livre** joga até dez dados de uma vez, em qualquer aba, sem mudar a ficha.
 
 ### No celular
 

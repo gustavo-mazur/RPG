@@ -386,6 +386,45 @@ test('rolagem livre: em qualquer aba, até 10 dados, e a ficha não muda', async
   expect((await api.get(ficha.id))).toMatchObject({ revision: ficha.revision, sheet: ficha.sheet })
 })
 
+test('conjunto de dados: troca na hora, sem jogar de novo, e continua escolhido', async ({ page, api }, info) => {
+  await preparar(page, api)
+  await botaoDados(page).click()
+  await pronta(page)
+  const conjunto = (nome: string) => painel(page).getByRole('group', { name: 'Conjunto de dados' }).getByRole('button', { name: nome })
+  // O conjunto que a placa de vídeo está pintando, em cada dado.
+  const pintados = () => page.evaluate(() => {
+    const achados: boolean[] = []
+    for (const cena of (window as unknown as { cenas: { traverse: (ver: (o: any) => void) => void }[] }).cenas)
+      cena.traverse(o => { const u = o.material?.uniforms?.uArcano; if (u) achados.push(u.value) })
+    return achados
+  })
+  await expect(conjunto('Circuito')).toHaveAttribute('aria-pressed', 'true')
+  for (const f of [20, 12, 10, 8, 6, 4]) await botao(page, `Pôr um d${f}`).click()
+  await botao(page, 'Rolar').click()
+  await parar(page)
+  const antes = await confere(page), onde = await lugares(page)
+  expect(await pintados()).toEqual(Array(6).fill(false))
+  await conjunto('Astrolábio').click()
+  await expect(conjunto('Astrolábio')).toHaveAttribute('aria-pressed', 'true')
+  expect(await pintados()).toEqual(Array(6).fill(true))
+  expect(await confere(page)).toEqual(antes)
+  expect(await lugares(page)).toEqual(onde)
+  await page.evaluate(() => document.querySelector('dialog.dv-rolagem')!.scrollTo(0, 0))
+  await medir(page, info.project.name, 'conjunto-astrolabio')
+
+  await page.reload()
+  await expect(botaoDados(page)).toBeVisible({ timeout: 40_000 })
+  await abrir(page, { tipo: 'pericia', id: 'luta' })
+  await expect(conjunto('Astrolábio')).toHaveAttribute('aria-pressed', 'true')
+  await botao(page, 'Rolar').click()
+  await parar(page)
+  await confere(page)
+  const cores = await pintados()
+  expect(cores.length).toBeGreaterThan(0)
+  expect(cores).not.toContain(false)
+  await medir(page, info.project.name, 'conjunto-teste')
+})
+
 test('movimento reduzido: o resultado sai sem a queda', async ({ page, api }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await preparar(page, api)

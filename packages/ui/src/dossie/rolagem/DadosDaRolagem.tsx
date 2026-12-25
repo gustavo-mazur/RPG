@@ -4,6 +4,7 @@ import { useId, type CSSProperties, type ReactNode } from 'react'
 import { IconeDado } from '../icones/Icone'
 import type { Faces } from '../icones/geometria'
 import { Moldura } from '../moldura/Moldura'
+import { EscolhaDoConjunto } from './ConjuntoDeDados'
 import { ENTRADA, ETIQUETA, FICHA, FICHA_FOCO, JANELA, LINHA } from './formas'
 
 /** As fichas dos dados embaixo da bandeja, com o título e uma instrução curta. */
@@ -18,7 +19,7 @@ export function DadosDaRolagem({ titulo, nota, vazio, children, quantos, baixas 
   children: ReactNode
 }) {
   return <>
-    <header><h3>{titulo}</h3>{nota && <p>{nota}</p>}</header>
+    <header><h3>{titulo}</h3><EscolhaDoConjunto />{nota && <p>{nota}</p>}</header>
     {quantos ? <ul style={{ '--n': quantos } as CSSProperties} data-muitos={quantos > 6 || undefined} data-baixas={baixas || undefined}>{children}</ul>
       : <p className="dv-rolagem-sem-dados">{vazio}</p>}
   </>

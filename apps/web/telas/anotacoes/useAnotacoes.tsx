@@ -105,6 +105,7 @@ export function useAnotacoes(onde: Lugar, { areas, notas }: Caderno) {
     fichario: {
       areas: traduzirAreas(areas), notas: daPeca, area: areaAtual, nota: notaAtual?.id ?? null,
       situacao: estado && SITUACAO[estado],
+      criando: ocupado,
       motivoSemNova: notas.length >= LIMITE_DE_NOTAS ? `O caderno chegou a ${LIMITE_DE_NOTAS} notas.` : undefined,
       aoEscolherArea: irParaArea, aoEscolherNota: escolherNota,
       aoCriarNota: (naArea: string | null) => {
