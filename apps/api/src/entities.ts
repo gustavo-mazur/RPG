@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
-import type { Sheet } from '@rpg/schemas';
+import type { DiceColor, Sheet } from '@rpg/schemas';
 
 @Entity('users')
 export class User {
@@ -100,6 +100,14 @@ export class CampaignCharacter {
   @PrimaryColumn() characterId!: string;
   @Column() campaignId!: string;
   @Column() joinedAt!: string;
+}
+
+// Cor dos dados de cada participante, o mestre também.
+@Entity('campaign_dice')
+export class CampaignDice {
+  @PrimaryColumn() campaignId!: string;
+  @PrimaryColumn() userId!: string;
+  @Column('text') color!: DiceColor;
 }
 
 // Divisórias do caderno de uma ficha. O caderno do mestre não tem áreas.

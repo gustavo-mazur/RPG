@@ -49,7 +49,7 @@ export async function server(t: TestContext, prepare?: (file: string) => Promise
     return { id: content.id as string, cookie: (headers.get('set-cookie') || '').split(';')[0] };
   }
 
-  return { call, register, db: app.get(Database) };
+  return { call, register, url, db: app.get(Database) };
 }
 
 export function recruit(): Sheet {

@@ -10,7 +10,7 @@ import { calculate } from '@rpg/rules';
 import { owned, participant, participantAs, readable } from './access';
 import { view } from './characters';
 import { Database } from './db';
-import { Campaign, CampaignCharacter, CampaignMember, Character, Note, User } from './entities';
+import { Campaign, CampaignCharacter, CampaignDice, CampaignMember, Character, Note, User } from './entities';
 import { portraitVersions, profileOf } from './profiles';
 import { Account, Attempts, parse, profile, SignedIn } from './security';
 
@@ -107,6 +107,7 @@ async function withdraw(em: EntityManager, campaignId: string, userId: string) {
   const ids = own.map(row => row.id);
   await em.delete(CampaignCharacter, { campaignId, characterId: In(ids) });
   await unlink(em, campaignId, ids);
+  await em.delete(CampaignDice, { campaignId, userId });
   await em.delete(CampaignMember, { campaignId, userId });
 }
 

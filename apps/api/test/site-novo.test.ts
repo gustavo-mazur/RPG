@@ -7,6 +7,7 @@ import { applySection, emptySheet } from '@rpg/rules';
 import type { Sheet } from '@rpg/schemas';
 import { Note, NoteArea, Operation } from '../src/entities';
 import { Areas1798070400000 } from '../src/migrations/areas';
+import { Dice1798243200000 } from '../src/migrations/dice';
 import { Campaigns1797969600000 } from '../src/migrations/campaigns';
 import { Initial1797624000000 } from '../src/migrations/initial';
 import { digest } from '../src/security';
@@ -338,7 +339,7 @@ test('Migração: o banco em uso ganha áreas, fixação e etapa sem perder nada
   await call('/characters/c/note-areas/' + area.id, 'DELETE', undefined, { cookie });
   const again = new DataSource({
     type: 'better-sqlite3', database: file, migrationsRun: true,
-    migrations: [Initial1797624000000, Campaigns1797969600000, Areas1798070400000],
+    migrations: [Initial1797624000000, Campaigns1797969600000, Areas1798070400000, Dice1798243200000],
   });
   await again.initialize();
   const left = await again.query(`SELECT name FROM note_areas WHERE characterId = 'c' ORDER BY position`);
@@ -349,7 +350,8 @@ test('Migração: o banco em uso ganha áreas, fixação e etapa sem perder nada
   await again.query(`INSERT INTO notes (id, characterId, title, body, revision, createdAt, updatedAt)
     VALUES ('n', 'e', '', '', 0, '', '')`);
   assert.deepEqual(await again.query(`SELECT areaId, pinned FROM notes WHERE id = 'n'`), [{ areaId: null, pinned: 0 }]);
-  // Desfazer a migração mantém fichas e notas.
+  // Desfazer as migrações mantém fichas e notas.
+  await again.undoLastMigration();
   await again.undoLastMigration();
   assert.deepEqual(await again.query('SELECT COUNT(*) AS n FROM notes'), [{ n: 3 }]);
   await again.destroy();

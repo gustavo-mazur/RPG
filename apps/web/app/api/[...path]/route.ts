@@ -23,15 +23,23 @@ async function forward(req: NextRequest) {
   if (Number(req.headers.get('content-length')) > 1_000_000) {
     return Response.json({message:'Ficha muito grande.'},{status:413})
   }
+  // As rolagens da campanha chegam por uma conexão que fica aberta: sem prazo, e fechada quando a página fecha.
+  const stream = req.method === 'GET' && req.headers.get('accept') === 'text/event-stream'
   try {
     const response = await fetch(origin + req.nextUrl.pathname + req.nextUrl.search, {
       method: req.method, headers, redirect:'manual', cache:'no-store',
       body: req.method === 'GET' ? undefined : await req.arrayBuffer(),
-      signal: AbortSignal.timeout(25000)
+      signal: stream ? req.signal : AbortSignal.timeout(25000)
     })
     // Visitante sem sessão não é erro: evita um 401 vermelho no console a cada abertura.
     if (req.method === 'GET' && req.nextUrl.pathname === '/api/auth/me' && response.status === 401) {
       return new Response('null', {status:200, headers:{'Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8'}})
+    }
+    if (stream && response.ok) {
+      // `no-transform` impede a compactação, que seguraria as mensagens.
+      return new Response(response.body, {headers:{
+        'Cache-Control':'private, no-store, no-transform','Content-Type':'text/event-stream; charset=utf-8','X-Accel-Buffering':'no',
+      }})
     }
     // Só imagem JPEG conserva o tipo e o cache da API. Todo o resto sai como JSON sem cache.
     const image = response.headers.get('content-type') === 'image/jpeg'
