@@ -93,7 +93,7 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 ### Troca para o site novo
 
 - Feito em 25/12/2026: o dono aprovou a troca, e todas as telas de `telas.ts` estão ligadas, com as cores novas no aplicativo e na página sem internet.
-- Cópia de segurança do banco e teste da migração numa cópia do banco real.
+- Feito em 25/12/2026: backup, migração testada numa cópia e site novo no Docker e no ngrok. Para voltar, as imagens antigas têm a etiqueta `antes-dossie`.
 - Retirar as telas antigas e os testes delas. Hoje eles só ficam fora da rodada (`playwright.config.ts`).
 - Conferir em celular real, Safari, Firefox e leitor de tela, e o envio de e-mail da nova senha.
 - A suíte das telas novas cria mais de 150 contas em 10 minutos e esbarra no limite da API: rode computador e celular em separado.
