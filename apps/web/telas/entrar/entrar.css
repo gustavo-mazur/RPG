@@ -1,0 +1,17 @@
+/* O painel no meio da mesa, numa coluna só. */
+.entrar { display: grid; grid-template-columns: minmax(0, 620px); place-content: center; height: 100%; min-height: 0 }
+.entrar > .dv-painel > .dv-painel-trava.dv-painel-trava { left: 84% }
+.entrar-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 14px 18px 8px }
+.entrar-form > .dv-botao { justify-self: stretch }
+.entrar-saidas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 18px }
+.entrar-recado { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3 }
+/* A etiqueta da moldura, aqui dentro do formulário também no celular. */
+.entrar-falha .conta-aviso { position: relative; inset: auto; margin: 0 }
+.entrar-falha .conta-aviso p { font-size: 18px }
+.entrar-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--dv-tinta); font-size: 18px; font-weight: 700; text-underline-offset: 4px }
+.entrar-link:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+
+@media (max-width: 760px) {
+  .entrar { height: auto; place-content: start stretch; grid-template-columns: minmax(0, 1fr) }
+  .entrar-form { padding: 12px 2px 4px }
+}

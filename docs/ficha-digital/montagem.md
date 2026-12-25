@@ -62,8 +62,7 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 
 | Página | Situação |
 | --- | --- |
-| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação, telas da Campanha, leitura da ficha (link e mestre), notas do mestre | Montadas |
-| Entrar e Nova senha | Por montar |
+| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação, telas da Campanha, leitura da ficha (link e mestre), notas do mestre, Entrar e Nova senha | Montadas, desligadas em produção |
 
 | Assunto | Decidido sem o dono |
 | --- | --- |
@@ -87,3 +86,5 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Dinheiro em leitura | Mostra saldo e capacidade; extrato e lista de ajustes não aparecem |
 | Notas do mestre | Coluna à direita no painel da campanha. Cada nota pode ser ligada a um personagem |
 | Muitas fichas no painel do mestre | Duas colunas de cartões, com rolagem dentro da área |
+| Entrar e Nova senha | Formulário simples com as peças prontas. O visual fica separado da lógica para trocar depois |
+| Recuperar senha | A mensagem é a mesma exista ou não a conta. O convite pendente não acompanha o link do e-mail |

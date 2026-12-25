@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Tela } from '../../_rotas/Tela'
-import { Entrar } from './Entrar'
+import { Entrar } from '../../../telas/entrar/Entrar'
 
 export const metadata: Metadata = { title: 'Entrar' }
 
