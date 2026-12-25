@@ -27,7 +27,7 @@ export function Nova({ aoCriar, criando = false, erro, campo }: PropsNova & { ca
     aoCriar(pronto)
   }}>
     <input ref={campo} className="dv-campanha-campo" value={nome} maxLength={NOME_MAXIMO} readOnly={criando} autoComplete="off"
-      aria-label="Nome da campanha" aria-invalid={aviso ? true : undefined} aria-describedby={aviso ? `${id}e` : undefined}
+      placeholder="Nome da campanha" aria-label="Nome da campanha" aria-invalid={aviso ? true : undefined} aria-describedby={aviso ? `${id}e` : undefined}
       onChange={e => { setNome(e.target.value); setFalta(false) }} />
     <p id={`${id}e`} className="dv-campanha-erro" role="alert">{aviso}</p>
     <button type="submit" className="dv-nativo dv-campanha-criar" disabled={criando}>

@@ -52,11 +52,11 @@ export function Abas({ abas, ativa, aoMudar, rotulo = 'Seções da ficha', estad
   })}</ul></nav>
 }
 
-/** Barra de 52 px com as abas no meio e espaço para ações dos dois lados. */
+/** Barra de 52 px com as abas no meio e espaço para ações dos dois lados. Sem abas, sobram os dois lados. */
 export const BarraTopo = ({ esquerda, direita, ...abas }: PropsAbas & { esquerda?: ReactNode; direita?: ReactNode }) =>
   <header className="dv-topo"><div className="dv-topo-peca">
     <div className="dv-topo-lado">{esquerda}</div>
-    <Abas {...abas} />
+    {abas.abas.length > 0 && <Abas {...abas} />}
     <div className="dv-topo-lado" data-lado="direita">{direita}</div>
     <span className="dv-topo-trilho" aria-hidden><i /><i /><i /></span>
   </div></header>

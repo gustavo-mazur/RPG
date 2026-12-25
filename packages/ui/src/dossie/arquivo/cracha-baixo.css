@@ -1,0 +1,26 @@
+/* Crachá baixo, só no celular: a foto com o nome embaixo e, ao lado, os três medidores. No computador vale cracha.css. */
+@media (max-width: 760px) {
+  .dv-arquivo-cracha { align-self: start }
+  .dv-arquivo-cracha .dv-arquivo-corpo.dv-arquivo-corpo {
+    display: grid; grid-template: minmax(84px, 1fr) auto auto / minmax(0, 1fr) minmax(0, 1.42fr); gap: 5px 7px; padding: 34px 17px 22px 19px;
+  }
+  .dv-arquivo-cracha .dv-arquivo-furos { display: none }
+  .dv-arquivo-cracha .dv-arquivo-foto { grid-area: 1 / 1; min-height: 0 }
+  .dv-arquivo-cracha .dv-arquivo-foto .dv-foto-vazia { padding: 4px; font-size: 20px }
+  .dv-arquivo-cracha .dv-arquivo-quem { grid-area: 2 / 1; min-height: 0; padding: 0; border: 0 }
+  .dv-arquivo-cracha .dv-arquivo-quem > .dv-roda-mini { display: none }
+  .dv .dv-arquivo-cracha .dv-arquivo-nome { font-size: 22px }
+  .dv .dv-arquivo-cracha .dv-arquivo-nome:is([data-tamanho=pequeno], [data-tamanho=minimo]) { font-size: 16px }
+  .dv-arquivo-cracha .dv-arquivo-nome > button { margin-bottom: 0 }
+  .dv-arquivo-cracha .dv-arquivo-medidores { grid-area: 1 / 2 / 3 / 2; align-content: center; zoom: .56 }
+  .dv-arquivo-cracha .dv-arquivo-posto { grid-area: 3 / 1 / 3 / 3; display: flex; justify-content: space-between; gap: 12px; border-top: 2px solid var(--dv-tinta); padding-top: 4px; font-size: 12px }
+  .dv-arquivo-cracha .dv-arquivo-posto > span:first-child { flex: none; max-width: 60% }
+  .dv-arquivo-cracha .dv-arquivo-posto > span:nth-child(2) { display: none }
+
+  /* A pergunta já diz o nome: ela ocupa a folha toda. */
+  .dv-arquivo-cracha[data-confirmando] .dv-arquivo-corpo.dv-arquivo-corpo { display: block }
+  .dv-arquivo-cracha[data-confirmando] :is(.dv-arquivo-foto, .dv-arquivo-quem) { display: none }
+
+  /* As plaquetas saem embaixo, sem cobrir a foto nem os medidores. */
+  .dv-arquivo-cracha > .dv-arquivo-orelha { top: auto; bottom: -6px }
+}

@@ -2,6 +2,7 @@
 @import "./cracha.css";
 @import "./rascunho.css";
 @import "./movimento.css";
+@import "./cracha-baixo.css";
 
 .dv-arquivo { --lado: 72px; display: grid; grid-template-rows: minmax(0, 1fr) auto; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; min-height: 0; outline: none }
 .dv-arquivo:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
@@ -65,8 +66,7 @@
   .dv-arquivo { --lado: 24px; height: auto }
   .dv-arquivo-grade > .dv-arquivo-item-vaga { height: 260px; align-self: start }
   .dv-arquivo-miolo, .dv-arquivo-miolo[data-vazia] { flex-direction: column; overflow: visible; align-items: stretch; gap: 0; padding: 0 }
-  .dv-arquivo-grade > .dv-arquivo-lugar { min-height: 590px }
-  .dv-arquivo-miolo > .dv-arquivo-grade, .dv-arquivo-miolo[data-vazia] > .dv-arquivo-grade { flex: none; overflow: visible; grid-auto-rows: auto; padding: 24px 18px 20px }
+  .dv-arquivo-miolo > .dv-arquivo-grade, .dv-arquivo-miolo[data-vazia] > .dv-arquivo-grade { flex: none; overflow: visible; grid-auto-rows: auto; padding: 24px 4px 20px }
   .dv-arquivo-miolo[data-vazia] > .dv-arquivo-grade { grid-auto-rows: auto; margin: 0 }
   .dv-arquivo-lado { width: auto; padding: 0 6px 24px }
   .dv-arquivo-convite { margin: 0 6px 30px; align-self: auto }

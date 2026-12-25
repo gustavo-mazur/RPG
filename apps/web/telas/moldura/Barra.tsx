@@ -23,7 +23,7 @@ export function Barra({ area, saida }: { area: Area; saida: Acao }) {
   const conta = useConta()
   const ir = useIr()
   return <BarraTopo rotulo="Áreas" abas={ABAS} ativa={area}
-    aoMudar={(id, evento) => { if (comum(evento)) { evento.preventDefault(); if (id !== area) ir({ tela: id as Area }) } }}
+    aoMudar={(id, evento) => { if (comum(evento)) { evento.preventDefault(); if (location.pathname !== endereco({ tela: id as Area })) ir({ tela: id as Area }) } }}
     esquerda={<span className="conta-marca">A Convergência</span>}
     direita={<>
       <span className="conta-nome" title={conta.name}>{conta.name}</span>

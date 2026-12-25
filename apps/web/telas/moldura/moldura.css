@@ -5,6 +5,10 @@
 /* São só duas ações: o nome delas fica sempre à vista. */
 .conta .dv-topo-acao-nome.dv-topo-acao-nome { position: static; width: auto; height: auto; overflow: visible; clip-path: none }
 
+/* Sem abas a barra tem uma linha só: o trilho não pode cobrir a marca. */
+.conta-leitura .conta-nome { max-width: none }
+@container dv-topo (max-width: 1120px) { .conta-leitura .dv-topo-peca { padding-bottom: 12px } }
+
 .conta-mesa { position: relative; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); min-height: 0; margin: 5px 6px 7px; padding: 14px 18px 18px }
 .conta-trava { position: absolute; z-index: 5; bottom: -5px; left: calc(50% - 38px) }
 
@@ -29,6 +33,9 @@
 .conta-folha > .dv-furo + .dv-furo { left: auto; right: 18px }
 .conta-folha h2 { margin: 0 0 10px; font: 900 44px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
 .conta-folha p { margin: 0; font-size: 18px }
+.conta-folha h2 { overflow-wrap: anywhere }
+.conta-topo h1 { overflow-wrap: break-word }
+.conta-folha-acoes { display: flex; margin-top: 22px }
 .conta-passos { margin: 0 }
 .conta-passos dt { font: 850 24px/1.2 var(--dv-fonte-titulo) }
 .conta-passos dd { margin: 0 0 14px }
@@ -36,14 +43,14 @@
 /* Celular: a página cresce e rola na vertical. */
 @media (max-width: 760px) {
   .conta { height: auto; min-height: 100dvh }
-  .conta-nome { max-width: 92px }
+  .conta:not(.conta-leitura) .conta-nome { max-width: 92px }
   .conta-marca { font-size: 21px; padding: 0 2px }
   .conta .dv-topo-aba:not([aria-current]) .dv-topo-aba-nome { position: static; width: auto; height: auto; overflow: visible; clip-path: none }
   .conta .dv-topo-abas li:has([aria-current]) { flex: 1 1 0 }
   .conta .dv-topo-aba[aria-current] .dv-topo-aba-corpo { padding-inline: 8px }
   .conta-mesa { margin: 4px 2px 6px; padding: 18px 14px 30px }
   .conta-topo { flex-wrap: wrap; padding: 4px 4px 8px }
-  .conta-topo h1 { flex: 1 1 100%; font-size: 44px }
+  .conta-topo h1 { flex: 1 1 100%; min-width: 0; font-size: 44px }
   .conta-acoes { margin-left: 0; flex-wrap: wrap }
   /* Preso embaixo: a ação que falhou pode estar longe do título. */
   .conta-aviso { position: fixed; z-index: 20; inset: auto 10px 10px; flex-wrap: wrap; margin: 0 }

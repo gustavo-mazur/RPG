@@ -1,0 +1,10 @@
+/* O envelope no meio da mesa. Ele se mede pela largura: no computador, ela é limitada pela altura que sobra. */
+.convite { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; height: 100%; min-height: 0 }
+/* O foco chega aqui sozinho quando o envelope abre; quem o mostra são os botões. */
+.convite > .dv-convocacao.dv-convocacao:focus-visible { outline: none }
+.convite > .dv-convocacao { max-width: min(1080px, calc((100dvh - 200px) * 1.69)) }
+
+@media (max-width: 760px) {
+  .convite { height: auto; min-height: 60vh; align-items: start; padding-top: 6px }
+  .convite > .dv-convocacao { max-width: none }
+}

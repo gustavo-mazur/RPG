@@ -35,5 +35,12 @@
 .dv-cartao[data-situacao=sem-ficha] p { display: grid; gap: 4px; max-width: 26ch; margin: 0; color: var(--dv-tinta-fraca) }
 .dv-cartao[data-situacao=sem-ficha] p b { color: var(--dv-tinta); font: 800 24px/1 var(--dv-fonte-titulo) }
 
+/* Celular: a coluna é estreita, e cada medidor encolhe inteiro para a leitura caber. */
+@media (max-width: 760px) {
+  .dv-cartao:not([data-situacao]) .dv-cartao-foto { min-height: 116px }
+  .dv-cartao:not([data-situacao]) .dv-cartao-medidores { container-type: inline-size; align-content: space-evenly }
+  @container (max-width: 250px) { .dv-cartao-medidores > .dv-medidor { zoom: .7 } }
+}
+
 @media (hover: hover) { .dv-cartao:not([data-situacao=sem-ficha], [data-situacao=em-criacao]:not([data-abre])):hover { translate: 0 -5px } .dv-cartao:hover .dv-cartao-nome button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px } }
 @media (prefers-reduced-motion: reduce) { .dv-cartao { transition: none } }
