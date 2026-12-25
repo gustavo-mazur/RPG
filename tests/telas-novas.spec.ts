@@ -209,7 +209,9 @@ test.describe('convite e leitura, por situação', () => {
 })
 
 /** A leitura de cada medidor precisa caber na caixa: a página não rola, mas o texto passaria da borda. */
-test('medidores do crachá e do cartão do mestre não vazam', async ({ page }, info) => {
+test('medidores do crachá e do cartão do mestre não vazam', async ({ page, guard }, info) => {
+  // Em produção a vitrine não existe, e o navegador registra o 404 antes de o teste ser pulado.
+  guard.allow(/404.*\/dossie\/pecas\//)
   const celular = info.project.name === 'celular'
   await page.setViewportSize(celular ? { width: 390, height: 844 } : { width: 1919, height: 909 })
   for (const peca of ['mestre', 'arquivo']) {

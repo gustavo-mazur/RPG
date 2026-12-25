@@ -202,7 +202,7 @@ test.describe('duas versões da ficha', () => {
     await expect(pergunta.getByRole('listitem').filter({ hasText: 'Motivação' })).toContainText('Tédio → vazio')
     await medir(page, info.project.name, 'conflito-usar-a-do-servidor')
     await pergunta.getByRole('button', { name: 'Usar a do servidor' }).click()
-    await expect(page.getByText('Corvo')).toBeVisible()
+    await expect(page.getByText('Corvo', { exact: true })).toBeVisible()
     expect((await api.get(ficha.id)).sheet).toMatchObject({ pv: 9, motivation: '' })
   })
 })
