@@ -1,0 +1,8 @@
+/* O fichário tem a altura da mesa; cada coluna rola por dentro. */
+.anotacoes { height: 100%; min-height: 0; padding: 4px 6px 6px; box-sizing: border-box; --dv-fichario-altura: 100% }
+.anotacoes > .dv-fichario { height: 100%; max-width: none }
+
+@media (max-width: 760px) {
+  .anotacoes { height: auto; padding: 0 }
+  .anotacoes > .dv-fichario { height: auto }
+}

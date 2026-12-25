@@ -1,5 +1,7 @@
 export { MolduraDaConta } from './MolduraDaConta'
 export { MolduraDeLeitura } from './MolduraDeLeitura'
+export { Mesa, type PropsMesa } from './Mesa'
+export type { PropsAviso } from './Aviso'
 export { Consulta } from './Consulta'
 export { Folha } from './Folha'
 export { avisoDaTela, contar } from './recados'

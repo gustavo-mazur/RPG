@@ -1,0 +1,11 @@
+/* A credencial ocupa a mesa. O respiro de baixo a deixa no tamanho em que ela encolhe as placas e dá mais linhas aos textos. */
+.perfil { height: 100%; min-height: 0; padding: 4px 6px 28px; box-sizing: border-box }
+.perfil > .dv-credencial { max-width: 1640px; min-height: 0; margin-inline: auto }
+
+.perfil-link { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 7px 14px 10px 18px }
+.perfil-link p { margin: 0; font-weight: 700; line-height: 1.2 }
+.perfil-link .dv-botao { flex: none }
+
+@media (max-width: 760px) {
+  .perfil { height: auto; padding: 0 }
+}

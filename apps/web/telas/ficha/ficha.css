@@ -1,0 +1,31 @@
+/* O nome do personagem ao lado do título cede espaço antes dos outros. */
+.ficha .conta-resumo.dv-plaqueta { flex: 0 1 auto; min-width: 0; max-width: 460px }
+.ficha .conta-resumo.dv-plaqueta b { overflow: hidden; text-overflow: ellipsis; padding-block: 2px }
+.ficha .conta-topo h1 { flex: none }
+.ficha .conta-aviso { flex: 0 1 auto }
+
+/* Largura do botão "Dados", que ainda não existe: quando ele entrar, nada muda de lugar. */
+.ficha-lugar-dos-dados { display: flex; justify-content: flex-end; flex: none; min-width: 92px; height: 32px }
+@media (max-width: 760px) {
+  .ficha-lugar-dos-dados { min-width: 60px }
+  /* O aviso fica preso embaixo: a página ganha espaço para o fim dela não ficar coberto. */
+  .ficha:has(.conta-aviso) .conta-mesa { margin-bottom: 128px }
+}
+
+.ficha-diferencas { display: grid; gap: 2px; margin: 0 0 12px; padding: 0; list-style: none; border-top: 2px solid var(--dv-tinta) }
+.ficha-diferencas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 6px 2px; border-bottom: 1px solid var(--dv-tinta) }
+.ficha-diferencas b { font: 800 22px/1.1 var(--dv-fonte-titulo) }
+
+.ficha-historico { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--dv-tinta) }
+.ficha-historico li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 7px 2px; border-bottom: 1px solid var(--dv-tinta) }
+.ficha-historico div { display: grid; gap: 2px; min-width: 0 }
+.ficha-historico b { font: 800 22px/1.1 var(--dv-fonte-titulo); overflow-wrap: anywhere }
+.ficha-historico time { font: 400 var(--dv-letra-rotulo)/1.3 var(--dv-fonte-rotulo); color: var(--dv-tinta-fraca) }
+.ficha-historico .dv-botao { flex: none }
+.ficha-historico-falha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px }
+.ficha-historico-falha p { margin: 0; font-weight: 700 }
+
+.ficha-pendencias { display: grid; justify-items: start; gap: 10px; padding: 12px 0 14px; border-bottom: 1px solid var(--dv-tinta) }
+.ficha-pendencias:first-child { padding-top: 0 }
+.ficha-pendencias:last-child { border: 0 }
+.ficha-pendencias ul { display: grid; gap: 6px; margin: 0; padding-left: 20px }

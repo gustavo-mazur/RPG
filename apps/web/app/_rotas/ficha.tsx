@@ -37,10 +37,10 @@ export function useLugarDaFicha(lugar: 'abas' | 'criacao') {
 }
 
 // `pushState` troca só o endereço: o Next avisa `useSearchParams`, e nada é pedido ao servidor.
-function trocarNoEndereco(nome: string, valor: string) {
-  const busca = new URLSearchParams(location.search)
-  if (busca.get(nome) === valor) return
-  busca.set(nome, valor)
+function trocarNoEndereco(mudancas: Record<string, string | null>) {
+  const busca = new URLSearchParams(location.search), antes = busca.toString()
+  for (const [nome, valor] of Object.entries(mudancas)) if (valor === null) busca.delete(nome); else busca.set(nome, valor)
+  if (busca.toString() === antes) return
   history.pushState(null, '', '?' + busca)
 }
 
@@ -48,7 +48,13 @@ function trocarNoEndereco(nome: string, valor: string) {
 export function useAba() {
   const pedida = useSearchParams().get('aba')
   const aba = ABAS.find(nome => nome === pedida) ?? 'jogar'
-  return [aba, (nova: Aba) => trocarNoEndereco('aba', nova)] as const
+  return [aba, (nova: Aba) => trocarNoEndereco({ aba: nova, ver: null })] as const
+}
+
+/** Compartilhar abre no lugar da aba, em `&ver=compartilhar`. Voltar no navegador, ou escolher uma aba, volta à ficha. */
+export function useCompartilhando() {
+  const aberto = useSearchParams().get('ver') === 'compartilhar'
+  return [aberto, (abrir: boolean) => trocarNoEndereco({ ver: abrir ? 'compartilhar' : null })] as const
 }
 
 /** A etapa em `?etapa=`, de 1 a 7, e como trocá-la. Sem ela no endereço, vale a etapa em que a pessoa parou. */
@@ -56,5 +62,5 @@ export function useEtapa() {
   const pedida = Number(useSearchParams().get('etapa'))
   const { estado } = useFichaAberta()
   const valida = Number.isInteger(pedida) && pedida >= 1 && pedida <= ETAPAS
-  return [valida ? pedida : estado.personagem?.step ?? 1, (nova: number) => trocarNoEndereco('etapa', String(nova))] as const
+  return [valida ? pedida : estado.personagem?.step ?? 1, (nova: number) => trocarNoEndereco({ etapa: String(nova) })] as const
 }

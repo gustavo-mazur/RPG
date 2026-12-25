@@ -3,6 +3,7 @@ import type { Sheet } from '@rpg/schemas'
 import type { Cast, Character, Entry } from '../app/client'
 import type { Ambiente } from './ambiente'
 import { classificar, conteudoRecusado, type Falha } from './falha'
+import { conciliar, type Comparacao } from './versoes'
 
 /**
  * Item da fila, guardado no aparelho em `rpg:<conta>:<ficha>`. Há edições offline gravadas neste
@@ -261,6 +262,25 @@ export function criarSessao({ conta, id }: { conta: string; id: string }, ambien
     return !fila.length
   }
 
+  // ---- Conflito
+
+  async function lerOutraVersao() {
+    const nao = (motivo: Motivo, mensagem: string) => ({ ok: false as const, motivo, mensagem })
+    if (situacao !== 'conflito' || !personagem || !ficha || descartando) return nao('ocupada', ocupada)
+    try {
+      const salvo = await pedir<Character>(base)
+      if (situacao !== 'conflito') return nao('ocupada', ocupada)
+      // Rascunho de um lado e ficha em jogo do outro: não há como gravar um sobre o outro.
+      if (salvo.active !== personagem.active || (salvo.active && fila.some(m => m.path === '/complete'))) {
+        return nao('recusada', `A ficha ${salvo.active ? 'foi concluída' : 'voltou à criação'} em outro aparelho. Só dá para usar a versão do servidor.`)
+      }
+      return { ok: true as const, salvo, plano: conciliar(salvo.sheet, ficha, salvo.active, fila) }
+    } catch (erro) {
+      const { tipo, mensagem } = classificar(erro)
+      return nao(tipo === 'temporaria' ? 'sem-conexao' : tipo, mensagem)
+    }
+  }
+
   // ---- Histórico
 
   function consultar(): Promise<boolean> {
@@ -407,13 +427,42 @@ export function criarSessao({ conta, id }: { conta: string; id: string }, ambien
     },
 
     esvaziar,
-    /** Repete o que falhou, inclusive a abertura. No conflito não faz nada: use `descartar`. */
+    /** Repete o que falhou, inclusive a abertura. No conflito não faz nada: use `manterMinha` ou `descartar`. */
     tentarDeNovo() {
       if (situacao === 'nao-abriu') void carregar()
       else {
         if (situacao === 'recusada') situacao = 'aguardando'
         void enviar()
       }
+    },
+    /** No conflito, lê a versão do servidor e diz o que muda. Não altera nada. */
+    async comparar(): Promise<{ ok: true; comparacao: Comparacao } | Extract<Resultado, { ok: false }>> {
+      const lida = await lerOutraVersao()
+      return lida.ok ? { ok: true, comparacao: lida.plano } : lida
+    },
+    /**
+     * No conflito, grava a versão deste aparelho sobre a do servidor. `confirmar` recebe o que será trocado, e sem
+     * o sim nada muda. Até o servidor confirmar, a fila continua no aparelho. Se ele mudar de novo, volta o conflito.
+     */
+    async manterMinha(confirmar: (comparacao: Comparacao) => boolean | Promise<boolean>): Promise<Resultado> {
+      const antes = fila
+      const lida = await lerOutraVersao()
+      if (!lida.ok) return lida
+      const { salvo, plano } = lida
+      if (!await confirmar(plano)) return { ok: false, motivo: 'cancelada', mensagem: '' }
+      // Outra escolha pode ter sido feita enquanto a pessoa respondia.
+      if (situacao !== 'conflito' || fila !== antes || descartando) return { ok: false, motivo: 'ocupada', mensagem: ocupada }
+      avisarTodos({ ok: false, motivo: 'descartada', mensagem: 'A mudança foi refeita sobre a versão do servidor.' })
+      fila = plano.envios.map((envio, i) => ({ ...envio, revision: salvo.revision + i, operationId: novoId() }))
+      ficha = plano.resultado
+      receber(salvo)
+      situacao = 'salva'; falha = undefined
+      const ultima = fila.at(-1)
+      const fim = ultima ? new Promise<Resultado>(resolver => avisos.set(ultima.operationId, [resolver])) : pronto({ ok: true })
+      guardar()
+      if (ultima) void enviar()
+      else publicar()
+      return fim
     },
     /** Troca as mudanças locais pela versão do servidor. Se ela não puder ser lida, nada se perde. */
     async descartar(): Promise<Resultado> {

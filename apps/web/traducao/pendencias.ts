@@ -24,3 +24,20 @@ export function etapas(s: Sheet, alcancada: number): Etapa[] {
     return faltam ? { id, nome, situacao: 'falta', faltam } : { id, nome, situacao: 'completa' }
   })
 }
+
+/** A aba da ficha em jogo onde cada pendência se resolve. */
+const ABA_DA_PENDENCIA = {
+  identity: 'perfil', attributes: 'personagem', aspects: 'personagem', skills: 'personagem', abilities: 'personagem',
+  essence: 'essencia', effects: 'essencia', cards: 'essencia', items: 'mochila', proficiencies: 'mochila', adjustments: 'mochila',
+} as const satisfies Record<Place, string>
+type AbaComPendencia = (typeof ABA_DA_PENDENCIA)[Place]
+
+/** As pendências da ficha em jogo, juntas por aba e na ordem em que aparecem. */
+export function pendenciasPorAba(s: Sheet) {
+  const grupos = new Map<AbaComPendencia, string[]>()
+  for (const { lugar, texto } of pendencias(s, true)) {
+    const aba = ABA_DA_PENDENCIA[lugar]
+    grupos.set(aba, [...grupos.get(aba) ?? [], texto])
+  }
+  return [...grupos].map(([aba, textos]) => ({ aba, textos }))
+}

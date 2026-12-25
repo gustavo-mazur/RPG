@@ -1,0 +1,6 @@
+/* Os dois painéis têm altura própria: ficam no meio da mesa. */
+.compartilhar { display: grid; align-items: center; height: 100%; min-height: 0; padding: 0 8px; box-sizing: border-box }
+
+@media (max-width: 760px) {
+  .compartilhar { height: auto; padding: 0 }
+}

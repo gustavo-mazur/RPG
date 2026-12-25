@@ -1,5 +1,5 @@
-import { Abas } from './Abas'
+import { Ficha } from '../../../../telas/ficha'
 
 export default function Pagina() {
-  return <Abas />
+  return <Ficha />
 }

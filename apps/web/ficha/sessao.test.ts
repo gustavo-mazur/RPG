@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { assentar, mundo } from './apoio'
 import { criarSessao, type Mudanca } from './sessao'
+import { ACAO_DE_MANTER, type Comparacao } from './versoes'
 
 const chave = 'rpg:ana:f1'
 async function aberta(opcoes?: Parameters<typeof mundo>[0]) {
@@ -219,6 +220,121 @@ describe('falhas', () => {
     sessao.tentarDeNovo()
     await assentar()
     expect(sessao.estado().situacao).toBe('salva')
+  })
+})
+
+describe('conflito: manter a minha versão', () => {
+  async function emConflito(opcoes?: Parameters<typeof mundo>[0]) {
+    const a = await aberta(opcoes)
+    a.m.outraSessao('Outra')
+    a.sessao.editar(a.m.nome('Minha'))
+    await a.m.passar(450)
+    expect(a.estado().situacao).toBe('conflito')
+    return a
+  }
+
+  it('mostra o que será trocado, grava sobre a versão do servidor e deixa desfazer', async () => {
+    const { m, sessao, estado } = await emConflito()
+    let vista: Comparacao | undefined
+    expect(await sessao.manterMinha(c => { vista = c; return true })).toEqual({ ok: true })
+    expect(vista).toMatchObject({ trocados: ['name'], ficam: [], servidor: { name: 'Outra' }, minha: { name: 'Minha' } })
+    expect(estado()).toMatchObject({ situacao: 'salva', pendentes: 0, ficha: { name: 'Minha' } })
+    expect(m.servidor()).toMatchObject({ revision: 5, sheet: { name: 'Minha' } })
+    expect(m.gravacoes().at(-1)).toMatchObject({ metodo: 'POST', caminho: '/characters/f1/actions', corpo: { revision: 4, action: ACAO_DE_MANTER } })
+    expect(m.guardado.has(chave)).toBe(false)
+    // A versão do servidor não se perdeu: Desfazer a traz de volta.
+    expect(await sessao.desfazer()).toEqual({ ok: true })
+    expect(estado().ficha?.name).toBe('Outra')
+  })
+
+  it('sem o sim da pessoa, ou sem conexão, nada muda', async () => {
+    const { m, sessao, estado } = await emConflito()
+    const antes = naFila(m)
+    expect(await sessao.manterMinha(() => false)).toMatchObject({ ok: false, motivo: 'cancelada' })
+    m.cairRede(true)
+    expect(await sessao.manterMinha(() => true)).toMatchObject({ ok: false, motivo: 'sem-conexao' })
+    expect(await sessao.comparar()).toMatchObject({ ok: false, motivo: 'sem-conexao' })
+    expect(estado()).toMatchObject({ situacao: 'conflito', pendentes: 1, ficha: { name: 'Minha' } })
+    expect(naFila(m)).toEqual(antes)
+    expect(m.servidor().sheet.name).toBe('Outra')
+  })
+
+  it('comparar só lê', async () => {
+    const { m, sessao, estado } = await emConflito()
+    const feitas = m.gravacoes().length
+    expect(await sessao.comparar()).toMatchObject({ ok: true, comparacao: { trocados: ['name'] } })
+    expect(m.gravacoes()).toHaveLength(feitas)
+    expect(estado().situacao).toBe('conflito')
+  })
+
+  it('se o servidor mudar de novo enquanto a pessoa decide, volta o conflito com a minha versão guardada', async () => {
+    const { m, sessao, estado } = await emConflito()
+    expect(await sessao.manterMinha(() => { m.outraSessao('Terceira'); return true })).toMatchObject({ ok: false, motivo: 'conflito' })
+    expect(estado()).toMatchObject({ situacao: 'conflito', pendentes: 1, ficha: { name: 'Minha' } })
+    expect(naFila(m)[0].sheet?.name).toBe('Minha')
+    expect(m.servidor().sheet.name).toBe('Terceira')
+  })
+
+  it('a queda da rede no envio deixa a versão na fila, que segue sozinha', async () => {
+    const { m, sessao, estado } = await emConflito()
+    m.falhas.push('depois')
+    const fim = sessao.manterMinha(() => true)
+    await assentar()
+    expect(estado()).toMatchObject({ situacao: 'aguardando', pendentes: 1, ficha: { name: 'Minha' } })
+    expect(naFila(m)).toHaveLength(1)
+    m.reconectar()
+    expect(await fim).toEqual({ ok: true })
+    expect(m.servidor()).toMatchObject({ revision: 5, sheet: { name: 'Minha' } })
+  })
+
+  it('escolher a do servidor enquanto a pergunta está aberta vale, e a resposta atrasada não grava', async () => {
+    const { m, sessao, estado } = await emConflito()
+    let responder!: (sim: boolean) => void
+    const fim = sessao.manterMinha(() => new Promise(r => { responder = r }))
+    await assentar()
+    await sessao.descartar()
+    responder(true)
+    expect(await fim).toMatchObject({ ok: false, motivo: 'ocupada' })
+    expect(estado()).toMatchObject({ situacao: 'salva', ficha: { name: 'Outra' } })
+    expect(m.servidor().revision).toBe(4)
+  })
+
+  it('sem diferença entre as versões, só sai do conflito', async () => {
+    const { m, sessao, estado } = await aberta()
+    m.outraSessao('Igual')
+    sessao.editar(m.nome('Igual'))
+    await m.passar(450)
+    expect(await sessao.manterMinha(c => c.trocados.length === 0)).toEqual({ ok: true })
+    expect(estado()).toMatchObject({ situacao: 'salva', pendentes: 0 })
+    expect(m.servidor().revision).toBe(4)
+  })
+
+  it('no rascunho vai como edição, e concluir continua na fila', async () => {
+    const { m, sessao, estado } = await aberta({ ativa: false })
+    m.outraSessao('Outra')
+    sessao.editar(m.nome('Minha'))
+    sessao.concluir()
+    await assentar()
+    expect(estado().situacao).toBe('conflito')
+    expect(await sessao.manterMinha(() => true)).toEqual({ ok: true })
+    expect(m.servidor()).toMatchObject({ active: true, sheet: { name: 'Minha' } })
+    expect(m.gravacoes().slice(-2).map(p => p.metodo)).toEqual(['PATCH', 'POST'])
+  })
+
+  it('não mistura rascunho com ficha concluída em outro aparelho', async () => {
+    const { m, sessao, estado } = await aberta({ ativa: false })
+    m.outraSessao('Outra')
+    m.servidor().active = true
+    sessao.editar(m.nome('Minha'))
+    await m.passar(450)
+    expect(await sessao.manterMinha(() => true)).toMatchObject({ ok: false, motivo: 'recusada' })
+    expect(estado()).toMatchObject({ situacao: 'conflito', ficha: { name: 'Minha' }, pendentes: 1 })
+  })
+
+  it('fora do conflito não faz nada', async () => {
+    const { m, sessao } = await aberta()
+    expect(await sessao.manterMinha(() => true)).toMatchObject({ ok: false, motivo: 'ocupada' })
+    expect(m.gravacoes()).toHaveLength(0)
   })
 })
 
