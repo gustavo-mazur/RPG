@@ -11,7 +11,13 @@ Decisões aprovadas pelo dono em 24 e 25/12/2026 para trocar as telas atuais pel
 | Tamanho | Cada tela cabe em 1919 × 909 sem rolar. No celular, a mesma tela funciona e pode rolar |
 | Essência | A bancada abre no lugar das outras peças durante a edição |
 | Campos e perícias | Ganham versão compacta |
-| Painel de rolagem | Só ele precisa de imagem aprovada antes de ser construído |
+| Painel de rolagem | [Proposta 1](design/painel-rolagem/README.md), a mesa no centro, escolhida pelo dono em 25/12/2026 |
+| Dados 3D | Toda rolagem do site acontece na bandeja com os dados 3D já prontos (`packages/ui/src/caixa-dados`), com física de verdade. Bandeja, selo, física e dados não mudam |
+| Rolagem livre | [Aprovada](design/painel-rolagem/rolagem-livre.jpg) em 25/12/2026. O jogador escolhe quais e quantos dados joga, sem ligação com uma ação. Não gasta recurso nem muda a ficha |
+| Botão "Dados" | Sempre visível no alto da ficha, em qualquer aba. Abre a rolagem livre |
+| Barra da ficha | Sem "Anotar" e sem "?" de atalhos |
+| Convite aberto pelo mestre | "Voltar" no lugar de "Recusar" |
+| Crachá de celular | Sem a roda de aspectos e sem o esquadrão |
 | Entrar | Fica por último. Até haver desenho aprovado, um formulário simples |
 | Salvar Personagem | Todas as seções da aba são salvas juntas |
 | Anotações | Áreas iniciais: Sessões, Pessoas, Lugares, Pistas e Pendências. Dá para criar, renomear e excluir. Ao excluir uma área, as notas continuam em "Todas" |
@@ -27,7 +33,7 @@ Decisões aprovadas pelo dono em 24 e 25/12/2026 para trocar as telas atuais pel
 | Defender sem rolar | Quem tem Esquiva Instintiva ou Bloqueio Firme vê "Defender sem rolar · 1 PE" no painel ([p. 29](../../regras/05_habilidades/defesa.md)) |
 | Forçar Limites | Cobrado só na rolagem ([p. 33](../../regras/05_habilidades/adaptacao.md)) |
 | Vantagem e desvantagem | Sem seletor no painel. O livro não traz regra geral |
-| Símbolos dos efeitos | Criar os 15 que faltam no estilo dos existentes. O dono aprova a folha antes do uso |
+| Símbolos dos efeitos | Os 17 estão [aprovados](design/sinais-dos-efeitos/README.md) |
 | Padrão das telas | Barra no alto, moldura e título grande, como em Personagens e Campanhas |
 | Nova campanha | O campo mostra "Nome da campanha" |
 | Crachá no celular | Versão baixa, com foto, nome e medidores lado a lado. No computador não muda |
