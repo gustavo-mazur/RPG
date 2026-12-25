@@ -30,6 +30,8 @@ export type PropsFichaDeConjuracao = {
   pe: { antes: number; depois: number | null }
   aoRolar: () => void
   aoConjurar: () => void
+  /** Qual ação é o botão grande. Com `rolar`, conjurar sem rolar fica como a segunda ação, em texto. */
+  principal?: 'conjurar' | 'rolar'
   /** Motivo de não poder conjurar, como "Faltam 2 PE". Desliga o botão. */
   falta?: string
   /** O que já aconteceu com esta conjuração. */
@@ -43,7 +45,7 @@ export type PropsFichaDeConjuracao = {
 }
 
 /** Ficha com presilha, folha 16. O cursor desce no trilho conforme a etapa. Os números chegam prontos. */
-export function FichaDeConjuracao({ nome, dt, parcelas, total, desfecho, aoMudarDesfecho, pe, aoRolar, aoConjurar, falta, carimbo = null, vez = 0, laudo = null, aoVoltar, nivel = 3 }: PropsFichaDeConjuracao) {
+export function FichaDeConjuracao({ nome, dt, parcelas, total, desfecho, aoMudarDesfecho, pe, aoRolar, aoConjurar, principal = 'conjurar', falta, carimbo = null, vez = 0, laudo = null, aoVoltar, nivel = 3 }: PropsFichaDeConjuracao) {
   const id = useId()
   const raiz = useRef<HTMLElement>(null)
   const Titulo = `h${nivel}` as const
@@ -58,7 +60,7 @@ export function FichaDeConjuracao({ nome, dt, parcelas, total, desfecho, aoMudar
   }, [vezFolha])
 
   const anuncio = laudo ? descreverLaudo(laudo) : falta ?? (carimbo ? `${CARIMBOS[carimbo]}: ${nome}` : '')
-  return <section ref={raiz} aria-labelledby={id} className="dv-ficha">
+  return <section ref={raiz} aria-labelledby={id} className="dv-ficha" data-principal={principal}>
     <Moldura desenho={PRANCHETA} />
     {[0, 1, 2, 3].map(i => <Parafuso key={i} tipo="cruz" tamanho={11} className="dv-ficha-parafuso" />)}
     <PresilhaDaFicha />
@@ -74,13 +76,17 @@ export function FichaDeConjuracao({ nome, dt, parcelas, total, desfecho, aoMudar
         : <>
           <p className="dv-ficha-linha">{tecnica && !vazia ? <><span>{tecnica.nome} <b>{tecnica.valor}</b></span><b>{total} PE</b></> : <span>Sem custo</span>}</p>
           <Segmentos rotulo="Resultado da conjuração" opcoes={DESFECHOS} valor={desfecho} aoMudar={aoMudarDesfecho} disabled={vazia} />
-          <div className="dv-ficha-linha dv-ficha-pe"><span>PE <b>{pe.antes}</b>{pe.depois !== null && !vazia && ` para ${pe.depois}`}.</span><Ligacao onClick={aoRolar} disabled={vazia}>Rolar Conjuração</Ligacao></div>
+          <div className="dv-ficha-linha dv-ficha-pe"><span>PE <b>{pe.antes}</b>{pe.depois !== null && !vazia && ` para ${pe.depois}`}.</span>{principal === 'rolar'
+            ? <Ligacao onClick={aoConjurar} disabled={vazia || !!falta}>Conjurar sem rolar</Ligacao>
+            : <Ligacao onClick={aoRolar} disabled={vazia}>Rolar Conjuração</Ligacao>}</div>
           <div className="dv-ficha-quadro" data-falta={!!falta || undefined}>
             <Moldura desenho={QUADRO} />
             {cartas.length > 0 && <span className="dv-ficha-cartas" data-muitas={cartas.length > 2 || !!falta || !!carimbo || undefined}>{cartas.map((c, i) => <span key={i}>{`${c.nome}\u00a0+${c.valor}${i < cartas.length - 1 ? ', ' : ''}`}</span>)}</span>}
             {falta ? <strong>{falta}</strong> : carimbo && <Carimbo vez={vez}>{CARIMBOS[carimbo]}</Carimbo>}
           </div>
-          <AcaoDaFicha onClick={aoConjurar} disabled={vazia || !!falta}>{vazia ? 'Conjurar' : `Conjurar por ${total} PE`}</AcaoDaFicha>
+          {principal === 'rolar'
+            ? <AcaoDaFicha onClick={aoRolar} disabled={vazia || !!falta}>Rolar Conjuração</AcaoDaFicha>
+            : <AcaoDaFicha onClick={aoConjurar} disabled={vazia || !!falta}>{vazia ? 'Conjurar' : `Conjurar por ${total} PE`}</AcaoDaFicha>}
         </>}
     </div>
   </section>

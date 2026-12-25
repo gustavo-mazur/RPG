@@ -35,6 +35,8 @@
 .dv-ficha .dv-ligacao { --y: 0px !important; display: inline-flex; align-items: center; min-height: 32px; margin: -5px 0; padding: 0 }
 .dv-ficha .dv-ligacao-texto { padding: 0; font: 700 15px/1.2 var(--dv-fonte-texto); scale: none; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px }
 .dv-ficha .dv-ligacao .dv-regua { display: none }
+.dv-ficha[data-principal=rolar] .dv-ficha-pe { justify-content: space-between }
+.dv-ficha[data-principal=rolar] .dv-ligacao-texto { font-size: 17px }
 
 .dv-ficha-quadro { position: relative; isolation: isolate; flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; min-height: 33px; padding: 3px 10px }
 .dv-ficha-quadro[data-falta] { --f-quadro: var(--dv-alerta) }

@@ -1,4 +1,5 @@
 import { applyResources, previewResource, type Resource } from '@rpg/rules'
+import type { Cast } from '../../app/client'
 import type { Sheet } from '@rpg/schemas'
 import type { Sessao } from '../../ficha/sessao'
 import { comSinal } from '../../traducao/texto'
@@ -7,7 +8,7 @@ import { comSinal } from '../../traducao/texto'
 export const PAUSA = 450
 const NOMES: Record<Resource, string> = { pv: 'PV', pe: 'PE', overload: 'Sobrecarga' }
 type Soma = Record<Resource, number>
-type Acao = { nome: string; mudar: (s: Sheet) => Sheet }
+type Acao = { nome: string; mudar: (s: Sheet) => Sheet; conjuracao?: Cast }
 const ZERO: Soma = { pv: 0, pe: 0, overload: 0 }
 const RECURSOS = Object.keys(ZERO) as Resource[]
 
@@ -44,7 +45,7 @@ export function criarAcoes(sessao: Pick<Sessao, 'estado' | 'agir' | 'esvaziar'>,
         recusa = 'Não salvou. Tente de novo quando a ação anterior for salva.'
       } else {
         try {
-          const pedido = sessao.agir(fila[0].mudar(ficha), fila[0].nome)
+          const pedido = sessao.agir(fila[0].mudar(ficha), fila[0].nome, fila[0].conjuracao && { conjuracao: fila[0].conjuracao })
           if (!pedido.aceito) recusa = pedido.mensagem ?? 'Não foi possível salvar.'
         } catch (erro) { recusa = erro instanceof Error ? erro.message : 'Não foi possível salvar.' }
       }
@@ -70,9 +71,9 @@ export function criarAcoes(sessao: Pick<Sessao, 'estado' | 'agir' | 'esvaziar'>,
       cancelar(); cancelar = depois(PAUSA, enviar)
       publicar()
     },
-    fazer(nome: string, mudar: (s: Sheet) => Sheet) {
+    fazer(nome: string, mudar: (s: Sheet) => Sheet, conjuracao?: Cast) {
       fecharSoma()
-      fila = [...fila, { nome, mudar }]
+      fila = [...fila, { nome, mudar, conjuracao }]
       publicar()
       void percorrer()
     },

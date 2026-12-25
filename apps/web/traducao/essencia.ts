@@ -38,6 +38,22 @@ const alternar = (ids: readonly string[], id: string) => ids.includes(id) ? ids.
 export const alternarForma = (s: Sheet, id: string): Pick<Sheet, 'essence'> => ({ essence: { ...s.essence, forms: alternar(s.essence.forms, id) } })
 export const alternarEfeito = (s: Sheet, id: string): Pick<Sheet, 'essence'> => ({ essence: { ...s.essence, effects: alternar(s.essence.effects, id) } })
 
+export type TipoDePeca = 'forma' | 'efeito'
+/** O que o livro diz de uma forma ou de um efeito, e as manifestações que o usam. */
+export function textoDaPeca(s: Sheet, tipo: TipoDePeca, id: string) {
+  const x = tipo === 'forma' ? forms.find(f => f.id === id)! : effects.find(e => e.id === id)!
+  const usa = s.manifestations.filter(t => tipo === 'forma' ? t.form === id : t.effects.some(e => e === id))
+  return {
+    nome: x.name, texto: x.description, exemplos: x.examples, pagina: x.page, replicacao: 'replication' in x ? String(x.replication) : undefined,
+    emUso: usa.map(t => t.name.trim() || 'Sem nome'),
+  }
+}
+export type CampoDaIdentidade = 'concept' | 'primaryForm' | 'primaryEffect'
+export const mudarIdentidade = (s: Sheet, campo: CampoDaIdentidade | 'description', valor: string): Pick<Sheet, 'essence'> =>
+  ({ essence: { ...s.essence, [campo]: valor } })
+/** Ao lado do título. As formas não têm limite próprio; os efeitos, sim. */
+export const resumoDaEssencia = (s: Sheet) => [`Efeitos ${s.essence.effects.length} de ${calculate(s).maxEffects}`]
+
 export type ManifestacaoDaFicha = Pick<PropsManifestacao, 'nome' | 'frase' | 'motivo' | 'custo' | 'campos' | 'falta'> & {
   id: string
   /** Por que o custo é "?". Vazio quando dá para usar. */

@@ -53,6 +53,7 @@ function conteudo(s: Sheet, assunto: Assunto): { titulo: string; texto: ReactNod
   return {
     titulo: `${nome} ${valor}`, texto: <>
       <p>{texto}</p>
+      {assunto.aspecto === 'introspeccao' && <p><b>Cartas transportadas:</b> Regra da mesa desde 18/12/2026: leva o dobro da Introspecção.</p>}
       <p><b>Perícias que treina:</b> {treina.join(', ')}. <span className="personagem-pagina">Livro, p. {pagina}</span></p>
       <EstanteDeHabilidades aspecto={assunto.aspecto} valor={valor} semPlaca>
         {porNivel(pastas).map(({ id, vezes, recusa, ...p }) => <PastaDeHabilidade key={id} {...p} />)}

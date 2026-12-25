@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import type { AbaTopo } from '@rpg/ui/src/dossie'
 import { ABAS, type Aba } from '../../app/_rotas/enderecos'
 import { Anotacoes } from '../anotacoes/Anotacoes'
+import { Essencia } from '../essencia'
 import { Jogar } from '../jogar'
 import { Perfil } from '../perfil/Perfil'
 import { Personagem } from '../personagem/Personagem'
@@ -21,7 +22,7 @@ const provisoria = (aba: Aba) => () => <EmMontagem titulo={NOMES[aba]} />
 export const CONTEUDO: Record<Aba, ComponentType> = {
   jogar: Jogar,
   personagem: Personagem,
-  essencia: provisoria('essencia'),
+  essencia: Essencia,
   mochila: provisoria('mochila'),
   perfil: Perfil,
   anotacoes: Anotacoes,

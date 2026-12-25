@@ -27,6 +27,8 @@ const arma = (id: string, name: string, m: SheetJson = {}) => ({
 })
 const condicao = (id: string, name: string, m: SheetJson = {}) => ({ id, name, description: '', origin: '', target: 'percepcao', value: -2, duration: 'round', remaining: 2, ...m })
 
+const fichaDaConjuracao = (page: Page) => page.locator('.dv-ficha')
+
 /** O personagem da Tela A. */
 const daTelaA = (): SheetJson => ({
   ...recruit('Nivaldo Epaminondas'),
@@ -151,7 +153,6 @@ test('cada rolagem da tela abre o painel com os dados 3D', async ({ page, api },
     ['Esquivar', () => page.getByRole('button', { name: /^Esquivar/ }).click()],
     ['Bloquear', () => page.getByRole('button', { name: /^Bloquear/ }).click()],
     ['Guardião', () => page.getByRole('button', { name: 'Usar Guardião' }).click()],
-    ['Conjurar Absorver', () => page.getByRole('button', { name: 'Conjurar por 2 PE' }).click()],
     ['Conjurar Absorver', () => page.getByRole('button', { name: 'Rolar Conjuração' }).click()],
     ['Conjurar Absorver', () => page.getByRole('button', { name: 'Rolar Absorver' }).click()],
     ['Rolagem livre', () => page.getByRole('banner').getByRole('button', { name: 'Dados' }).click()],
@@ -244,9 +245,9 @@ test('conjurar pela tela: cartas no custo, dano em dados e o carimbo; desfazer l
   const ficha = await preparar(page, api)
   await page.getByRole('button', { name: /^Peso morto/ }).click()
   await page.getByRole('button', { name: /^Erosão/ }).click({ position: { x: 14, y: 60 } })
-  await expect(page.getByRole('button', { name: 'Conjurar por 4 PE' })).toBeVisible()
+  await expect(fichaDaConjuracao(page)).toContainText('4 PE')
   await medir(page, info.project.name, 'com-carta')
-  await page.getByRole('button', { name: 'Conjurar por 4 PE' }).click()
+  await fichaDaConjuracao(page).getByRole('button', { name: 'Rolar Conjuração' }).click()
   await bandeja(page)
   await expect(painel(page).getByRole('button', { name: /Erosão/ })).toHaveAttribute('aria-pressed', 'true')
   await botao(page, 'Rolar').click()
@@ -338,6 +339,17 @@ test('rodada e condições: criar, editar, passar o tempo e desfazer', async ({ 
   await expect.poll(async () => (await folha(api, ficha.id)).conditions).toEqual([])
 })
 
+test('conjurar sem rolar: cobra o custo do resultado marcado, sem abrir o painel', async ({ page, api }) => {
+  const ficha = await preparar(page, api)
+  const { height } = (await page.locator('.dv-ficha-acao').boundingBox())!
+  expect(height).toBeGreaterThanOrEqual(40)
+  await fichaDaConjuracao(page).getByRole('button', { name: 'Conjurar sem rolar' }).click()
+  await expect(painel(page)).toHaveCount(0)
+  await expect.poll(async () => (await folha(api, ficha.id)).pe).toBe(ficha.sheet.pe - 2)
+  expect((await api.history(ficha.id))[0].action).toBe('Conjurar Absorver · Sucesso · −2 PE')
+  await expect(fichaDaConjuracao(page)).toContainText('Conjurou')
+})
+
 test('custo "?" não se usa; carta acima do limite se usa', async ({ page, api }) => {
   await preparar(page, api, {
     manifestations: [tecnica('sem', 'Incompleta', { subtotal: null }), tecnica('com', 'Pronta')],
@@ -346,11 +358,11 @@ test('custo "?" não se usa; carta acima do limite se usa', async ({ page, api }
   const incompleta = page.getByRole('button', { name: /^Incompleta/ })
   await expect(incompleta).toHaveAttribute('aria-disabled', 'true')
   await incompleta.click({ force: true })
-  await expect(page.getByRole('button', { name: 'Conjurar por 2 PE' })).toBeVisible()
+  await expect(fichaDaConjuracao(page)).toContainText('Técnica 22 PE')
   await page.getByRole('button', { name: /^Vazia/ }).click({ force: true })
-  await expect(page.getByRole('button', { name: 'Conjurar por 2 PE' })).toBeVisible()
+  await expect(fichaDaConjuracao(page)).toContainText('Técnica 22 PE')
   await page.getByRole('button', { name: /^Eco/ }).click({ position: { x: 14, y: 40 } })
-  await expect(page.getByRole('button', { name: 'Conjurar por 3 PE' })).toBeVisible()
+  await expect(fichaDaConjuracao(page)).toContainText('Técnica 23 PE')
 })
 
 test('Forçar Limites: a rerrolagem a mais vale uma vez por rodada', async ({ page, api }, info) => {

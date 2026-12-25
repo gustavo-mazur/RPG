@@ -1,0 +1,64 @@
+/* Aba Essência. No computador tudo cabe em 1919 × 909; no celular as partes se empilham. */
+.essencia { display: grid; grid-template: "id con tec" minmax(0, 1fr) "id con bar" auto / 476px 476px minmax(0, 1fr); gap: 10px 18px; height: 100%; min-height: 0; padding: 0 6px; box-sizing: border-box }
+.essencia-identidade { grid-area: id; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; min-height: 0; --dv-roleta-lado: 456px }
+.essencia-descricao { display: grid; justify-items: center; gap: 6px }
+.essencia-descricao p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; font-size: 16px; line-height: 1.25; text-align: center; overflow-wrap: anywhere }
+
+/* Textos longos ocupam até duas linhas na placa, e a descrição cede uma. Inteiros, eles estão no popup de edição. */
+.essencia-identidade :is(h3, dd) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+@media (min-width: 761px) {
+  .essencia-identidade:has(.dv-roleta-placa h3[data-longo]) { gap: 4px; --dv-roleta-lado: 452px }
+  .essencia-identidade:has(.dv-roleta-placa h3[data-longo]) .essencia-descricao p { -webkit-line-clamp: 1 }
+}
+
+.essencia-conhecidos { grid-area: con; min-width: 0; min-height: 0 }
+.essencia-conhecidos .dv-cartuchos-estojo { height: 100%; gap: 18px }
+.essencia-conhecidos .dv-cartuchos-placa h3 { font-size: 34px; white-space: nowrap }
+/* Três por fileira, formas e efeitos do mesmo tamanho. */
+.essencia-conhecidos .dv-cartuchos-grade { gap: 14px 8px }
+.essencia-conhecidos .dv-cartuchos-grade > li:has(.dv-cartuchos-cartucho) { width: var(--col) }
+.essencia-conhecidos[data-tamanho=muitos] .dv-cartuchos-grade > li { --n: 4 }
+.essencia-conhecidos[data-tamanho=poucos] .dv-cartuchos-grade > li { --n: 2 }
+.essencia-conhecidos[data-tamanho=poucos] .dv-cartuchos-cartucho { max-width: 180px }
+
+.essencia-tecnicas { grid-area: tec; min-width: 0; min-height: 0; outline: none }
+.essencia-tecnicas > .dv-painel { height: calc(100% - 8px); box-sizing: border-box }
+.essencia-lista { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px 16px; align-items: start }
+.essencia-lista[data-uma] { grid-template-columns: minmax(0, 1fr) }
+/* O bilhete e a lista ficam lado a lado; as ações ocupam a linha de baixo inteira. */
+.essencia-escolhida { display: contents }
+.essencia-lista > .dv-manifestacoes { grid-area: 1 / 2 }
+.essencia-lista > .dv-manifestacoes ul { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.essencia-escolhida .dv-bilhete-frase { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.essencia-escolhida .dv-bilhete-texto strong[data-longo] { font-size: 21px }
+.essencia-escolhida strong[data-longo] + .dv-bilhete-frase { -webkit-line-clamp: 1 }
+.essencia-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px }
+.essencia-acoes p { flex: 1 1 120px; margin: 0; font-size: 15px; line-height: 1.15 }
+.essencia-acoes [data-falta] { color: var(--dv-alerta-tinta) }
+.essencia-nada { margin: 0; font: 800 26px/1.1 var(--dv-fonte-titulo) }
+
+.essencia-baralho { grid-area: bar; min-width: 0 }
+
+/* Popups */
+.essencia-campos, .essencia-sobre { display: grid; gap: 14px; font-size: 16px }
+.essencia-sobre p { margin: 0 }
+.essencia-pagina { color: var(--dv-tinta-fraca) }
+.essencia-sem-naipe { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none }
+.essencia-sem-naipe b { display: block; margin-bottom: 6px; font: 800 24px/1 var(--dv-fonte-titulo); overflow-wrap: anywhere }
+.essencia-sem-naipe div { display: flex; flex-wrap: wrap; gap: 8px }
+.essencia-bancada { outline: none }
+
+/* Janela menor que a combinada: a página rola, e nada encolhe. */
+@media (min-width: 761px) and (max-width: 1599px), (min-width: 761px) and (max-height: 859px) {
+  .conta.ficha:has(.essencia) { height: auto; min-height: 100dvh }
+  .essencia { height: auto; grid-template: "id con" auto "tec tec" auto "bar bar" auto / minmax(0, 1fr) minmax(0, 1fr) }
+}
+@media (max-width: 760px) {
+  .essencia { display: flex; flex-direction: column; gap: 18px; height: auto; padding: 0 }
+  /* Em jogo, as manifestações vêm primeiro. */
+  .essencia-tecnicas { order: -1 }
+  .essencia-lista { grid-template-columns: minmax(0, 1fr); gap: 12px }
+  .essencia-lista > .dv-manifestacoes { grid-area: auto }
+  .essencia-lista > .dv-manifestacoes ul { grid-template-columns: minmax(0, 1fr) }
+  .essencia-descricao p { -webkit-line-clamp: 6 }
+}

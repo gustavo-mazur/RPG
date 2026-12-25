@@ -63,7 +63,7 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Página | Situação |
 | --- | --- |
 | Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar | Montadas |
-| Essência, Mochila, Criação, Campanha, Mestre, conteúdo da leitura, Entrar | Por montar, nesta ordem |
+| Bancada da Essência, Mochila, Criação, Campanha, Mestre, conteúdo da leitura, Entrar | Por montar, nesta ordem |
 
 | Assunto | Decidido sem o dono |
 | --- | --- |
@@ -74,3 +74,5 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Crítico, desarmado e Ataque Poderoso com dados diferentes | Só texto: o livro não traz a conta |
 | Forçar Limites | Uma vez por rodada enquanto a página está aberta. Guardar a marca exige mudar o formato da ficha |
 | Rolagem livre | Até 10 dados por vez, limite medido na bandeja |
+| Conjurar sem rolar | Continua como ação secundária: cobra o custo do resultado marcado, sem dados |
+| Edição da Essência | Grava na hora, como as outras edições, e o Desfazer para nela |

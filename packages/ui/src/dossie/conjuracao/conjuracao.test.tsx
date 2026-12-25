@@ -72,6 +72,13 @@ describe('ficha', () => {
     expect(s.match(/ disabled=""/g)).toHaveLength(1)
     expect(s).toMatch(/role="status">Faltam 2 PE</)
   })
+  it('com `principal="rolar"` o botão grande rola, e conjurar sem rolar é a segunda ação', () => {
+    const s = html({ principal: 'rolar' })
+    expect(s).toMatch(/dv-ficha-acao-tampa.*Rolar Conjuração/)
+    expect(s).toMatch(/dv-ligacao-texto">Conjurar sem rolar/)
+    expect(s).not.toContain('Conjurar por')
+    expect(html({ principal: 'rolar', falta: 'Faltam 2 PE' }).match(/ disabled=""/g)).toHaveLength(2)
+  })
   it('anuncia o laudo inteiro', () => {
     const laudo = { id: 1, nome: 'Determinação', dados: [{ faces: 20, valor: 15, conta: true }, { faces: 4, valor: 1, conta: false }] as const, ajuste: -2, total: 13, veredito: 'Passou na DT 12' }
     expect(descreverLaudo(laudo)).toBe('Determinação: total 13. contam 15 no d20. não contam 1 no d4. ajuste −2. Passou na DT 12')
