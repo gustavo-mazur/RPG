@@ -4,7 +4,7 @@
 .ficha .conta-topo h1 { flex: none }
 .ficha .conta-aviso { flex: 0 1 auto }
 
-/* Largura do botão "Dados", que ainda não existe: quando ele entrar, nada muda de lugar. */
+/* O botão "Dados" tem o lugar dele em qualquer largura. */
 .ficha-lugar-dos-dados { display: flex; justify-content: flex-end; flex: none; min-width: 92px; height: 32px }
 @media (max-width: 760px) {
   .ficha-lugar-dos-dados { min-width: 60px }

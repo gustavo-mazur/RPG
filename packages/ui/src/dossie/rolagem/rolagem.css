@@ -1,0 +1,211 @@
+/* Painel de rolagem. No computador ocupa a janela, em três colunas; no celular, uma coluna com os botões presos embaixo. */
+.dv-rolagem { box-sizing: border-box; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden auto; overscroll-behavior: contain }
+.dv-rolagem::backdrop { background: transparent; transition: background-color 220ms linear }
+.dv-rolagem[data-fase=dentro]::backdrop { background: color-mix(in srgb, var(--dv-fundo-rolagem, #021316) 90%, transparent) }
+.dv-rolagem[data-fase=saindo] { pointer-events: none }
+
+.dv-rolagem-corpo {
+  --lado: clamp(330px, 23vw, 440px); --vao: 14px;
+  position: relative; isolation: isolate; box-sizing: border-box; display: grid; height: 100%; min-height: 760px; padding: 10px 44px 34px; gap: 8px var(--vao);
+  grid-template: "opcoes titulo lado" 84px "opcoes bandeja lado" minmax(0, 1fr) "opcoes placa lado" 104px "opcoes dados lado" 212px / var(--lado) minmax(0, 1fr) var(--lado);
+  translate: 0 calc(-100% - 20px); transition: translate 220ms cubic-bezier(.55, 0, 1, .6) 40ms; color: var(--dv-tinta);
+}
+[data-fase=dentro] > .dv-rolagem-corpo { translate: 0 0; transition: translate 320ms var(--dv-curva-assentar) }
+.dv-rolagem-corpo > .dv-rolagem-larga { inset: 52px 18px 12px }
+.dv-rolagem-estreita { display: none }
+
+/* Placa do título: passa por cima da base e da beira das folhas. */
+.dv-rolagem-titulo { position: relative; isolation: isolate; z-index: 3; grid-area: titulo; justify-self: center; display: flex; align-items: center; gap: 16px; box-sizing: border-box; max-width: 100%; min-width: min(100%, 620px); padding: 6px 14px 13px 18px }
+.dv-rolagem-titulo h2 { flex: 1 1 auto; min-width: 0; margin: 0; font: 900 42px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); text-align: center; overflow-wrap: anywhere }
+.dv-rolagem-titulo h2[data-longo] { font-size: 30px }
+.dv-rolagem-titulo h2:focus { outline: none }
+.dv-rolagem-titulo p { display: grid; align-content: center; flex: 0 1 auto; min-width: 0; max-width: 260px; align-self: stretch; margin: 0; padding-left: 16px; border-left: 1.5px solid }
+.dv-rolagem-titulo p b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 23px/1.15 var(--dv-fonte-titulo) }
+.dv-rolagem-titulo p span { font: 400 13px/1.3 var(--dv-fonte-rotulo) }
+.dv-rolagem-icone { display: grid; place-items: center; flex: none; color: var(--dv-pv) }
+.dv-rolagem-fechar { display: grid; place-items: center; flex: none; width: 36px; height: 36px }
+.dv-rolagem-fechar.dv-rolagem-fechar:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: -2px }
+@media (hover: hover) { .dv-rolagem-fechar:hover { background: var(--dv-tinta); color: var(--dv-folha) } }
+
+/* Folhas dos lados */
+.dv-rolagem-folha { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 0; min-width: 0; margin: 68px 0 0; padding: 14px 16px 24px }
+.dv-rolagem-opcoes { grid-area: opcoes }
+.dv-rolagem-lado { grid-area: lado }
+.dv-rolagem-barra { position: absolute; isolation: isolate; left: 24%; width: 46%; height: 26px }
+.dv-rolagem-barra[data-lado=cima] { top: -17px } .dv-rolagem-barra[data-lado=baixo] { bottom: -15px }
+.dv-rolagem-rola { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 6px 8px 4px; overflow: hidden auto; overscroll-behavior: contain }
+.dv-rolagem-trava { flex: none; min-height: 20px; margin: 4px 8px 0; color: var(--dv-tinta-fraca); font: 700 14px/20px var(--dv-fonte-texto); text-align: center }
+.dv-rolagem-grupo { display: grid; gap: 7px; min-width: 0; padding: 11px 0 13px; border-bottom: 1.5px solid var(--dv-tinta) }
+.dv-rolagem-grupo:first-child { padding-top: 2px }
+.dv-rolagem-grupo:last-child { border-bottom: 0 }
+.dv-rolagem-grupo > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px }
+.dv-rolagem h3 { margin: 0; font: 850 25px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: 0 50% }
+.dv-rolagem-grupo > p { margin: 0; font: 400 14px/1.3 var(--dv-fonte-texto) }
+.dv-rolagem-grupo .dv-botao[data-tipo=pequeno] { justify-self: stretch }
+.dv-rolagem-grupo .dv-campos-seletor .dv-segmento { padding-inline: 6px }
+.dv-rolagem-etiqueta { position: relative; isolation: isolate; flex: none; padding: 3px 9px 4px; font: 400 12px/1.3 var(--dv-fonte-rotulo) }
+
+/* As folhas são altas: os grupos com controle dividem a sobra, até um limite. */
+@media (min-width: 1061px) {
+  .dv-rolagem-rola > .dv-rolagem-grupo { align-content: start; flex: 0 0 auto }
+  .dv-rolagem-rola > .dv-rolagem-grupo:has(.dv-campos-seletor, .dv-campos-marcar, .dv-carta) { flex: 1 0 auto; max-height: 178px; min-height: min-content }
+  .dv-rolagem-lado > .dv-rolagem-rola > .dv-rolagem-grupo { flex: 1 0 auto }
+}
+.dv-rolagem-lista { display: grid; gap: 7px; min-inline-size: 0; cursor: default }
+.dv-rolagem-opcao { --r-face: var(--dv-folha); --r-luz: var(--dv-folha-luz); position: relative; isolation: isolate; display: flex; align-items: center; min-height: max(40px, var(--dv-alvo)); box-sizing: border-box; padding: 5px 12px 9px; font: 800 20px/1.05 var(--dv-fonte-titulo); cursor: pointer }
+.dv-rolagem-opcao > .dv-foco { visibility: hidden }
+.dv-rolagem-opcao:has(:focus-visible) > .dv-foco { visibility: visible }
+.dv-rolagem-opcao[data-escolhida] { --r-face: var(--dv-chassi); --r-luz: var(--dv-chassi-aresta); color: var(--dv-folha) }
+@media (hover: hover) { .dv-rolagem-lista:not(:disabled) .dv-rolagem-opcao:not([data-escolhida]):hover { --r-face: var(--dv-folha-luz) } }
+
+/* Mão de cartas em tamanho menor: o texto delas não caberia legível e continua no nome falado. */
+.dv-rolagem-cartas { height: 180px; margin-inline: -6px }
+.dv-rolagem-cartas > .dv-mao { zoom: .66 }
+.dv-rolagem-cartas .dv-carta-texto { display: none }
+
+/* Bandeja: só o lugar. O desenho é todo da CaixaDeDados. */
+.dv-rolagem-bandeja { grid-area: bandeja; position: relative; min-width: 0; min-height: 0 }
+
+/* Resultado */
+.dv-rolagem-placa { grid-area: placa; position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 20px; box-sizing: border-box; width: min(100%, 780px); min-width: 0; justify-self: center; padding: 8px 22px 13px; overflow: visible; color: var(--dv-folha) }
+.dv-rolagem-placa.dv-rolagem-placa:focus-visible { outline: 3px solid var(--dv-folha-luz); outline-offset: 2px }
+.dv-rolagem-placa[data-cheia] { color: var(--dv-tinta); justify-content: flex-start }
+.dv-rolagem-placa > strong { flex: none; min-width: 78px; font: 900 78px/.8 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums; text-align: center }
+.dv-rolagem-veredito { display: grid; align-content: center; gap: 4px; flex: 0 1 auto; min-width: 0; align-self: stretch; padding-left: 20px; border-left: 1.5px solid }
+.dv-rolagem-veredito b { font: 900 36px/.95 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: 0 50% }
+.dv-rolagem-veredito span { font: 700 18px/1.15 var(--dv-fonte-texto); overflow-wrap: anywhere }
+.dv-rolagem-placa > p { flex: 1 1 0; min-width: 0; margin: 0; font: 600 17px/1.25 var(--dv-fonte-texto) }
+.dv-rolagem-placa > .dv-furo:last-child { margin-left: auto }
+.dv-rolagem-placa > .dv-rolagem-espera { flex: 0 1 auto; font: 750 26px/1.1 var(--dv-fonte-titulo); text-align: center }
+.dv-rolagem-pular { min-height: max(36px, var(--dv-alvo)); padding: 0 16px; border: 2px solid var(--dv-metal); font: 800 22px/1 var(--dv-fonte-titulo) }
+.dv-rolagem-pular.dv-rolagem-pular:focus-visible { outline: 3px solid var(--dv-folha-luz); outline-offset: 2px }
+@media (hover: hover) { .dv-rolagem-pular:hover { background: var(--dv-folha); color: var(--dv-tinta) } }
+
+/* Fichas dos dados */
+.dv-rolagem-dados { grid-area: dados; position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 9px 14px 15px }
+.dv-rolagem-dados > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 26px; padding: 0 4px }
+.dv-rolagem-dados > header p { margin: 0; font: 400 13px/1.3 var(--dv-fonte-rotulo); text-align: right }
+.dv-rolagem-dados ul { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 190px)); justify-content: center; flex: 1; min-height: 0; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none }
+.dv-rolagem-dados ul[data-muitos] { gap: 6px }
+.dv-rolagem-sem-dados { display: grid; place-items: center; flex: 1; margin: 0; font: 750 24px/1.1 var(--dv-fonte-titulo); color: var(--dv-tinta-fraca); text-align: center }
+.dv-rolagem-dado { --r-face: var(--dv-folha); --r-luz: var(--dv-folha-luz); --r-fio: var(--dv-folha-sombra); position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px 9px 11px }
+.dv-rolagem-dado[data-mantido] { --r-face: var(--dv-chassi); --r-luz: var(--dv-chassi-aresta); --r-fio: var(--dv-chassi-aresta); color: var(--dv-folha) }
+/* O nome fica em cima e não se mexe. Antes de rolar, a janela da forma ocupa o lugar do número, do "Mantido" e do "Rerrolar". */
+.dv-rolagem-miolo { display: grid; grid-template-rows: 20px 50px 22px; align-content: start; justify-items: center; gap: 3px; width: 100% }
+.dv-rolagem-miolo:has(> .dv-rolagem-face:not([data-valor])) { flex: 1; grid-template-rows: 20px minmax(0, 1fr); min-height: 0 }
+button.dv-rolagem-miolo { text-align: center }
+.dv-rolagem-miolo > .dv-foco { visibility: hidden }
+.dv-rolagem-miolo:focus-visible > .dv-foco { visibility: visible }
+@media (hover: hover) { button.dv-rolagem-miolo:hover .dv-rolagem-conta { text-decoration: underline } }
+.dv-rolagem-face { position: relative; isolation: isolate; display: grid; place-items: center; box-sizing: border-box; width: min(100%, 132px); height: 100%; min-height: 0; color: var(--r-dado) }
+.dv-rolagem-face > svg { width: auto; height: 76%; max-width: 84% }
+.dv-rolagem-face[data-valor] { color: inherit }
+.dv-rolagem-face b { font: 900 54px/.8 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums }
+.dv-rolagem-face input { width: 100%; height: 100%; color: var(--dv-tinta); font: 900 42px/1 var(--dv-fonte-titulo); text-align: center; cursor: text }
+.dv-rolagem-face input[aria-invalid] { color: var(--dv-pv) }
+.dv-rolagem-face:has(input:focus-visible) { outline: 3px solid var(--dv-tinta); outline-offset: 1px }
+.dv-rolagem-origem { display: flex; align-items: baseline; justify-content: center; gap: 6px; max-width: 100%; font: 400 13px/20px var(--dv-fonte-texto); white-space: nowrap }
+.dv-rolagem-origem b { font: 850 19px/20px var(--dv-fonte-titulo) }
+.dv-rolagem-conta { position: relative; isolation: isolate; box-sizing: border-box; width: min(100%, 116px); height: 22px; color: var(--dv-tinta); font: 700 13px/21px var(--dv-fonte-texto); text-align: center }
+.dv-rolagem-rerrolar { display: grid; justify-items: center; gap: 2px; width: 100%; margin-top: 4px; color: var(--dv-tinta) }
+.dv-rolagem-rerrolar > span { position: relative; isolation: isolate; width: min(100%, 130px); padding: 3px 0 4px; font: 800 18px/1 var(--dv-fonte-titulo); text-align: center }
+.dv-rolagem-rerrolar > small { position: relative; isolation: isolate; width: min(100%, 130px); font: 400 12px/16px var(--dv-fonte-rotulo); letter-spacing: -.05em; text-align: center; white-space: nowrap }
+.dv-rolagem-rerrolar.dv-rolagem-rerrolar:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 1px }
+[data-mantido] > .dv-rolagem-rerrolar.dv-rolagem-rerrolar:focus-visible { outline-color: var(--dv-folha-luz) }
+@media (hover: hover) { .dv-rolagem-rerrolar:hover > span { text-decoration: underline } }
+.dv-rolagem-dados ul[data-baixas] { align-content: center }
+[data-baixas] .dv-rolagem-dado { padding-block: 10px 17px }
+[data-baixas] .dv-rolagem-miolo.dv-rolagem-miolo { flex: none; grid-template-rows: 24px 74px; gap: 6px }
+
+/* Alvo */
+.dv-rolagem-alvo > div { display: flex; align-items: center; justify-content: center; gap: 20px }
+.dv-rolagem-alvo .dv-metalico .dv-tampa { width: 48px; height: 46px }
+.dv-rolagem-mostrador { position: relative; isolation: isolate; display: grid; place-items: center; width: 134px; height: 92px; padding-bottom: 4px; box-sizing: border-box; color: var(--dv-folha) }
+.dv-rolagem-mostrador :is(b, input) { width: 100%; font: 900 60px/1 var(--dv-fonte-titulo); text-align: center }
+.dv-rolagem-mostrador input { height: 70px; cursor: text }
+.dv-rolagem-mostrador input::placeholder { color: var(--dv-metal-sombra); opacity: 1 }
+.dv-rolagem-mostrador:has(:focus-visible) { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+.dv-rolagem-alvo > p { min-height: 18px; text-align: center }
+
+/* Custo */
+.dv-rolagem-custo > strong { --r-total: var(--dv-pe); position: relative; isolation: isolate; display: grid; place-items: center; height: 58px; padding-bottom: 5px; box-sizing: border-box; color: var(--dv-folha-luz); font: 900 40px/1 var(--dv-fonte-titulo) }
+.dv-rolagem-custo > strong[data-sem] { --r-total: var(--dv-chassi-face) }
+.dv-rolagem-custo > strong > span:last-child { scale: var(--dv-altura-letra) }
+.dv-rolagem-custo ul { display: flex; flex-wrap: wrap; gap: 6px; max-height: 66px; margin: 0; padding: 0; overflow: hidden auto; list-style: none }
+.dv-rolagem-custo li { position: relative; isolation: isolate; display: flex; justify-content: center; flex: 1 1 auto; min-width: 0; gap: 8px; padding: 4px 10px 5px; font: 400 14px/1.35 var(--dv-fonte-texto) }
+.dv-rolagem-custo li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.dv-rolagem-custo dl { display: grid; gap: 6px; margin: 0 }
+.dv-rolagem-custo dl > div { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 10px; height: 36px; font: 800 24px/1 var(--dv-fonte-titulo) }
+.dv-rolagem-custo dl svg { flex: none }
+.dv-rolagem-custo [data-tipo=pe] > svg { color: var(--dv-pe) } .dv-rolagem-custo [data-tipo=sobrecarga] > svg { color: var(--dv-alerta-tinta) }
+.dv-rolagem-custo dd { display: flex; align-items: center; gap: 8px; margin: 0; font-variant-numeric: tabular-nums }
+.dv-rolagem-custo > .dv-rolagem-falta { min-height: 36px; color: var(--dv-alerta-tinta); font-weight: 700; line-height: 18px; text-align: center }
+
+/* Botões: três lugares fixos. */
+.dv-rolagem-acoes { position: relative; isolation: isolate; display: grid; flex: none; gap: 8px; padding: 10px 8px 4px; border-top: 1.5px solid var(--dv-tinta) }
+.dv-rolagem-acoes .dv-campos-botao { width: 100% }
+.dv-rolagem-acoes .dv-campos-face { min-height: 46px; font-size: 26px }
+.dv-rolagem-acoes .dv-campos-botao:first-of-type .dv-campos-face { min-height: 78px; font-size: 42px }
+.dv-rolagem-acoes .dv-campos-botao[data-longo]:first-of-type .dv-campos-face { font-size: 32px }
+.dv-rolagem-rola:has(+ .dv-rolagem-acoes) > .dv-rolagem-grupo:last-child { padding-bottom: 0 }
+
+/* Rolagem livre */
+.dv-rolagem-contadores { display: grid; grid-auto-rows: minmax(58px, 88px); align-content: space-between; gap: 9px; flex: 1 }
+.dv-rolagem-contador { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; min-height: 0; padding: 0 12px }
+.dv-rolagem-icone-dado { display: grid; place-items: center; flex: none; width: 50px; height: 50px; background: var(--dv-chassi); color: var(--r-dado); clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px) }
+.dv-rolagem-contador > b { flex: 1; font: 900 36px/1 var(--dv-fonte-titulo) }
+.dv-rolagem-contador output { min-width: 50px; padding: 3px 0 5px; background: var(--dv-chassi); color: var(--dv-folha); font: 900 32px/1 var(--dv-fonte-titulo); text-align: center }
+.dv-rolagem-limite { min-height: 20px; margin: 8px 0 0; color: var(--dv-alerta-tinta); font: 700 14px/20px var(--dv-fonte-texto); text-align: center }
+.dv-rolagem-grupo > .dv-rolagem-formula { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 66px; padding: 6px 12px 8px; box-sizing: border-box; font: 800 25px/1.05 var(--dv-fonte-titulo); text-align: center }
+.dv-rolagem-rodape { flex: none; padding: 8px 8px 0 }
+.dv-rolagem-ultimas { display: grid; gap: 7px }
+.dv-rolagem-ultimas ol { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none }
+.dv-rolagem-ultimas li { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 32px; box-sizing: border-box; padding: 0 12px }
+.dv-rolagem-ultimas li[data-vazia] { border: 1.5px dashed var(--dv-tinta-fraca); opacity: .5 }
+.dv-rolagem-ultimas li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 13px/1.3 var(--dv-fonte-rotulo) }
+.dv-rolagem-ultimas li b { font: 900 25px/1 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums }
+
+/* Celular e janela estreita: uma coluna. A bandeja vem logo depois do título, e os botões ficam presos embaixo. */
+@media (max-width: 1060px) {
+  .dv-rolagem-corpo { display: flex; flex-direction: column; gap: 8px; height: auto; min-height: 100%; padding: 8px 10px 0 }
+  .dv-rolagem-larga { display: none } .dv-rolagem-estreita { display: block }
+  .dv-rolagem-corpo > .dv-rolagem-estreita { inset: 0 }
+  .dv-rolagem-corpo > * { flex: none }
+  .dv-rolagem-lado { display: contents }
+  .dv-rolagem-lado > .dv-moldura, .dv-rolagem-barra { display: none }
+  .dv-rolagem-titulo { order: 1; width: 100%; min-width: 0; align-self: center; max-width: 640px; gap: 8px; min-height: 80px; padding: 10px 10px 17px 18px }
+  .dv-rolagem-titulo > .dv-parafuso { display: none }
+  .dv-rolagem-titulo h2 { font-size: 24px; text-align: left } .dv-rolagem-titulo h2[data-longo] { font-size: 19px }
+  .dv-rolagem-titulo p { max-width: 40%; padding-left: 8px } .dv-rolagem-titulo p b { font-size: 17px } .dv-rolagem-titulo p span { font-size: 12px; letter-spacing: -.07em }
+  .dv-rolagem-fechar { width: 40px; height: 40px }
+  .dv-rolagem-bandeja { order: 2; height: clamp(250px, 34dvh, 420px) }
+  .dv-rolagem-placa { order: 3; align-self: center; height: 92px; gap: 11px; padding: 6px 20px 11px 16px }
+  .dv-rolagem-placa > .dv-furo { display: none }
+  .dv-rolagem-placa > strong { min-width: 58px; font-size: 60px }
+  .dv-rolagem-veredito { padding-left: 11px } .dv-rolagem-veredito b { font-size: 26px } .dv-rolagem-veredito span { font-size: 15px }
+  .dv-rolagem-placa > p { font-size: 14px }
+  .dv-rolagem-dados { order: 4; padding: 9px 9px 15px }
+  /* Duas linhas reservadas: a instrução muda de tamanho e o resto não pode se mexer. */
+  .dv-rolagem-dados > header { align-items: center; height: 34px }
+  .dv-rolagem-dados > header h3 { white-space: nowrap }
+  .dv-rolagem-dados > header p { font-size: 12px; line-height: 16px; letter-spacing: -.03em }
+  .dv-rolagem-origem { gap: 3px }
+  .dv-rolagem-dados ul { gap: 6px; min-height: 222px }
+  .dv-rolagem-dados ul[data-muitos] { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+  .dv-rolagem-dados ul[data-baixas] { min-height: 132px }
+  .dv-rolagem-dado { padding: 8px 5px 11px }
+  .dv-rolagem-origem span { font-size: 12px; letter-spacing: -.03em }
+  .dv-rolagem-rerrolar > span { padding: 12px 0 13px; font-size: 17px }
+  .dv-rolagem-rerrolar > small { font: 800 15px/16px var(--dv-fonte-titulo); letter-spacing: 0 }
+  .dv-rolagem-folha { margin: 0 }
+  .dv-rolagem-opcoes { order: 5; padding: 12px 10px 18px }
+  .dv-rolagem-rola { flex: none; overflow: visible }
+  .dv-rolagem-lado > .dv-rolagem-rola { order: 6; position: relative; isolation: isolate; padding: 12px 16px 14px; background: var(--dv-folha); border: 3px solid var(--dv-tinta) }
+  .dv-rolagem-rodape { order: 7; padding: 12px 16px 16px; background: var(--dv-folha); border: 3px solid var(--dv-tinta) }
+  .dv-rolagem-acoes { position: sticky; z-index: 4; bottom: 0; order: 9; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: auto -10px 0; padding: 9px 12px 12px; border: 0 }
+  .dv-rolagem-acoes .dv-campos-botao:first-of-type { grid-column: 1 / -1 }
+  .dv-rolagem-acoes .dv-campos-botao:first-of-type .dv-campos-face { min-height: 54px; font-size: 32px }
+  .dv-rolagem-acoes .dv-campos-face { min-height: 42px; font-size: 21px }
+  .dv-rolagem-contadores { grid-auto-rows: 58px }
+}
+@media (prefers-reduced-motion: reduce) { .dv-rolagem::backdrop, .dv-rolagem-corpo { transition: none !important } }

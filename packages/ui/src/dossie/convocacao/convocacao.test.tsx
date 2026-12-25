@@ -28,6 +28,11 @@ describe('convocação', () => {
     expect(aberta).toContain('Recusar')
     expect(aberta).not.toContain('Abrir a convocação')
   })
+  it('o mestre não recusa o próprio convite: volta', () => {
+    const mestre = renderToStaticMarkup(<Convocacao aberta situacao="mestre" campanha="A" mestre="B" codigo="K7QM2RXD" />)
+    expect(mestre).toContain('Voltar')
+    expect(mestre).not.toContain('Recusar')
+  })
   it('o código é um campo só, com nome', () => {
     const html = renderToStaticMarkup(<EntrarComCodigo valor="K7Q" aoMudar={nada} />)
     expect(html.match(/<input/g)).toHaveLength(1)

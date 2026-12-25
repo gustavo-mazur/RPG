@@ -1,0 +1,3 @@
+/* Só o que é desta tela. O painel está em packages/ui/src/dossie/rolagem. */
+.rolagem-magia { display: grid; color: var(--dv-magia) }
+.rolagem-pe { display: grid; color: var(--dv-pe) }

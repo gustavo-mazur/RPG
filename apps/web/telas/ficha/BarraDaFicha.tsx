@@ -25,7 +25,7 @@ type Props = {
     aoDesfazer: () => void
     aoVerHistorico: () => void
     aoCompartilhar: () => void
-    /** **Lugar guardado para o botão "Dados"**, a rolagem livre. Ele entra aqui como `<AcaoTopo nome="Dados" destaque />`. */
+    /** O botão "Dados", que abre a rolagem livre. */
     dados?: ReactNode
   }
   aoSair: () => void

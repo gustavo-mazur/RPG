@@ -47,7 +47,7 @@ export function Acoes({ m, situacao, aoEntrar, aoRecusar, aoTentar, aoVoltar }: 
     <Acao onde={entrar} desenho={ENTRAR} className="dv-convocacao-escuro" disabled={indo || eu} onClick={aoEntrar}>
       {indo ? 'Entrando…' : 'Entrar na campanha'}
     </Acao>
-    <Acao onde={recusar} desenho={CLARO} disabled={indo} onClick={aoRecusar}>Recusar</Acao>
+    <Acao onde={recusar} desenho={CLARO} disabled={indo} onClick={aoRecusar}>{eu ? 'Voltar' : 'Recusar'}</Acao>
     {eu
       ? <Plaquinha onde={[placa1[0], placa1[1], placa2[0] + placa2[2] - placa1[0], placa1[3]]} ambar>Você é o mestre desta campanha</Plaquinha>
       : <>

@@ -4,6 +4,7 @@ import type { EnderecoDeLeitura } from '@rpg/ui/src/dossie'
 import { useAba, useCompartilhando, useFichaAberta, useLugarDaFicha } from '../../app/_rotas/ficha'
 import { pendenciasPorAba } from '../../traducao/pendencias'
 import { Compartilhar } from '../compartilhar/Compartilhar'
+import { BotaoDados, Rolagens } from '../rolagem'
 import { CONTEUDO } from './abas'
 import { BarraDaFicha } from './BarraDaFicha'
 import { ContextoDaFicha } from './contexto'
@@ -48,16 +49,16 @@ export function Ficha() {
     if (!resultado.ok && ['nada-a-desfazer', 'sem-conexao', 'ocupada'].includes(resultado.motivo)) { fechar(); avisar(resultado.mensagem) }
   }
   const Conteudo = CONTEUDO[aba]
-  return <ContextoDaFicha value={contexto}><div className="conta ficha">
+  return <ContextoDaFicha value={contexto}><Rolagens><div className="conta ficha">
     <BarraDaFicha aoSair={sair} aberta={{
       situacao: estado.situacao, aba: compartilhando ? '' : aba, compartilhando, ocupada: estado.ocupada,
       pendencias: grupos.reduce((soma, { textos }) => soma + textos.length, 0),
       aoMudarDeAba: irPara, aoVerPendencias: () => abrir('pendencias'), aoDesfazer: () => void desfazer(),
-      aoVerHistorico: () => abrir('historico'), aoCompartilhar: () => compartilhar(!compartilhando),
+      aoVerHistorico: () => abrir('historico'), aoCompartilhar: () => compartilhar(!compartilhando), dados: <BotaoDados />,
     }} />
     {compartilhando ? <Compartilhar aoVoltar={() => compartilhar(false)} /> : <Conteudo key={aba} />}
     <Historico aberto={popup === 'historico'} aoFechar={fechar} aoDesfazer={() => void desfazer()} />
     <Pendencias grupos={grupos} aberta={popup === 'pendencias'} aoFechar={fechar} aoIr={destino => { fechar(); irPara(destino) }} />
     {janela}
-  </div></ContextoDaFicha>
+  </div></Rolagens></ContextoDaFicha>
 }

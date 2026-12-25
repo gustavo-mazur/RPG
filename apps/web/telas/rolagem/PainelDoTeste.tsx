@@ -1,0 +1,98 @@
+'use client'
+import { skills } from '@rpg/catalog'
+import { applyResources, calculate, confirmRoll, type RollOptions } from '@rpg/rules'
+import { AlvoDaRolagem, Botao, CaixaDeMarcar, CustoDaRolagem, GrupoDaRolagem, Icone, IconeCombate, PainelDeRolagem, Seletor, type ResultadoDaRolagem } from '@rpg/ui/src/dossie'
+import { motivoDaFicha } from '../../traducao/essencia'
+import { faltaPe } from '../../traducao/texto'
+import { AcoesDoTeste, AtributoDoTeste, FichasDoTeste, nomeDaFicha, OpcoesDeSobrecarga, primeiro, TRAVA, type PropsDoPainel } from './partes'
+import { defesaSemRolar, nomeDaHabilidade, periciaEGrau, type TesteDaMesa } from './pedido'
+import { conta, faltaEscolher, fraseDosDados } from './texto'
+import { usePagar } from './usePagar'
+import { useTeste, type Teste } from './useTeste'
+
+const REACOES = { reflexos: 'esquivar', resistencia: 'bloquear' } as const
+
+/** Teste de perícia, ataque ou defesa ativa. */
+export function PainelDoTeste({ s, alvo, aberto, aoFechar }: PropsDoPainel & { alvo: TesteDaMesa }) {
+  const { teste, chave } = alvo
+  const t = useTeste(s, chave, teste), { r } = t
+  const { pagar, recusa, ocupada } = usePagar(aoFechar)
+  const ataque = alvo.tipo === 'ataque', defende = r.can.activeDefense && !!t.andamento.rolagem.opts.activeDefense
+  const semRolar = defesaSemRolar(s, teste.id)
+
+  const confirmar = () => {
+    const feito = confirmRoll(s, teste, t.andamento.rolagem)
+    pagar({ ficha: feito.sheet, acao: feito.description }, () => t.mudar(a => ({ ...a, digitando: null, rolagem: feito.state })))
+  }
+  const defender = () => pagar({ ficha: applyResources(s, { pe: -1 }), acao: `${semRolar!.nome} · defesa sem rolar · −1 PE` })
+
+  return <PainelDeRolagem aberto={aberto} aoFechar={aoFechar} titulo={alvo.titulo} quem={nomeDaFicha(s)} detalhe={periciaEGrau(s, teste.id)}
+    icone={ataque ? <Icone nome={teste.weapon ? 'combate' : 'desarmado'} tamanho={44} /> : alvo.reacao && <span className="rolagem-pe"><IconeCombate nome={REACOES[alvo.reacao]} tamanho={42} /></span>}
+    trava={t.travado ? t.digitando ? 'Volte para mudar as opções.' : TRAVA : undefined}
+    opcoes={<>
+      <AtributoDoTeste t={t} />
+      <OpcoesDaPericia t={t} />
+      {ataque && <OpcoesDoAtaque t={t} />}
+      <OpcoesDeSobrecarga t={t} />
+      {semRolar && <GrupoDaRolagem titulo={semRolar.nome} nota={semRolar.efeito + '. Gasta a reação.'}>
+        <Botao tipo="pequeno" disabled={s.pe < 1 || !!ocupada} onClick={defender}>Defender sem rolar · 1 PE</Botao>
+      </GrupoDaRolagem>}
+      {!ataque && <GrupoDaRolagem titulo="No livro" nota={skills.find(x => x.id === teste.id)!.description} />}
+    </>}
+    mesa={{ ...t.mesa, custo: Math.max(1, r.pe), motivo: motivoDaFicha(s), inscricao: nomeDaFicha(s) }}
+    espera="O resultado aparece aqui" resultado={resultadoDoTeste(t, alvo, defende)}
+    dados={<FichasDoTeste t={t} />}
+    lado={<>
+      {ataque ? <AlvoDaRolagem titulo="Defesa do alvo" valor={t.andamento.rolagem.target} aoMudar={t.alvo} nota="Alcançar já acerta" />
+        : <GrupoDaRolagem titulo="Alvo" nota={defende ? 'O mestre compara o total com o ataque.' : 'O mestre diz se o total basta.'} />}
+      <CustoDaRolagem total={r.pe} pe={{ antes: s.pe, depois: r.affordable ? s.pe - r.pe : null }} sobrecarga={sobrecarga(s, r.overload)}
+        falta={primeiro(recusa, !r.affordable && faltaPe(r.pe - s.pe), t.rolou && ocupada)} />
+    </>}
+    acoes={<AcoesDoTeste t={t} pode={r.affordable} confirmar={ataque ? 'Confirmar ataque' : 'Confirmar'} podeConfirmar={r.ready && !ocupada} aoConfirmar={confirmar} aoFechar={aoFechar} />} />
+}
+
+export const sobrecarga = (s: PropsDoPainel['s'], mais: number) => {
+  const depois = s.overload + mais
+  return { antes: s.overload, depois, excesso: Math.max(0, depois - calculate(s).maxOverload) }
+}
+
+/** Defesa ativa e as situações em que uma habilidade mantém um dado a mais. */
+function OpcoesDaPericia({ t }: { t: Teste }) {
+  const { can, defense } = t.r, { opts } = t.andamento.rolagem
+  if (!can.activeDefense && !can.triggers.length) return null
+  return <GrupoDaRolagem titulo={can.activeDefense ? 'Defesa' : 'Situação'}>
+    {can.activeDefense && <CaixaDeMarcar compacto rotulo="Defesa ativa" checked={!!opts.activeDefense} onChange={e => t.regras({ activeDefense: e.target.checked })} />}
+    {can.guard && <CaixaDeMarcar compacto rotulo={`${nomeDaHabilidade(can.guard)} · 1 PE`} checked={defense} onChange={e => t.opcoes({ defense: e.target.checked })} />}
+    {can.triggers.map(g => <CaixaDeMarcar key={g.key} compacto rotulo={g.label} checked={!!opts[g.key as keyof RollOptions]} onChange={e => t.regras({ [g.key]: e.target.checked })} />)}
+  </GrupoDaRolagem>
+}
+
+function OpcoesDoAtaque({ t }: { t: Teste }) {
+  const { can, power, removeSmallest, raiseSmallest, unproficient, needsCategory } = t.r
+  return <>
+    {unproficient && <GrupoDaRolagem titulo="Sem proficiência" nota="Usar esta arma é mais difícil. O mestre define quanto." />}
+    {can.power && <GrupoDaRolagem titulo={nomeDaHabilidade('golpe-poderoso')} nota="+1 dado de dano">
+      <Seletor compacto rotulo={nomeDaHabilidade('golpe-poderoso')} valor={power} aoMudar={novo => t.opcoes({ power: novo })}
+        opcoes={[{ id: 'none', nome: 'Não' }, { id: 'pe', nome: '2 PE' }, { id: 'die', nome: 'Sem o maior dado' }]} />
+    </GrupoDaRolagem>}
+    {can.twoBlows && <GrupoDaRolagem titulo={nomeDaHabilidade('atualidade-marcial')} nota="Tira o menor dado de perícia">
+      <CaixaDeMarcar compacto rotulo="Dois golpes" checked={removeSmallest} onChange={e => t.regras({ removeSmallest: e.target.checked })} />
+    </GrupoDaRolagem>}
+    {can.aim && <GrupoDaRolagem titulo={nomeDaHabilidade('atualidade-com-armas-de-fogo')} nota="Gasta a ação de movimento">
+      <CaixaDeMarcar compacto rotulo="Aumentar o menor dado" checked={raiseSmallest} onChange={e => t.regras({ raiseSmallest: e.target.checked })} />
+    </GrupoDaRolagem>}
+    {needsCategory && <GrupoDaRolagem titulo={nomeDaHabilidade('atualidade-com-armas-de-fogo')} nota="Defina a categoria da arma na Mochila para usar." />}
+  </>
+}
+
+export function resultadoDoTeste(t: Pick<Teste, 'r' | 'rolou'>, alvo: Pick<TesteDaMesa, 'tipo' | 'titulo' | 'dano'>, defende: boolean): ResultadoDaRolagem | null {
+  const { r, rolou } = t
+  if (!rolou) return null
+  const veredito = r.hit === null ? undefined : r.hit ? 'Acertou' : 'Errou'
+  const dano = 'Dano ' + alvo.dano + (r.power !== 'none' ? ', mais 1 dado' : '') + (r.removeSmallest ? '. Role o dano duas vezes' : '')
+  const nota = faltaEscolher(r) || (alvo.tipo === 'ataque' ? r.hit === false ? undefined : dano : defende ? 'Compare com o ataque' : undefined)
+  return {
+    total: r.total, veredito, conta: conta(r), nota,
+    fala: [`${alvo.titulo}: total ${r.total ?? 'incompleto'}`, veredito, fraseDosDados(r), nota].filter(Boolean).join('. ') + '.',
+  }
+}
