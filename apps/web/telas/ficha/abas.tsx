@@ -2,7 +2,9 @@ import type { ComponentType } from 'react'
 import type { AbaTopo } from '@rpg/ui/src/dossie'
 import { ABAS, type Aba } from '../../app/_rotas/enderecos'
 import { Anotacoes } from '../anotacoes/Anotacoes'
+import { Jogar } from '../jogar'
 import { Perfil } from '../perfil/Perfil'
+import { Personagem } from '../personagem/Personagem'
 import { EmMontagem } from './EmMontagem'
 
 export const NOMES: Record<Aba, string> = {
@@ -17,8 +19,8 @@ const provisoria = (aba: Aba) => () => <EmMontagem titulo={NOMES[aba]} />
  * lê a ficha com `useFichaAberta()` e põe o conteúdo em `<MesaDaFicha titulo="…">`.
  */
 export const CONTEUDO: Record<Aba, ComponentType> = {
-  jogar: provisoria('jogar'),
-  personagem: provisoria('personagem'),
+  jogar: Jogar,
+  personagem: Personagem,
   essencia: provisoria('essencia'),
   mochila: provisoria('mochila'),
   perfil: Perfil,

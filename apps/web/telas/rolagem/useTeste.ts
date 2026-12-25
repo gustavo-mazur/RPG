@@ -3,6 +3,7 @@ import { prepareRoll, toggleDie, type RollOptions, type RollState, type RollTest
 import type { Sheet } from '@rpg/schemas'
 import { useFichaAberta } from '../../app/_rotas/ficha'
 import { andamentoAtual, digitar, jogar, porNaMesa, prontos, recomecar, trocarDado, type Andamento } from './andamento'
+import { usadaEmOutro, ultimoUso } from './forcar'
 import { sortear, sortearTodos } from './sorteio'
 import { useMesa } from './useMesa'
 
@@ -10,7 +11,9 @@ import { useMesa } from './useMesa'
 export function useTeste(s: Sheet, chave: string, teste: RollTest) {
   const { sessao, estado } = useFichaAberta()
   const andamento = andamentoAtual(teste, estado.espera[chave])
-  const r = prepareRoll(s, teste, andamento.rolagem)
+  // Forçar Limites vale uma vez por rodada (p. 33), contando o teste que ainda está na mesa.
+  const forcado = usadaEmOutro(estado.espera, chave) ? { round: s.round, overload: s.overload } : ultimoUso(estado.espera)
+  const r = prepareRoll(s, teste, andamento.rolagem, forcado)
   const faces = r.plan.dice.map(d => d.faces)
   const { mesa, rolando, so, correr } = useMesa({
     vez: andamento.vez, dados: r.values.map((valor, i) => ({ faces: faces[i], valor, mantido: r.selected.includes(i) })),

@@ -5,7 +5,7 @@ import type { Dado } from '@rpg/ui/src/caixa-dados/CaixaDeDados'
 
 type NaMesa = {
   /** Cresce a cada jogada. */
-  vez: number
+  vez: number | string
   dados: readonly { faces: number; valor: number; mantido: boolean }[]
 }
 

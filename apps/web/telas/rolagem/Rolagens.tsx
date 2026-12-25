@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AcaoTopo, IconeDado } from '@rpg/ui/src/dossie'
 import { useFichaAberta } from '../../app/_rotas/ficha'
 import { andamentoAtual } from './andamento'
@@ -31,6 +31,12 @@ export function useAbrirRolagem() {
   return abrir
 }
 
+/** Quanto o painel ainda fica na tela depois de fechado, com folga. */
+const SAINDO = 360
+const Ocupada = createContext(false)
+/** O painel está na tela, com a bandeja 3D dele. Quem mostra outra bandeja deve largá-la: basta uma cena 3D por vez. */
+export const useBandejaOcupada = () => useContext(Ocupada)
+
 /** Envolve a ficha aberta e guarda o painel e a rolagem livre. */
 export function Rolagens({ children }: { children: ReactNode }) {
   const { sessao, estado: { ficha } } = useFichaAberta()
@@ -57,6 +63,13 @@ export function Rolagens({ children }: { children: ReactNode }) {
     ir({ pedido })
   }, [sessao, ir])
 
+  const aberto = !!atual?.aberto, [saindo, sair] = useState(false)
+  useEffect(() => {
+    if (aberto) { sair(true); return }
+    const t = setTimeout(() => sair(false), SAINDO)
+    return () => clearTimeout(t)
+  }, [aberto, saindo])
+
   const painel = useMemo(() => {
     if (!atual || !ficha) return null
     const comum = { key: atual.vez, s: ficha, aberto: atual.aberto, aoFechar: fechar }, { pedido } = atual
@@ -70,7 +83,7 @@ export function Rolagens({ children }: { children: ReactNode }) {
     const alvo = testeDoPedido(ficha, pedido)
     return alvo && <PainelDoTeste key={key} {...resto} alvo={alvo} />
   }, [atual, ficha, livre, fechar, ir])
-  return <Contexto value={abrirRolagem}>{children}{painel}</Contexto>
+  return <Contexto value={abrirRolagem}><Ocupada value={aberto || saindo}>{children}</Ocupada>{painel}</Contexto>
 }
 
 /** O botão "Dados" do alto da ficha: abre a rolagem livre em qualquer aba. */

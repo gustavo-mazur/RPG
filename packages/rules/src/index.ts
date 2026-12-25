@@ -9,6 +9,7 @@ export * from './actions';
 export * from './section';
 export * from './recursos';
 export * from './rolagem';
+export * from './dano';
 export * from './conjurar';
 export * from './equipar';
 export * from './distribuir';

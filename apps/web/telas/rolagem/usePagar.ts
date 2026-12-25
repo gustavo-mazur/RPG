@@ -14,14 +14,14 @@ export function usePagar(aoPagar: () => void) {
   return {
     recusa,
     ocupada: estado.ocupada ? 'Aguarde a ação anterior ser salva.' : '',
-    /** `limpar` tira a rolagem da espera, para ela não ser cobrada de novo. */
-    pagar({ ficha, acao, conjuracao }: Conta, limpar?: () => void) {
+    /** `limpar` tira a rolagem da espera, para ela não ser cobrada de novo. Com `fica`, o painel segue aberto, para o dano. */
+    pagar({ ficha, acao, conjuracao }: Conta, limpar?: () => void, fica = false) {
       if (pago.current) return
       const pedido = sessao.agir(ficha, acao, { conjuracao })
       if (!pedido.aceito) { dizer(pedido.mensagem ?? 'Não foi possível salvar.'); return }
       pago.current = true
       limpar?.()
-      aoPagar()
+      if (!fica) aoPagar()
     },
   }
 }

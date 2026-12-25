@@ -1,2 +1,4 @@
-export { BotaoDados, Rolagens, useAbrirRolagem } from './Rolagens'
-export type { PedidoDeRolagem } from './pedido'
+export { conjuracaoFeita, FEITA } from './feita'
+export { BotaoDados, Rolagens, useAbrirRolagem, useBandejaOcupada } from './Rolagens'
+export { chaveDaManifestacao, TESTE_DA_CONJURACAO, testeDoPedido, type PedidoDeRolagem } from './pedido'
+export { andamentoAtual, type Andamento } from './andamento'

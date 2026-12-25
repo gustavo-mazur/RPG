@@ -1,7 +1,7 @@
 import { abilities, skills } from '@rpg/catalog'
 import {
   attackTest, calculate, damageText, grade, openActiveDefense, openWithAbility, paidDefense, paidInRoll, testAttributes, unarmedTest,
-  type RollState, type RollTest,
+  type Attack, type RollState, type RollTest,
 } from '@rpg/rules'
 import type { Sheet } from '@rpg/schemas'
 import { comSinal } from '../../traducao/texto'
@@ -25,10 +25,13 @@ export type TesteDaMesa = {
   titulo: string
   /** Dano da arma, como "1d6 +2 cortante". */
   dano?: string
+  arma?: Attack
   reacao?: 'reflexos' | 'resistencia'
 }
 /** O uso de habilidade e a conjuração também esperam na sessão. */
 export const chaveDaHabilidade = (id: string) => 'mesa:habilidade:' + id
+/** O teste de toda manifestação (p. 51). */
+export const TESTE_DA_CONJURACAO: RollTest = { id: 'conjuracao', initial: 'ser' }
 export const chaveDaManifestacao = (id: string) => 'mesa:manifestacao:' + id
 
 const REACOES = { reflexos: 'Esquivar', resistencia: 'Bloquear' }
@@ -42,7 +45,7 @@ function doAtaque(s: Sheet, id: string): TesteDaMesa | null {
   const arma = calculate(s).attacks.find(a => a.id === id)
   return arma ? {
     tipo: 'ataque', chave: 'mesa:ataque:' + id, teste: attackTest(arma), titulo: 'Atacar com ' + (arma.name.trim() || 'arma sem nome'),
-    dano: [damageText(arma), arma.damageType?.trim().toLowerCase()].filter(Boolean).join(' '),
+    dano: [damageText(arma), arma.damageType?.trim().toLowerCase()].filter(Boolean).join(' '), arma,
   } : null
 }
 /** O teste do pedido, ou nulo quando a perícia ou a arma não existe mais. */

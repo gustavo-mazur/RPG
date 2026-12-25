@@ -55,3 +55,22 @@ Decisões aprovadas pelo dono em 24 e 25/12/2026 para trocar as telas atuais pel
 3. Telas da conta: Personagens, Campanhas, Convite, Compartilhar, Anotações e Perfil. Depois a troca das que não ficam dentro da ficha. Compartilhar, Anotações e Perfil são partes da ficha e entram no ar com ela.
 4. Painel de rolagem e telas da ficha: Jogar, Personagem, Essência, Mochila, Criação, Campanha e Mestre. Depois a troca.
 5. Entrar, retirada das telas antigas e verificação geral.
+
+## Andamento e decisões tomadas durante a montagem
+
+O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo seguem a recomendação e esperam a revisão dele.
+
+| Página | Situação |
+| --- | --- |
+| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar | Montadas |
+| Essência, Mochila, Criação, Campanha, Mestre, conteúdo da leitura, Entrar | Por montar, nesta ordem |
+
+| Assunto | Decidido sem o dono |
+| --- | --- |
+| Botão de rolar na Jogar | "Rolar Conjuração" vira o botão grande. O dono não achou o texto sublinhado da vitrine |
+| Aba Personagem | Só leitura para PV, PE, Sobrecarga e "Usar". Essas ações ficam na Jogar |
+| Cartas levadas | O texto do livro (p. 9) ganha uma nota com a regra de 18/12/2026, o dobro da Introspecção |
+| Dano | Rolado na bandeja depois do acerto, sem custo. Vai para o texto do painel, não para o histórico |
+| Crítico, desarmado e Ataque Poderoso com dados diferentes | Só texto: o livro não traz a conta |
+| Forçar Limites | Uma vez por rodada enquanto a página está aberta. Guardar a marca exige mudar o formato da ficha |
+| Rolagem livre | Até 10 dados por vez, limite medido na bandeja |

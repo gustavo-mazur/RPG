@@ -1,0 +1,118 @@
+/* Aba Jogar, na composição da Tela A. No computador tudo cabe em 1919 × 909; no celular as partes se empilham. */
+.jogar { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0 16px; height: 100%; min-height: 0 }
+/* A Tela A não tem título: ele continua para o leitor de tela, e o aviso aparece por cima. */
+.conta-mesa:has(.jogar) { padding: 17px 18px 15px 13px; grid-template-rows: minmax(0, 1fr) }
+.conta-mesa:has(.jogar) .conta-topo { position: absolute; z-index: 30; top: 10px; right: 16px; min-height: 0; max-width: 900px; padding: 0 }
+.conta-mesa:has(.jogar) .conta-topo > :is(h1, .conta-resumo) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%) }
+
+/* A presilha do crachá prende no aro da moldura, como na Tela A: a foto ganha essa altura. */
+.jogar-coluna { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto auto; gap: 4px; min-width: 0; min-height: 0; margin: -21px 0 0 }
+.jogar-coluna > .dv-cracha { min-height: 0 }
+.jogar-coluna > :not(.dv-cracha) { margin-inline: 11px }
+.jogar-coluna > .dv-medidor { margin-inline: 15px }
+
+.jogar-mesa { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; min-width: 0; min-height: 0 }
+.jogar-tecnicas { min-height: 140px }
+.jogar-tecnicas ul { margin: 0; padding: 0; list-style: none }
+.jogar-tecnicas[data-vazia] { display: flex; align-items: center; justify-content: center; gap: 16px }
+.jogar-tecnicas[data-vazia] p { margin: 0; font: 800 26px/1 var(--dv-fonte-titulo) }
+.jogar-tecnicas[data-muitas] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 16px }
+.jogar-tecnicas[data-muitas] .dv-manifestacoes ul { gap: 10px 12px }
+/* A frase e os campos cabem na altura do bilhete. A descrição inteira está no painel de conjuração. */
+.jogar-tecnicas .dv-manifestacao:not([data-compacta]) .dv-bilhete-frase { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.jogar-tecnicas .dv-manifestacao:not([data-compacta]) strong[data-longo] + .dv-bilhete-frase { -webkit-line-clamp: 1 }
+/* Três campos compridos: o selo e a letra cedem para ficarem em uma linha só. */
+.jogar-tecnicas > :first-child [data-apertada] .dv-bilhete-miolo > .dv-selo { width: 78px; height: 78px }
+.jogar-tecnicas > :first-child [data-apertada] .dv-bilhete-campos { flex-wrap: nowrap }
+.jogar-tecnicas > :first-child [data-apertada] .dv-bilhete-campos > span { padding-right: 9px }
+.jogar-tecnicas > :first-child [data-apertada] .dv-bilhete-campos b { font-size: 18px; white-space: nowrap }
+.jogar-tecnicas > :first-child [data-apertada] strong[data-longo] { font-size: 25px }
+.jogar-ver-todas { align-items: center }
+
+.jogar-meio { position: relative; z-index: 1; display: grid; grid-template-columns: 430px 424px minmax(0, 1fr); gap: 0 14px; min-height: 0 }
+.jogar-meio > .dv-painel { min-height: 0 }
+.jogar-combate { display: grid; grid-template-rows: 200px 58px minmax(0, 1fr); gap: 8px; min-width: 0; min-height: 0 }
+.jogar-condicoes { position: relative; align-self: start; min-width: 0; min-height: 0 }
+.jogar-condicoes > .dv-botao { position: absolute; right: 0; bottom: 0 }
+.jogar-condicoes:has(> .dv-botao) .dv-vaga { width: calc(100% - 112px) }
+/* Duas ou mais: lado a lado, só com o nome e o prazo. O efeito e o nome inteiro estão na janela. */
+.jogar-condicoes[data-varias] .dv-etiqueta > strong { flex: 1 1 0; min-width: 0; max-width: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 21px; padding-block: 2px }
+.jogar-condicoes[data-varias] .dv-condicao-prazo { flex: none; max-width: none; font-size: 14px }
+.jogar-condicoes[data-varias] .dv-etiqueta { gap: 6px }
+.jogar-condicoes[data-varias]:has(> .dv-botao) .dv-vaga { width: calc(100% - 146px) }
+.jogar-condicoes[data-varias] .dv-condicoes ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; overflow: visible }
+
+/* Três habilidades dividem a altura. O texto inteiro abre em "Usar" ou "Ler". */
+.jogar-habilidades > .dv-painel-topo { height: 16px; min-height: 0 }
+.jogar-habilidades .dv-habilidade-texto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--linhas); overflow: hidden }
+.jogar-habilidades dialog .dv-habilidade-texto { display: block }
+.jogar-testar .dv-busca { flex: 0 1 236px }
+.jogar-nada { margin: 6px 4px; font-size: 16px }
+
+.jogar-conjurar { display: grid; grid-template-columns: minmax(0, 1fr) 545px 350px; align-items: center; gap: 0 11px }
+.jogar-mao { min-width: 0 }
+.jogar-ritual { position: relative; height: 262px; min-width: 0 }
+.jogar-ritual > button { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100% }
+.jogar-ritual > button:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: -4px }
+
+/* Janelas */
+.jogar-ataques { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none }
+.jogar-ataques li { display: grid; min-height: 110px }
+.jogar-todas, .jogar-lista { margin: 0; padding: 0; list-style: none }
+.jogar-todas li + li { border-top: 1.5px solid var(--dv-tinta) }
+.jogar-lista li { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--dv-tinta) }
+.jogar-lista li > div { flex: 1; display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere }
+.jogar-lista li > .dv-botao { flex: none }
+.jogar-lista b { font: 800 24px/1.05 var(--dv-fonte-titulo) }
+.jogar-lista p { margin: 0 }
+.jogar-formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 12px }
+.jogar-formulario > .dv-campos-longo { grid-column: 1 / -1 }
+.jogar-texto { display: grid; gap: 10px; font-size: 16px }
+.jogar-texto p { margin: 0 }
+.jogar-pericias { columns: 3; column-gap: 18px }
+.jogar-pericias section { break-inside: avoid; padding: 0 2px 14px }
+.jogar-pericias h3 { margin: 0 0 6px; font: 900 24px/1.1 var(--dv-fonte-titulo) }
+
+/* Janela menor que a combinada: a página rola, e nada encolhe. */
+@media (min-width: 761px) and (max-width: 1799px), (min-width: 761px) and (max-height: 859px) {
+  .conta.ficha:has(.jogar) { height: auto; min-height: 100dvh }
+  .jogar { height: auto }
+  .jogar-coluna { align-self: start; grid-template-rows: 460px }
+  .jogar-mesa { align-content: start; grid-template-rows: none; gap: 14px }
+  .jogar-tecnicas[data-muitas] { grid-template-columns: minmax(0, 1fr) }
+  .jogar-meio { gap: 14px }
+  .jogar-combate { grid-template-rows: 200px 58px auto }
+  .jogar-meio > .dv-painel { min-height: 380px }
+}
+@media (min-width: 761px) and (max-width: 1799px) {
+  .jogar-meio { grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)) }
+  .jogar-testar { grid-column: 1 / -1 }
+  .jogar-conjurar { grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 14px }
+  .jogar-ritual { order: 1; grid-column: 1 / -1; width: min(545px, 100%); justify-self: center }
+}
+
+@media (max-width: 760px) {
+  .conta-mesa:has(.jogar) { padding: 18px 12px 30px }
+  .conta-mesa:has(.jogar) .conta-topo { inset: 0 auto auto 0 }
+  .jogar, .jogar-mesa, .jogar-meio, .jogar-combate, .jogar-conjurar { display: flex; flex-direction: column; align-items: stretch; gap: 18px; height: auto }
+  .jogar-coluna { margin: 0; grid-template-rows: 460px; gap: 8px }
+  .jogar-coluna > :not(.dv-cracha), .jogar-coluna > .dv-medidor { margin-inline: 4px }
+  .jogar-combate { gap: 12px }
+  /* O canhoto rasgado sai para a direita: some na borda, sem alargar a página. */
+  .jogar-tecnicas { min-height: 0; margin-inline: -12px; padding-inline: 12px; overflow-x: clip }
+  /* Em duas colunas o nome sumiria: aqui há altura para uma embaixo da outra. */
+  .jogar-condicoes[data-varias] .dv-condicoes ul { grid-template-columns: minmax(0, 1fr) }
+  .jogar-tecnicas[data-muitas] { display: grid; grid-template-columns: minmax(0, 1fr) }
+  .jogar-tecnicas > :first-child [data-apertada] .dv-bilhete-campos { flex-wrap: wrap }
+  .jogar-meio > .dv-painel { margin-top: 22px }
+  .jogar-habilidades .dv-habilidades ul { height: auto }
+  .jogar-habilidades .dv-habilidade-texto { display: block }
+  .jogar-testar .dv-busca { flex: 1 1 200px }
+  .jogar-mao { margin-top: 10px }
+  .jogar-ritual { height: 190px }
+  .jogar-formulario { grid-template-columns: minmax(0, 1fr) }
+  .jogar-formulario > span { display: none }
+  .jogar-pericias { columns: 1 }
+  .jogar-lista li { flex-wrap: wrap }
+  .jogar-lista li > div { flex: 1 1 100% }
+}

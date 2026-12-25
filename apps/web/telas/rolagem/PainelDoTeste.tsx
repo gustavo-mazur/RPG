@@ -2,30 +2,42 @@
 import { skills } from '@rpg/catalog'
 import { applyResources, calculate, confirmRoll, type RollOptions } from '@rpg/rules'
 import { AlvoDaRolagem, Botao, CaixaDeMarcar, CustoDaRolagem, GrupoDaRolagem, Icone, IconeCombate, PainelDeRolagem, Seletor, type ResultadoDaRolagem } from '@rpg/ui/src/dossie'
+import { useFichaAberta } from '../../app/_rotas/ficha'
 import { motivoDaFicha } from '../../traducao/essencia'
 import { faltaPe } from '../../traducao/texto'
+import { danoDoAtaque } from './dano'
+import { FORCAR } from './forcar'
 import { AcoesDoTeste, AtributoDoTeste, FichasDoTeste, nomeDaFicha, OpcoesDeSobrecarga, primeiro, TRAVA, type PropsDoPainel } from './partes'
 import { defesaSemRolar, nomeDaHabilidade, periciaEGrau, type TesteDaMesa } from './pedido'
 import { conta, faltaEscolher, fraseDosDados } from './texto'
+import { useDano } from './useDano'
 import { usePagar } from './usePagar'
 import { useTeste, type Teste } from './useTeste'
 
 const REACOES = { reflexos: 'esquivar', resistencia: 'bloquear' } as const
 
-/** Teste de perícia, ataque ou defesa ativa. */
+/** Teste de perícia, ataque ou defesa ativa. Um acerto confirmado leva ao dano, no mesmo painel. */
 export function PainelDoTeste({ s, alvo, aberto, aoFechar }: PropsDoPainel & { alvo: TesteDaMesa }) {
   const { teste, chave } = alvo
   const t = useTeste(s, chave, teste), { r } = t
+  const { sessao } = useFichaAberta()
   const { pagar, recusa, ocupada } = usePagar(aoFechar)
+  const { comecar, etapa } = useDano(chave, aoFechar)
   const ataque = alvo.tipo === 'ataque', defende = r.can.activeDefense && !!t.andamento.rolagem.opts.activeDefense
   const semRolar = defesaSemRolar(s, teste.id)
 
   const confirmar = () => {
     const feito = confirmRoll(s, teste, t.andamento.rolagem)
-    pagar({ ficha: feito.sheet, acao: feito.description }, () => t.mudar(a => ({ ...a, digitando: null, rolagem: feito.state })))
+    const dano = r.hit !== false && alvo.arma ? danoDoAtaque(alvo.arma, r.power) : null
+    pagar({ ficha: feito.sheet, acao: feito.description }, () => {
+      t.mudar(a => ({ ...a, digitando: null, rolagem: feito.state }))
+      if (feito.forced) sessao.esperar(FORCAR, () => feito.forced)
+      if (dano) comecar(dano)
+    }, !!dano)
   }
   const defender = () => pagar({ ficha: applyResources(s, { pe: -1 }), acao: `${semRolar!.nome} · defesa sem rolar · −1 PE` })
 
+  const lugar = { custo: Math.max(1, r.pe), motivo: motivoDaFicha(s), inscricao: nomeDaFicha(s) }
   return <PainelDeRolagem aberto={aberto} aoFechar={aoFechar} titulo={alvo.titulo} quem={nomeDaFicha(s)} detalhe={periciaEGrau(s, teste.id)}
     icone={ataque ? <Icone nome={teste.weapon ? 'combate' : 'desarmado'} tamanho={44} /> : alvo.reacao && <span className="rolagem-pe"><IconeCombate nome={REACOES[alvo.reacao]} tamanho={42} /></span>}
     trava={t.travado ? t.digitando ? 'Volte para mudar as opções.' : TRAVA : undefined}
@@ -39,7 +51,7 @@ export function PainelDoTeste({ s, alvo, aberto, aoFechar }: PropsDoPainel & { a
       </GrupoDaRolagem>}
       {!ataque && <GrupoDaRolagem titulo="No livro" nota={skills.find(x => x.id === teste.id)!.description} />}
     </>}
-    mesa={{ ...t.mesa, custo: Math.max(1, r.pe), motivo: motivoDaFicha(s), inscricao: nomeDaFicha(s) }}
+    mesa={{ ...t.mesa, ...lugar }}
     espera="O resultado aparece aqui" resultado={resultadoDoTeste(t, alvo, defende)}
     dados={<FichasDoTeste t={t} />}
     lado={<>
@@ -48,7 +60,8 @@ export function PainelDoTeste({ s, alvo, aberto, aoFechar }: PropsDoPainel & { a
       <CustoDaRolagem total={r.pe} pe={{ antes: s.pe, depois: r.affordable ? s.pe - r.pe : null }} sobrecarga={sobrecarga(s, r.overload)}
         falta={primeiro(recusa, !r.affordable && faltaPe(r.pe - s.pe), t.rolou && ocupada)} />
     </>}
-    acoes={<AcoesDoTeste t={t} pode={r.affordable} confirmar={ataque ? 'Confirmar ataque' : 'Confirmar'} podeConfirmar={r.ready && !ocupada} aoConfirmar={confirmar} aoFechar={aoFechar} />} />
+    acoes={<AcoesDoTeste t={t} pode={r.affordable} confirmar={ataque ? 'Confirmar ataque' : 'Confirmar'} podeConfirmar={r.ready && !ocupada} aoConfirmar={confirmar} aoFechar={aoFechar} />}
+    {...etapa && { ...etapa, mesa: { ...etapa.mesa, ...lugar } }} />
 }
 
 export const sobrecarga = (s: PropsDoPainel['s'], mais: number) => {
@@ -85,11 +98,13 @@ function OpcoesDoAtaque({ t }: { t: Teste }) {
   </>
 }
 
-export function resultadoDoTeste(t: Pick<Teste, 'r' | 'rolou'>, alvo: Pick<TesteDaMesa, 'tipo' | 'titulo' | 'dano'>, defende: boolean): ResultadoDaRolagem | null {
+export function resultadoDoTeste(t: Pick<Teste, 'r' | 'rolou'>, alvo: Pick<TesteDaMesa, 'tipo' | 'titulo' | 'dano' | 'arma'>, defende: boolean): ResultadoDaRolagem | null {
   const { r, rolou } = t
   if (!rolou) return null
   const veredito = r.hit === null ? undefined : r.hit ? 'Acertou' : 'Errou'
+  const rola = alvo.arma && danoDoAtaque(alvo.arma, r.power)
   const dano = 'Dano ' + alvo.dano + (r.power !== 'none' ? ', mais 1 dado' : '') + (r.removeSmallest ? '. Role o dano duas vezes' : '')
+    + (rola ? '. Confirme para rolar' : alvo.arma ? '. Combine com o mestre' : '')
   const nota = faltaEscolher(r) || (alvo.tipo === 'ataque' ? r.hit === false ? undefined : dano : defende ? 'Compare com o ataque' : undefined)
   return {
     total: r.total, veredito, conta: conta(r), nota,

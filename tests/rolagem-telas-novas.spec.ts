@@ -129,6 +129,16 @@ async function medir(page: Page, projeto: string, nome: string) {
   expect.soft(erros, nome).toEqual([])
 }
 
+/** Depois de confirmar: se o dano rola, o painel fica com ele; senão, fecha. Não rolar o dano é uma escolha. */
+async function semDano(page: Page, vaiAoDano: boolean) {
+  if (vaiAoDano) {
+    await expect(botao(page, 'Rolar dano')).toBeVisible()
+    await page.waitForTimeout(450)
+    await botao(page, 'Encerrar').click()
+  }
+  await expect(painel(page)).toHaveCount(0)
+}
+
 test('ataque: dados 3D, nada muda de lugar, fechar não perde e a cobrança é uma só', async ({ page, api }, info) => {
   const ficha = await preparar(page, api)
   await abrir(page, { tipo: 'ataque', id: 'machadinha' })
@@ -166,7 +176,7 @@ test('ataque: dados 3D, nada muda de lugar, fechar não perde e a cobrança é u
   expect(await confere(page)).toEqual(dados)
 
   await botao(page, 'Confirmar ataque').dblclick()
-  await expect(painel(page)).toHaveCount(0)
+  await semDano(page, soma >= 14)
   await expect.poll(async () => (await api.get(ficha.id)).sheet.pe).toBe(ficha.sheet.pe - 2)
   expect((await api.history(ficha.id)).filter(a => a.action.startsWith('Luta · ' + soma))).toHaveLength(1)
   await abrir(page, { tipo: 'ataque', id: 'machadinha' })
@@ -277,8 +287,10 @@ test('conjuração: cartas no custo, uma cobrança, e a interrompida paga metade
   await confere(page)
   await expect(placa(page)).toContainText(Number(await total(page).textContent()) >= 14 ? 'Passou' : 'Não passou')
   await medir(page, info.project.name, 'conjurar-resultado')
+  const passou = Number(await total(page).textContent()) >= 14
   await botao(page, 'Conjurar').click()
   await expect.poll(async () => (await api.get(ficha.id)).sheet.pe).toBe(4)
+  await semDano(page, passou)
 
   await abrir(page, { tipo: 'manifestacao', id: 'vendaval' })
   await painel(page).getByText('Foi interrompida').click()

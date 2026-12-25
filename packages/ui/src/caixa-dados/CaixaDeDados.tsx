@@ -59,7 +59,8 @@ export function CaixaDeDados({conjunto='circuito',lance=null,custo=1,motivo=MOTI
         voltou(){setEm3d('pronto')},
       })
       observar=new ResizeObserver(()=>cena.current?.medir(alvo.clientWidth,alvo.clientHeight));observar.observe(alvo)
-      naTela=new IntersectionObserver(([e])=>{dentro=e.isIntersecting;conferir()});naTela.observe(alvo)
+      // Os avisos podem chegar juntos, como quando o painel entra deslizando: vale o último.
+      naTela=new IntersectionObserver(avisos=>{dentro=avisos[avisos.length-1].isIntersecting;conferir()});naTela.observe(alvo)
       document.addEventListener('visibilitychange',conferir)
       cena.current.medir(alvo.clientWidth,alvo.clientHeight)
       setEm3d('pronto')

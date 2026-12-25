@@ -60,8 +60,20 @@ export function testAttributes(skillId: string) {
     .sort((a, b) => Number(b.base) - Number(a.base));
 }
 
-/** Tudo que a tela mostra de uma rolagem. Uma escolha guardada não vale depois que a ficha deixa de permitir. */
-export function prepareRoll(s: Sheet, test: RollTest, state: RollState) {
+/** A rodada em que a rerrolagem extra de Forçar Limites foi paga, e a Sobrecarga logo depois. */
+export type Forced = { round: number; overload: number };
+/**
+ * P. 33: Forçar Limites vale uma vez por rodada. A ficha não guarda o uso: quem chama guarda este registro.
+ * Se a Sobrecarga está abaixo do que ficou, a rolagem foi desfeita e o uso volta.
+ */
+export const forcedThisRound = (s: Sheet, forced: Forced | null | undefined) =>
+  !!forced && forced.round === s.round && s.overload >= forced.overload;
+
+/**
+ * Tudo que a tela mostra de uma rolagem. Uma escolha guardada não vale depois que a ficha deixa de permitir.
+ * `forced` é o último uso de Forçar Limites, se houve.
+ */
+export function prepareRoll(s: Sheet, test: RollTest, state: RollState, forced?: Forced | null) {
   const { id, strike, weapon } = test;
   const { attribute, opts, target } = state;
   // P. 7: só o atributo de Sobrecarga, e só quando ele tem dado.
@@ -98,7 +110,7 @@ export function prepareRoll(s: Sheet, test: RollTest, state: RollState) {
       activeDefense: id in paidDefense,
       triggers: rollTriggers.filter(t => has(s, t.ability) && (t.key !== 'stabilize' || id === 'medicina')),
       // P. 7: uma rerrolagem do atributo. Forçar Limites (p. 33) dá mais uma.
-      rerollAttribute: valid && force && state.rerolls < (has(s, 'forcar-limites') ? 2 : 1),
+      rerollAttribute: valid && force && state.rerolls < (has(s, 'forcar-limites') && !forcedThisRound(s, forced) ? 2 : 1),
       rerollSkill: acuity && valid && !skillReroll,
     },
     /** Avisos da arma. */
@@ -113,6 +125,8 @@ export function prepareRoll(s: Sheet, test: RollTest, state: RollState) {
   };
 }
 export type RollPreparation = ReturnType<typeof prepareRoll>;
+/** A segunda rerrolagem do atributo só existe com Forçar Limites. */
+export const usedForce = (r: Pick<RollPreparation, 'can'>, state: RollState) => r.can.force && state.rerolls > 1;
 
 /** Volta ao ponto antes de rolar. Mudar qualquer opção também passa por aqui. */
 export const resetRoll = (state: RollState, shape: string, patch: Partial<RollState> = {}): RollState =>
@@ -146,8 +160,11 @@ export function confirmRoll(s: Sheet, test: RollTest, state: RollState) {
   if (!r.affordable) throw new Error('PE insuficientes.');
   const description = skills.find(v => v.id === test.id)!.name + ' · ' + r.total +
     ' (' + r.selected.map(i => r.values[i]).join(' + ') + (r.plan.bonus ? ' ' + signed(r.plan.bonus) : '') + ')';
+  const sheet = applyResources(s, { overload: r.overload, pe: -r.pe });
   return {
-    sheet: applyResources(s, { overload: r.overload, pe: -r.pe }), description,
+    sheet, description,
+    /** Nulo quando a rolagem não usou a rerrolagem extra de Forçar Limites. */
+    forced: usedForce(r, state) ? { round: s.round, overload: sheet.overload } : null,
     state: resetRoll(state, r.shape, { opts: {}, power: 'none', defense: false, physical: false }),
   };
 }
