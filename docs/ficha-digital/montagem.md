@@ -88,3 +88,13 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Muitas fichas no painel do mestre | Duas colunas de cartões, com rolagem dentro da área |
 | Entrar e Nova senha | Formulário simples com as peças prontas. O visual fica separado da lógica para trocar depois |
 | Recuperar senha | A mensagem é a mesma exista ou não a conta. O convite pendente não acompanha o link do e-mail |
+| Tablet e notebook | Até 1199 px, Personagem, Mochila e Criação se empilham como no celular. Em notebook, a Mochila rola. Em 1919 × 909 nada muda |
+
+### Falta antes de colocar no ar
+
+- Revisão do dono e decisão de trocar (`telas.ts`; `entrar` antes das telas com conta).
+- Cópia de segurança do banco e teste da migração numa cópia do banco real.
+- Página sem internet (`offline.html`), cores do manifesto e cache da PWA na identidade nova.
+- Testes das telas antigas e retirada delas, só depois da troca.
+- Conferir em celular real, Safari, Firefox e leitor de tela, e o envio de e-mail da nova senha.
+- A suíte das telas novas cria mais de 150 contas em 10 minutos e esbarra no limite da API: rode computador e celular em separado.

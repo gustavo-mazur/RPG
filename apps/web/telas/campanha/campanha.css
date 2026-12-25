@@ -72,6 +72,11 @@
   .campanha-jogador { grid-template-columns: 360px minmax(0, 1fr) }
   .campanha-grupo > ul[data-quantos] { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); grid-template-rows: none; grid-auto-rows: 320px }
 }
+/* Tablet em pé: ao lado do convite, os números do cartão não cabem. */
+@media (min-width: 761px) and (max-width: 960px) {
+  .campanha-mestre { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 640px }
+  .campanha-lado { grid-template-rows: auto auto }
+}
 @media (max-width: 760px) {
   .conta-topo:has(~ .conta-area > :is(.campanha-mestre, .campanha-jogador)) h1 { -webkit-line-clamp: 4 }
   .conta-topo:has(~ .conta-area > [data-nome=longo]) h1 { font-size: 34px; line-height: 1 }

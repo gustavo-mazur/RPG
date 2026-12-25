@@ -125,7 +125,7 @@
   [data-revisao] .dv-trilho-prensa { margin: 0 41px }
   .revisao-fim { margin-top: 68px }
 }
-@media (min-width: 761px) {
+@media (min-width: 1200px) {
   /* O trilho é o mesmo, com o número ao lado do nome para caber mais baixo. */
   .criacao .dv-trilho-pista { --r: 98px }
   .criacao .dv-trilho-texto { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 8px; height: 50px; padding: 0 22px 0 26px; text-align: left }
@@ -153,7 +153,7 @@
 
 }
 /* Janela menor que a combinada: a página rola, e nada encolhe. */
-@media (min-width: 761px) and (max-width: 1599px), (min-width: 761px) and (max-height: 859px) {
+@media (min-width: 1200px) and (max-width: 1599px), (min-width: 1200px) and (max-height: 859px) {
   .conta.criacao { height: auto; min-height: 100dvh }
   .criacao-perfil { height: 640px }
   .criacao-atributos { height: auto; grid-template-columns: minmax(0, 1fr) }
@@ -163,7 +163,7 @@
   .criacao-revisao { height: auto; grid-template: none / repeat(2, minmax(0, 1fr)) }
   .revisao-fim { grid-area: auto / 1 / auto / 3 }
 }
-@media (max-width: 760px) {
+@media (max-width: 1199px) {
   .criacao-mesa, .criacao-perfil, .criacao-atributos, .criacao-pericias, .criacao-habilidades, .criacao-revisao { display: flex; flex-direction: column; gap: 18px; height: auto; padding: 0 }
   .criacao-perfil > .dv-credencial { height: auto }
   .revisao-numeros, .revisao-lista[data-colunas] { grid-template-columns: repeat(2, minmax(0, 1fr)) }

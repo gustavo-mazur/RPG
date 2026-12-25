@@ -59,3 +59,10 @@
   .conta-folha { padding: 34px 26px 36px }
   .conta-folha h2 { font-size: 36px }
 }
+
+/* Tablet: estas telas se empilham como no celular, e a moldura acompanha a página. */
+@media (min-width: 761px) and (max-width: 1199px) {
+  .conta:has(.campanha-mestre, .campanha-jogador, .personagem, .personagem-edicao, .mochila, .perfil), .conta.ficha.criacao { height: auto; min-height: 100dvh }
+  .conta-topo, .conta-acoes { flex-wrap: wrap }
+}
+@media (min-width: 1200px) and (max-width: 1300px) { .conta:has(.campanha-mestre) { height: auto; min-height: 100dvh } }

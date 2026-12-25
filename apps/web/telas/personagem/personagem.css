@@ -45,12 +45,12 @@
 .personagem-aprendida > .dv-botao .dv-botao-texto { overflow: hidden; text-overflow: ellipsis }
 
 /* Com um aviso ao lado, quem cede espaço é o nome: os totais ficam inteiros. */
-@media (min-width: 761px) {
+@media (min-width: 1200px) {
   .ficha:has(.personagem-edicao) .conta-resumo.dv-plaqueta { flex: 0 100 auto; min-width: 70px }
   .ficha:has(.personagem-edicao) .conta-resumo ~ .conta-resumo.dv-plaqueta { flex: none }
 }
 /* Um texto aberto rola na própria lista, sem espremer a roda. */
-@media (min-width: 761px) { .personagem-aprendidas .dv-habilidades ul { max-height: 200px } }
+@media (min-width: 1200px) { .personagem-aprendidas .dv-habilidades ul { max-height: 200px } }
 
 /* Popups */
 .personagem-explicacao { display: grid; gap: 12px; font-size: 16px }
@@ -80,7 +80,7 @@
    As medidas são registradas para virarem px aqui, porque a peça também é um contêiner. */
 @property --personagem-lugar { syntax: '<length>'; inherits: true; initial-value: 0px }
 @property --personagem-disco { syntax: '<length>'; inherits: true; initial-value: 0px }
-@media (min-width: 761px) {
+@media (min-width: 1200px) {
   .personagem-roda > * { --personagem-lugar: 100cqw; --personagem-disco: min(98.5cqh, 56cqw) }
   .personagem-roda > .dv-roda-peca { width: max(100%, 822px) }
   .personagem-roda .dv-roda-arranjo { grid-template-columns: var(--personagem-disco) calc(var(--personagem-lugar) - var(--personagem-disco) - 18px) }
@@ -89,7 +89,7 @@
   .personagem-roda-baixo { bottom: 4px }
 }
 /* Janela menor que a combinada: a página rola, e nada encolhe. */
-@media (min-width: 761px) and (max-width: 1599px), (min-width: 761px) and (max-height: 859px) {
+@media (min-width: 1200px) and (max-width: 1599px), (min-width: 1200px) and (max-height: 859px) {
   .conta.ficha:has(.personagem, .personagem-edicao) { height: auto; min-height: 100dvh }
   .personagem-pericias { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) }
   .personagem { height: auto; grid-template: "id roda" 420px "id hab" auto "per per" auto / 326px minmax(0, 1fr) }
@@ -97,7 +97,7 @@
   .personagem-lado > .personagem-roda { flex: none; height: 460px }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1199px) {
   .personagem, .personagem-edicao { display: flex; flex-direction: column; gap: 18px; height: auto; padding: 0 }
   .personagem-identidade { gap: 8px }
   .personagem-identidade > .dv-cracha { flex: none; height: 520px }
