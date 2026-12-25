@@ -1,0 +1,42 @@
+# Montagem do site novo
+
+Decisões aprovadas pelo dono em 24/12/2026 para trocar as telas atuais pelas do Dossiê vivo. Posição e conteúdo vêm dos [protótipos](prototipos/TELAS.md); o visual vem do [estilo de arte](design/estilo-de-arte.md) e das peças de `packages/ui/src/dossie`.
+
+## Decisões
+
+| Assunto | Decisão |
+| --- | --- |
+| Troca | Em dois blocos: telas da conta, depois a ficha inteira. O site antigo funciona até cada troca |
+| Endereços | Rotas próprias, como `/personagens`. Links antigos (`#ler`, `#convite`, `#reset`, `#ficha`, `#mestre`, `#campanha`) continuam valendo |
+| Tamanho | Cada tela cabe em 1919 × 909 sem rolar. No celular, a mesma tela funciona e pode rolar |
+| Essência | A bancada abre no lugar das outras peças durante a edição |
+| Campos e perícias | Ganham versão compacta |
+| Painel de rolagem | Só ele precisa de imagem aprovada antes de ser construído |
+| Entrar | Fica por último. Até haver desenho aprovado, um formulário simples |
+| Salvar Personagem | Todas as seções da aba são salvas juntas |
+| Anotações | Áreas iniciais: Sessões, Pessoas, Lugares, Pistas e Pendências. Dá para criar, renomear e excluir. Ao excluir uma área, as notas continuam em "Todas" |
+| Desfazer | Volta várias ações em sequência e para na primeira edição da ficha |
+| Rascunho | A criação reabre na etapa em que a pessoa parou |
+| Sinal da Essência | Automático pelo efeito principal da manifestação. Nas cartas, usa o efeito primário do personagem. Texto sem correspondência recebe um símbolo padrão |
+| Custo vazio | Aparece "?" e a carta ou manifestação não pode ser usada até ser preenchida |
+| Custo de Ataque Poderoso e reações | Cobrado só na rolagem. "Usar" abre a rolagem |
+| Limite de cartas | Só avisa. Naipes não têm limite |
+| Dinheiro | Tem extrato |
+| Colegas de campanha | O jogador vê só a miniatura |
+| Níveis | Só o nível 1. Faltam regras no livro para os demais |
+
+## Onde fica cada coisa
+
+- `packages/rules`: toda regra de jogo, em funções puras e testadas.
+- `apps/web/ficha`: sessão da ficha (fila, conflito, desfazer, histórico, prévia, rolagem em espera), sem visual.
+- `apps/web/traducao`: funções puras que transformam a ficha nas propriedades das peças.
+- `apps/web/telas`: uma pasta por tela, com partes em componentes separados.
+- `packages/ui/src/dossie`: peças visuais, sem regra de jogo.
+
+## Ordem
+
+1. Base, em paralelo: sessão da ficha, regras, API, design system e imagem do painel de rolagem.
+2. Rotas, tradução e conferência automática em 1919 × 909.
+3. Telas da conta: Personagens, Campanhas, Convite, Compartilhar, Anotações e Perfil. Depois a troca.
+4. Painel de rolagem e telas da ficha: Jogar, Personagem, Essência, Mochila, Criação, Campanha e Mestre. Depois a troca.
+5. Entrar, retirada das telas antigas e verificação geral.

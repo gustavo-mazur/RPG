@@ -9,6 +9,7 @@ Base de regras do primeiro playtest em português. Abra o guia da seção e siga
 | Planejar a ficha digital e conferir fórmulas pendentes | [Plano da ficha](docs/ficha-digital/plano.md) · [Cálculos](docs/ficha-digital/calculos.md) |
 | Consultar a PWA, o banco, as permissões e as rotas propostas | [Arquitetura da ficha](docs/ficha-digital/arquitetura.md) |
 | Consultar as decisões de campanha, Perfil e anotações, publicadas em 23/12/2026 | [Campanha e Perfil](docs/ficha-digital/campanha-perfil.md) |
+| Montar as telas novas: decisões, pastas e ordem | [Montagem do site novo](docs/ficha-digital/montagem.md) |
 | Subir, parar, abrir o túnel, fazer backup e restaurar no PC | [Operação](docs/ficha-digital/operacao.md) |
 | Criar um recruta, distribuir atributos e aspectos | [Personagem](regras/01_personagem/CONTEXT.md) |
 | Escolher perícias, subir de grau e resolver testes | [Perícias](regras/02_pericias/CONTEXT.md) |
