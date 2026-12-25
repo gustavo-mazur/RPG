@@ -23,7 +23,7 @@ const upload = { image: image.toString('base64'), thumb: thumb.toString('base64'
 const empty = { description: '', history: '', revision: 0, portrait: null };
 const now = () => new Date().toISOString();
 const note = (values: Partial<Note>): Note => ({
-  id: randomUUID(), characterId: null, campaignId: null, aboutId: null,
+  id: randomUUID(), characterId: null, campaignId: null, aboutId: null, areaId: null, pinned: false,
   title: '', body: '', revision: 0, createdAt: now(), updatedAt: now(), ...values,
 });
 

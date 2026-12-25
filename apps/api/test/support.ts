@@ -4,6 +4,8 @@ import { mkdtemp, rm, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { TestContext } from 'node:test';
+import { emptySheet } from '@rpg/rules';
+import type { Sheet } from '@rpg/schemas';
 import { createApp } from '../src/main';
 import { Database } from '../src/db';
 
@@ -48,4 +50,27 @@ export async function server(t: TestContext, prepare?: (file: string) => Promise
   }
 
   return { call, register, db: app.get(Database) };
+}
+
+export function recruit(): Sheet {
+  const s = emptySheet();
+  return {
+    ...s, name: 'Vento', player: 'Ana', peAttribute: 'vigor', overloadAttribute: 'vigor',
+    attributes: { ...s.attributes, vigor: 3, brio: 3 },
+    aspects: { ...s.aspects, combate: 2, defesa: 1, adaptacao: 2 },
+    skills: [
+      { id: 'luta', source: 'combat', grade: 2 },
+      { id: 'reflexos', source: 'defense', grade: 2 },
+      ...['resistencia', 'atletismo', 'furtividade', 'pontaria', 'medicina']
+        .map(id => ({ id, source: 'aspect' as const, grade: 1 as const })),
+      { id: 'artes', source: 'free', grade: 1 },
+    ],
+    abilities: ['bloqueio-firme', 'esquiva-instintiva', 'limite-expandido'].map(id => ({ id })),
+    trained: ['brancas', 'fogo'],
+    essence: { ...s.essence, concept: 'Ar', primaryEffect: 'Dano', primaryForm: 'Onda',
+      forms: ['emanacao'], effects: ['dano'] },
+    manifestations: [{ id: 'vento', name: 'Vendaval', description: '', form: 'emanacao',
+      effects: ['dano'], time: 'duas-rodadas', range: 'extremo', resolution: 'trajectory',
+      complex: true, subtotal: 4, reason: 'Definido pelo mestre', damage: '2d6' }],
+  };
 }

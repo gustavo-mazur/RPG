@@ -6,24 +6,33 @@ import { aspectLimit, attributeValues, calculate } from './calculate';
 export const sectionNames = {
   attributes: 'Atributos editados', aspects: 'Aspectos editados',
   skills: 'Perícias editadas', abilities: 'Habilidades editadas',
+  character: 'Personagem editado',
 } as const;
-export type Section = keyof typeof sectionNames;
-export const sectionIds = Object.keys(sectionNames) as Section[];
+// `Section` é um painel. `character` é a aba Personagem: os quatro painéis salvos de uma vez.
+export type SavedSection = keyof typeof sectionNames;
+export type Section = Exclude<SavedSection, 'character'>;
+export const sectionIds = Object.keys(sectionNames) as SavedSection[];
 
-const sectionFields: Record<Section, (keyof Sheet)[]> = {
+const panelFields: Record<Section, (keyof Sheet)[]> = {
   attributes: ['attributes', 'overloadAttribute'],
   aspects: ['aspects', 'chosenAspects'],
   skills: ['skills', 'chosenAspects'],
   abilities: ['abilities'],
 };
+const panels = Object.keys(panelFields) as Section[];
+const sectionFields: Record<SavedSection, (keyof Sheet)[]> = {
+  ...panelFields, character: [...new Set(Object.values(panelFields).flat())],
+};
+const pick = (sheet: Sheet, section: SavedSection) =>
+  Object.fromEntries(sectionFields[section].map(key => [key, sheet[key]])) as Partial<Sheet>;
 
 // O dano sofrido e os PE gastos continuam valendo sobre o novo máximo.
 export const remaining = (max: number, oldMax: number, now: number) =>
   Math.max(0, max - Math.max(0, oldMax - now));
 
 /** Ficha em jogo com os campos de uma seção trocados pelos de `next`. O resto continua como em `previous`. */
-export function applySection(previous: Sheet, section: Section, next: Sheet): Sheet {
-  const sheet: Sheet = { ...previous, ...Object.fromEntries(sectionFields[section].map(key => [key, next[key]])) };
+export function applySection(previous: Sheet, section: SavedSection, next: Sheet): Sheet {
+  const sheet: Sheet = { ...previous, ...pick(next, section) };
   sheet.attributes = attributeValues(sheet);
   const before = calculate(previous), after = calculate(sheet);
   const keep = (max: number, oldMax: number, now: number) => max === oldMax ? now : remaining(max, oldMax, now);
@@ -80,8 +89,12 @@ function excess(s: Sheet, section: Section) {
 /**
  * Motivos que impedem gravar a edição de um painel. Um excesso que já existia (causado por outro painel
  * ou por uma regra antiga) não bloqueia enquanto não piorar, para poder ser corrigido aos poucos.
+ * Na aba inteira, cada painel é conferido sobre os outros já editados. Assim ela aceita e recusa o mesmo
+ * que os painéis salvos um a um: o que um painel quebra em outro vira pendência.
  */
-export function sectionErrors(previous: Sheet, next: Sheet, section: Section): string[] {
+export function sectionErrors(previous: Sheet, next: Sheet, section: SavedSection): string[] {
+  if (section === 'character')
+    return panels.flatMap(panel => sectionErrors({ ...next, ...pick(previous, panel) }, next, panel));
   const before = excess(previous, section);
   return [...excess(next, section)]
     .filter(([key, { amount }]) => amount > (before.get(key)?.amount ?? 0))

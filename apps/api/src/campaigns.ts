@@ -17,8 +17,11 @@ import { Account, Attempts, parse, profile, SignedIn } from './security';
 export type Basic = { id: string; name: string; player: string; portrait: string | null; mine: boolean };
 export type Vital = Basic & {
   active: boolean; pv: number; maxPv: number; pe: number; maxPe: number; overload: number; maxOverload: number;
-  defense: number; conditions: string[];
+  defense: number; conditions: string[]; memberId: string; // conta de quem joga, como em `members`
 };
+export type CampaignSummary = { id: string; name: string; role: 'master' | 'player' };
+export type CampaignListed = CampaignSummary & { masterName: string; characters: Basic[] };
+export type Invite = { id: string; name: string; masterName: string; role: 'master' | 'player' | null };
 export type CampaignView =
   | { id: string; name: string; role: 'master'; code: string; members: { id: string; name: string }[]; characters: Vital[] }
   | { id: string; name: string; role: 'player'; masterName: string; characters: Basic[] };
@@ -38,7 +41,7 @@ async function invitation(em: EntityManager, typed: string) {
   return campaign;
 }
 
-const summary = ({ id, name }: Campaign, role: 'master' | 'player') => ({ id, name, role });
+const summary = ({ id, name }: Campaign, role: 'master' | 'player'): CampaignSummary => ({ id, name, role });
 
 async function userNames(em: EntityManager, ids: string[]) {
   const users = await em.find(User, { where: { id: In(ids) }, select: { id: true, name: true } });
@@ -53,34 +56,43 @@ function numbers({ active, sheet }: Character) {
   };
 }
 
-// Número fixo de consultas, quantas forem as fichas: o painel é atualizado a cada 30 segundos.
-async function campaignView(em: EntityManager, userId: string, id: string): Promise<CampaignView> {
-  const { campaign, role } = await participant(em, userId, id);
+// Fichas levadas às campanhas, na ordem de chegada, com o que qualquer participante pode ver.
+async function broughtTo(em: EntityManager, userId: string, campaignIds: string[]) {
   const entries = await em.find(CampaignCharacter, {
-    where: { campaignId: id }, order: { joinedAt: 'ASC', characterId: 'ASC' },
+    where: { campaignId: In(campaignIds) }, order: { joinedAt: 'ASC', characterId: 'ASC' },
   });
   const ids = entries.map(entry => entry.characterId);
   const rows = new Map((await em.findBy(Character, { id: In(ids) })).map(row => [row.id, row]));
+  const names = await userNames(em, [...new Set([...rows.values()].map(row => row.owner))]);
+  const versions = await portraitVersions(em, ids);
+  return entries.map(({ campaignId, characterId }) => {
+    const row = rows.get(characterId)!;
+    const basic: Basic = {
+      id: row.id, name: row.sheet.name, player: row.sheet.player || names.get(row.owner) || '',
+      portrait: versions.get(row.id) ?? null, mine: row.owner === userId,
+    };
+    return { campaignId, row, basic };
+  });
+}
+
+// Número fixo de consultas, quantas forem as fichas: o painel é atualizado a cada 30 segundos.
+async function campaignView(em: EntityManager, userId: string, id: string): Promise<CampaignView> {
+  const { campaign, role } = await participant(em, userId, id);
+  const cards = await broughtTo(em, userId, [id]);
   const members = await em.find(CampaignMember, {
     where: { campaignId: id }, order: { joinedAt: 'ASC', userId: 'ASC' },
   });
   const names = await userNames(em, [campaign.masterId, ...members.map(member => member.userId)]);
-  const versions = await portraitVersions(em, ids);
-  const characters = ids.map(characterId => rows.get(characterId)!);
-  const basic = ({ id, owner, sheet }: Character): Basic => ({
-    id, name: sheet.name, player: sheet.player || names.get(owner) || '',
-    portrait: versions.get(id) ?? null, mine: owner === userId,
-  });
 
   if (role === 'player') {
     return {
-      id, name: campaign.name, role, masterName: names.get(campaign.masterId)!, characters: characters.map(basic),
+      id, name: campaign.name, role, masterName: names.get(campaign.masterId)!, characters: cards.map(card => card.basic),
     };
   }
   return {
     id, name: campaign.name, role, code: campaign.code,
     members: members.map(({ userId }) => ({ id: userId, name: names.get(userId)! })),
-    characters: characters.map(row => ({ ...basic(row), ...numbers(row) })),
+    characters: cards.map(({ row, basic }) => ({ ...basic, ...numbers(row), memberId: row.owner })),
   };
 }
 
@@ -117,7 +129,12 @@ export class CampaignsController {
         where: [{ masterId: owner.id }, { id: In(joined.map(member => member.campaignId)) }],
         order: { createdAt: 'ASC', id: 'ASC' },
       });
-      return rows.map(row => summary(row, row.masterId === owner.id ? 'master' : 'player'));
+      const names = await userNames(em, rows.map(row => row.masterId));
+      const cards = await broughtTo(em, owner.id, rows.map(row => row.id));
+      return rows.map((row): CampaignListed => ({
+        ...summary(row, row.masterId === owner.id ? 'master' : 'player'), masterName: names.get(row.masterId)!,
+        characters: cards.filter(card => card.campaignId === row.id).map(card => card.basic),
+      }));
     });
   }
 
@@ -135,9 +152,12 @@ export class CampaignsController {
   @Get('invites/:code')
   invite(@Account() owner: Owner, @Param('code') code: string, @Req() req: Request) {
     this.attempts.check(req, 'convite', owner.id, 20);
-    return this.db.read(async em => {
-      const { name, masterId } = await invitation(em, code);
-      return { name, masterName: (await userNames(em, [masterId])).get(masterId)! };
+    return this.db.read(async (em): Promise<Invite> => {
+      const { id, name, masterId } = await invitation(em, code);
+      // `role` nulo: a conta ainda não participa.
+      const role = masterId === owner.id ? 'master'
+        : await em.existsBy(CampaignMember, { campaignId: id, userId: owner.id }) ? 'player' : null;
+      return { id, name, masterName: (await userNames(em, [masterId])).get(masterId)!, role };
     });
   }
 

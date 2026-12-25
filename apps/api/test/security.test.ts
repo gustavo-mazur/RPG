@@ -56,12 +56,14 @@ test('Outra conta não acessa nenhuma rota da ficha', async t => {
     [path + '/actions/' + randomUUID() + '/undo', 'POST', op(1)],
     [path + '/shares', 'GET'], [path + '/shares', 'POST', {}],
     [path + '/shares/' + link.id, 'DELETE'],
+    [path + '/step', 'PATCH', { step: 2 }], [path + '/money', 'GET'],
+    [path + '/note-areas', 'GET'], [path + '/note-areas', 'POST', { id: randomUUID(), name: 'x' }],
   ];
   for (const [url, method, body] of attempts) await call(url, method, body, bia.cookie, 404);
   assert.deepEqual((await call('/characters', 'GET', undefined, bia.cookie)).content, []);
 
   // Nada mudou para a dona, e o link continua válido.
-  assert.deepEqual((await call(path, 'GET', undefined, ana.cookie)).content, saved);
+  assert.deepEqual((await call(path, 'GET', undefined, ana.cookie)).content, { ...saved, step: 1 });
   assert.equal((await call(path + '/shares', 'GET', undefined, ana.cookie)).content.length, 1);
   await call('/shared/character', 'GET', undefined, '', 200, { Authorization: 'Bearer ' + link.token });
 });

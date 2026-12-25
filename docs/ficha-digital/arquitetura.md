@@ -82,9 +82,12 @@ Publicado em 23/12/2026. As decisões estão em [Campanha, Perfil e anotações]
 | `campaigns` | Nome, mestre e código do convite, único. |
 | `campaign_members` | Jogadores de cada campanha. |
 | `campaign_characters` | Fichas levadas. A ficha é a chave: fica em uma campanha por vez. |
-| `notes` | Anotação de uma ficha (jogador) ou de uma campanha (mestre), nunca das duas, com vínculo opcional a um personagem e revisão. Até 500 por ficha ou campanha. |
+| `notes` | Anotação de uma ficha (jogador) ou de uma campanha (mestre), nunca das duas, com vínculo opcional a um personagem e revisão. Até 500 por ficha ou campanha. `areaId` (nulo quando a nota não tem área ou a área foi excluída) e `pinned` (padrão 0). |
+| `note_areas` | Áreas do caderno de uma ficha: nome (até 40 caracteres) e posição. Até 30 por ficha. O caderno do mestre não tem áreas. |
 
-Esses dados ficam fora de `sheet`, das operações e do histórico, e o Desfazer não os alcança. Excluir a ficha apaga Perfil, imagem e anotações e a retira da campanha. Duplicar leva o Perfil com a imagem, sem anotações, campanha nem links.
+Esses dados ficam fora de `sheet`, das operações e do histórico, e o Desfazer não os alcança. Excluir a ficha apaga Perfil, imagem e anotações e a retira da campanha. Duplicar leva o Perfil com a imagem, sem anotações, campanha nem links. A cópia começa com as áreas iniciais.
+
+A migração `areas` (24/12/2026, ainda não publicada) cria `note_areas`, acrescenta `areaId` e `pinned` a `notes` e `step` a `characters`, e dá as cinco áreas iniciais (Sessões, Pessoas, Lugares, Pistas e Pendências) às fichas existentes. Isso ocorre uma única vez. As fichas novas as recebem ao nascer, e uma área excluída não volta. As colunas têm valor padrão, então a API anterior ainda funciona no banco migrado, mas as fichas que ela criar ficam sem áreas.
 
 | Método e caminho | Uso |
 | --- | --- |
@@ -93,15 +96,16 @@ Esses dados ficam fora de `sheet`, das operações e do histórico, e o Desfazer
 | `GET /characters/:id/portrait/full` | Imagem inteira, para o dono e o mestre da campanha. |
 | `GET /characters/:id/portrait/thumb` | Miniatura, também para os participantes da mesma campanha. |
 | `GET /shared/portrait/full` | Imagem inteira pelo link de leitura. |
-| `GET`, `POST /characters/:id/notes`, `PATCH`, `DELETE /characters/:id/notes/:noteId` | Anotações do jogador. Só o dono. |
-| `GET`, `POST /campaigns` | Listar as campanhas da conta e criar uma. |
-| `GET /campaigns/invites/:code`, `POST /campaigns/join` | Ver o convite e entrar. Limite de 20 tentativas a cada 10 minutos por conta. |
-| `GET`, `PATCH`, `DELETE /campaigns/:id` | Abrir (mestre e jogador), renomear e excluir (só o mestre). Renomear ainda não tem botão na tela. |
+| `GET`, `POST /characters/:id/notes`, `PATCH`, `DELETE /characters/:id/notes/:noteId` | Anotações do jogador. Só o dono. `POST` e `PATCH` aceitam `areaId` e `pinned` opcionais: sem o campo, o valor fica como está. Área de outra ficha ou já excluída recebe 400. |
+| `GET`, `POST /characters/:id/note-areas`, `PATCH`, `DELETE /characters/:id/note-areas/:areaId` | Listar, criar (`{id, name}`, com o identificador escolhido no aparelho), renomear (`{name}`) e excluir áreas. Só o dono. Excluir mantém as notas, sem área e com a mesma revisão. |
+| `GET`, `POST /campaigns` | Listar as campanhas da conta e criar uma. A lista traz `masterName` e `characters`, só com imagem, personagem e jogador, inclusive para o mestre. |
+| `GET /campaigns/invites/:code`, `POST /campaigns/join` | Ver o convite (`id`, `name`, `masterName` e `role`, nulo para quem ainda não participa) e entrar. Limite de 20 tentativas a cada 10 minutos por conta. |
+| `GET`, `PATCH`, `DELETE /campaigns/:id` | Abrir (mestre e jogador; só o mestre recebe `memberId`, a conta dona de cada ficha), renomear e excluir (só o mestre). Renomear ainda não tem botão na tela. |
 | `POST /campaigns/:id/code`, `DELETE /campaigns/:id/members/:userId` | Trocar o convite e remover um jogador, o que também o troca. |
 | `POST /campaigns/:id/leave` | Sair da campanha. |
 | `POST /campaigns/:id/characters`, `DELETE /campaigns/:id/characters/:characterId` | Levar e retirar uma ficha própria. |
 | `GET /campaigns/:id/characters/:characterId` | Ficha e Perfil em leitura, só para o mestre. |
-| `GET`, `POST /campaigns/:id/notes`, `PATCH`, `DELETE /campaigns/:id/notes/:noteId` | Anotações do mestre. |
+| `GET`, `POST /campaigns/:id/notes`, `PATCH`, `DELETE /campaigns/:id/notes/:noteId` | Anotações do mestre. Aceitam `pinned`, sem áreas. |
 
 - **Acesso** · `apps/api/src/access.ts` decide quem lê uma ficha: o dono e o mestre da campanha em que ela está. Quem não tem permissão recebe 404. As rotas de anotações do jogador exigem o dono, então nem o mestre nem o link as recebem.
 - **Respostas** · o jogador recebe dos outros só imagem, nome do personagem e nome do jogador. O painel do mestre traz todos os cartões em uma requisição, a cada 30 segundos com a aba visível. A tela do jogador não se atualiza sozinha.
@@ -117,13 +121,15 @@ Prefixo `/api`. Validar a sessão e a propriedade em cada rota privada. Restring
 | Método e caminho | Uso |
 | --- | --- |
 | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Cadastro, entrada, encerramento e restauração da sessão. |
-| `GET /characters`, `POST /characters` | Listar personagens do dono ou iniciar um rascunho. |
-| `GET /characters/:id`, `PATCH /characters/:id` | Abrir ou salvar escolhas com revisão esperada. Devolver os cálculos do servidor. |
+| `GET /characters`, `POST /characters` | Listar personagens do dono, com `step` e `campaign` (`{id, name}` ou nulo), ou iniciar um rascunho. |
+| `GET /characters/:id`, `PATCH /characters/:id` | Abrir ou salvar escolhas com revisão esperada. Devolver os cálculos do servidor. Só o `GET` do dono inclui `step`. |
+| `PATCH /characters/:id/step` | Guardar a etapa da criação (`{step}`, de 1 a 7). Fora de `sheet`: não muda revisão, data nem histórico, e vale o último envio. Só o dono. |
+| `GET /characters/:id/money` | Extrato: `{initial, balance, entries}`, do mais recente ao mais antigo, montado com o saldo que cada operação já guarda. Cada lançamento traz `id`, `action`, `createdAt`, `amount`, `balance`, `undoes` e `undone`. Só o dono. |
 | `POST /characters/:id/complete` | Validar criação, informar pendências e inicializar recursos uma única vez. Ao concluir a edição de uma ficha pronta, manter o dano, os PE gastos, a Sobrecarga e a rodada. |
 | `POST /characters/:id/reopen/cancel` | Só para fichas que ficaram reabertas pela edição antiga, nas etapas de criação: restaura a versão anterior. Elas também podem ser concluídas. A rota `/reopen` foi removida. |
 | `POST /characters/:id/duplicate`, `DELETE /characters/:id` | Duplicar ou excluir após confirmação do dono. Invalidar compartilhamentos na exclusão. |
-| `POST /characters/:id/actions`, `GET /characters/:id/actions` | Resolver ou consultar ações, alterações de recursos e movimentações. O campo opcional `section` (`attributes`, `aspects`, `skills` ou `abilities`) edita um painel da ficha em jogo e não se combina com `cast`. |
-| `POST /characters/:id/actions/:actionId/undo` | Desfazer a última alteração elegível sem apagar o histórico. |
+| `POST /characters/:id/actions`, `GET /characters/:id/actions` | Resolver ou consultar ações, alterações de recursos e movimentações. O campo opcional `section` (`attributes`, `aspects`, `skills` ou `abilities`) edita um painel da ficha em jogo, ou os quatro de uma vez com `character`, e não se combina com `cast`. |
+| `POST /characters/:id/actions/:actionId/undo` | Desfazer sem apagar o histórico. Repetido, volta as ações da mais recente para trás e para na primeira edição comum, na conclusão ou na reabertura. O histórico marca com `canUndo` só a próxima a desfazer. |
 | `POST /characters/:id/shares`, `DELETE /characters/:id/shares/:shareId` | Emitir e revogar a leitura. Mostrar o segredo apenas ao emitir. |
 | `GET /shared/character` | Consultar a ficha com a credencial de leitura, sem acesso aos métodos de escrita. |
 
@@ -142,7 +148,7 @@ Proposta de proteção do link: usar um segredo aleatório no fragmento do ender
 
 ## Edição por painel em jogo
 
-Atributos, Aspectos, Perícias e Habilidades são editados um de cada vez, na própria aba. A tela guarda um rascunho local, mostra a prévia dos valores derivados e só grava em **Salvar**. A função `applySection` (`packages/rules/src/section.ts`), usada pela interface e pelo servidor, copia apenas os campos da seção, recalcula o Ser e conserva o dano sofrido e os PE gastos quando o máximo muda. O servidor exige que a ficha enviada seja igual a esse resultado e recusa excesso novo ou maior nos limites do próprio painel. O que a mudança quebra em outra parte é salvo e aparece como pendência, sem remover escolhas. Cada gravação é uma ação no histórico e pode ser desfeita. Edições e ações comuns continuam sem poder alterar as escolhas de criação.
+Atributos, Aspectos, Perícias e Habilidades são editados um de cada vez, na própria aba. A tela guarda um rascunho local, mostra a prévia dos valores derivados e só grava em **Salvar**. A função `applySection` (`packages/rules/src/section.ts`), usada pela interface e pelo servidor, copia apenas os campos da seção, recalcula o Ser e conserva o dano sofrido e os PE gastos quando o máximo muda. O servidor exige que a ficha enviada seja igual a esse resultado e recusa excesso novo ou maior nos limites do próprio painel. O que a mudança quebra em outra parte é salvo e aparece como pendência, sem remover escolhas. A seção `character` grava as quatro partes da aba Personagem em uma só ação. Cada painel é conferido sobre os outros já editados, então ela aceita e recusa o mesmo que os painéis salvos um a um. Cada gravação é uma ação no histórico e pode ser desfeita. Edições e ações comuns continuam sem poder alterar as escolhas de criação.
 
 ## Instalação e operação
 

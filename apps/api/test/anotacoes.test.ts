@@ -5,6 +5,7 @@ import { Campaign, CampaignCharacter, CampaignMember, Note } from '../src/entiti
 import { server } from './support';
 
 const note = (title: string, body = '') => ({ id: randomUUID(), title, body });
+const noteKeys = ['aboutId', 'areaId', 'body', 'createdAt', 'id', 'pinned', 'revision', 'title', 'updatedAt'];
 const now = () => new Date().toISOString();
 
 async function setup(t: Parameters<typeof server>[0]) {
@@ -79,7 +80,7 @@ test('Anotações: repetição, revisão, limites, ordem e exclusão', async t =
 
   const first = note('Primeira', 'Texto.');
   const created = (await call(notes, 'POST', first, { cookie })).content;
-  assert.deepEqual(Object.keys(created).sort(), ['aboutId', 'body', 'createdAt', 'id', 'revision', 'title', 'updatedAt']);
+  assert.deepEqual(Object.keys(created).sort(), noteKeys);
   assert.deepEqual([created.id, created.title, created.body, created.aboutId, created.revision],
     [first.id, 'Primeira', 'Texto.', null, 0]);
   assert.deepEqual((await call(notes, 'POST', first, { cookie })).content, created);
@@ -154,7 +155,7 @@ test('Anotações do mestre: só o mestre acessa, e nada delas chega aos demais'
   const sheetId = await bring(porto.path);
   const secret = { ...note('Segredo', 'xiquexique'), aboutId: sheetId };
   const created = (await call(porto.notes, 'POST', secret, { cookie: ana.cookie })).content;
-  assert.deepEqual(Object.keys(created).sort(), ['aboutId', 'body', 'createdAt', 'id', 'revision', 'title', 'updatedAt']);
+  assert.deepEqual(Object.keys(created).sort(), noteKeys);
   assert.equal(created.aboutId, sheetId);
   // Repetir o envio devolve a mesma nota.
   assert.deepEqual((await call(porto.notes, 'POST', secret, { cookie: ana.cookie })).content, created);

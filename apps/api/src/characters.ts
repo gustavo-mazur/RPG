@@ -5,16 +5,17 @@ import {
 import type { Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { EntityManager, Not } from 'typeorm';
+import { EntityManager, In, Not } from 'typeorm';
 import { z } from 'zod';
 import {
   advanceRound, applySection, calculate, castCost, castSpend, emptySheet, sectionErrors, sectionIds, sectionNames,
-  startGame, validateCreation, type Section,
+  startGame, validateCreation, type SavedSection,
 } from '@rpg/rules';
 import { sheetSchema, type Sheet } from '@rpg/schemas';
 import { owned } from './access';
 import { Database } from './db';
-import { Character, CharacterView, Operation, Share } from './entities';
+import { Campaign, CampaignCharacter, Character, CharacterView, Operation, Share } from './entities';
+import { startAreas } from './notes';
 import { copyProfile, portraitFile, portraitVersions, profileOf } from './profiles';
 import { Account, digest, parse, profile, secret, SignedIn } from './security';
 
@@ -27,9 +28,11 @@ const cast = z.strictObject({
 });
 const gameAction = edit.extend({
   action: z.string().trim().min(1).max(2000), cast: cast.optional(),
-  // Edição de um painel da ficha em jogo. Só os campos da seção podem mudar.
-  section: z.enum(sectionIds as [Section, ...Section[]]).optional(),
+  // Edição de um painel da ficha em jogo, ou da aba Personagem inteira. Só os campos da seção podem mudar.
+  section: z.enum(sectionIds as [SavedSection, ...SavedSection[]]).optional(),
 }).refine(data => !(data.section && data.cast), 'Conjurar e editar um painel são ações separadas.');
+// As sete etapas da criação: Perfil, Atributos e aspectos, Perícias, Habilidades, Essência, Equipamentos e Revisão.
+const stepped = z.strictObject({ step: z.int().min(1).max(7) });
 type Mutation =
   | { kind: 'edit'; data: z.infer<typeof edit> }
   | { kind: 'action'; data: z.infer<typeof gameAction> }
@@ -58,7 +61,7 @@ function validateCast(previous: Sheet, sheet: Sheet, info: z.infer<typeof cast>)
 }
 
 // O resultado enviado precisa ser exatamente o que as regras produzem com os campos daquela seção.
-function validateSection(previous: Sheet, sheet: Sheet, section: Section) {
+function validateSection(previous: Sheet, sheet: Sheet, section: SavedSection) {
   if (!isDeepStrictEqual(applySection(previous, section, sheet), sheet)) {
     throw new BadRequestException('A edição do painel não corresponde ao recálculo da ficha.');
   }
@@ -94,6 +97,47 @@ async function reopening(em: EntityManager, characterId: string) {
   return last?.kind === 'reopen' ? last.before : null;
 }
 
+// Próxima ação a desfazer: a mais recente ainda não desfeita. Cada Desfazer volta uma, e assim em sequência.
+// Uma edição comum, a conclusão ou a reabertura interrompem a cadeia: voltar além delas apagaria a edição.
+async function undoable(em: EntityManager, characterId: string) {
+  const logs = await em.find(Operation, {
+    select: { characterId: true, id: true, kind: true, undoes: true }, where: { characterId }, order: { revision: 'DESC' },
+  });
+  const undone = new Set<string | null>();
+  for (const { id, kind, undoes } of logs) {
+    if (kind === 'undo') undone.add(undoes);
+    else if (kind !== 'action') return null;
+    else if (!undone.has(id)) return id;
+  }
+  return null;
+}
+
+export type MoneyEntry = {
+  id: string; action: string; createdAt: string; amount: number; balance: number;
+  undoes: string | null; undone: boolean;
+};
+export type MoneyView = { initial: number; balance: number; entries: MoneyEntry[] };
+
+// O extrato sai do histórico: cada operação guarda a ficha resultante, e a diferença de saldo é o lançamento.
+// As edições do rascunho não aparecem. O saldo com que a ficha entrou em jogo é o inicial.
+async function moneyOf(em: EntityManager, { id: characterId, sheet }: Character): Promise<MoneyView> {
+  const logs: (Omit<MoneyEntry, 'amount' | 'undone'> & { before: number | null })[] = await em.query(
+    `SELECT id, action, createdAt, undoes, json_extract(result, '$.sheet.money') AS balance,
+      json_extract(before, '$.money') AS before
+    FROM operations WHERE characterId = ? AND kind <> 'edit' ORDER BY revision`, [characterId],
+  );
+  const undone = new Set(logs.map(log => log.undoes));
+  const initial = logs.length ? logs[0].before ?? logs[0].balance : sheet.money;
+  const entries: MoneyEntry[] = [];
+  let last = initial;
+  for (const { before: _before, ...log } of logs) {
+    const amount = Math.round((log.balance - last) * 100) / 100;
+    last = log.balance;
+    if (amount) entries.push({ ...log, amount, undone: undone.has(log.id) });
+  }
+  return { initial, balance: sheet.money, entries: entries.reverse() };
+}
+
 async function mutate(em: EntityManager, owner: string, id: string, change: Mutation) {
   const current = await owned(em, owner, id);
   const { operationId, revision } = change.data;
@@ -127,9 +171,11 @@ async function mutate(em: EntityManager, owner: string, id: string, change: Muta
     action = 'Edição da ficha cancelada';
   } else if (change.kind === 'undo') {
     const target = await em.findOneBy(Operation, {
-      characterId: id, id: change.actionId, revision, kind: 'action',
+      characterId: id, id: change.actionId, kind: 'action',
     });
-    if (!target?.before) throw new ConflictException('Só a última ação sem alterações posteriores pode ser desfeita.');
+    if (!target?.before || target.id !== await undoable(em, id)) {
+      throw new ConflictException('Só dá para desfazer da ação mais recente para trás, até a última edição da ficha.');
+    }
     sheet = target.before;
     action = 'Desfeita · ' + target.action;
     undoes = target.id;
@@ -166,12 +212,13 @@ async function mutate(em: EntityManager, owner: string, id: string, change: Muta
   return result;
 }
 
-async function createCharacter(em: EntityManager, owner: string, sheet: Sheet, active = false) {
+async function createCharacter(em: EntityManager, owner: string, sheet: Sheet, active = false, step = 1) {
   const row: Character = {
     id: randomUUID(), owner, sheet, active, updatedAt: new Date().toISOString(),
-    revision: 0, version: 'playtest-1',
+    revision: 0, version: 'playtest-1', step,
   };
   await em.insert(Character, row);
+  await startAreas(em, row.id);
   return view(row);
 }
 
@@ -185,7 +232,13 @@ export class CharactersController {
     return this.db.read(async em => {
       const rows = await em.find(Character, { where: { owner: owner.id }, order: { updatedAt: 'DESC' } });
       const versions = await portraitVersions(em, rows.map(row => row.id));
-      return rows.map(row => ({ ...view(row), portrait: versions.get(row.id) ?? null }));
+      const entries = await em.findBy(CampaignCharacter, { characterId: In(rows.map(row => row.id)) });
+      const campaigns = await em.findBy(Campaign, { id: In(entries.map(entry => entry.campaignId)) });
+      const names = new Map(campaigns.map(({ id, name }) => [id, { id, name }]));
+      const joined = new Map(entries.map(entry => [entry.characterId, names.get(entry.campaignId)!]));
+      return rows.map(row => ({
+        ...view(row), portrait: versions.get(row.id) ?? null, step: row.step, campaign: joined.get(row.id) ?? null,
+      }));
     });
   }
 
@@ -196,7 +249,26 @@ export class CharactersController {
 
   @Get(':id')
   get(@Account() owner: Owner, @Param('id') id: string) {
-    return this.db.read(async em => view(await owned(em, owner.id, id)));
+    return this.db.read(async em => {
+      const row = await owned(em, owner.id, id);
+      return { ...view(row), step: row.step };
+    });
+  }
+
+  // Guarda onde o rascunho parou. Vale o último envio, sem revisão, para não disputar com o salvamento da ficha.
+  @Patch(':id/step')
+  step(@Account() owner: Owner, @Param('id') id: string, @Body() body: unknown) {
+    const { step } = parse(stepped, body);
+    return this.db.write(async em => {
+      await owned(em, owner.id, id);
+      await em.update(Character, { id }, { step });
+      return { step };
+    });
+  }
+
+  @Get(':id/money')
+  money(@Account() owner: Owner, @Param('id') id: string) {
+    return this.db.read(async em => moneyOf(em, await owned(em, owner.id, id)));
   }
 
   @Post(':id/duplicate')
@@ -204,7 +276,7 @@ export class CharactersController {
     return this.db.write(async em => {
       const source = await owned(em, owner.id, id);
       const name = 'Cópia de ' + (source.sheet.name || 'Personagem').slice(0, 230);
-      const copy = await createCharacter(em, owner.id, { ...source.sheet, name }, source.active);
+      const copy = await createCharacter(em, owner.id, { ...source.sheet, name }, source.active, source.step);
       await copyProfile(em, id, copy.id);
       return copy;
     });
@@ -246,13 +318,14 @@ export class CharactersController {
   @Get(':id/actions')
   actions(@Account() owner: Owner, @Param('id') id: string) {
     return this.db.read(async em => {
-      const row = await owned(em, owner.id, id);
+      await owned(em, owner.id, id);
+      const next = await undoable(em, id);
       const logs = await em.find(Operation, {
-        select: { id: true, action: true, createdAt: true, revision: true, kind: true },
+        select: { id: true, action: true, createdAt: true, kind: true },
         where: { characterId: id, kind: Not('edit') }, order: { revision: 'DESC' },
       });
-      return logs.map(({ id, action, createdAt, kind, revision }, i) => ({
-        id, action, createdAt, canUndo: kind === 'action' && row.revision === revision,
+      return logs.map(({ id, action, createdAt, kind }, i) => ({
+        id, action, createdAt, canUndo: id === next,
         editing: i === 0 && kind === 'reopen',
       }));
     });

@@ -95,6 +95,40 @@ describe('Edição de um painel em jogo', () => {
   });
 });
 
+describe('Aba Personagem salva de uma vez', () => {
+  it('troca as quatro partes, conserva o resto e o dano, como os painéis salvos um a um', () => {
+    const s = playing();
+    const sent: Sheet = {
+      ...attrs(s, { vigor: 3, destreza: 1 }), overloadAttribute: 'brio', name: 'Outra', money: 1000, pv: 99, trained: [],
+      aspects: { ...s.aspects, adaptacao: 1, criacao: 1 }, skills: s.skills.slice(1), abilities: s.abilities.slice(1),
+    };
+    const next = applySection(s, 'character', sent);
+    const { attributes, overloadAttribute, aspects, skills, abilities } = sent;
+    expect(next).toEqual({ ...s, attributes, overloadAttribute, aspects, skills, abilities, pv: 14 });
+    const panels = ['attributes', 'aspects', 'skills', 'abilities'] as const;
+    expect(panels.reduce((sheet, panel) => applySection(sheet, panel, sent), s)).toEqual(next);
+    expect(sectionErrors(s, next, 'character')).toEqual([]);
+  });
+
+  it('recusa o excesso de qualquer painel e deixa como pendência o que um quebra em outro', () => {
+    const s = playing();
+    const errors = (patch: Partial<Sheet>) =>
+      sectionErrors(s, applySection(s, 'character', { ...s, ...patch }), 'character');
+    const { attributes } = attrs(s, { cognicao: 1, forca: 3 });
+    const extra = { id: 'tatica', source: 'free' as const, grade: 1 as const };
+    expect(errors({ attributes: attrs(s, { brio: 3 }).attributes })).toContainEqual(expect.stringMatching(/pontos de atributo/));
+    expect(errors({ aspects: { ...s.aspects, combate: 2 } })).toContainEqual(expect.stringMatching(/pontos de aspecto/));
+    expect(errors({ abilities: [{ id: 'combinacao' }] })).toContainEqual(expect.stringMatching(/Aspecto insuficiente/));
+    // Cognição menor deixa uma perícia livre a mais: salva como pendência, mas não aceita outra perícia.
+    expect(errors({ attributes })).toEqual([]);
+    expect(errors({ attributes, skills: [...s.skills, extra] })).toContainEqual(expect.stringMatching(/livre/));
+    // Cognição maior abre a vaga na mesma gravação.
+    expect(errors({ skills: [...s.skills, extra] })).toContainEqual(expect.stringMatching(/livre/));
+    expect(errors({ attributes: attrs(s, { cognicao: 3, forca: 1 }).attributes, skills: [...s.skills, extra] })).toEqual([]);
+    expect(errors({ aspects: { ...s.aspects, defesa: 0, criacao: 2 } })).toEqual([]);
+  });
+});
+
 describe('Arma corpo a corpo com Força ou Destreza (regra atualizada em 21/12/2026)', () => {
   const sword = (patch: object) => ({ id: 'w', name: 'Lâmina', description: '', kind: 'weapon' as const, prepared: true,
     equipped: true, quantity: 1, spaces: 1, melee: true, ...patch });

@@ -7,11 +7,12 @@ import { mkdtemp, rm, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Sheet } from '@rpg/schemas';
-import { applySection, emptySheet, validateCreation } from '@rpg/rules';
+import { applySection, validateCreation } from '@rpg/rules';
 import { createApp } from '../src/main';
 import { Database } from '../src/db';
 import { Character, Operation, Session, Share, User } from '../src/entities';
 import { digest } from '../src/security';
+import { recruit } from './support';
 
 const password = 'senha-de-teste';
 const owner = { name: 'Ana', email: 'Ana@example.org', password };
@@ -63,29 +64,6 @@ async function mailbox() {
   delete process.env.SMTP_USER;
   delete process.env.SMTP_PASS;
   return { smtp, message };
-}
-
-function recruit(): Sheet {
-  const s = emptySheet();
-  return {
-    ...s, name: 'Vento', player: owner.name, peAttribute: 'vigor', overloadAttribute: 'vigor',
-    attributes: { ...s.attributes, vigor: 3, brio: 3 },
-    aspects: { ...s.aspects, combate: 2, defesa: 1, adaptacao: 2 },
-    skills: [
-      { id: 'luta', source: 'combat', grade: 2 },
-      { id: 'reflexos', source: 'defense', grade: 2 },
-      ...['resistencia', 'atletismo', 'furtividade', 'pontaria', 'medicina']
-        .map(id => ({ id, source: 'aspect' as const, grade: 1 as const })),
-      { id: 'artes', source: 'free', grade: 1 },
-    ],
-    abilities: ['bloqueio-firme', 'esquiva-instintiva', 'limite-expandido'].map(id => ({ id })),
-    trained: ['brancas', 'fogo'],
-    essence: { ...s.essence, concept: 'Ar', primaryEffect: 'Dano', primaryForm: 'Onda',
-      forms: ['emanacao'], effects: ['dano'] },
-    manifestations: [{ id: 'vento', name: 'Vendaval', description: '', form: 'emanacao',
-      effects: ['dano'], time: 'duas-rodadas', range: 'extremo', resolution: 'trajectory',
-      complex: true, subtotal: 4, reason: 'Definido pelo mestre', damage: '2d6' }],
-  };
 }
 
 test('Conta, ficha, histórico, recuperação e leitura pelo mestre', async t => {
@@ -155,7 +133,7 @@ test('Conta, ficha, histórico, recuperação e leitura pelo mestre', async t =>
   await app.close();
   app = await createApp();
   await app.listen(0, '127.0.0.1');
-  assert.deepEqual((await call(path, 'GET', undefined, cookie)).content, saved);
+  assert.deepEqual((await call(path, 'GET', undefined, cookie)).content, { ...saved, step: 1 });
   const finish = op(1);
   const completed = (await call(path + '/complete', 'POST', finish, cookie)).content;
   assert.equal(completed.sheet.pv, 17);

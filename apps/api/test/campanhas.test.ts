@@ -54,14 +54,16 @@ test('Criar, listar, convidar, entrar e renomear', async t => {
   // Minúsculas, hífen e espaço valem o mesmo código.
   const typed = ' ' + code.slice(0, 4).toLowerCase() + '-' + code.slice(4).toLowerCase() + ' ';
   const invite = (await call('/campaigns/invites/' + encodeURIComponent(typed), 'GET', undefined, a)).content;
-  assert.deepEqual(invite, { name: 'Porto Cinza', masterName: 'Marta' });
+  assert.deepEqual(invite, { id: campaign.id, name: 'Porto Cinza', masterName: 'Marta', role: null });
+  assert.equal((await call('/campaigns/invites/' + code, 'GET', undefined, master)).content.role, 'master');
   const joined = (await call('/campaigns/join', 'POST', { code: typed }, { ...a, status: 200 })).content;
   assert.deepEqual(joined, { id: campaign.id, name: 'Porto Cinza', role: 'player' });
   await join(a);
+  assert.equal((await call('/campaigns/invites/' + code, 'GET', undefined, a)).content.role, 'player');
   assert.deepEqual((await open()).members, [{ id: ana.id, name: 'Ana' }]);
 
-  assert.deepEqual((await call('/campaigns', 'GET', undefined, a)).content, [joined]);
-  assert.deepEqual((await call('/campaigns', 'GET', undefined, master)).content, [campaign]);
+  assert.deepEqual((await call('/campaigns', 'GET', undefined, a)).content, [{ ...joined, masterName: 'Marta', characters: [] }]);
+  assert.deepEqual((await call('/campaigns', 'GET', undefined, master)).content, [{ ...campaign, masterName: 'Marta', characters: [] }]);
 
   const wrong = await call('/campaigns/join', 'POST', { code: '22222222' }, { ...a, status: 404 });
   assert.equal(wrong.content.message, invalid);
@@ -99,7 +101,7 @@ test('Estranho, jogadora e mestre recebem 404 no que não é deles', async t => 
 });
 
 test('Jogadora vê só imagem e nomes; o mestre vê os números', async t => {
-  const { call, master, a, b, path, code, open, character, join, bring, writeNote } = await setup(t);
+  const { call, master, a, b, x, ana, path, code, open, character, join, bring, writeNote } = await setup(t);
   await join(a);
   await join(b);
   const condition = (id: string, name: string, duration: string, remaining: number) =>
@@ -133,12 +135,26 @@ test('Jogadora vê só imagem e nomes; o mestre vê os números', async t => {
   await call('/characters/' + first + '/portrait/thumb', 'GET', undefined, b);
   await call('/characters/' + first + '/portrait/full', 'GET', undefined, { ...b, status: 404 });
 
+  // A lista traz as mesmas miniaturas, para o jogador e para o mestre, sem números nem o convite.
+  for (const [who, mine] of [[a, [true, false]], [master, [false, false]]] as const) {
+    const listed = await call('/campaigns', 'GET', undefined, who);
+    assert.deepEqual(Object.keys(listed.content[0]).sort(), ['characters', 'id', 'masterName', 'name', 'role']);
+    assert.equal(listed.content[0].masterName, 'Marta');
+    assert.deepEqual(listed.content[0].characters,
+      seen.characters.map((entry: object, i: number) => ({ ...entry, mine: mine[i] })));
+    for (const forbidden of [code, '"pv"', '@example.org', secretWord]) {
+      assert.ok(!listed.bytes.toString().includes(forbidden), forbidden);
+    }
+  }
+  assert.deepEqual((await call('/campaigns', 'GET', undefined, x)).content, []);
+
   const board = await open();
   assert.deepEqual(Object.keys(board).sort(), ['characters', 'code', 'id', 'members', 'name', 'role']);
   assert.deepEqual(board.members.map((m: object) => Object.keys(m).sort()), [['id', 'name'], ['id', 'name']]);
   assert.deepEqual(board.characters[0], {
     id: first, name: 'Iara', player: 'Ana Paula', portrait: version, mine: false, active: false,
     pv: 7, maxPv: 9, pe: 3, maxPe: 4, overload: 2, maxOverload: 1, defense: 11, conditions: ['Caída', 'Atenta'],
+    memberId: ana.id,
   });
   assert.ok(!JSON.stringify(board).includes('@example.org'));
   assert.ok(!JSON.stringify(board).includes(secretWord));
