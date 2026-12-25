@@ -18,14 +18,22 @@ export function EscolherHabilidade({ ficha, mudar, aberta, aoFechar }: Props) {
 
 function Miolo({ ficha, mudar }: Pick<Props, 'ficha' | 'mudar'>) {
   const [busca, buscar] = useState('')
-  const procurada = semAcento(busca), total = ficha.abilities.length
-  const estantes = ASPECTOS_DA_PECA.daPeca.map(a => estante(ficha, a)).sort((a, b) => b.valor - a.valor)
-    .map(e => ({ ...e, pastas: porNivel(e.pastas).filter(p => semAcento(p.nome + ' ' + p.texto).includes(procurada)) })).filter(e => e.pastas.length)
+  const total = ficha.abilities.length
   return <div className="personagem-popup">
     <div className="personagem-popup-alto">
       <Busca rotulo="Buscar habilidade" valor={busca} aoMudar={buscar} />
       <p role="status"><b>{total} de 3.</b> {total < 3 ? 'Abra uma pasta para ler e aprender.' : 'Retire uma para aprender outra.'}</p>
     </div>
+    <Estantes ficha={ficha} mudar={mudar} busca={busca} />
+  </div>
+}
+
+/** As estantes com o que a busca encontra. Sem busca, as 36 habilidades. */
+export function Estantes({ ficha, mudar, busca = '' }: Pick<Props, 'ficha' | 'mudar'> & { busca?: string }) {
+  const procurada = semAcento(busca)
+  const estantes = ASPECTOS_DA_PECA.daPeca.map(a => estante(ficha, a)).sort((a, b) => b.valor - a.valor)
+    .map(e => ({ ...e, pastas: porNivel(e.pastas).filter(p => semAcento(p.nome + ' ' + p.texto).includes(procurada)) })).filter(e => e.pastas.length)
+  return <>
     <div className="personagem-estantes">{estantes.map(({ aspecto, valor, pastas }) => <EstanteDeHabilidades key={aspecto} aspecto={aspecto} valor={valor}>
       {pastas.flatMap(({ id, vezes, recusa, ...p }) => {
         const pegar = recusa ? undefined : () => mudar(s => aprender(s, id))
@@ -37,5 +45,5 @@ function Miolo({ ficha, mudar }: Pick<Props, 'ficha' | 'mudar'>) {
       })}
     </EstanteDeHabilidades>)}</div>
     {!estantes.length && <p>Nenhuma habilidade encontrada.</p>}
-  </div>
+  </>
 }

@@ -8,8 +8,8 @@ import { baixarFicha } from './baixar'
 import { edicoesAbertas } from './edicoes'
 import type { Perguntar } from './usePergunta'
 
-/** O que a ficha tem a dizer ao lado do título, do mais urgente para o menos. */
-export function useAvisos(aba: Aba, irPara: (aba: Aba) => void, perguntar: Perguntar) {
+/** O que a ficha tem a dizer ao lado do título, do mais urgente para o menos. A criação não tem `abas`. */
+export function useAvisos(perguntar: Perguntar, abas?: { aba: Aba; irPara: (aba: Aba) => void }) {
   const { sessao, estado } = useFichaAberta()
   const { situacao, falha, ficha, pendentes, semArmazenamento } = estado
   const [recado, avisar] = useState('')
@@ -27,7 +27,7 @@ export function useAvisos(aba: Aba, irPara: (aba: Aba) => void, perguntar: Pergu
     const resultado = await sessao.descartar()
     if (!resultado.ok) avisar(resultado.mensagem)
   }
-  const outra = edicoesAbertas(estado).find(e => e.aba !== aba)
+  const outra = abas && edicoesAbertas(estado).find(e => e.aba !== abas.aba)
   const aviso: PropsAviso | null =
     recado ? { texto: recado, aoFechar: () => avisar('') }
       : situacao === 'recusada' ? {
@@ -40,7 +40,7 @@ export function useAvisos(aba: Aba, irPara: (aba: Aba) => void, perguntar: Pergu
       }
       : semArmazenamento ? { texto: 'Este aparelho não guarda as mudanças. Espere salvar antes de sair.' }
       : outra ? {
-        texto: `Há uma edição sem salvar em ${outra.nome}.`, acoes: <Botao tipo="pequeno" onClick={() => irPara(outra.aba)}>Ver</Botao>,
+        texto: `Há uma edição sem salvar em ${outra.nome}.`, acoes: <Botao tipo="pequeno" onClick={() => abas.irPara(outra.aba)}>Ver</Botao>,
       }
       : null
   return { aviso, avisar }

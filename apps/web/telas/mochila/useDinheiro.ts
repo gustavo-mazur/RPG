@@ -9,13 +9,13 @@ import { useAgir } from './useAgir'
 const NA_CAIXA = 'mochila:dinheiro'
 const VAZIO: RascunhoDeMovimento = { tipo: 'saida', valor: '', motivo: '' }
 
-/** O saldo, o que está escrito na caixa e o extrato do servidor. */
-export function useDinheiro() {
+/** O saldo, o que está escrito na caixa e o extrato do servidor, pedido só com o popup aberto. */
+export function useDinheiro(aberto: boolean) {
   const { sessao, estado } = useFichaAberta()
   const agir = useAgir()
   const { id, revision } = estado.personagem!
   // Cada gravação confirmada pode ter mexido no dinheiro, inclusive um Desfazer.
-  const extrato = useQuery({ queryKey: ['extrato', id, revision], queryFn: () => abrirExtrato(id), placeholderData: keepPreviousData, select: recibo })
+  const extrato = useQuery({ queryKey: ['extrato', id, revision], queryFn: () => abrirExtrato(id), enabled: aberto, placeholderData: keepPreviousData, select: recibo })
   const rascunho = estado.espera[NA_CAIXA] as RascunhoDeMovimento | undefined ?? VAZIO
   const escrever = (r: RascunhoDeMovimento) => sessao.esperar(NA_CAIXA, () => r)
   return {

@@ -5,7 +5,7 @@ import { useAba, useCompartilhando, useFichaAberta, useLugarDaFicha } from '../.
 import { pendenciasPorAba } from '../../traducao/pendencias'
 import { Compartilhar } from '../compartilhar/Compartilhar'
 import { BotaoDados, Rolagens } from '../rolagem'
-import { CONTEUDO } from './abas'
+import { CONTEUDO, NOMES } from './abas'
 import { BarraDaFicha } from './BarraDaFicha'
 import { ContextoDaFicha } from './contexto'
 import { FichaFechada } from './FichaFechada'
@@ -25,14 +25,14 @@ export function Ficha() {
   const [compartilhando, compartilhar] = useCompartilhando()
   const { perguntar, janela } = usePergunta()
   const sair = useSaida(perguntar)
-  const { aviso, avisar } = useAvisos(aba, irPara, perguntar)
+  const { aviso, avisar } = useAvisos(perguntar, { aba, irPara })
   const [popup, abrir] = useState<'historico' | 'pendencias' | null>(null)
   const [link, guardarLink] = useState<EnderecoDeLeitura>()
   const contexto = useMemo(() => ({ perguntar, avisar, aviso, link, guardarLink }), [perguntar, avisar, aviso, link])
   const fechar = useCallback(() => abrir(null), [])
 
   const ficha = estado.ficha
-  const grupos = useMemo(() => ficha ? pendenciasPorAba(ficha) : [], [ficha])
+  const grupos = useMemo(() => ficha ? pendenciasPorAba(ficha).map(({ aba, textos }) => ({ lugar: aba, nome: NOMES[aba], textos })) : [], [ficha])
   if (!certo || !ficha) return <div className="conta ficha">
     <BarraDaFicha aoSair={sair} />
     <FichaFechada />

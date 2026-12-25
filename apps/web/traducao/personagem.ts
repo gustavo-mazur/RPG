@@ -11,6 +11,11 @@ const nomeDe = (lista: readonly { id: string; name: string }[], id: string) => l
 // ---- Números
 
 const TOTAIS = [['pv', 'PV máx.', 'maxPv'], ['pe', 'PE máx.', 'maxPe'], ['overload', 'Sobrecarga máx.', 'maxOverload'], ['defense', 'Defesa', 'defense']] as const
+/** Os quatro totais, um a um. */
+export function totais(s: Sheet) {
+  const c = calculate(s)
+  return TOTAIS.map(([, nome, campo]) => ({ nome, valor: c[campo] }))
+}
 /** Os quatro totais durante a edição: "PV máx. 17 → 21", ou só o valor quando nada muda. */
 export function totaisDaEdicao(antes: Sheet, depois: Sheet): string[] {
   const a = calculate(antes), d = calculate(depois)

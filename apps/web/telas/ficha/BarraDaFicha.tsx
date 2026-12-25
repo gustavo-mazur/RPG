@@ -5,11 +5,11 @@ import { endereco, type Aba } from '../../app/_rotas/enderecos'
 import type { Situacao } from '../../ficha/sessao'
 import { ABAS_DO_TOPO } from './abas'
 
-const SALVAMENTO: Record<Situacao, SituacaoSalvamento> = {
+export const SALVAMENTO: Record<Situacao, SituacaoSalvamento> = {
   abrindo: 'salvando', salvando: 'salvando', salva: 'salvo', aguardando: 'erro', conflito: 'erro', recusada: 'erro', 'nao-abriu': 'erro',
 }
 /** Abrir em outra aba ou janela continua com o navegador. */
-const comum = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+export const comum = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
 
 type Props = {
   /** Sem a ficha aberta, a barra só tem a volta. */

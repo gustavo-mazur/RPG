@@ -62,8 +62,8 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 
 | Página | Situação |
 | --- | --- |
-| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila | Montadas |
-| Criação, Campanha, Mestre, conteúdo da leitura, Entrar | Por montar, nesta ordem |
+| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação (etapas 1 a 4) | Montadas |
+| Criação (etapas 5 a 7), Campanha, Mestre, conteúdo da leitura, Entrar | Por montar, nesta ordem |
 
 | Assunto | Decidido sem o dono |
 | --- | --- |
@@ -79,3 +79,4 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Bancada de manifestação | Salvar fica fora do Desfazer, como o resto da aba. Excluir pede confirmação |
 | Dinheiro | Caixa e extrato abrem em popup. O saldo fica no botão do alto da Mochila |
 | Mochila | Toda mudança entra no histórico e pode ser desfeita |
+| Criação, etapa 4 | No computador, as 36 habilidades aparecem em listas, com o texto ao lado |

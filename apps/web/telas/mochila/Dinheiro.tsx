@@ -7,8 +7,8 @@ const dinheiro = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigit
 
 /** O saldo sempre à vista no alto. A caixa e o extrato abrem em popup. */
 export function Dinheiro() {
-  const { saldo, rascunho, escrever, confirmar, lancamentos, falhou, tentar } = useDinheiro()
   const [aberto, abrir] = useState(false)
+  const { saldo, rascunho, escrever, confirmar, lancamentos, falhou, tentar } = useDinheiro(aberto)
   return <>
     <Botao onClick={() => abrir(true)}>{`Dinheiro: ${dinheiro(saldo)}`}</Botao>
     <Janela aberta={aberto} titulo="Dinheiro e extrato" largura="grande" aoFechar={() => abrir(false)}>

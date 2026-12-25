@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Criacao } from './Criacao'
+import { Criacao } from '../../../../../telas/criacao'
 
 export const metadata: Metadata = { title: 'Criação de personagem' }
 
