@@ -59,6 +59,16 @@ Medida de domínio de uma perícia. Determina os dados da perícia e quantos dad
 **Dado mantido**  
 Dado cujo resultado participa da soma final de um teste. O d20 é sempre mantido e fica fora da contagem dos dados adicionais.
 
+**Rolagem simultânea**  
+Rolagens independentes de jogadores diferentes que acontecem ao mesmo tempo por acaso. Cada uma tem seu próprio teste e resultado.  
+_Evitar_ “rolagem em conjunto” para esse caso.
+
+**Rolagem em conjunto**  
+Teste específico que reúne vários jogadores em uma mesma ação. O mestre decide o resultado do grupo.
+
+**Rolagem oculta**  
+Rolagem que os outros jogadores da campanha não veem. A de um jogador aparece para o mestre. A do mestre só ele vê.
+
 **Habilidade**  
 Técnica adquirida mediante requisitos. Pode conferir um benefício contínuo ou exigir ativação.
 
