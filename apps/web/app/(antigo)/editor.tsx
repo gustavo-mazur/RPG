@@ -5,11 +5,11 @@ import { Icone, Salvar } from '@rpg/ui/src/icones'
 import SheetEditor from '@rpg/ui'
 import type { Previa } from '@rpg/ui/src/kept'
 import { useDesktop } from '@rpg/ui/src/layout'
-import { ApiError, request, message, type Character, type User } from './client'
+import { ApiError, request, message, type Character, type User } from '../client'
 import { Notes, QuickNotes } from './notes'
 import { Profile, SharedProfile } from './profile'
-import type { Pedido, Registro, Situacao } from '../ficha/sessao'
-import { useFicha } from '../ficha/usar-ficha'
+import type { Pedido, Registro, Situacao } from '../../ficha/sessao'
+import { useFicha } from '../../ficha/usar-ficha'
 
 type Props = {id:string;user:User;back:()=>void}
 const when=(s:string)=>new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})

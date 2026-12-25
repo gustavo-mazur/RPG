@@ -52,7 +52,7 @@ export default defineConfig({
     { name: 'celular', testIgnore: /desktop\.spec\.ts/, use: { browserName: 'chromium' } },
     // Computador: tela larga e mouse, sem toque.
     {
-      name: 'desktop', testMatch: /desktop\.spec\.ts/,
+      name: 'desktop', testMatch: /(desktop|telas-novas)\.spec\.ts/,
       use: { browserName: 'chromium', ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false },
     },
   ],

@@ -28,6 +28,8 @@ Decisões aprovadas pelo dono em 24/12/2026 para trocar as telas atuais pelas do
 ## Onde fica cada coisa
 
 - `packages/rules`: toda regra de jogo, em funções puras e testadas.
+- `apps/web/app/_rotas`: endereços, acesso e a lista de telas já trocadas (`telas.ts`).
+- `apps/web/rede`: pedidos à API.
 - `apps/web/ficha`: sessão da ficha (fila, conflito, desfazer, histórico, prévia, rolagem em espera), sem visual.
 - `apps/web/traducao`: funções puras que transformam a ficha nas propriedades das peças.
 - `apps/web/telas`: uma pasta por tela, com partes em componentes separados.
@@ -37,6 +39,6 @@ Decisões aprovadas pelo dono em 24/12/2026 para trocar as telas atuais pelas do
 
 1. Base, em paralelo: sessão da ficha, regras, API, design system e imagem do painel de rolagem.
 2. Rotas, tradução e conferência automática em 1919 × 909.
-3. Telas da conta: Personagens, Campanhas, Convite, Compartilhar, Anotações e Perfil. Depois a troca.
+3. Telas da conta: Personagens, Campanhas, Convite, Compartilhar, Anotações e Perfil. Depois a troca das que não ficam dentro da ficha. Compartilhar, Anotações e Perfil são partes da ficha e entram no ar com ela.
 4. Painel de rolagem e telas da ficha: Jogar, Personagem, Essência, Mochila, Criação, Campanha e Mestre. Depois a troca.
 5. Entrar, retirada das telas antigas e verificação geral.

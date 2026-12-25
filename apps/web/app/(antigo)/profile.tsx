@@ -3,9 +3,9 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Panel } from '@rpg/ui/src/common'
 import { Icone } from '@rpg/ui/src/icones'
-import { useAutosave, type SaveState } from './autosave'
-import { ApiError, message, request, requestImage, type ProfileView } from './client'
-import { cropThumb, reduce, square, type Crop } from './image'
+import { useAutosave, type SaveState } from '../autosave'
+import { ApiError, message, request, requestImage, type ProfileView } from '../client'
+import { cropThumb, reduce, square, type Crop } from '../image'
 
 type Owned = ProfileView & { shared: boolean }
 type Portrait = ProfileView['portrait']

@@ -8,7 +8,8 @@ import { calculate } from '@rpg/rules'
 import { AspectWheel } from '@rpg/ui/src/AspectWheel'
 import { useDesktop } from '@rpg/ui/src/layout'
 import { Emblema, Icone } from '@rpg/ui/src/icones'
-import { ApiError, type Character, message, request, type User } from './client'
+import { ApiError, type Character, message, request, type User } from '../client'
+import { traduzirAntigo } from '../_rotas/enderecos'
 import { Editor, Shared, unsaved } from './editor'
 import { Campaign, Campaigns, INVITE, Invite, MasterSheet } from './campaigns'
 
@@ -186,6 +187,9 @@ function Home(){
         unsaved.current=false
       }
       shown=next
+      // Só as telas já trocadas têm endereço novo: por enquanto isto não muda nada.
+      const novo=traduzirAntigo(next)
+      if(novo){window.location.replace(novo);return}
       setRoute(next)
     }
     update()

@@ -1,0 +1,6 @@
+/* Site novo. Cor, letra e medida vêm dos tokens de packages/ui/src/dossie, ligados pela classe `dv`. */
+body { margin: 0 }
+/* Peso zero: qualquer classe de peça vence. */
+:where(button, input, select, textarea) { color: inherit; font: inherit }
+/* `flow-root`: a margem do primeiro elemento fica dentro da altura, em vez de fazer a página rolar. */
+.tela { display: flow-root; min-height: 100dvh }

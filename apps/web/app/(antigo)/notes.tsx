@@ -6,8 +6,8 @@ import { Icone } from '@rpg/ui/src/icones'
 import { useKept, useTable } from '@rpg/ui/src/kept'
 import { useWide } from '@rpg/ui/src/layout'
 import { tabs } from '@rpg/ui/src/sections'
-import { useAutosave } from './autosave'
-import { ApiError, message, request } from './client'
+import { useAutosave } from '../autosave'
+import { ApiError, message, request } from '../client'
 import { TextState } from './profile'
 
 export type NoteView = {id:string;title:string;body:string;aboutId:string|null;revision:number;createdAt:string;updatedAt:string}
