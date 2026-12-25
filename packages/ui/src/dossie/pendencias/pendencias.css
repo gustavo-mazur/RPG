@@ -1,0 +1,69 @@
+/* Quadro "Falta preencher", folha 34. Tira e queda em tiras.css. */
+@import './tiras.css';
+
+.dv-pendencias { position: relative; width: 100%; max-width: 640px; height: var(--dv-pendencias-alt, 690px); min-width: 0; container-type: inline-size; perspective: 2800px }
+/* O eixo passa no meio do chassi (abaixo do grampo) e no meio da espessura de 18 px. */
+.dv-pendencias-corpo { position: absolute; inset: 0; transform-style: preserve-3d }
+.dv-pendencias-corpo, .dv-pendencias-face { transform-origin: 50% calc(50% + 15px) -9px }
+.dv-pendencias-face { position: absolute; inset: 0; isolation: isolate; backface-visibility: hidden }
+.dv-pendencias-face > .dv-moldura { top: 30px }
+.dv-pendencias [data-face=verso], .dv-pendencias[data-virado] [data-face=frente] { visibility: hidden; transform: rotateX(180deg) }
+.dv-pendencias[data-virado] [data-face=verso] { visibility: visible; transform: none }
+.dv-pendencias[data-virando] .dv-pendencias-face { visibility: visible }
+/* Espessura da prancheta: só aparece enquanto gira. */
+.dv-pendencias-quina { position: absolute; right: 34px; left: 34px; height: 18px; border: solid var(--dv-tinta); border-width: 3px 3px; background: var(--dv-chassi-face); visibility: hidden }
+.dv-pendencias-quina[data-quina=alto] { top: 21px; transform: translateZ(-9px) rotateX(90deg) }
+.dv-pendencias-quina[data-quina=baixo] { bottom: -9px; transform: translateZ(-9px) rotateX(90deg) }
+.dv-pendencias[data-virando] .dv-pendencias-quina { visibility: visible }
+
+.dv-pendencias-grampo { position: absolute; z-index: 2; top: 0; left: 50%; width: min(256px, 62%); height: auto; translate: -50% 0; overflow: visible }
+.dv-pendencias [data-face=frente] > [class*=dv-pendencias-canto], .dv-pendencias [data-face=verso] > [class*=dv-pendencias-canto] { position: absolute }
+.dv-pendencias-face > .dv-pendencias-canto-se { top: 65px; left: 26px }
+.dv-pendencias-face > .dv-pendencias-canto-sd { top: 65px; right: 26px }
+.dv-pendencias-face > .dv-pendencias-canto-ie { bottom: 33px; left: 26px }
+.dv-pendencias-face > .dv-pendencias-canto-id { right: 26px; bottom: 33px }
+
+.dv-pendencias-cabeca { position: absolute; isolation: isolate; top: 64px; right: 40px; left: 40px; display: flex; align-items: center; gap: 14px; box-sizing: border-box; height: 118px; padding: 4px 24px 6px }
+.dv-pendencias-icone { flex: none; width: 76px; height: auto }
+.dv-pendencias-risco { flex: none; align-self: center; width: 3px; height: 68px; border-radius: 2px; background: var(--dv-tinta) }
+.dv-pendencias-cabeca h2 { flex: 1; min-width: 0; margin: 0; font: 900 54px/.95 var(--dv-fonte-titulo); font-size: min(58px, 10.4cqi); scale: var(--dv-altura-letra) }
+.dv-pendencias-cabeca strong { flex: none; font: 900 116px/.8 var(--dv-fonte-titulo); scale: 1 1.12 }
+/* A janela do rolete fica inteira dentro da placa; o que gira passa por trás dela. */
+.dv-pendencias-cabeca strong .dv-rolete { overflow: clip }
+.dv-pendencias-cabeca[data-dois] h2 { font-size: min(50px, 8.6cqi) }
+.dv-pendencias-cabeca[data-dois] strong { font-size: 96px }
+
+.dv-pendencias-lista { position: absolute; top: 188px; right: 0; bottom: 40px; left: 28px; display: flex; flex-direction: column; gap: 13px; margin: 0; padding: 14px 32px 8px 4px; list-style: none; scroll-snap-type: y proximity; scroll-padding-top: 14px }
+.dv-pendencias-lista::-webkit-scrollbar { width: 12px }
+.dv-pendencias-lista::-webkit-scrollbar-button { display: none }
+.dv-pendencias-lista::-webkit-scrollbar-track { margin-block: 10px; border: 2.5px solid var(--dv-tinta); background: var(--dv-trilho) }
+.dv-pendencias-lista::-webkit-scrollbar-thumb { min-height: 36px; border: 2.5px solid var(--dv-tinta); background: var(--dv-metal); box-shadow: inset 0 3px 0 var(--dv-metal-luz), inset 0 -3px 0 var(--dv-metal-sombra) }
+@supports not selector(::-webkit-scrollbar) { .dv-pendencias-lista { scrollbar-width: thin; scrollbar-color: var(--dv-chassi) var(--dv-trilho) } }
+/* Só quem rola recorta; a calha da barra entra no lugar de parte da folga. */
+.dv-pendencias-lista[data-cheia] { bottom: 56px; padding-right: 20px; overflow: hidden auto; scrollbar-gutter: stable }
+/* Com mais do que cabe, as tiras passam por baixo de duas bordas desenhadas. */
+.dv-pendencias [data-face=frente]:has([data-cheia])::before, .dv-pendencias [data-face=frente]:has([data-cheia])::after { content: ""; position: absolute; z-index: 4; right: 16px; left: 16px; height: 3px; background: var(--dv-tinta); pointer-events: none }
+.dv-pendencias [data-face=frente]::before { top: 186px }
+.dv-pendencias [data-face=frente]::after { bottom: 54px }
+.dv-pendencias-camada { position: absolute; z-index: 3; top: 184px; right: 16px; bottom: 24px; left: 16px; overflow: hidden; pointer-events: none }
+
+.dv-pendencias-pronto { position: absolute; inset: 62px 34px 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 56px }
+.dv-pendencias-pronto > div { display: flex; align-items: center; justify-content: center; gap: 20px; max-width: 100% }
+.dv-pendencias-visto { flex: none; width: min(96px, 16cqi); height: auto }
+.dv-pendencias-pronto h2 { margin: 0; font: 900 72px/1 var(--dv-fonte-titulo); font-size: min(76px, 13cqi); white-space: nowrap; scale: var(--dv-altura-letra); outline: none }
+.dv-pendencias-pronto h2:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 4px }
+.dv-pendencias-fila { display: flex; justify-content: space-around; width: 100% }
+.dv-pendencias-fila > .dv-pendencias-gancho { position: static; transform-origin: 50% 50%; width: min(76px, 15cqi); height: auto; scale: -1 1 }
+
+@container (max-width: 480px) {
+  .dv-pendencias-cabeca { right: 26px; left: 26px; gap: 9px; padding-inline: 14px }
+  .dv-pendencias-icone { width: 44px }
+  .dv-pendencias-cabeca .dv-pendencias-risco { height: 54px }
+  .dv-pendencias-cabeca h2 { font-size: min(46px, 11cqi) }
+  .dv-pendencias-cabeca strong, .dv-pendencias-cabeca[data-dois] strong { font-size: 70px }
+  .dv-pendencias-cabeca[data-dois] h2 { font-size: min(42px, 10cqi) }
+  .dv-pendencias-lista { left: 20px; padding-right: 24px }
+  .dv-pendencias-lista[data-cheia] { padding-right: 12px }
+  .dv-pendencias-face > :is(.dv-pendencias-canto-se, .dv-pendencias-canto-ie) { left: 19px }
+  .dv-pendencias-face > :is(.dv-pendencias-canto-sd, .dv-pendencias-canto-id) { right: 19px }
+}

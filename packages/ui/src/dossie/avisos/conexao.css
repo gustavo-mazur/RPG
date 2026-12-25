@@ -1,0 +1,14 @@
+.dv-avisos-conexao { container-type: inline-size; display: grid; justify-items: center; gap: 14px; width: 100%; max-width: 1100px; min-width: 0; color: var(--dv-tinta) }
+.dv-avisos-conexao .dv-avisos-titulo { margin: 0 0 8px; padding: 0; border: 0; text-transform: none; letter-spacing: normal; font: 900 clamp(64px, 12cqw, 128px)/.9 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); text-align: center }
+.dv-avisos-cena { display: block; width: 100%; height: auto }
+.dv-avisos-curto { display: none; max-width: 520px }
+.dv-avisos-frase > span { grid-area: 1 / 1 }
+.dv-avisos-frase { display: grid; margin: 0; max-width: 62ch; font: 500 24px/1.35 var(--dv-fonte-texto); text-align: center; text-wrap: balance; overflow-wrap: anywhere }
+@container (max-width: 719px) {
+  .dv-avisos-largo { display: none }
+  .dv-avisos-curto { display: block }
+  .dv-avisos-frase { font-size: 17px }
+  .dv-avisos-conexao .dv-avisos-titulo { font-size: clamp(56px, 16cqw, 96px) }
+  .dv-avisos-conexao .dv-avisos-tampa { min-height: 68px; padding-inline: 16px; gap: 8px }
+  .dv-avisos-conexao .dv-avisos-rotulo { font-size: 30px }
+}

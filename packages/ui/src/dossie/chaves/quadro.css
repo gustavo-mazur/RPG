@@ -1,0 +1,60 @@
+/* O quadro de ganchos e as chaves. */
+.dv-chaves-quadro { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 2px }
+.dv-chaves-quadro > ul { position: relative; display: grid; flex: 1; grid-auto-flow: column; grid-auto-columns: calc((100% - 24px) / 4); gap: 8px; min-height: 0; margin: 0; padding: 0; overflow: auto hidden; list-style: none; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none }
+.dv-chaves-nicho { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 10px 0 46px; overflow: clip; scroll-snap-align: start }
+/* Tracejado: a vaga tem o formato do que cabe nela. */
+.dv-chaves-nicho::before { content: ""; position: absolute; inset: 0; border: 2px dashed var(--dv-tinta); border-radius: 14px; pointer-events: none }
+.dv-chaves-arte { display: block; flex: 1; width: 100%; min-height: 0; height: 0; overflow: visible }
+.dv-chaves-arte text { fill: var(--dv-tinta); stroke: none; font-family: var(--dv-fonte-titulo); font-weight: 900; text-anchor: middle }
+.dv-chaves-nicho > .dv-botao { position: absolute; bottom: 6px; min-width: min(100%, 104px) }
+
+.dv-chaves-chave, .dv-chaves-etiqueta, .dv-chaves-gancho, [data-p=argola], [data-p=cima], [data-p=baixo] { transform-box: view-box }
+.dv-chaves-chave { transform-origin: 71px 92px; transition: rotate 460ms cubic-bezier(.3, 2.2, .5, 1) }
+.dv-chaves-etiqueta { transform-origin: 95px 180px; transition: rotate 520ms cubic-bezier(.3, 2.4, .5, 1) 80ms }
+.dv-chaves-gancho { transform-origin: 71px 40px }
+[data-p=cima] { transform-origin: 66px 200px }
+[data-p=baixo] { transform-origin: 60px 280px }
+[data-p=cima], [data-p=baixo] { opacity: 0 }
+.dv-chaves-frente, .dv-chaves-costas { transform-box: view-box; transform-origin: 108px 260px; transition: scale 130ms ease-in }
+.dv-chaves-costas { scale: 0 1 }
+.dv-chaves-nicho[data-copiada] .dv-chaves-frente { scale: 0 1 }
+.dv-chaves-nicho[data-copiada] .dv-chaves-costas { scale: 1 1; transition: scale 150ms ease-out 130ms }
+.dv-chaves-nicho:not([data-copiada]) .dv-chaves-frente { transition: scale 150ms ease-out 130ms }
+.dv-chaves-mand { visibility: hidden }
+.dv-chaves-nicho:is([data-saindo], [data-estado=revogar]) .dv-chaves-mand { visibility: visible }
+/* Só a galeria: a mordida parada e os pedaços no chão. */
+.dv-chaves-nicho[data-estado=revogar] .dv-chaves-mand { translate: -6px 0 }
+.dv-chaves-nicho[data-estado=revogar] [data-p=inteira], .dv-chaves-nicho[data-estado=revogada] :is([data-p=inteira], [data-p=etiqueta]) { display: none }
+.dv-chaves-nicho:is([data-estado=revogar], [data-estado=revogada]) :is([data-p=cima], [data-p=baixo]) { opacity: 1 }
+.dv-chaves-nicho[data-estado=revogada] :is([data-p=argola], [data-p=cima]) { transform-origin: 66px 200px; rotate: -90deg; scale: .85; translate: 56px 46px }
+.dv-chaves-nicho[data-estado=revogada] [data-p=baixo] { rotate: -90deg; scale: .9; translate: 34px 30px }
+
+/* Balanço: a chave vai, passa do ponto e assenta; a etiqueta vem depois. */
+.dv-chaves-nicho:not([data-saindo], [data-perguntando]):is(:focus-within, [data-estado=cima]) .dv-chaves-chave { rotate: 4deg }
+.dv-chaves-nicho:not([data-saindo], [data-perguntando]):is(:focus-within, [data-estado=cima]) .dv-chaves-etiqueta { rotate: -10deg }
+@media (hover: hover) {
+  .dv-chaves-nicho:not([data-saindo], [data-perguntando], [data-vazio]):hover .dv-chaves-chave { rotate: 4deg }
+  .dv-chaves-nicho:not([data-saindo], [data-perguntando], [data-vazio]):hover .dv-chaves-etiqueta { rotate: -10deg }
+}
+
+/* A pergunta passa por cima da etiqueta; o nicho não muda de tamanho. */
+.dv-chaves-pergunta { position: absolute; isolation: isolate; z-index: 2; right: 3px; bottom: 3px; left: 3px; display: flex; flex-direction: column; align-items: center; gap: 4px; box-sizing: border-box; padding: 12px 8px 17px }
+.dv-chaves-pergunta > .dv-moldura { z-index: -1 }
+.dv-chaves-pergunta p { margin: 0 0 2px; font: 700 14px/1.2 var(--dv-fonte-texto); text-align: center }
+.dv-chaves-pergunta .dv-botao { width: min(100%, 110px) }
+.dv-chaves-sim .dv-botao-texto { color: var(--dv-pv) }
+
+.dv-chaves-nenhum { position: absolute; bottom: 30%; left: 50%; width: max-content; max-width: 86%; margin: 0; padding: 6px 18px 10px; translate: -50% 0; border: 3px solid var(--dv-tinta); background: var(--dv-folha); font: 850 44px/1.05 var(--dv-fonte-titulo); text-align: center; pointer-events: none }
+.dv-chaves-rolagem { display: flex; flex: none; align-items: center; gap: 8px; height: 24px; margin: 0 8px 4px; visibility: hidden }
+.dv-chaves-rolagem[data-rola] { visibility: visible }
+.dv-chaves-rolagem button { width: var(--dv-alvo); height: 24px; border: 3px solid var(--dv-tinta); background: var(--dv-metal); font: 900 24px/18px var(--dv-fonte-titulo); text-align: center }
+.dv-chaves-rolagem button:disabled { background: var(--dv-folha-sombra); color: var(--dv-tinta-fraca) }
+.dv-chaves-rolagem button:focus-visible.dv-nativo { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+.dv-chaves-rolagem > span { position: relative; flex: 1; height: 12px; border: 2px solid var(--dv-tinta); background: var(--dv-trilho-sombra) }
+.dv-chaves-rolagem i { position: absolute; top: -3px; bottom: -3px; box-sizing: border-box; border: 3px solid var(--dv-tinta); background: var(--dv-metal-luz) }
+
+@container (max-width: 440px) {
+  .dv-chaves-quadro > ul { grid-auto-columns: calc((100% - 8px) / 2); min-height: 340px }
+  .dv-chaves-nicho[data-vazio]:nth-child(n+3):not(:has(~ [data-id])) { display: none }
+}
+@media (prefers-reduced-motion: reduce) { .dv-chaves :is(.dv-chaves-chave, .dv-chaves-etiqueta, .dv-chaves-frente, .dv-chaves-costas) { transition: none !important } }

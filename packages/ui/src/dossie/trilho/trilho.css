@@ -1,0 +1,102 @@
+/* Trilho de etapas, folha 33. `.dv-trilho` sozinho é do metal comum: aqui tudo leva sufixo. */
+.dv-trilho-etapas { container: trilho / inline-size; display: flex; flex-wrap: wrap; align-items: flex-start; min-width: 0 }
+.dv-trilho-via { flex: 1; min-width: 0; padding: 0 14px }
+/* `--t` é o alto das placas; `--r`, o alto do trilho. A altura sai dos dois. */
+.dv-trilho-pista { --t: 14px; --r: 168px; --m: 15px; --ov: clamp(8px, calc(100cqw / var(--n) * .07), 15px); --g: 0; position: relative; isolation: isolate; container-type: inline-size; height: calc(var(--r) + 42px) }
+.dv-trilho-pista ol { display: flex; height: 100%; margin: 0; padding: 0; list-style: none }
+.dv-trilho-etapa { --sobe: -17px; position: relative; flex: 1 1 0; min-width: 0 }
+/* Com etiqueta, o pino sobe menos: não encosta nela. */
+.dv-trilho-etapa[data-situacao=falta] { --sobe: -9px }
+/* Com nome comprido a etiqueta desce mais: o pino sobe menos ainda. */
+.dv-trilho-etapa[data-situacao=falta][data-longo] { --sobe: -3px }
+.dv-trilho-pista .dv-trilho-botao { display: block; width: 100%; height: 100% }
+.dv-trilho-botao:disabled { cursor: default }
+.dv-trilho-chapa { position: absolute; top: var(--t); bottom: 30px; left: 0; right: 0; isolation: isolate; z-index: 0; pointer-events: none }
+.dv-trilho-chapa > .dv-parafuso { position: absolute; top: 7px; left: 7px }
+.dv-trilho-chapa > .dv-parafuso + .dv-parafuso { left: auto; right: 7px }
+.dv-trilho-botao > .dv-foco { top: calc(var(--t) + 5px); bottom: 48px; left: 7px; right: 7px; z-index: 8; visibility: hidden }
+.dv-trilho-botao:focus-visible > .dv-foco, .dv-trilho-etapa[data-estado=foco] .dv-foco { visibility: visible }
+.dv-trilho-etapa[data-atual] .dv-trilho-botao > .dv-foco { z-index: 9; top: calc(var(--t) - 5px); bottom: 4px; left: -8px; right: -8px }
+
+.dv-trilho-texto { position: absolute; z-index: 1; top: calc(var(--t) + 2px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none }
+.dv-trilho-numero { font: 900 clamp(52px, calc(100cqw / var(--n) * .29), 66px)/.77 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); translate: 0 5px }
+.dv-trilho-nome { margin-top: 9px; font: 850 clamp(19px, calc(100cqw / var(--n) * .163), 34px)/.86 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: top; max-width: 100%; max-height: 2em; margin-bottom: -.22em; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance; box-sizing: border-box; padding: 0 7px .22em }
+/* Nome comprido quebra em duas linhas, como na folha, longe do carro. Com etiqueta, fica numa linha menor para não chegar ao pino. */
+.dv-trilho-nome[data-longo] { padding-inline: calc(var(--ov) + 7px) }
+.dv-trilho-nome[data-longo]:has(+ .dv-trilho-falta) { padding-inline: 7px; font-size: clamp(19px, calc(100cqw / var(--n) * .163), 26px) }
+/* Etiqueta âmbar em seta. */
+.dv-trilho-sinal { display: none }
+.dv-trilho-falta { margin-top: 4px; display: block; max-width: 100%; padding: 2px; background: var(--dv-tinta); clip-path: polygon(0 50%, 11px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 11px 100%); color: var(--dv-tinta) }
+.dv-trilho-falta b { display: block; padding: 1px 9px 2px 14px; background: var(--dv-alerta); clip-path: polygon(0 50%, 10px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 10px 100%); font: 900 clamp(20px, calc(100cqw / var(--n, 7) * .12), 25px)/1 var(--dv-fonte-titulo); white-space: nowrap }
+
+.dv-trilho-base, .dv-trilho-barra { position: absolute; isolation: isolate; pointer-events: none }
+.dv-trilho-barra { z-index: 2; top: var(--r); height: 22px; left: -8px; right: -12px }
+.dv-trilho-base { z-index: 2; top: calc(var(--r) + 17px); height: 18px; left: -13px; right: -14px }
+.dv-trilho-poste { position: absolute; z-index: 3; isolation: isolate; top: calc(var(--r) - 9px); width: 24px; height: 31px; margin-left: -12px; display: grid; place-items: center; align-content: start; padding-top: 4px; box-sizing: border-box; pointer-events: none }
+
+.dv-trilho-pino, .dv-trilho-furo, .dv-trilho-pino-vao { position: absolute; display: block; pointer-events: none }
+.dv-trilho-pino { z-index: 4; left: 50%; top: var(--r); width: 0 }
+.dv-trilho-furo { left: -16px; top: 5px; width: 32px; height: 12px; border-radius: 50%; background: var(--dv-tinta) }
+.dv-trilho-pino-vao { left: -23px; top: -32px; width: 46px; height: 44px; overflow: hidden }
+.dv-trilho-pino-corpo { position: absolute; top: 20px; left: 0; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-trilho-etapa[data-mostra=completa] .dv-trilho-pino-corpo { transform: translateY(26px) }
+.dv-trilho-visto { position: absolute; z-index: 5; isolation: isolate; left: 50%; top: calc(var(--r) - 6px); width: 56px; height: 27px; margin-left: -28px; display: grid; place-items: center; padding-bottom: 3px; box-sizing: border-box; opacity: 0; pointer-events: none }
+.dv-trilho-etapa[data-mostra=completa] .dv-trilho-visto { opacity: 1 }
+/* O pino sobe sob o ponteiro e o foco; completo, não há o que puxar. */
+.dv-trilho-etapa:not([data-mostra=completa]):is([data-estado=cima], :has(.dv-trilho-botao:focus-visible)) .dv-trilho-pino-corpo { translate: 0 var(--sobe) }
+@media (hover: hover) { .dv-trilho-etapa:not([data-mostra=completa]) .dv-trilho-botao:enabled:hover .dv-trilho-pino-corpo { translate: 0 var(--sobe) } }
+
+.dv-trilho-botao:enabled:active .dv-trilho-pino-corpo { translate: 0 3px !important }
+.dv-trilho-botao:enabled:active .dv-trilho-texto { translate: 0 2px }
+
+/* Carro: uma janela sobre o trilho. A fita de dentro anda ao contrário, então o texto claro cai sempre em cima do escuro da placa. */
+.dv-trilho-carro { --passo: calc(100cqw / var(--n)); position: absolute; z-index: 6; isolation: isolate; top: calc(var(--t) - 10px); bottom: 0; left: calc(0px - var(--ov)); width: calc(var(--passo) + 2 * var(--ov)); translate: 0; transform: translateX(calc(var(--i) * var(--passo))); pointer-events: none }
+.dv-trilho-carro > .dv-parafuso { position: absolute; z-index: 1; top: 9px; left: 9px }
+.dv-trilho-carro > .dv-parafuso + .dv-parafuso { left: auto; right: 9px }
+.dv-trilho-janela { position: absolute; isolation: isolate; top: 14px; left: var(--m); right: var(--m); bottom: 42px; overflow: hidden; color: var(--dv-folha); clip-path: polygon(0 14px, 14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%) }
+.dv-trilho-fita { position: absolute; z-index: 1; top: calc(-4px - var(--t)); left: 0; width: 100cqw; margin-top: 8px; height: calc(var(--r) + 42px); display: flex; transform: translateX(calc(var(--ov) - var(--m) - var(--i) * var(--passo))) }
+.dv-trilho-fita > span { position: relative; flex: 1 1 0; min-width: 0 }
+.dv-trilho-garra { position: absolute; isolation: isolate; top: calc(var(--r) - var(--t) - 14px); width: 22px; height: 50px; left: -3px; display: grid; justify-items: center; align-content: start; padding-top: 7px; box-sizing: border-box; transform: translateX(calc(var(--g) * -9px)) }
+.dv-trilho-garra[data-lado=direita] { left: auto; right: -3px; transform: translateX(calc(var(--g) * 9px)) }
+
+.dv-trilho-visor { display: none }
+
+/* Estreito: placas só com número e pino, etapa atual inteira no visor e a prensa embaixo. */
+@container trilho (max-width: 759px) {
+  [data-compacta] .dv-trilho-via { flex-basis: 100%; padding: 0 12px }
+  [data-compacta] .dv-trilho-pista { --t: 14px; --r: 98px; --m: 7px; --ov: 5px }
+  [data-compacta] .dv-trilho-nome, [data-compacta] .dv-trilho-texto .dv-trilho-falta { display: none }
+  [data-compacta] .dv-trilho-numero { font-size: 46px; translate: none }
+  [data-compacta] .dv-trilho-sinal { display: block; min-width: 17px; margin-top: 7px; padding: 0 3px 1px; border: 2px solid var(--dv-tinta); background: var(--dv-alerta); color: var(--dv-tinta); font: 900 16px/1 var(--dv-fonte-titulo) }
+  [data-compacta] .dv-trilho-chapa > .dv-parafuso, [data-compacta] .dv-trilho-carro > .dv-parafuso { display: none }
+    [data-compacta] .dv-trilho-janela { top: 8px }
+  [data-compacta] .dv-trilho-etapa[data-atual] .dv-trilho-botao > .dv-foco { left: -4px; right: -4px }
+  [data-compacta] .dv-trilho-garra { width: 13px; left: -4px; top: calc(var(--r) - var(--t) - 8px); height: 42px }
+  [data-compacta] .dv-trilho-garra[data-lado=direita] { left: auto; right: -4px }
+  /* Pino menor, para não encostar nas sapatas. O furo é o ponto que fica. */
+  [data-compacta] .dv-trilho-pino { scale: .68; transform-origin: 0 11px }
+  [data-compacta] .dv-trilho-garra > .dv-parafuso, [data-compacta] .dv-trilho-poste > .dv-parafuso { display: none }
+  [data-compacta] .dv-trilho-poste { width: 10px; margin-left: -5px }
+  [data-compacta] .dv-trilho-visto { width: 34px; margin-left: -17px }
+  [data-compacta] .dv-trilho-visor { position: relative; isolation: isolate; flex-basis: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 58px; margin: 8px 0 0; padding: 6px 12px; box-sizing: border-box; color: var(--dv-folha) }
+  [data-compacta] .dv-trilho-visor > b { font: 900 36px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+  [data-compacta] .dv-trilho-visor > span:not(.dv-trilho-falta) { min-width: 0; font: 850 26px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); overflow-wrap: anywhere }
+  [data-compacta] .dv-trilho-visor .dv-trilho-falta { margin: 0; flex: none }
+  [data-compacta] > .dv-trilho-prensa { margin: 14px auto 0 }
+}
+
+/* Prensa. */
+.dv-trilho-prensa { flex: none; width: 218px; height: 207px; position: relative; isolation: isolate }
+.dv-trilho-corpo { position: relative; width: 100%; height: 100% }
+.dv-trilho-arte { display: block }
+.dv-trilho-corpo .dv-trilho-concluir { position: absolute; isolation: isolate; left: 12%; top: 72.500%; width: 76%; height: 21%; display: grid; place-items: center; padding-bottom: 2px; text-align: center; white-space: nowrap }
+.dv-trilho-concluir > span:last-child { font: 900 24.500px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.dv-trilho-concluir > .dv-foco { visibility: hidden }
+.dv-trilho-concluir:focus-visible > .dv-foco { visibility: visible }
+.dv-trilho-concluir[aria-disabled=true] { cursor: not-allowed }
+@media (hover: hover) { .dv-trilho-concluir:not([aria-disabled=true]):hover { translate: 0 var(--dv-sobe) } }
+.dv-trilho-concluir:not([aria-disabled=true]):active { translate: 0 2px }
+.dv-trilho-prensa:not([data-travada]) .dv-trilho-tranca { opacity: 0 }
+.dv-trilho-marca { font: 900 37px/1 var(--dv-fonte-carimbo); letter-spacing: .15em; fill: var(--dv-tinta) }
+.dv-trilho-prensa:not([data-concluida], [data-estado=carimbando]) .dv-trilho-papel { opacity: 0 }
+.dv-trilho-prensa[data-estado=carimbando] .dv-trilho-pistao { transform: translateY(27px) }

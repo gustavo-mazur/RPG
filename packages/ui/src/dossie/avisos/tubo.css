@@ -1,0 +1,78 @@
+.dv-avisos-tubo { --linha: 56px; --topo: 32px; --cap: 72px; width: 100%; max-width: 620px; min-width: 0; height: 90px; color: var(--dv-tinta) }
+.dv-avisos-tubo[data-compacto] { --linha: 32px; --topo: 24px; --cap: 38px; height: 56px; max-width: 358px }
+.dv-avisos-linha { display: flex; align-items: center; height: var(--linha); padding-top: var(--topo); box-sizing: content-box }
+
+.dv-avisos-placa { position: relative; isolation: isolate; flex: none; display: grid; place-items: center; box-sizing: border-box; width: 118px; height: calc(var(--linha) - 16px) }
+.dv-avisos-placa > .dv-moldura { z-index: -1 }
+.dv-avisos-placa > i { position: absolute; inset: 7px 8px; border: 1.25px dashed var(--dv-tinta); border-radius: 5px }
+.dv-avisos-placa > b { font: 900 26px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.dv-avisos-placa:last-child { width: 94px }
+/* O rebite do lado de fora de cada placa. */
+.dv-avisos-placa::after { content: ""; position: absolute; left: 12px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--dv-tinta) }
+.dv-avisos-placa:last-child::after { left: auto; right: 12px }
+.dv-avisos-tubo[data-compacto] .dv-avisos-placa::after { display: none }
+
+.dv-avisos-bracadeira { position: relative; isolation: isolate; z-index: 2; flex: none; display: flex; flex-direction: column; justify-content: space-between; align-items: center; box-sizing: border-box; width: 36px; height: var(--linha); padding: 7px 0 10px; margin-inline: -4px }
+.dv-avisos-bracadeira > .dv-moldura { z-index: -1 }
+/* O colar do cano, encostado em cada braçadeira. */
+.dv-avisos-cano::before, .dv-avisos-cano::after { content: ""; position: absolute; top: 0; bottom: 0; left: 10px; width: 3px; background: var(--dv-tinta) }
+.dv-avisos-cano::after { left: auto; right: 10px }
+
+.dv-avisos-cano { position: relative; flex: 1; min-width: 0; box-sizing: border-box; height: calc(var(--linha) - 10px); border-block: 4px solid var(--dv-tinta); background: var(--dv-folha); box-shadow: inset 0 4px 0 var(--dv-folha-luz), inset 0 -7px 0 var(--dv-folha-sombra); container-type: inline-size }
+/* A cápsula só se vê dentro do cano; o recorte não alcança a trava nem a etiqueta. */
+.dv-avisos-capsula { position: absolute; top: 14%; bottom: 14%; left: 0; display: flex; box-sizing: border-box; width: var(--cap); translate: calc((100cqw - var(--cap) - 8px) * var(--p)) 0; border: 3.5px solid var(--dv-tinta); border-radius: 8px; background: var(--dv-metal); clip-path: inset(-6px max(-6px, calc(var(--cap) + (100cqw - var(--cap) - 8px) * var(--p) - 100cqw)) -6px max(-64px, calc((var(--cap) + 8px - 100cqw) * var(--p)))) }
+.dv-avisos-capsula > i { flex: 1; background: radial-gradient(circle, var(--dv-tinta) 0 2.5px, var(--dv-metal-luz) 2.5px 4px, transparent 4px); box-shadow: inset 0 3px 0 var(--dv-metal-luz), inset 0 -4px 0 var(--dv-metal-sombra) }
+.dv-avisos-capsula > em { flex: 1.5; border-inline: 3px solid var(--dv-tinta); background: var(--dv-folha-luz); box-shadow: inset 0 -5px 0 var(--dv-folha-sombra) }
+.dv-avisos-capsula[data-parada] > em { background: var(--dv-alerta); box-shadow: inset 0 3px 0 var(--dv-folha-luz) }
+.dv-avisos-capsula::before { content: ""; position: absolute; top: 18%; bottom: 18%; right: calc(100% + 10px); width: 44px; background: linear-gradient(var(--dv-tinta) 0 0) right top / 70% 2.5px, linear-gradient(var(--dv-tinta) 0 0) right center / 100% 2.5px, linear-gradient(var(--dv-tinta) 0 0) right bottom / 80% 2.5px; background-repeat: no-repeat; opacity: 0; transition: opacity var(--dv-tempo-curto) }
+.dv-avisos-tubo[data-situacao=salvando] .dv-avisos-capsula::before { opacity: 1 }
+.dv-avisos-tubo[data-compacto] .dv-avisos-capsula::before { width: 24px; right: calc(100% + 4px) }
+
+/* A trava fica logo depois de onde a cápsula para. */
+.dv-avisos-trava, .dv-avisos-preso { position: absolute; left: calc((100cqw - var(--cap) - 8px) * .62 + var(--cap) - 2px) }
+.dv-avisos-trava { top: -11px; bottom: -11px; width: 26px; box-sizing: border-box; border: 3.5px solid var(--dv-tinta); border-radius: 5px; background: var(--dv-trilho); box-shadow: inset 3px 3px 0 var(--dv-metal-luz), inset -3px -4px 0 var(--dv-trilho-sombra); opacity: 0; translate: 0 -18px; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar), opacity 0s var(--dv-tempo-curto) }
+.dv-avisos-trava::after { content: ""; position: absolute; top: 4px; bottom: 11px; left: 50%; width: 2px; margin-left: -1px; background: var(--dv-tinta) }
+.dv-avisos-trava > i { position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--dv-tinta) }
+.dv-avisos-tubo[data-situacao=pendente] .dv-avisos-trava { opacity: 1; translate: 0 0; transition-delay: 0s }
+
+.dv-avisos-preso { bottom: calc(100% + 7px); width: 26px; height: 0; z-index: 3; visibility: hidden; opacity: 0; translate: 0 -6px; transition: opacity var(--dv-tempo-curto), translate var(--dv-tempo-curto) var(--dv-curva-assentar), visibility 0s var(--dv-tempo-curto) }
+.dv-avisos-preso[data-visivel] { visibility: visible; opacity: 1; translate: 0 0; transition-delay: var(--dv-tempo-toque), var(--dv-tempo-toque), 0s }
+/* Sem a trava, a etiqueta se prende na braçadeira da mesa: o elo passa por trás dela. */
+.dv-avisos-na-mesa { left: calc(100% + 1px); bottom: calc(100% + 11px) }
+/* O elo que liga a etiqueta à trava. */
+.dv-avisos-preso::after { content: ""; position: absolute; left: 7px; top: -7px; width: 12px; height: 18px; box-sizing: border-box; border: 3px solid var(--dv-tinta); border-radius: 6px; background: var(--dv-metal); box-shadow: inset 0 0 0 2px var(--dv-metal-luz) }
+.dv-avisos-plaquinha { position: absolute; isolation: isolate; bottom: 2px; left: 13px; translate: -50% 0; display: flex; align-items: center; gap: 6px; box-sizing: border-box; height: calc(var(--topo) - 4px); min-width: 46px; justify-content: center; padding: 0 12px; white-space: nowrap; font: 900 20px/1 var(--dv-fonte-titulo); color: var(--dv-tinta) }
+.dv-avisos-plaquinha > .dv-moldura { z-index: -1 }
+.dv-avisos-plaquinha u { font: 700 13px/1 var(--dv-fonte-texto); text-underline-offset: 2px }
+button.dv-avisos-plaquinha { cursor: pointer }
+button.dv-avisos-plaquinha::after { content: ""; position: absolute; inset: -6px -4px }
+button.dv-avisos-plaquinha:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+.dv-avisos-tubo[data-compacto] .dv-avisos-plaquinha { font-size: 16px; min-width: 34px; padding: 0 8px }
+
+.dv-avisos-tubo[data-compacto] .dv-avisos-placa { width: 76px; height: 26px }
+.dv-avisos-tubo[data-compacto] .dv-avisos-placa:last-child { width: 56px }
+.dv-avisos-tubo[data-compacto] .dv-avisos-placa > b { font-size: 16px }
+.dv-avisos-tubo[data-compacto] .dv-avisos-placa > i { display: none }
+/* A cápsula compacta passa da borda do cano, para o âmbar ter corpo. */
+.dv-avisos-tubo[data-compacto] .dv-avisos-capsula { top: -2px; bottom: -2px; border-width: 2.5px; border-radius: 6px }
+.dv-avisos-tubo[data-compacto] .dv-avisos-capsula > i { flex: .6; background: var(--dv-metal); box-shadow: none }
+.dv-avisos-tubo[data-compacto] .dv-avisos-capsula > em { flex: 2; border-inline-width: 2px; box-shadow: none }
+.dv-avisos-tubo[data-compacto] .dv-avisos-bracadeira { width: 18px; padding: 4px 0 6px }
+.dv-avisos-tubo[data-compacto] .dv-avisos-bracadeira .dv-parafuso { width: 8px; height: 8px }
+.dv-avisos-tubo[data-compacto] .dv-avisos-trava { width: 14px; top: -6px; bottom: -6px }
+.dv-avisos-tubo[data-compacto] .dv-avisos-trava::after { display: none }
+.dv-avisos-tubo[data-compacto] .dv-avisos-preso { width: 14px; bottom: calc(100% + 6px) }
+.dv-avisos-tubo[data-compacto] .dv-avisos-na-mesa { left: calc(100% - 2px); bottom: calc(100% + 11px) }
+.dv-avisos-tubo[data-compacto] .dv-avisos-preso::after { left: 2px; width: 10px; height: 13px; top: -5px }
+.dv-avisos-tubo[data-compacto] .dv-avisos-plaquinha { left: 7px }
+@media (max-width: 599px) {
+  .dv-avisos-tubo:not([data-compacto]) { --cap: 48px }
+  .dv-avisos-tubo:not([data-compacto]) .dv-avisos-placa { width: 80px }
+  .dv-avisos-tubo:not([data-compacto]) .dv-avisos-placa:last-child { width: 58px }
+  .dv-avisos-tubo:not([data-compacto]) .dv-avisos-placa > b { font-size: 19px }
+  .dv-avisos-tubo:not([data-compacto]) .dv-avisos-placa::after, .dv-avisos-tubo:not([data-compacto]) .dv-avisos-placa > i { display: none }
+  .dv-avisos-tubo:not([data-compacto]) .dv-avisos-bracadeira { width: 24px }
+  .dv-avisos-tubo:not([data-compacto]) .dv-avisos-plaquinha u { display: none }
+  .dv-avisos-tubo:not([data-compacto]) .dv-avisos-na-mesa { left: calc(100% - 5px) }
+}
+@media (prefers-reduced-motion: reduce) { .dv-avisos-trava, .dv-avisos-preso, .dv-avisos-capsula::before, .dv-avisos-tampa { transition: none !important } }

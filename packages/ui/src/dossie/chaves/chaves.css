@@ -1,0 +1,32 @@
+/* Chaves de leitura, folha 39. */
+@import "./quadro.css";
+@import "./link.css";
+.dv-chaves { container-type: inline-size; width: 100%; max-width: 1540px; min-width: 0; margin-inline: auto }
+.dv-chaves { display: grid; grid-template-columns: minmax(0, 680fr) minmax(0, 778fr); gap: 20px }
+.dv-chaves-painel { position: relative; isolation: isolate; display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; height: 584px; padding: 20px 27px 30px; container-type: inline-size; color: var(--dv-tinta) }
+.dv-chaves-ativos { padding-bottom: 57px }
+.dv-chaves-ativos:focus { outline: none }
+.dv-chaves-painel > .dv-moldura { z-index: -1 }
+.dv-chaves-trava { position: absolute; z-index: 1; top: 107px; left: -6px; width: 28px; height: 52px; overflow: visible }
+.dv-chaves-trava[data-lado=d] { left: auto; right: -6px }
+.dv-chaves-canto { position: absolute; bottom: 33px; left: 21px }
+.dv-chaves-canto + .dv-chaves-canto { left: auto; right: 21px }
+.dv-chaves-painel > header { position: relative; display: flex; flex: none; align-items: center; gap: 14px; height: 98px; margin: 0 4px; padding: 0 14px; border-bottom: 3px solid var(--dv-tinta) }
+.dv-chaves-painel > header::before, .dv-chaves-painel > header::after { content: ""; position: absolute; bottom: -10px; left: -12px; width: 16px; height: 3px; background: var(--dv-tinta); rotate: -45deg }
+.dv-chaves-painel > header::after { left: auto; right: -12px; rotate: 45deg }
+.dv-chaves-painel > header > svg { flex: none }
+.dv-chaves-painel h2 { display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0; padding-left: 16px; border-left: 4px solid var(--dv-tinta); font: 850 66px/1.02 var(--dv-fonte-titulo); font-size: clamp(30px, 9cqi, 66px); white-space: nowrap; scale: var(--dv-altura-letra); transform-origin: 0 50% }
+.dv-chaves-painel h2 .dv-rolete { font-size: 1.22em; line-height: 1 }
+.dv-chaves-criar { flex: none; margin-left: auto; min-width: 158px }
+.dv-chaves-nota { position: absolute; right: 46px; bottom: 36px; left: 46px; height: 18px; margin: 0; overflow: hidden; font: 700 14px/18px var(--dv-fonte-texto); text-align: center; white-space: nowrap; text-overflow: ellipsis }
+
+@container (max-width: 1040px) { .dv-chaves > .dv-chaves-painel { grid-column: 1 / -1 } }
+@container (max-width: 480px) {
+  .dv-chaves-painel { height: auto; padding-inline: 22px }
+  .dv-chaves-ativos { height: 600px }
+  .dv-chaves-painel > header { flex-wrap: wrap; align-content: center; gap: 8px; height: 112px; margin-inline: 0; padding: 0 4px }
+  .dv-chaves-painel > header > svg { width: 34px; height: 32px }
+  .dv-chaves-painel h2 { gap: 8px; padding-left: 8px; font-size: 34px }
+  .dv-chaves-criar { margin: 0 auto }
+  .dv-chaves-nota { right: 40px; bottom: 16px; left: 40px; height: 36px; white-space: normal }
+}

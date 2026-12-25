@@ -1,0 +1,4 @@
+.gal-campanha-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 22px 28px; align-items: stretch }
+.gal-campanha-caso { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; justify-items: stretch; text-align: center }
+.gal-campanha-controles { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 24px 0 0; font-size: 14px }
+.gal-campanha-fora { place-self: center; margin: 0 }

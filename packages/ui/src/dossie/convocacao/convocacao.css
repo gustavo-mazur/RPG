@@ -1,0 +1,125 @@
+/* Folha 37. Todas as medidas são unidades do desenho: --u acompanha a largura da peça. */
+.dv-convocacao { container-type: inline-size; width: 100%; max-width: 1080px; overflow: clip; outline: none; text-align: left }
+.dv-convocacao-palco { --u: calc(100cqw / var(--w)); position: relative; isolation: isolate; width: 100%; height: calc(var(--h) * var(--u)) }
+.dv-convocacao-camada { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none }
+.dv-convocacao-linha { fill: none; stroke-linejoin: round }
+.dv-convocacao-forma { stroke: none }
+.dv-convocacao-costas { z-index: 0 }
+.dv-convocacao-aba { position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  transform: perspective(calc(1400 * var(--u))) rotateX(calc(var(--aba, 0) * 1deg)) }
+.dv-convocacao-verso, .dv-convocacao[data-atras] .dv-convocacao-frente { visibility: hidden }
+.dv-convocacao[data-atras] .dv-convocacao-verso { visibility: visible }
+.dv-convocacao[data-atras] .dv-convocacao-aba { z-index: 1 }
+
+.dv-convocacao-janela-carta { position: absolute; inset: 0; z-index: 2; pointer-events: none }
+.dv-convocacao-talao, .dv-convocacao-canhoto { position: absolute; inset: 0 }
+.dv-convocacao-talao { transform: translateY(calc(var(--u) * (var(--desce) * var(--carta, 0) + var(--fundo) * var(--entra, 0)))) }
+/* O canhoto sai opaco: primeiro sobe da boca do envelope, depois vai para o lado, até sumir na borda da peça. */
+.dv-convocacao-canhoto {
+  transform-origin: calc(var(--picote) * var(--u)) 60%;
+  transform:
+    translate(calc(var(--u) * (20 * var(--solta, 0) + 3 * var(--puxa, 0) + 260 * var(--sai, 0) * var(--sai, 0))), calc(var(--u) * (var(--desce) * var(--carta, 0) - 3 * var(--solta, 0) - 540 * var(--sai, 0))))
+    rotate(calc((3 * var(--solta, 0) + 6 * var(--sai, 0)) * 1deg));
+}
+[data-medida=estreita] .dv-convocacao-canhoto {
+  transform-origin: 50% 40%;
+  transform:
+    translate(calc(var(--u) * (6 * var(--solta, 0) + 440 * var(--sai, 0) * var(--sai, 0))), calc(var(--u) * (var(--desce) * var(--carta, 0) + 12 * var(--solta, 0) - 122 * var(--sobe, 0))))
+    rotate(calc(2 * var(--solta, 0) * 1deg));
+}
+.dv-convocacao-rasgado, .dv-convocacao[data-rasgado] .dv-convocacao-inteiro { display: none }
+.dv-convocacao[data-rasgado] .dv-convocacao-rasgado { display: inline }
+
+.dv-convocacao-talao > :not(svg), .dv-convocacao-rolos { position: absolute; margin: 0; box-sizing: border-box; min-width: 0 }
+.dv-convocacao .dv-convocacao-titulo { font: 900 calc(92 * var(--u)) / 1 var(--dv-fonte-titulo); scale: 1 1.04; white-space: nowrap }
+.dv-convocacao-dado { display: flex; flex-direction: column }
+.dv-convocacao-dado dt { flex: none; font: 700 calc(22 * var(--u)) / 1.15 var(--dv-fonte-rotulo) }
+.dv-convocacao-dado dd {
+  margin: 0; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1;
+  font: 800 calc(47 * var(--u)) / 1.06 var(--dv-fonte-titulo); letter-spacing: .008em;
+}
+.dv-convocacao-dado dd[data-longo] { -webkit-line-clamp: 2; font-size: calc(26 * var(--u)); line-height: 1 }
+.dv-convocacao-dado:has(dd[data-longo]) dt { line-height: 1.05 }
+.dv-convocacao-mestre dd[data-longo] { -webkit-line-clamp: 1; font-size: calc(27 * var(--u)); line-height: 1.2 }
+.dv-convocacao-risco { display: block; background: var(--dv-tinta) }
+.dv-convocacao-recado { font: 800 calc(32 * var(--u)) / 1.1 var(--dv-fonte-titulo) }
+[data-medida=estreita] .dv-convocacao-talao .dv-convocacao-titulo { font-size: calc(58 * var(--u)) }
+[data-medida=estreita] .dv-convocacao-dado dt { font-size: calc(15 * var(--u)) }
+[data-medida=estreita] .dv-convocacao-dado dd { font-size: calc(32 * var(--u)) }
+[data-medida=estreita] .dv-convocacao-dado dd[data-longo] { -webkit-line-clamp: 3; font-size: calc(22 * var(--u)) }
+[data-medida=estreita] .dv-convocacao-mestre dd[data-longo] { -webkit-line-clamp: 1; font-size: calc(18 * var(--u)) }
+
+.dv-convocacao-rolos { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: calc(2 * var(--u)) }
+.dv-convocacao-rolos > span { display: grid; min-width: 0 }
+.dv-convocacao-rolos { font-size: calc(48 * var(--u)) }
+[data-medida=estreita] .dv-convocacao-rolos { font-size: calc(38 * var(--u)) }
+
+/* Rolete de um sinal. Quem usa define a largura e o tamanho da letra. */
+.dv-convocacao-rolo { position: relative; display: block; min-width: 0; height: 100%; color: var(--dv-tinta) }
+.dv-convocacao-rolo svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.dv-convocacao-rolo svg path { vector-effect: non-scaling-stroke }
+.dv-convocacao-rolo-corpo { fill: var(--dv-folha); stroke: var(--dv-tinta); stroke-width: 3.5px; stroke-linejoin: round }
+.dv-convocacao-rolo-aro { fill: none; stroke: var(--dv-tinta); stroke-width: 1.75px }
+.dv-convocacao-janela { position: absolute; inset: 13% 2px; overflow: hidden }
+.dv-convocacao-janela b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 1em/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.dv-convocacao-janela .dv-convocacao-saindo { translate: 0 100% }
+
+.dv-convocacao-bolso { z-index: 3 }
+.dv-convocacao-acoes { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: var(--botoes, 1) }
+.dv-convocacao[data-aberta=false] .dv-convocacao-acoes { visibility: hidden }
+.dv-convocacao[data-aberta=false][data-movendo] .dv-convocacao-acoes { visibility: visible }
+.dv-convocacao-botao { position: absolute; isolation: isolate; display: grid; place-items: center; pointer-events: auto; white-space: nowrap;
+  font: 800 calc(46 * var(--u)) / 1 var(--dv-fonte-titulo); letter-spacing: .012em; translate: 0 0; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-convocacao-botao span { scale: var(--dv-altura-letra) }
+.dv-convocacao-escuro { color: var(--dv-folha) }
+.dv-convocacao-botao:disabled { color: var(--dv-trilho) }
+.dv-convocacao-botao:not(.dv-convocacao-escuro):disabled { color: var(--dv-trilho-sombra) }
+.dv-convocacao[data-movendo] .dv-convocacao-botao { pointer-events: none }
+@media (hover: hover) { .dv-convocacao-botao:not(:disabled):hover { translate: 0 var(--dv-sobe) } }
+.dv-convocacao-botao:not(:disabled):active { translate: 0 3px }
+.dv-convocacao-botao.dv-convocacao-botao:focus-visible { outline: 3px solid var(--dv-folha-luz); outline-offset: 3px }
+.dv-convocacao .dv-convocacao-etiqueta { font-size: calc(50 * var(--u)) }
+[data-medida=estreita] .dv-convocacao-botao { font-size: calc(27 * var(--u)) }
+
+.dv-convocacao-placa { position: absolute; isolation: isolate; z-index: 5; display: flex; align-items: center; gap: calc(12 * var(--u)); box-sizing: border-box;
+  margin: 0; padding: 0 calc(16 * var(--u)); color: var(--dv-tinta); font: 650 calc(25 * var(--u)) / 1.05 var(--dv-fonte-titulo) }
+.dv-convocacao-placa > i { flex: none; width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; background: var(--dv-tinta) }
+.dv-convocacao-placa span { flex: 1; min-width: 0; scale: var(--dv-altura-letra) }
+.dv-convocacao-placa svg { flex: none; box-sizing: content-box; width: calc(24 * var(--u)); height: calc(28 * var(--u)); padding-left: calc(12 * var(--u)); border-left: 2px solid }
+.dv-convocacao-placa[data-ambar] { font-weight: 850; font-size: calc(32 * var(--u)); text-align: center }
+[data-medida=estreita] .dv-convocacao-placa { font-size: calc(21 * var(--u)) }
+[data-medida=estreita] .dv-convocacao-placa[data-ambar] { font-size: calc(22 * var(--u)) }
+[data-medida=estreita] .dv-convocacao-etiqueta.dv-convocacao-placa { font-size: calc(30 * var(--u)) }
+[data-medida=estreita] .dv-convocacao-palco { max-width: 440px; margin-inline: auto; --u: calc(min(100cqw, 440px) / var(--w)) }
+
+.dv-convocacao-entrou { justify-content: center; font-weight: 800; font-size: calc(46 * var(--u)) }
+.dv-convocacao-entrou span { flex: none }
+.dv-convocacao-placa svg.dv-convocacao-visto { width: calc(34 * var(--u)); height: calc(30 * var(--u)); padding: 0; border: 0 }
+[data-medida=estreita] .dv-convocacao-entrou { font-size: calc(28 * var(--u)) }
+
+.dv-convocacao-espiada { z-index: 6; visibility: hidden; clip-path: inset(0 0 0 100%);
+  transition: clip-path var(--dv-tempo-curto) var(--dv-curva-assentar), visibility 0s var(--dv-tempo-curto) }
+.dv-convocacao[data-aberta=false]:not([data-movendo]):is([data-estado=cima], :has(.dv-convocacao-abrir:focus-visible)) .dv-convocacao-espiada {
+  visibility: visible; clip-path: inset(0); transition-delay: 0s }
+@media (hover: hover) {
+  .dv-convocacao[data-aberta=false]:not([data-movendo]):has(.dv-convocacao-abrir:enabled:hover) .dv-convocacao-espiada { visibility: visible; clip-path: inset(0); transition-delay: 0s }
+}
+
+.dv-convocacao-lacre { position: absolute; z-index: 7; display: block; pointer-events: none; scale: var(--aperto, 1) }
+.dv-convocacao-lacre > span { position: absolute; inset: 0 }
+.dv-convocacao-lacre svg.dv-parafuso { width: 100%; height: 100% }
+.dv-convocacao-lacre > span > svg { width: 100%; height: 100%; display: block }
+.dv-convocacao-parafuso { position: absolute; width: 15%; aspect-ratio: 1; translate: -50% -50% }
+.dv-convocacao-marca { fill: var(--dv-tinta); font: 900 62px var(--dv-fonte-carimbo) }
+.dv-convocacao-lacre [data-parte=e], .dv-convocacao-lacre [data-parte=d], .dv-convocacao[data-partido] [data-parte=inteiro] { display: none }
+.dv-convocacao[data-partido] [data-parte=e], .dv-convocacao[data-partido] [data-parte=d] { display: block }
+.dv-convocacao [data-parte=e] { transform: translate(calc(var(--u) * -22 * var(--afasta, 0)), calc(var(--u) * (2 * var(--cai, 0) + 16 * var(--baque, 0)))) rotate(calc(-4deg * var(--cai, 0))) }
+.dv-convocacao [data-parte=d] { transform: translate(calc(var(--u) * 22 * var(--afasta, 0)), calc(var(--u) * (5 * var(--cai, 0) + 22 * var(--baque, 0)))) rotate(calc(5deg * var(--cai, 0))) }
+
+.dv-convocacao[data-inteiro] [data-parte=inteiro] { display: block }
+.dv-convocacao[data-inteiro] :is([data-parte=e], [data-parte=d]) { display: none }
+
+.dv-convocacao-abrir { position: absolute; z-index: 8 }
+.dv-convocacao-abrir:disabled { cursor: progress }
+.dv-convocacao-foco { fill: none; stroke: none }
+.dv-convocacao:has(.dv-convocacao-abrir:focus-visible) .dv-convocacao-foco { stroke: var(--dv-tinta); stroke-width: 24; stroke-linejoin: round }

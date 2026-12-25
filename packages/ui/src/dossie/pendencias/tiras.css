@@ -1,0 +1,75 @@
+/* A tira pendurada: papel, ilhó, gancho, plaquinha e o que cai. O ilhó fica em (29, 40) da tira. */
+.dv-pendencias-linha { position: relative; flex: none; isolation: isolate; min-width: 0; scroll-snap-align: start }
+.dv-pendencias-tira { position: relative; isolation: isolate; z-index: 1; display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 76px; padding: 7px 14px 11px 62px; color: var(--dv-tinta); text-align: left }
+.dv-nativo.dv-pendencias-tira, .dv-pendencias-pedaco > .dv-pendencias-tira { padding: 7px 14px 11px 62px; transform-origin: 29px 40px }
+.dv-nativo.dv-pendencias-tira:disabled { cursor: default }
+.dv-pendencias-ilho { position: absolute; top: 24px; left: 13px; width: 32px; height: 32px }
+.dv-pendencias-numero { flex: none; display: grid; place-content: center; box-sizing: border-box; width: 58px; height: 58px; border: 5px solid var(--dv-tinta); border-radius: 50%; font: 900 45px/1 var(--dv-fonte-titulo); padding-bottom: 2px }
+.dv-pendencias-tira > .dv-pendencias-risco { align-self: center; height: 52px; margin: 0 12px }
+/* A folha usa a letra mais estreita. */
+.dv-pendencias-frase { flex: 1; min-width: 0; font: 400 21px/1.2 var(--dv-fonte-texto); overflow-wrap: anywhere }
+.dv-pendencias-frase > span { display: block; width: 119%; scale: .84 1.05; transform-origin: 0 50% }
+.dv-pendencias-seta { flex: none; width: 40px; height: 32px; margin-left: 8px }
+.dv-pendencias-tira > .dv-foco { visibility: hidden }
+.dv-pendencias-tira:focus-visible > .dv-foco, [data-estado=foco] > .dv-pendencias-tira > .dv-foco { visibility: visible }
+
+.dv-pendencias-gancho { position: absolute; z-index: 2; top: -14px; left: 0; width: 48px; height: 62px; overflow: visible; pointer-events: none }
+.dv-pendencias-gancho[data-solto] { transform-origin: 20px 21px }
+.dv-pendencias-linha[data-saiu] > .dv-pendencias-tira { visibility: hidden }
+
+/* A plaquinha espera atrás do papel; a tira recua em torno do ilhó e ela passa por cima do chassi. */
+.dv-pendencias-placa { position: absolute; top: 16px; right: 4px; width: 64px; height: 44px; overflow: visible; visibility: hidden; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar), visibility 0s var(--dv-tempo-curto) }
+.dv-pendencias-tira { --dv-pendencias-recuo: .955; transition: scale var(--dv-tempo-curto) var(--dv-curva-assentar) }
+/* Quem rola perde a calha à direita; a tira recua mais para a plaquinha caber antes dela. */
+[data-cheia] .dv-pendencias-tira { --dv-pendencias-recuo: .932 }
+/* O alvo não recua com o papel. */
+button.dv-pendencias-tira::after { content: ""; position: absolute; top: 0; right: -30px; bottom: 0; width: 60px }
+.dv-pendencias-linha:is(:has(> .dv-pendencias-tira:focus-visible, > .dv-pendencias-tira:not(:disabled):active), [data-estado]) > .dv-pendencias-placa { visibility: visible; translate: var(--dv-pendencias-sai, 34px) 0; transition: translate 220ms var(--dv-curva-assentar) }
+.dv-pendencias-linha:is(:has(> .dv-pendencias-tira:focus-visible)) > .dv-pendencias-tira { animation: dv-pendencias-balanca 460ms ease-in-out; rotate: -.8deg; scale: var(--dv-pendencias-recuo) }
+.dv-pendencias-linha[data-estado] > .dv-pendencias-tira { rotate: -.8deg; scale: var(--dv-pendencias-recuo) }
+@media (hover: hover) {
+  .dv-pendencias-linha:has(> .dv-pendencias-tira:not(:disabled)):hover > .dv-pendencias-placa { visibility: visible; translate: var(--dv-pendencias-sai, 34px) 0; transition: translate 220ms var(--dv-curva-assentar) }
+  .dv-pendencias-linha:hover > .dv-pendencias-tira:not(:disabled) { animation: dv-pendencias-balanca 460ms ease-in-out; rotate: -.8deg; scale: var(--dv-pendencias-recuo) }
+}
+.dv-pendencias-tira.dv-pendencias-tira:not(:disabled):active { translate: 0 3px }
+@keyframes dv-pendencias-balanca { 0% { rotate: 0deg } 30% { rotate: -1.7deg } 58% { rotate: -.2deg } 80% { rotate: -1.1deg } 100% { rotate: -.8deg } }
+
+/* Queda: dois pedaços do mesmo papel, cada um no seu caminho. */
+.dv-pendencias-queda { position: absolute }
+.dv-pendencias-queda > .dv-pendencias-gancho { left: 0 }
+.dv-pendencias-pedaco { position: absolute; inset: 0; display: block }
+.dv-pendencias-pedaco[data-lado=corpo] { transform-origin: 60% 50% }
+.dv-pendencias-pedaco[data-lado=toco] { transform-origin: 22px 50% }
+.dv-pendencias-pedaco > .dv-pendencias-tira { display: flex; height: 100% }
+.dv-pendencias-rasgo { position: absolute; top: 0; left: 39px; width: 24px; height: 100%; overflow: visible; fill: none; stroke: var(--dv-tinta); stroke-width: 3.5; stroke-linejoin: round; opacity: 0 }
+.dv-pendencias-rasgo polyline { vector-effect: non-scaling-stroke }
+
+.dv-pendencias-fios { position: absolute; top: 7px; right: 18px; bottom: 11px; left: 56px; display: none; border-block: 1.5px solid var(--dv-tinta); opacity: 0; pointer-events: none }
+.dv-pendencias-pedaco[data-lado=corpo] .dv-pendencias-fios { display: block }
+
+/* Amostras da folha. */
+.dv-pendencias-amostra { position: relative; isolation: isolate; box-sizing: border-box; width: 100%; max-width: 610px; min-height: 126px; padding: 24px 56px 24px 24px; container-type: inline-size }
+.dv-pendencias-amostra > [class*=dv-pendencias-canto] { position: absolute }
+.dv-pendencias-amostra > .dv-pendencias-canto-se { top: 8px; left: 8px }
+.dv-pendencias-amostra > .dv-pendencias-canto-sd { top: 8px; right: 8px }
+.dv-pendencias-amostra > .dv-pendencias-canto-ie { bottom: 12px; left: 8px }
+.dv-pendencias-amostra > .dv-pendencias-canto-id { right: 8px; bottom: 12px }
+.dv-pendencias-solta { margin: 0; padding: 0; list-style: none }
+.dv-pendencias-caida { position: relative; min-height: 136px }
+.dv-pendencias-caida > .dv-pendencias-pedaco { top: 38px; bottom: auto; height: 80px; rotate: -5deg }
+.dv-pendencias-caida :is(.dv-pendencias-rasgo, .dv-pendencias-fios) { opacity: 1 }
+.dv-pendencias-caida > .dv-pendencias-gancho { left: 0 }
+
+@media (prefers-reduced-motion: reduce) { .dv-pendencias-placa, .dv-pendencias-tira { transition: none } .dv-pendencias-tira.dv-pendencias-tira { animation: none } }
+
+@container (max-width: 480px) {
+  .dv-nativo.dv-pendencias-tira, .dv-pendencias-pedaco > .dv-pendencias-tira { padding: 9px 10px 12px 52px }
+  .dv-pendencias-numero { width: 40px; height: 40px; border-width: 4px; font-size: 30px }
+  .dv-pendencias-tira > .dv-pendencias-risco { height: 44px; margin: 0 8px }
+  .dv-pendencias-frase { font-size: 15px }
+  .dv-pendencias-seta { width: 24px; height: 20px; margin-left: 6px }
+  .dv-nativo.dv-pendencias-tira { --dv-pendencias-recuo: .92 }
+  [data-cheia] .dv-nativo.dv-pendencias-tira { --dv-pendencias-recuo: .88 }
+  .dv-pendencias-placa { top: 20px; width: 52px; height: 36px }
+  .dv-pendencias-linha { --dv-pendencias-sai: 26px }
+}

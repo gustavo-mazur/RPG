@@ -1,0 +1,23 @@
+/* Avisos de conexão e salvamento, folha 41. */
+@import "./conexao.css";
+@import "./gaveta.css";
+@import "./tubo.css";
+
+.dv-avisos-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.dv-avisos-letra { fill: var(--dv-tinta); font: 850 36px var(--dv-fonte-titulo); text-anchor: middle }
+
+.dv-avisos-botao { position: relative; isolation: isolate; box-sizing: border-box; width: min(540px, 100%); padding: 0 12px; color: var(--dv-tinta) }
+.dv-avisos-tampa { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 90px; padding: 6px 24px 14px; translate: 0 0; transition: translate var(--dv-tempo-toque) }
+.dv-avisos-tampa > .dv-moldura { z-index: -1 }
+.dv-avisos-fio { position: absolute; inset: 11px 11px 17px; z-index: -1 }
+.dv-avisos-foco { position: absolute; inset: -7px -18px; display: none }
+.dv-avisos-botao:focus-visible { outline: none }
+.dv-avisos-botao:focus-visible .dv-avisos-foco { display: block }
+.dv-avisos-ponta { position: absolute; top: 16px; bottom: 23px; left: -12px; width: 20px; box-sizing: border-box; border: 4px solid var(--dv-tinta); border-radius: 3px; background: var(--dv-metal); box-shadow: inset 3px 3px 0 var(--dv-metal-luz), inset -2px -4px 0 var(--dv-metal-sombra) }
+.dv-avisos-ponta:last-child { left: auto; right: -12px }
+.dv-avisos-rotulo { flex: 1; min-width: 0; font: 900 46px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); text-align: center }
+@media (hover: hover) { .dv-avisos-botao:not([aria-disabled]):hover .dv-avisos-tampa { translate: 0 var(--dv-sobe) } }
+.dv-avisos-botao:not([aria-disabled]):active .dv-avisos-tampa { translate: 0 var(--dv-afunda) }
+.dv-avisos-botao[aria-disabled] { cursor: progress }
+.dv-avisos-botao[aria-disabled] .dv-avisos-rotulo { color: var(--dv-tinta-fraca) }
+.dv-avisos-guardado { visibility: hidden }

@@ -1,0 +1,6 @@
+/* Só a vitrine. */
+.gal-convocacao-estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 720px), 1fr)); gap: 40px 24px }
+.gal-convocacao-estados { grid-template-columns: repeat(auto-fit, minmax(min(100%, 720px), 1fr)) }
+/* Fica em grade com `align-content: end` (de .gal-mostra) de propósito: prova que a peça aguenta. */
+.gal-convocacao-estados figure { justify-items: stretch; text-align: center }
+.gal-convocacao-controles { display: flex; flex-wrap: wrap; gap: 8px }

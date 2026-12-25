@@ -1,0 +1,4 @@
+.gal-trilho33-fila { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 32px 40px; margin-bottom: 40px }
+.gal-trilho33-uma { width: 190px; justify-items: stretch; text-align: center }
+.gal-trilho33-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0 }
+.gal-trilho33-acoes button { min-height: var(--dv-alvo); padding: 4px 10px; border: 1.5px dashed var(--dv-tinta-fraca); background: none; color: var(--dv-tinta); font: 400 12px var(--dv-fonte-rotulo); cursor: pointer }

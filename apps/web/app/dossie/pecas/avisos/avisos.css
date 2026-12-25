@@ -1,0 +1,8 @@
+.gal-avisos-controles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px }
+.gal-avisos-controles button { min-height: var(--dv-alvo); padding: 0 12px; border: 2px solid var(--dv-tinta); background: var(--dv-folha); color: var(--dv-tinta); font: 700 14px var(--dv-fonte-texto); cursor: pointer }
+.gal-avisos-controles button[aria-pressed=true] { background: var(--dv-chassi); color: var(--dv-folha) }
+.gal-avisos-tela, .gal-avisos-quadro { display: grid; justify-items: center; padding: 16px 0 }
+.gal-avisos-390 { width: min(358px, 100%) }
+.gal-avisos-grade { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 32px; margin-bottom: 32px }
+.gal-avisos-grade figure { display: grid; justify-items: center; gap: 8px; width: min(520px, 100%); min-width: 0; margin: 0 }
+.gal-avisos-grade figcaption { font: 400 13px var(--dv-fonte-rotulo) }

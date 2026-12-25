@@ -1,0 +1,93 @@
+/* Pasta de campanha, folha 38. */
+@import "./crachas.css";
+@import "./movimento.css";
+
+.dv-campanha { position: relative; isolation: isolate; box-sizing: border-box; display: grid; min-width: 0; height: 100%; padding-top: 20px; text-align: left; container: campanha / inline-size }
+.dv-campanha-capa { position: relative; isolation: isolate; z-index: 1; box-sizing: border-box; min-width: 0; padding: 37px 30px 31px 74px; display: grid }
+.dv-campanha:not([data-tipo=jogador]) .dv-campanha-capa { min-height: 290px }
+.dv-campanha-capa > .dv-foco { visibility: hidden }
+.dv-campanha-capa:has(.dv-campanha-abrir:focus-visible) > .dv-foco { visibility: visible }
+.dv-campanha-folha { position: absolute; z-index: -1; inset: 27px 13px 19px 48px }
+
+.dv-campanha-regua { position: absolute; z-index: 1; top: 30px; bottom: 21px; left: 12px; width: 36px; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 0 7px; box-sizing: border-box; pointer-events: none }
+.dv-campanha-pino { position: relative; flex: 0 1 80px; min-height: 36px; width: 32px; margin-left: -14px; align-self: flex-start; border: 3px solid var(--dv-tinta); border-radius: 7px / 6px;
+  background: linear-gradient(90deg, var(--dv-metal-sombra) 0 3px, var(--dv-metal-luz) 0 9px, var(--dv-metal) 0 16px, var(--dv-metal-sombra) 0); box-sizing: border-box }
+.dv-campanha-pino::before, .dv-campanha-pino::after { content: ""; position: absolute; left: 0; right: 0; border-top: 2px solid var(--dv-tinta) }
+.dv-campanha-pino::before { top: 9px }
+.dv-campanha-pino::after { bottom: 9px }
+
+.dv-campanha-aba { position: absolute; z-index: 2; top: -20px; left: 90px; isolation: isolate; display: flex; align-items: center; gap: 18px; height: 47px; padding: 0 14px; pointer-events: none; white-space: nowrap }
+.dv-campanha-aba > span:not(.dv-moldura) { min-width: 92px; text-align: center; font: 900 31px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+
+.dv-campanha-abrir { position: absolute; z-index: 1; inset: 0 }
+.dv-campanha-dentro { min-width: 0 }
+.dv-campanha-dentro[data-encoberto] { visibility: hidden }
+
+.dv-campanha-titulo { margin: 0; font: 900 52px/.95 var(--dv-fonte-titulo) }
+.dv-campanha-titulo[data-tamanho=medio] { font-size: 38px }
+.dv-campanha-titulo[data-tamanho=longo] { font-size: 28px }
+.dv-campanha-titulo > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding: 3px 0 5px; scale: var(--dv-altura-letra) }
+.dv-campanha-resumo { margin: 0; font-size: 18px; line-height: 1.3 }
+
+.dv-campanha[data-tipo=mestre] .dv-campanha-dentro { display: flex; flex-direction: column }
+.dv-campanha-linha { display: block; border-top: 2.5px solid; margin-top: 1px }
+.dv-campanha[data-tipo=mestre] .dv-campanha-resumo { padding-top: 2px }
+.dv-campanha-gente { display: flex; margin: 0; padding: 0; list-style: none }
+.dv-campanha[data-tipo=mestre] .dv-campanha-gente { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 122px)); justify-content: start; align-content: end; gap: 12px; padding-top: 4px }
+
+.dv-campanha[data-tipo=jogador] .dv-campanha-dentro { display: grid; grid-template-columns: minmax(0, 1fr) 106px auto; align-items: center; gap: 12px }
+.dv-campanha[data-tipo=jogador] .dv-campanha-titulo { font-size: 39px; line-height: .82 }
+.dv-campanha[data-tipo=jogador] .dv-campanha-titulo[data-tamanho=medio] { font-size: 31px }
+.dv-campanha[data-tipo=jogador] .dv-campanha-titulo[data-tamanho=longo] { font-size: 21px }
+.dv-campanha[data-tipo=jogador] .dv-campanha-titulo > span { -webkit-line-clamp: 4 }
+.dv-campanha[data-tipo=jogador] .dv-campanha-resumo { border-top: 2.5px solid; padding-top: 5px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.dv-campanha-sobre { min-width: 0 }
+.dv-campanha-sair { position: relative; z-index: 2; min-height: var(--dv-alvo); font-size: 14px; color: var(--dv-tinta-fraca); text-decoration: underline; text-underline-offset: 3px }
+.dv-campanha-sair.dv-nativo:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+.dv-campanha-eu { position: relative; z-index: 0 }
+.dv-campanha[data-tipo=jogador] .dv-campanha-gente { gap: 7px }
+.dv-campanha[data-tipo=jogador] .dv-campanha-gente li { width: 64px }
+
+.dv-campanha[data-tipo=nova] .dv-campanha-dentro { display: grid; align-content: center }
+.dv-campanha-form { display: grid; justify-items: center; gap: 6px; width: 100%; max-width: 380px; margin: 0 auto }
+.dv-campanha-campo { box-sizing: border-box; width: 100%; min-width: 0; height: 52px; border: 0; border-bottom: 2.5px solid var(--dv-tinta); border-radius: 0; background: none; color: var(--dv-tinta); padding: 0 4px; text-align: center; font: 900 30px/1 var(--dv-fonte-titulo) }
+.dv-campanha-campo:focus-visible { outline: none; border-bottom-width: 5px; background: var(--dv-folha-luz) }
+.dv-campanha-erro { margin: 0; min-height: 40px; font-size: 14px; line-height: 1.3; font-weight: 700; color: var(--dv-pv); text-align: center }
+.dv-campanha-criar { position: relative; isolation: isolate; width: 100%; max-width: 320px; height: 66px }
+.dv-campanha-criar > .dv-foco { visibility: hidden }
+.dv-campanha-criar:focus-visible > .dv-foco { visibility: visible }
+.dv-campanha-tecla { position: absolute; inset: 0; isolation: isolate; display: grid; place-items: center; color: var(--dv-folha); font: 900 35px/1 var(--dv-fonte-titulo) }
+.dv-campanha-tecla > span:last-child { scale: var(--dv-altura-letra) }
+.dv-campanha-criar:active:not(:disabled) .dv-campanha-tecla { translate: 0 3px }
+.dv-campanha-criar:disabled .dv-campanha-tecla { --dv-chassi: #5c7275; --dv-chassi-face: #6d8386; --dv-chassi-aresta: #95acab }
+@media (hover: hover) { .dv-campanha-criar:hover:not(:disabled) .dv-campanha-tecla { translate: 0 var(--dv-sobe) } }
+
+.dv-campanha-confirma { position: absolute; z-index: 3; inset: 31px 17px 23px 52px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; text-align: center; padding: 8px 12px; background: var(--dv-folha); border-bottom: 2.5px solid var(--dv-tinta); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--dv-trilho-sombra) var(--dv-folha) }
+.dv-campanha-confirma p { margin: 0; max-width: 34ch }
+.dv-campanha-confirma p:first-child { font: 900 28px/1 var(--dv-fonte-titulo) }
+.dv-campanha-confirma > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 4px }
+
+/* A foto cai por dentro da folha clara: o que passa da borda some. */
+.dv-campanha[data-saindo] .dv-campanha-dentro { clip-path: inset(-6px -13px -8px -22px) }
+
+@container campanha (max-width: 520px) {
+  .dv-campanha[data-saindo] .dv-campanha-dentro { clip-path: inset(-6px -5px -8px -8px) }
+  .dv-campanha-capa { padding: 39px 18px 33px 54px }
+  .dv-campanha-titulo { font-size: 34px }
+  .dv-campanha-titulo[data-tamanho=medio] { font-size: 28px }
+  .dv-campanha-titulo[data-tamanho=longo] { font-size: 21px }
+  .dv-campanha[data-tipo=mestre] .dv-campanha-titulo > span { -webkit-line-clamp: 4 }
+  .dv-campanha-folha { inset: 27px 9px 19px 42px }
+  .dv-campanha-regua { left: 8px; width: 34px }
+  .dv-campanha-pino { width: 26px; margin-left: -9px }
+  .dv-campanha-aba { left: 60px }
+  .dv-campanha-confirma { inset: 31px 12px 23px 45px }
+  .dv-campanha[data-tipo=mestre] .dv-campanha-gente { gap: 5px }
+  .dv-campanha[data-tipo=jogador] .dv-campanha-dentro { grid-template-columns: 96px minmax(0, 1fr); gap: 14px 10px }
+  .dv-campanha-sobre { grid-column: 1 / -1 }
+}
+@container campanha (max-width: 340px) {
+  .dv-campanha[data-tipo=jogador] .dv-campanha-gente { gap: 4px }
+  .dv-campanha[data-tipo=jogador] .dv-campanha-gente li { width: auto; flex: 1; max-width: 60px }
+  .dv-campanha[data-tipo=jogador] .dv-campanha-dentro { grid-template-columns: 90px minmax(0, 1fr) }
+}

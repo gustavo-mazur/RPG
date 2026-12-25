@@ -1,0 +1,6 @@
+/* Só a vitrine do fichário. */
+.gal-fichario-recomecar { font: 400 13px/1 var(--dv-fonte-rotulo); text-decoration: underline; min-height: var(--dv-alvo) }
+.gal-fichario-estados { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px }
+.gal-fichario-estados figure { margin: 0; display: grid; gap: 10px; align-content: end; text-align: center }
+.gal-fichario-estados ul { list-style: none; margin: 0; padding: 66px 8px 0 }
+.gal-fichario-estados figcaption { font: 400 13px/1.3 var(--dv-fonte-rotulo) }

@@ -1,0 +1,60 @@
+/* A folha pautada, as argolas e os movimentos que usam cópias. */
+.dv-fichario-pagina { position: relative; min-width: 0; min-height: 0; margin-left: 2px }
+.dv-fichario-folha { position: relative; isolation: isolate; display: flex; flex-direction: column; box-sizing: border-box; height: 100%; margin-left: 18px; padding: 24px 24px 22px 76px }
+.dv-fichario-cabeca { display: block; flex: none; width: 100%; max-height: 172px; overflow: hidden auto; scrollbar-width: none; resize: none; padding: 0 0 4px; font: 800 68px/1.06 var(--dv-fonte-titulo); cursor: text; border-bottom: 2px solid var(--dv-tinta); box-sizing: content-box; overflow-wrap: anywhere }
+.dv-fichario-cabeca[data-longo] { font-size: 38px; line-height: 1.1 }
+.dv-fichario-cabeca:focus-visible, .dv-fichario-texto:focus-visible { background-color: var(--dv-folha-luz) }
+.dv-fichario-data { flex: none; display: flex; justify-content: space-between; gap: 8px; margin: 0; height: 38px; box-sizing: border-box; padding-top: 12px; border-bottom: 1.75px solid var(--dv-tinta); font: 400 var(--dv-letra-rotulo)/1.3 var(--dv-fonte-rotulo); color: var(--dv-tinta-fraca); white-space: nowrap; overflow: hidden }
+/* A pauta rola junto com o texto: uma linha a cada 36 px, a mesma altura da letra. */
+.dv-fichario-texto { display: block; flex: 1; min-height: 0; width: 100%; resize: none; overflow-y: auto; overflow-wrap: anywhere; font: 400 28px/38px var(--dv-fonte-texto); cursor: text;
+  background: repeating-linear-gradient(transparent 0 36.25px, var(--dv-tinta) 36.25px 38px) 0 0 local; margin-bottom: 8px }
+.dv-fichario-texto.dv-fichario-rola::-webkit-scrollbar-track { background: var(--dv-folha-sombra) }
+.dv-fichario-sem { flex: 1; margin: 0; padding-top: 40px; color: var(--dv-tinta-fraca); background: repeating-linear-gradient(transparent 0 36.25px, var(--dv-tinta) 36.25px 38px) 0 40px; font-size: 20px; line-height: 38px }
+.dv-fichario-area { display: flex; align-items: center; gap: 6px; flex: 1 0 100%; min-width: 0; font: 400 var(--dv-letra-rotulo)/1 var(--dv-fonte-rotulo); color: var(--dv-tinta-fraca) }
+.dv-fichario-area select { min-width: 0; max-width: 100%; height: max(26px, calc(var(--dv-alvo) - 6px)); padding: 0 4px; border: 0; border-bottom: 1.75px solid var(--dv-tinta); border-radius: 0; background: transparent; color: var(--dv-tinta); font: 700 var(--dv-letra-rotulo) var(--dv-fonte-rotulo); cursor: pointer }
+.dv-fichario-area b { color: var(--dv-tinta) }
+p.dv-fichario-area { margin: 0; min-height: 26px }
+.dv-fichario-area select:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+.dv-fichario-area option { background: var(--dv-folha); color: var(--dv-tinta) }
+.dv-fichario-pe { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; min-height: 52px }
+.dv-fichario-acoes { display: flex; gap: 8px }
+.dv-fichario-privado { position: relative; isolation: isolate; display: flex; align-items: center; gap: 9px; margin: 0 0 0 auto; height: 52px; padding: 0 10px 5px; font: 800 29px/1 var(--dv-fonte-titulo); white-space: nowrap }
+.dv-fichario-privado > .dv-moldura { z-index: -1 }
+.dv-fichario-botao { position: relative; isolation: isolate; display: grid; place-items: center; min-width: 76px; height: 44px; padding: 0 12px 5px; font: 800 25px/1 var(--dv-fonte-titulo); translate: 0 0; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-fichario-botao > .dv-moldura { z-index: -1 }
+.dv-fichario-botao > .dv-foco { visibility: hidden }
+.dv-fichario-botao:focus-visible > .dv-foco { visibility: visible }
+@media (hover: hover) { .dv-fichario-botao:hover { translate: 0 var(--dv-sobe) } }
+.dv-fichario-botao:active { translate: 0 3px }
+.dv-fichario-forte { color: var(--dv-folha) }
+.dv-fichario-confirma { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; width: 100% }
+.dv-fichario-confirma p { flex: 1 0 100%; margin: 0; font: 800 27px/1.05 var(--dv-fonte-titulo) }
+.dv-fichario-voltar { display: none; align-self: flex-start; min-height: var(--dv-alvo); font: 800 24px/1 var(--dv-fonte-titulo) }
+
+/* Régua e argolas: a folha que vira passa por trás delas. */
+.dv-fichario-regua { position: absolute; isolation: isolate; z-index: 3; left: 0; top: -5px; bottom: 6px; width: 23px }
+.dv-fichario-argolas { position: absolute; z-index: 4; top: 0; bottom: 0; left: -21px; width: 97px; pointer-events: none }
+.dv-fichario-argola { position: absolute; left: 0; overflow: visible }
+.dv-fichario-argola:nth-child(1) { top: calc(15% - 25px) }
+.dv-fichario-argola:nth-child(2) { top: calc(49% - 25px) }
+.dv-fichario-argola:nth-child(3) { top: calc(82% - 25px) }
+
+/* O vão recorta tudo o que passar para a esquerda da régua: a folha nunca cobre a lista. */
+.dv-fichario-vao { position: absolute; z-index: 2; inset: 0; clip-path: inset(-12px -40px -12px 20px); perspective: 4000px; perspective-origin: 54px 50%; pointer-events: none }
+.dv-fichario-virada { position: absolute; inset: 0; transform-origin: 54px 50%; transform-style: preserve-3d }
+.dv-fichario-virada > .dv-fichario-folha, .dv-fichario-verso { position: absolute; inset: 0 0 0 0; backface-visibility: hidden }
+.dv-fichario-verso { margin-left: 18px; isolation: isolate; transform: rotateY(180deg) scaleX(-1) }
+.dv-fichario-verso::after { content: ""; position: absolute; inset: 76px 28px 76px 76px; background: repeating-linear-gradient(transparent 0 36.25px, var(--dv-folha-sombra) 36.25px 38px) }
+.dv-fichario-verso > .dv-moldura { z-index: -1 }
+
+/* Rasgo: duas cópias recortadas da placa, cada uma com a borda contornada. */
+.dv-fichario-item[data-rasgando] { z-index: 2 }
+.dv-fichario-item[data-rasgando] > :is(.dv-fichario-placa, .dv-fichario-prendedor) { visibility: hidden }
+.dv-fichario-parte { position: absolute; inset: 0; pointer-events: none }
+.dv-fichario-tira { transform-origin: 25px 50% }
+.dv-fichario-parte > .dv-fichario-placa { height: 100%; rotate: none; translate: none; transition: none }
+.dv-fichario-rasgo { position: absolute; left: 0; top: 0; width: 100px; height: 100%; overflow: visible; fill: none; stroke: var(--dv-tinta); stroke-width: 4; stroke-linejoin: round }
+.dv-fichario-rasgo path { vector-effect: non-scaling-stroke }
+/* Parada, para a galeria: a tira de um lado e o resto do outro. */
+.dv-fichario-item[data-estado=rasgada] > .dv-fichario-resto { translate: 16px 0 }
+

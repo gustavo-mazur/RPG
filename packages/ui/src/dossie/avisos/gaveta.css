@@ -1,0 +1,12 @@
+.dv-avisos-gaveta { container-type: inline-size; display: grid; justify-items: center; width: 100%; max-width: 520px; min-width: 0; color: var(--dv-tinta) }
+.dv-avisos-arquivo { display: block; width: 100%; height: auto; overflow: visible }
+/* A etiqueta pende do puxador: o alto da argola é o eixo do balanço. */
+.dv-avisos-pendurado { position: relative; z-index: 1; display: grid; justify-items: center; width: 58%; margin: -22.8% 30% 0 12%; transform-origin: 50% 0 }
+.dv-avisos-argola { position: relative; z-index: 1; width: 6cqw; max-width: 31px; margin-bottom: -6cqw }
+.dv-avisos-etiqueta { position: relative; isolation: isolate; box-sizing: border-box; width: 100%; min-height: 21cqw; display: grid; place-items: center; margin: 0; padding: 4.5cqw 14px 14px; font: 850 8.8cqw/1.02 var(--dv-fonte-titulo); text-align: center; text-wrap: balance; overflow-wrap: anywhere }
+.dv-avisos-etiqueta > .dv-moldura { z-index: -1 }
+.dv-avisos-etiqueta > span:not(.dv-moldura) { grid-area: 1 / 1 }
+.dv-avisos-etiqueta[data-cor=folha] > .dv-moldura i:last-child { background: var(--dv-folha) !important }
+.dv-avisos-gaveta > .dv-avisos-botao { margin-top: 28px; width: min(400px, 100%) }
+.dv-avisos-gaveta .dv-avisos-tampa { min-height: 70px }
+.dv-avisos-gaveta .dv-avisos-rotulo { font-size: clamp(26px, 7cqw, 34px) }

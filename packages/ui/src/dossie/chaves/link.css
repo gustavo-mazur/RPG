@@ -1,0 +1,82 @@
+/* O painel do link: endereço, aviso e as duas janelas. */
+.dv-chaves-linha { display: flex; gap: 12px; margin: 12px 4px 0 }
+.dv-chaves-endereco { position: relative; isolation: isolate; display: flex; flex: 1; align-items: center; gap: 8px; box-sizing: border-box; min-width: 0; height: 86px; padding: 0 14px 3px }
+.dv-chaves-endereco > .dv-moldura, .dv-chaves-copiar > .dv-moldura:not(.dv-foco), .dv-chaves-aviso > .dv-moldura { z-index: -1 }
+.dv-chaves-endereco > .dv-parafuso { flex: none; align-self: flex-end; margin-bottom: 13px }
+.dv-chaves-endereco input { flex: 1; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--dv-tinta); font: 850 54px/1.1 var(--dv-fonte-titulo); font-size: clamp(24px, 7cqi, 54px); text-overflow: ellipsis }
+.dv-chaves-endereco input:disabled { color: var(--dv-tinta-fraca); -webkit-text-fill-color: var(--dv-tinta-fraca); opacity: 1 }
+.dv-chaves-endereco input::placeholder { color: var(--dv-tinta-fraca); font-size: .72em }
+.dv-chaves-endereco input:focus { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+.dv-chaves-copiar.dv-nativo { position: relative; isolation: isolate; flex: none; width: 192px; height: 86px; padding-bottom: 4px; color: var(--dv-folha); font: 850 46px/1 var(--dv-fonte-titulo); text-align: center; translate: 0 0; transition: translate var(--dv-tempo-toque) }
+.dv-chaves-copiar > span:last-child { display: block; scale: var(--dv-altura-letra) }
+.dv-chaves-copiar > .dv-parafuso { position: absolute; top: 12px; left: 12px }
+.dv-chaves-copiar > .dv-parafuso:nth-of-type(even) { left: auto; right: 12px }
+.dv-chaves-copiar > .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 16px }
+.dv-chaves-copiar > .dv-foco { visibility: hidden }
+.dv-chaves-copiar:focus-visible > .dv-foco { visibility: visible }
+@media (hover: hover) { .dv-chaves-copiar:not(:disabled):hover { translate: 0 var(--dv-sobe) } }
+.dv-chaves-copiar:not(:disabled):active { translate: 0 3px }
+.dv-chaves-copiar.dv-nativo:disabled { color: var(--dv-tinta) }
+
+.dv-chaves-aviso { position: relative; isolation: isolate; display: flex; flex: none; align-items: center; justify-content: space-between; gap: 10px; box-sizing: border-box; height: 48px; margin: 12px 4px 0; padding: 0 12px; font: 850 32px/1 var(--dv-fonte-titulo); font-size: clamp(19px, 4.4cqi, 32px); text-align: center }
+.dv-chaves-aviso > .dv-parafuso { flex: none }
+.dv-chaves-aviso > span:not(.dv-moldura) { min-width: 0 }
+
+.dv-chaves-janelas { display: grid; flex: 1; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; min-height: 0; box-sizing: border-box; width: min(100% - 28px, 720px); margin: 20px auto 4px }
+.dv-chaves-ve, .dv-chaves-naove { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 224px }
+.dv-chaves-ve > .dv-moldura, .dv-chaves-naove > .dv-moldura { z-index: -1; top: 12px }
+.dv-chaves-ve { margin-inline: 40px 36px }
+.dv-chaves-janelas h3 { position: relative; isolation: isolate; z-index: 3; display: flex; flex: none; align-self: center; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; width: min(100% - 40px, 164px); height: 42px; margin: 0; padding: 0 9px 3px; font: 850 34px/1 var(--dv-fonte-titulo); white-space: nowrap }
+.dv-chaves-janelas h3 > .dv-moldura { z-index: -1 }
+.dv-chaves-janela { position: relative; flex: 1; margin: 6px 16px 22px; perspective: 1300px }
+
+.dv-chaves-ve ul { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; box-sizing: border-box; margin: 0; padding: 0; border: 3px solid var(--dv-tinta); background: var(--dv-folha); list-style: none }
+.dv-chaves-ve li { display: grid; justify-items: center; gap: 12px; min-width: 0; font: 850 34px/1 var(--dv-fonte-titulo); font-size: clamp(20px, 4.6cqi, 34px); white-space: nowrap }
+.dv-chaves-ve li svg { max-width: 80% }
+.dv-chaves-ve li + li { border-left: 2px solid var(--dv-tinta); align-self: stretch; align-content: center; margin-block: 14px }
+
+.dv-chaves-porta { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 11px; box-sizing: border-box; width: 50%; padding: 14px 4px 14px; border: 3px solid var(--dv-tinta); background: var(--dv-metal); box-shadow: inset 3px 3px 0 var(--dv-metal-luz), inset -3px -4px 0 var(--dv-metal-sombra) }
+.dv-chaves-porta[data-lado=e] { left: 0; transform-origin: 0 50% }
+.dv-chaves-porta[data-lado=d] { right: 0; transform-origin: 100% 50% }
+.dv-chaves-ve .dv-chaves-porta { gap: 11px; padding: 10px 22px }
+.dv-chaves-porta i { flex: none; margin-inline: 8px; height: 8px; border: 2px solid var(--dv-tinta); background: var(--dv-chassi-aresta) }
+/* Aro por dentro da folha, dobradiças no lado de fora e ripas que caem com a perspectiva. */
+.dv-chaves-ve .dv-chaves-porta::before { content: ""; position: absolute; inset: 5px 8px; border: 4px solid var(--dv-tinta) }
+.dv-chaves-ve .dv-chaves-porta::after { content: ""; position: absolute; top: 14%; bottom: 14%; width: 14px; background: linear-gradient(var(--dv-tinta) 0 0) top / 100% 30px no-repeat, linear-gradient(var(--dv-tinta) 0 0) bottom / 100% 30px no-repeat }
+.dv-chaves-ve .dv-chaves-porta[data-lado=e]::after { left: -5px }
+.dv-chaves-ve .dv-chaves-porta[data-lado=d]::after { right: -5px }
+.dv-chaves-ve .dv-chaves-porta i { position: relative; margin-inline: 2px; transition: transform 420ms }
+.dv-chaves-ve[data-aberta] .dv-chaves-porta[data-lado=e] i { transform: skewY(-9deg) }
+.dv-chaves-ve[data-aberta] .dv-chaves-porta[data-lado=d] i { transform: skewY(9deg) }
+.dv-chaves-porta b { overflow: hidden; margin-top: 8px; font: 850 34px/1.05 var(--dv-fonte-titulo); font-size: clamp(18px, 4cqi, 32px); text-align: center; white-space: nowrap }
+.dv-chaves-ve .dv-chaves-porta { z-index: 1; transition: transform 420ms cubic-bezier(.5, 0, .25, 1.15), background-color 420ms; transform: rotateY(0) }
+.dv-chaves-ve .dv-chaves-porta[data-lado=d] { transition-delay: 90ms }
+.dv-chaves-ve[data-aberta] .dv-chaves-porta { background: var(--dv-metal-sombra) }
+.dv-chaves-ve[data-aberta] .dv-chaves-porta[data-lado=e] { transform: rotateY(-101deg) }
+.dv-chaves-ve[data-aberta] .dv-chaves-porta[data-lado=d] { transform: rotateY(101deg) }
+/* Rebites nos quatro cantos e a dobradiça do lado de fora. */
+.dv-chaves-naove .dv-chaves-porta::after { content: ""; position: absolute; top: calc(50% - 24px); width: 11px; height: 48px; border: 3px solid var(--dv-tinta); background: var(--dv-metal-luz) }
+.dv-chaves-naove .dv-chaves-porta[data-lado=e]::after { left: -10px }
+.dv-chaves-naove .dv-chaves-porta[data-lado=d]::after { right: -10px }
+.dv-chaves-porta > .dv-parafuso { position: absolute; top: 6px; left: 6px }
+.dv-chaves-porta > .dv-parafuso:nth-of-type(even) { left: auto; right: 6px }
+.dv-chaves-porta > .dv-parafuso:nth-of-type(n+3) { top: auto; bottom: 7px }
+.dv-chaves-fecho { position: absolute; z-index: 2; top: 50%; left: 50%; display: flex; gap: 6px; padding: 5px 4px; translate: -50% -50%; border: 3px solid var(--dv-tinta); background: var(--dv-metal-luz) }
+.dv-chaves-fecho::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: calc(50% - 1.5px); width: 3px; background: var(--dv-tinta) }
+@media (prefers-reduced-motion: reduce) { .dv-chaves :is(.dv-chaves-porta, .dv-chaves-porta i) { transition: none !important } }
+
+@container (max-width: 700px) { .dv-chaves-endereco input { font-size: clamp(22px, 5.8cqi, 40px) } }
+@container (max-width: 560px) {
+  .dv-chaves-linha { flex-direction: column; margin-inline: 0 }
+  .dv-chaves-endereco { flex: none; height: 70px }
+  .dv-chaves-copiar.dv-nativo { align-self: center; height: 62px; font-size: 32px }
+  .dv-chaves-copiar > .dv-parafuso:nth-of-type(n+3) { bottom: 14px }
+  .dv-chaves-aviso { height: 58px; margin-inline: 0; line-height: 1.05 }
+}
+@container (max-width: 440px) {
+  .dv-chaves-aviso > .dv-parafuso { display: none }
+  .dv-chaves-aviso { justify-content: center }
+  .dv-chaves-janelas { grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100% }
+  .dv-chaves-ve, .dv-chaves-naove { flex: none; height: 224px }
+  .dv-chaves-ve { margin-inline: 34px }
+}
