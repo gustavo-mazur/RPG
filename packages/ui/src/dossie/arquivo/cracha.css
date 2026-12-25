@@ -33,8 +33,11 @@
 .dv-arquivo-tracejado b { width: min-content; font: 850 37px/.95 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
 
 /* Confirmação: ocupa o lugar do posto e dos medidores. */
-.dv-arquivo-corpo > .dv-arquivo-confirma { position: relative; z-index: 3; flex: 0 1 280px; min-height: 0; padding-top: 6px }
-.dv-arquivo-confirma { display: flex; flex-wrap: wrap; align-content: start; gap: 8px; box-sizing: border-box }
-.dv-arquivo-confirma-texto { flex: 1 1 100%; max-height: 260px; overflow-y: auto; overflow-wrap: anywhere }
+.dv-arquivo-corpo > .dv-arquivo-confirma { position: relative; z-index: 3; flex: 0 1 auto; min-height: 0; padding-top: 6px }
+.dv-arquivo-cracha[data-confirmando] .dv-arquivo-foto { min-height: 100px }
+/* Texto comprido rola: os dois botões nunca saem da vista. */
+.dv-arquivo-confirma { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; box-sizing: border-box }
+.dv-arquivo-confirma-texto { min-height: 0; max-height: 260px; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--dv-chassi) transparent }
+.dv-arquivo-confirma-acoes { display: flex; flex-wrap: wrap; gap: 8px }
 .dv-arquivo-confirma-texto p { margin: 0 0 8px }
 .dv-arquivo-confirma-texto p:first-child { font: 850 27px/1 var(--dv-fonte-titulo) }

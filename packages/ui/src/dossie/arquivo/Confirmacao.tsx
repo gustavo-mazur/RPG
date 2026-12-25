@@ -15,7 +15,9 @@ export function Confirmacao({ quem, campanha, desligada, aoConfirmar, aoCancelar
       <p id={`${id}p`}>Excluir {quem} e todo o seu histórico?</p>
       <p id={`${id}d`}>O Perfil e as anotações vão junto. {campanha ? `A ficha sai da campanha ${campanha}.` : 'Se a ficha estiver em uma campanha, ela sai dela.'}</p>
     </div>
-    <Botao tipo="pequeno" disabled={desligada} onClick={aoConfirmar}>Excluir</Botao>
-    <Botao tipo="pequeno" onClick={aoCancelar}>Cancelar</Botao>
+    <span className="dv-arquivo-confirma-acoes">
+      <Botao tipo="pequeno" disabled={desligada} onClick={aoConfirmar}>Excluir</Botao>
+      <Botao tipo="pequeno" onClick={aoCancelar}>Cancelar</Botao>
+    </span>
   </div>
 }

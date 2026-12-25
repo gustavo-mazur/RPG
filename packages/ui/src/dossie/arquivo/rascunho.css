@@ -16,7 +16,7 @@
 .dv-arquivo-passo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 2px; padding-top: 8px }
 .dv-arquivo-passo p { grid-column: 1 / -1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .dv-arquivo-rnome { font-size: 19px }
-.dv-arquivo-etapa { font: 400 13px/1.5 var(--dv-fonte-rotulo) }
+.dv-arquivo-etapa { font: 400 12px/1.6 var(--dv-fonte-rotulo) }
 .dv-arquivo-pontos { display: flex; gap: 3px }
 .dv-arquivo-pontos > i { flex: none; width: 15px; height: 15px; box-sizing: border-box; border: 2px solid var(--dv-tinta); border-radius: 50% }
 .dv-arquivo-pontos > i[data-feito] { background: var(--dv-tinta) }

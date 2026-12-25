@@ -7,7 +7,7 @@
 .dv-topo-trilho { position: absolute; z-index: -1; inset: auto 0 0; height: 14px; background: linear-gradient(var(--dv-tinta) 1.5px, var(--dv-metal-luz) 0 3px, var(--dv-metal-sombra) 0 7px, var(--dv-tinta) 0 9px, var(--dv-folha) 0 12.5px, var(--dv-tinta) 0) }
 /* Encaixes do trilho. Descem por cima da folha. */
 .dv-topo-trilho i { position: absolute; top: 3px; left: 12%; width: 48px; height: 7.5px; background: linear-gradient(var(--dv-metal-sombra) 5.5px, var(--dv-tinta) 0); clip-path: polygon(0 0, 100% 0, 100% 3px, calc(100% - 4px) 100%, 4px 100%, 0 3px) }
-.dv-topo-trilho i:nth-child(2) { left: 62% } .dv-topo-trilho i:nth-child(3) { left: 88% }
+.dv-topo-trilho i:nth-child(2) { left: 62% } .dv-topo-trilho i:nth-child(3) { left: min(88%, 100% - 56px) }
 
 .dv-topo-abas { flex: none; min-width: 0 }
 .dv-topo-abas ul { display: flex; align-items: stretch; height: 100%; margin: 0; padding: 0 8px; list-style: none }

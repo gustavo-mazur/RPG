@@ -1,0 +1,25 @@
+/* Pastas à esquerda, criar e entrar à direita. As duas colunas usam as mesmas duas fileiras. */
+.campanhas { --topo: 4px; --vao: 14px; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 14px; height: 100%; min-height: 0 }
+.campanhas-lista, .campanhas-lado { display: grid; gap: var(--vao); min-width: 0; min-height: 0; padding-top: var(--topo) }
+/* A capa levanta torta no ponteiro: o respiro dos lados é para a rolagem não cortar. */
+.campanhas-lista { grid-auto-rows: minmax(min-content, calc(50% - var(--vao) / 2)); align-content: start; padding: var(--topo) 24px 6px 14px; overflow: hidden auto; outline: none; scrollbar-width: thin; scrollbar-color: var(--dv-chassi) transparent }
+.campanhas-lado { grid-template-rows: minmax(min-content, calc(50% - var(--vao) / 2)) auto; align-content: start; padding-bottom: 6px }
+.campanhas-lado > * { min-width: 0 }
+.campanhas:is([data-quantas="3"], [data-quantas="4"]) .campanhas-lista { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.campanhas[data-quantas=muitas] .campanhas-lista { grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); column-gap: 18px }
+/* Com pouca coisa, tudo se junta no meio da mesa. */
+.campanhas:is([data-quantas="0"], [data-quantas="1"], [data-quantas="2"]) { grid-template-columns: minmax(0, 820px) 440px; justify-content: center; column-gap: 30px }
+.campanhas[data-quantas="0"] { grid-template-columns: minmax(0, 560px) 440px }
+.campanhas:is([data-quantas="0"], [data-quantas="1"]) :is(.campanhas-lista, .campanhas-lado) { grid-template-rows: none; grid-auto-rows: auto; align-content: center }
+.campanhas-atalhos { display: none }
+
+@media (min-width: 761px) and (max-width: 1300px) {
+  .campanhas.campanhas { grid-template-columns: minmax(0, 1fr) 360px }
+  .campanhas.campanhas .campanhas-lista { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 760px) {
+  .campanhas.campanhas { display: flex; flex-direction: column; gap: 24px; height: auto }
+  .campanhas.campanhas :is(.campanhas-lista, .campanhas-lado) { grid-template: none; grid-template-columns: minmax(0, 1fr); padding: 0; overflow: visible }
+  .campanhas.campanhas .campanhas-lista { padding-top: 10px }
+  .campanhas-atalhos { display: flex; flex-wrap: wrap; gap: 10px }
+}

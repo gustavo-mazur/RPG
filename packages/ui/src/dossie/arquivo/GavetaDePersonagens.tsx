@@ -6,7 +6,7 @@ import { TEMPO } from '../movimento/tempos'
 import { CartaoDeRascunho, type RascunhoDoArquivo } from './CartaoDeRascunho'
 import { CrachaDoArquivo, type PersonagemDoArquivo } from './CrachaDoArquivo'
 import { vizinho } from './fila'
-import { FRENTE, FUNDO } from './formas'
+import { CONVITE, FRENTE, FUNDO } from './formas'
 import { Parede, Puxador, Quina } from './Puxador'
 import { useArrumar } from '../movimento/useArrumar'
 import { useFila } from './useFila'
@@ -81,7 +81,7 @@ export function GavetaDePersonagens({ personagens, rascunhos = [], etapas, ocupa
       <Moldura desenho={FUNDO} />
       <Parede /><Parede />
       <div ref={miolo} className="dv-arquivo-miolo" data-vazia={vazia || undefined}>
-        <ul className="dv-arquivo-grade" aria-label="Em jogo">
+        <ul className="dv-arquivo-grade" aria-label="Em jogo" data-poucos={jogo.lista.length < 4 || undefined}>
           {jogo.lista.map(({ item: { id, ...p }, saindo }, i) => <li key={id} data-id={id} data-novo={!iniciais.has(id) || undefined} className="dv-arquivo-lugar">
             <CrachaDoArquivo {...p} desligado={!!ocupado} escolhido={escolhido === id} abrindo={abrindo === id} triturando={saindo}
               aoEscolher={() => setEscolhido(id)} aoAbrir={() => aoAbrir(id)} aoDuplicar={() => acrescentar(() => aoDuplicar(id))}
@@ -90,6 +90,7 @@ export function GavetaDePersonagens({ personagens, rascunhos = [], etapas, ocupa
           {!muitos && <li className="dv-arquivo-item-vaga">{vaga}</li>}
         </ul>
         {vazia && <div className="dv-arquivo-convite">
+          <Moldura desenho={CONVITE} />
           <h2>Seu primeiro recruta</h2>
           <p>Crie um personagem para distribuir atributos, escolher habilidades e definir sua Essência. Você pode voltar ao rascunho a qualquer momento.</p>
         </div>}

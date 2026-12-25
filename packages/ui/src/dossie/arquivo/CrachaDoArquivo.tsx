@@ -21,6 +21,7 @@ export type PersonagemDoArquivo = {
   patente?: string
   nivel: number
   esquadrao?: string
+  /** Aparece embaixo do esquadrão e na pergunta de excluir. */
   campanha?: string
   foto?: FotoCracha | null
   aspectos: ValoresDosAspectos
@@ -36,7 +37,7 @@ export type PropsCrachaDoArquivo = Omit<PersonagemDoArquivo, 'id'> & {
   /** Só chega depois da confirmação, que é da própria peça. */
   aoExcluir: () => void
   desligado?: boolean
-  /** No toque, o primeiro toque escolhe (sobe e mostra as ações) e o segundo abre. */
+  /** No toque, o primeiro toque escolhe (sobe e mostra as ações) e o segundo abre. O teclado abre direto. */
   escolhido?: boolean
   aoEscolher?: () => void
   abrindo?: boolean
@@ -73,12 +74,12 @@ export function CrachaDoArquivo({ nome, patente = 'Recruta', nivel, esquadrao, c
         <h3 className="dv-arquivo-nome" data-tamanho={tamanhoDoNome(escrito, 150)}>
           <button type="button" className="dv-nativo dv-arquivo-abrir" disabled={desligado} title={`Abrir a ficha de ${escrito}`}
             aria-current={abrindo || undefined}
-            onClick={() => { if (aoEscolher && !escolhido && window.matchMedia('(hover: none)').matches) aoEscolher(); else aoAbrir() }}>{escrito}</button>
+            onClick={e => { if (aoEscolher && !escolhido && e.detail > 0 && window.matchMedia('(hover: none)').matches) aoEscolher(); else aoAbrir() }}>{escrito}</button>
         </h3>
         <RodaPequena valores={aspectos} limite={limiteAspecto} tamanho={46} />
       </div>
       {!confirmando && <>
-        <p className="dv-arquivo-posto"><span>{patente}, nível {nivel}</span><span>{esquadrao || 'Sem esquadrão'}</span></p>
+        <p className="dv-arquivo-posto"><span>{patente}, nível {nivel}</span><span>{esquadrao || 'Sem esquadrão'}</span><span title={campanha}>{campanha || 'Sem campanha'}</span></p>
         <div className="dv-arquivo-medidores"><MedidorPV {...pv} /><MedidorPE {...pe} /><MedidorSobrecarga {...sobrecarga} /></div>
       </>}
       {confirmando && <Confirmacao quem={escrito} campanha={campanha} desligada={desligado}

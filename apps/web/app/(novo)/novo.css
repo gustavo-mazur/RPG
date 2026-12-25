@@ -4,3 +4,6 @@ body { margin: 0 }
 :where(button, input, select, textarea) { color: inherit; font: inherit }
 /* `flow-root`: a margem do primeiro elemento fica dentro da altura, em vez de fazer a página rolar. */
 .tela { display: flow-root; min-height: 100dvh }
+/* Antes de a tela abrir: conferindo a conta, ou sem resposta do servidor. */
+.dv > main { box-sizing: border-box; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; background: var(--dv-mesa); text-align: center }
+.dv > main > p { margin: 0; font: 850 34px/1.05 var(--dv-fonte-titulo) }

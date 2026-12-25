@@ -73,7 +73,7 @@
 
 @container dv-campanha (max-width: 520px) {
   .dv-campanha[data-saindo] .dv-campanha-dentro { clip-path: inset(-6px -5px -8px -8px) }
-  .dv-campanha-capa { padding: 39px 18px 33px 54px }
+  .dv-campanha-capa { padding: 38px 21px 32px 57px }
   .dv-campanha-titulo { font-size: 34px }
   .dv-campanha-titulo[data-tamanho=medio] { font-size: 28px }
   .dv-campanha-titulo[data-tamanho=longo] { font-size: 21px }
@@ -84,7 +84,7 @@
   .dv-campanha-aba { left: 60px }
   .dv-campanha-confirma { inset: 31px 12px 23px 45px }
   .dv-campanha[data-tipo=mestre] .dv-campanha-gente { gap: 5px }
-  .dv-campanha[data-tipo=jogador] .dv-campanha-dentro { grid-template-columns: 96px minmax(0, 1fr); gap: 14px 10px }
+  .dv-campanha[data-tipo=jogador] .dv-campanha-dentro { grid-template-columns: 96px minmax(0, 1fr); gap: 8px 10px }
   .dv-campanha-sobre { grid-column: 1 / -1 }
 }
 @container dv-campanha (max-width: 340px) {

@@ -51,7 +51,7 @@
 .dv-rachadura { position: absolute; left: 50%; bottom: 0; width: 88px; height: 39px; pointer-events: none }
 
 /* Fusíveis em soquetes. */
-.dv-fusiveis { --ponta: 7px; display: flex; gap: 2px; padding: 3px }
+.dv-fusiveis { --ponta: min(7px, 24%); display: flex; gap: 2px; padding: 3px }
 .dv-soquete { flex: 1; min-width: 0; display: grid; align-items: center; padding: 0 4.5px; background: var(--dv-tinta); clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px) }
 .dv-fusivel { position: relative; display: block; height: 15px }
 .dv-fusivel::before, .dv-fusivel::after {
@@ -64,7 +64,7 @@
 .dv-vidro, .dv-fusiveis .dv-nivel { background: linear-gradient(var(--dv-pe) 1.5px, var(--dv-pe-claro) 0 3.5px, var(--dv-pe) 0 8px, color-mix(in srgb, var(--dv-pe) 70%, var(--dv-tinta)) 0) }
 .dv-fusivel[data-queimado] > .dv-vidro { background: linear-gradient(transparent 1px, var(--dv-metal-luz) 0 2px, transparent 0 calc(100% - 2px), var(--dv-metal-luz) 0 calc(100% - 1px), transparent 0) }
 .dv-clarao { background: var(--dv-folha-luz); opacity: 0 }
-.dv-fusiveis[data-muitos] { --ponta: 4px; gap: 1.5px }
+.dv-fusiveis[data-muitos] { --ponta: min(4px, 24%); gap: 1.5px }
 .dv-fusiveis[data-muitos] .dv-soquete { padding: 0 2px }
 .dv-fusiveis[data-comprido] { --ponta: 11px }
 .dv-fusiveis[data-comprido] .dv-soquete { padding: 0 6px }

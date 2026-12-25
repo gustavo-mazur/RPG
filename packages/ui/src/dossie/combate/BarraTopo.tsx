@@ -1,7 +1,7 @@
 'use client'
 
 import { animate } from 'animejs/animation'
-import { useRef, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
+import { useRef, type ComponentProps, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 import { Icone } from '../icones/Icone'
 import type { NomeIcone } from '../icones/geometria'
 import { Moldura } from '../moldura/Moldura'
@@ -14,7 +14,8 @@ import { IconeCombate } from './icones'
 export type AbaTopo = {
   id: string
   nome: string
-  icone: NomeIcone
+  /** Um ícone da base, ou o desenho pronto, com 20 px. */
+  icone: NomeIcone | ReactElement
   /** Com endereço é um link; sem, é um botão. */
   href?: string
 }
@@ -45,7 +46,7 @@ export function Abas({ abas, ativa, aoMudar, rotulo = 'Seções da ficha', estad
     const miolo = <span className="dv-topo-aba-corpo">
       <Moldura desenho={atual ? ABA_ATIVA : ABA} /><Moldura desenho={atual ? FOCO_ATIVA : FOCO_ABA} className="dv-foco" />
       <Parafuso tipo="cruz" tamanho={7} /><Parafuso tipo="cruz" tamanho={7} />
-      <Icone nome={a.icone} tamanho={20} /><span className="dv-topo-aba-nome">{a.nome}</span>
+      {typeof a.icone === 'string' ? <Icone nome={a.icone} tamanho={20} /> : a.icone}<span className="dv-topo-aba-nome">{a.nome}</span>
     </span>
     return <li key={a.id}>{a.href !== undefined ? <a href={a.href} {...comum}>{miolo}</a> : <button type="button" {...comum}>{miolo}</button>}</li>
   })}</ul></nav>

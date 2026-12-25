@@ -28,6 +28,14 @@ export const RASCUNHO = desenhar(ficha, [
   { cor: 'var(--dv-folha)', contorno: papel, margem: [6, 6, 9, 6], recuo: 1.5 },
 ])
 
+/** Folha do convite, na gaveta vazia. */
+export const CONVITE = desenhar(ficha, [
+  { cor: 'var(--dv-tinta)' },
+  { cor: 'var(--dv-folha-luz)', recuo: 2, margem: [0, 0, 5, 0] },
+  { cor: 'var(--dv-folha)', recuo: 2, margem: [2, 0, 5, 0] },
+  { cor: 'var(--dv-tinta)', recuo: 7, espessura: 1, margem: [0, 0, 5, 0] },
+])
+
 /** Plaqueta que sai pela lateral; o bico fica para fora. */
 const orelha = recortar({ corte: 9 })
 export const ORELHA_ACAO = desenhar(orelha, [

@@ -49,6 +49,7 @@ export function CartaoDeRascunho({ nome, etapa, campanha, etapas, desligado, tri
         : <div className="dv-arquivo-passo">
           <p className="dv-arquivo-rnome" title={escrito}>{escrito}</p>
           <p className="dv-arquivo-etapa">{passo}</p>
+          {campanha && <p className="dv-arquivo-etapa" title={campanha}>{campanha}</p>}
           <span className="dv-arquivo-pontos" aria-hidden>{etapas.map((e, i) => <i key={e} data-feito={i < etapa || undefined} />)}</span>
           <Botao tipo="pequeno" className="dv-arquivo-abrir" disabled={desligado} aria-label={`Continuar ${escrito}`} onClick={aoContinuar}>Continuar</Botao>
         </div>}

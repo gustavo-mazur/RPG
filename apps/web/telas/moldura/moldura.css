@@ -1,0 +1,54 @@
+/* Moldura das telas da conta. Ocupa a janela; a área útil recebe o que sobra depois da barra e do título. */
+.conta { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); height: 100dvh; background: var(--dv-chassi) }
+.conta-marca { padding: 0 8px; font: 850 24px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); white-space: nowrap }
+.conta-nome { max-width: 240px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px }
+/* São só duas ações: o nome delas fica sempre à vista. */
+.conta .dv-topo-acao-nome.dv-topo-acao-nome { position: static; width: auto; height: auto; overflow: visible; clip-path: none }
+
+.conta-mesa { position: relative; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); min-height: 0; margin: 5px 6px 7px; padding: 14px 18px 18px }
+.conta-trava { position: absolute; z-index: 5; bottom: -5px; left: calc(50% - 38px) }
+
+.conta-topo { position: relative; z-index: 6; display: flex; align-items: center; gap: 10px 16px; min-height: 58px; padding: 0 20px }
+.conta-topo h1 { margin: 0; font: 900 54px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.conta-resumo.dv-plaqueta { height: 36px; padding: 0 8px; gap: 7px }
+.conta-resumo.dv-plaqueta b { font: 800 22px/1 var(--dv-fonte-titulo); white-space: nowrap }
+.conta-acoes { display: flex; gap: 10px; margin-left: auto }
+.conta-aviso { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; min-width: 0; margin-left: auto; padding: 7px 14px 10px 18px }
+.conta-aviso p { margin: 0; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere }
+.conta-aviso .dv-botao { flex: none }
+
+.conta-area { min-height: 0; min-width: 0 }
+.conta-estado { display: grid; place-items: center; height: 100%; min-height: 0; padding: 0 12px }
+.conta-estado > .dv-avisos-conexao { max-width: 860px }
+/* Só aparece se demorar: uma resposta rápida não pisca. */
+.conta-procurando { margin: 0; font: 850 40px/1 var(--dv-fonte-titulo); animation: conta-aparece 1ms 250ms backwards }
+@keyframes conta-aparece { from { opacity: 0 } }
+
+.conta-folha { position: relative; isolation: isolate; box-sizing: border-box; max-width: 560px; padding: 34px 40px 40px }
+.conta-folha > .dv-furo { position: absolute; top: 18px; left: 18px; --dv-furo: var(--dv-mesa) }
+.conta-folha > .dv-furo + .dv-furo { left: auto; right: 18px }
+.conta-folha h2 { margin: 0 0 10px; font: 900 44px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
+.conta-folha p { margin: 0; font-size: 18px }
+.conta-passos { margin: 0 }
+.conta-passos dt { font: 850 24px/1.2 var(--dv-fonte-titulo) }
+.conta-passos dd { margin: 0 0 14px }
+
+/* Celular: a página cresce e rola na vertical. */
+@media (max-width: 760px) {
+  .conta { height: auto; min-height: 100dvh }
+  .conta-nome { max-width: 92px }
+  .conta-marca { font-size: 21px; padding: 0 2px }
+  .conta .dv-topo-aba:not([aria-current]) .dv-topo-aba-nome { position: static; width: auto; height: auto; overflow: visible; clip-path: none }
+  .conta .dv-topo-abas li:has([aria-current]) { flex: 1 1 0 }
+  .conta .dv-topo-aba[aria-current] .dv-topo-aba-corpo { padding-inline: 8px }
+  .conta-mesa { margin: 4px 2px 6px; padding: 18px 14px 30px }
+  .conta-topo { flex-wrap: wrap; padding: 4px 4px 8px }
+  .conta-topo h1 { flex: 1 1 100%; font-size: 44px }
+  .conta-acoes { margin-left: 0; flex-wrap: wrap }
+  /* Preso embaixo: a ação que falhou pode estar longe do título. */
+  .conta-aviso { position: fixed; z-index: 20; inset: auto 10px 10px; flex-wrap: wrap; margin: 0 }
+  .conta-aviso p { flex: 1 1 100% }
+  .conta-estado { min-height: 60vh }
+  .conta-folha { padding: 34px 26px 36px }
+  .conta-folha h2 { font-size: 36px }
+}
