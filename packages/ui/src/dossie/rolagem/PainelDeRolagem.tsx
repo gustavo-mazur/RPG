@@ -2,7 +2,7 @@
 
 import { useCallback, useContext, useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { CaixaDeDados, type Conjuracao, type ControleDaCaixa, type LanceSorteado } from '../../caixa-dados/CaixaDeDados'
-import { COR_DO_CONJUNTO } from '../../caixa-dados/cores'
+import { corDosIcones } from '../../caixa-dados/cores'
 import { useJanela } from '../janela/useJanela'
 import { Moldura } from '../moldura/Moldura'
 import { ParafusoForte } from '../pecas/ParafusoForte'
@@ -58,7 +58,7 @@ export type PropsPainelDeRolagem = {
  */
 export function PainelDeRolagem({ aberto, aoFechar, ...props }: PropsPainelDeRolagem) {
   const id = useId()
-  const conjunto = useContext(ContextoDoConjunto)?.conjunto ?? 'circuito'
+  const { conjunto, cor } = useContext(ContextoDoConjunto) ?? { conjunto: 'circuito' as const, cor: null }
   const { montada, vez, dialogo } = useJanela({ aberta: aberto, aoFechar })
   // Enquanto sai, o painel continua mostrando o último conteúdo.
   const ultimo = useRef(props)
@@ -79,7 +79,7 @@ export function PainelDeRolagem({ aberto, aoFechar, ...props }: PropsPainelDeRol
   }, [])
 
   return <dialog {...dialogo} className="dv dv-rolagem" aria-labelledby={id}>
-    {montada && <div key={vez} className="dv-rolagem-corpo" style={{ '--r-dado': COR_DO_CONJUNTO[conjunto] } as CSSProperties} data-rolando={rolando || undefined}>
+    {montada && <div key={vez} className="dv-rolagem-corpo" style={{ '--r-dado': corDosIcones(conjunto, cor) } as CSSProperties} data-rolando={rolando || undefined}>
       <Moldura desenho={BASE} className="dv-rolagem-larga" /><Moldura desenho={BASE_P} className="dv-rolagem-estreita" />
       <header className="dv-rolagem-titulo">
         <Moldura desenho={TITULO} />
@@ -96,7 +96,7 @@ export function PainelDeRolagem({ aberto, aoFechar, ...props }: PropsPainelDeRol
         <p className="dv-rolagem-trava">{trava}</p>
       </section>
       <div className="dv-rolagem-bandeja">
-        <CaixaDeDados ref={controle} conjunto={conjunto} {...caixa} reduzirMovimento={direto || undefined} />
+        <CaixaDeDados ref={controle} conjunto={conjunto} corDosDados={cor} {...caixa} reduzirMovimento={direto || undefined} />
       </div>
       <PlacaDoResultado ref={placa} resultado={rolando ? null : resultado} rolando={rolando} espera={espera} aoPular={pular} />
       <section className="dv-rolagem-dados" aria-label="Dados"><Moldura desenho={FOLHA_P} />{dados}</section>

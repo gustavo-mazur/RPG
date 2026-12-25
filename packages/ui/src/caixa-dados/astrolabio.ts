@@ -3,6 +3,9 @@
 export const astrolabio=`
   varying vec3 vPonto,vOlhar;
   uniform bool uArcano;
+  // Os rosas da gema passam por aqui para chegar à cor da pessoa.
+  uniform mat3 uMatiz;
+  uniform vec3 uVeu;
   varying vec3 vInicio,vFim;
   varying float vFaixa;
 
@@ -74,7 +77,7 @@ export const astrolabio=`
     float r=length(p);
     float brilho=pow(1.-clamp(dot(n,olho),0.,1.),3.);
     vec3 cor=mix(vec3(.012,.005,.065),vec3(.014,.018,.125),max(0.,luz));
-    cor+=vec3(.23,.02,.46)*brilho+vec3(.19,.0,.12)*exp(-4.*r);
+    cor+=vec3(.23,.02,.46)*brilho+uMatiz*vec3(.19,.0,.12)*exp(-4.*r);
 
     // Lapidação em duas coroas, com reflexos que mudam durante o lance.
     vec3 lado=normalize(cross(olho,abs(olho.y)>.98?vec3(1,0,0):vec3(0,1,0)));
@@ -84,11 +87,11 @@ export const astrolabio=`
     float dist=r*cos(mod(a,setor)-setor*.5);
     float gema=1.-smoothstep(.418,.435,dist);
     float luzGema=.5+.5*cos(faceta*2.4+step(.2,dist)*2.+olho.x*3.);
-    cor=mix(cor,mix(vec3(.21,.001,.09),vec3(.9,.008,.38),luzGema)+vec3(.5,.15,.23)*smoothstep(.37,.43,dist),gema);
+    cor=mix(cor,uMatiz*mix(vec3(.21,.001,.09),vec3(.9,.008,.38),luzGema)+uMatiz*vec3(.5,.15,.23)*smoothstep(.37,.43,dist),gema);
     // Reflexos radiais da gema e poeira luminosa presa na resina.
     float corte=abs(fract(a/setor+dist*2.7)-.5);
-    cor+=gema*vec3(.54,.09,.34)*(1.-smoothstep(.0,.065,corte));
-    cor+=vec3(.57,.03,.3)*exp(-19.*abs(dist-.425));
+    cor+=gema*(uMatiz*vec3(.54,.09,.34))*(1.-smoothstep(.0,.065,corte));
+    cor+=uMatiz*vec3(.57,.03,.3)*exp(-19.*abs(dist-.425));
     vec3 celula=vPonto*9.;
     float semente=fract(sin(dot(floor(celula),vec3(11.3,24.7,7.1)))*4781.);
     cor+=vec3(.27,.49,1.)*step(.63,semente)*(1.-smoothstep(.03,.19,length(fract(celula)-.5)));
@@ -118,6 +121,6 @@ export const astrolabio=`
     }
     cor=estrela(cor);
     float cinza=dot(cor,vec3(.3,.56,.14));
-    return mix(cor,vec3(.74,.81,.94)*(.038+.48*cinza),uApagado);
+    return mix(cor,uVeu*(.038+.48*cinza),uApagado);
   }
 `

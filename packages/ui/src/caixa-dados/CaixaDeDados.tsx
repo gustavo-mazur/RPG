@@ -1,20 +1,28 @@
 'use client'
 
 import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react'
+import type {DiceColor,DiceSet} from '@rpg/schemas'
 import {CaixaPlana} from './CaixaPlana'
 import type {Cena} from './cena'
 import {MOTIVO_PADRAO,pesosDe,type Conjuracao} from './selo'
 
 export type {Conjuracao}
-export type Conjunto='circuito'|'astrolabio'
+export type Conjunto=DiceSet
 export type Dado={faces:4|6|8|10|12|20,valor:number,mantido:boolean}
 /** `id` novo joga os dados de novo. Com o mesmo `id`, mudar `mantido` só acende ou apaga. */
 export type LanceSorteado={id:string|number,dados:Dado[]}
+/** Os dados de uma pessoa da campanha. `vez` nova joga de novo; `parado` os mostra já caídos. */
+export type GrupoDeDados={id:string,vez:string|number,dados:Dado[],conjunto:Conjunto,cor?:DiceColor|null,parado?:boolean}
 export type ControleDaCaixa={pular:()=>void}
 
 type Props={
   conjunto?:Conjunto
+  /** A cor dos dados. Sem ela, a de origem do conjunto. */
+  corDosDados?:DiceColor|null
   lance?:LanceSorteado|null
+  /** Os dados de cada pessoa, cada uma no seu espaço da caixa. */
+  grupos?:GrupoDeDados[]
+  aoPararGrupo?:(id:string,vez:string|number)=>void
   /** Custo da conjuração em PE, de 1 a 12: um segmento do anel para cada. */
   custo?:number
   /** Sinal da Essência: caminho SVG de traço, em caixa de 24 × 24. */
@@ -32,15 +40,15 @@ type Props={
   ref?:Ref<ControleDaCaixa>
 }
 
-const SEM_DADOS:Dado[]=[]
+const SEM_DADOS:Dado[]=[],SEM_GRUPOS:GrupoDeDados[]=[]
 const mesmaJogada=(a:LanceSorteado|null,b:LanceSorteado|null)=>a?.id===b?.id
 
-export function CaixaDeDados({conjunto='circuito',lance=null,custo=1,motivo=MOTIVO_PADRAO,inscricao='A Convergência',cor='#D9A6F0',conjuracao='pronto',reduzirMovimento,aoTerminar,className,ref}:Props){
+export function CaixaDeDados({conjunto='circuito',corDosDados=null,lance=null,grupos=SEM_GRUPOS,aoPararGrupo,custo=1,motivo=MOTIVO_PADRAO,inscricao='A Convergência',cor='#D9A6F0',conjuracao='pronto',reduzirMovimento,aoTerminar,className,ref}:Props){
   const caixa=useRef<HTMLDivElement>(null),cena=useRef<Cena|null>(null)
   const [em3d,setEm3d]=useState<'carregando'|'pronto'|'plano'>('carregando')
   const [rolando,setRolando]=useState(false)
-  const avisar=useRef(aoTerminar)
-  useEffect(()=>{avisar.current=aoTerminar})
+  const avisar=useRef(aoTerminar),avisarGrupo=useRef(aoPararGrupo)
+  useEffect(()=>{avisar.current=aoTerminar;avisarGrupo.current=aoPararGrupo})
   useImperativeHandle(ref,()=>({pular:()=>cena.current?.pular()}),[])
 
   useEffect(()=>{
@@ -68,7 +76,7 @@ export function CaixaDeDados({conjunto='circuito',lance=null,custo=1,motivo=MOTI
     return ()=>{viva=false;desligar()}
   },[])
 
-  useEffect(()=>{cena.current?.trocarConjunto(conjunto)},[em3d,conjunto])
+  useEffect(()=>{cena.current?.trocarConjunto(conjunto,corDosDados)},[em3d,conjunto,corDosDados])
   useEffect(()=>{cena.current?.vestir({custo,motivo,inscricao,cor,conjuracao})},[em3d,custo,motivo,inscricao,cor,conjuracao])
 
   useEffect(()=>{
@@ -94,8 +102,15 @@ export function CaixaDeDados({conjunto='circuito',lance=null,custo=1,motivo=MOTI
     else if(!nova&&lance)cena.current?.destacar(lance.dados.map(d=>d.mantido))
   },[em3d,lance])
 
+  useEffect(()=>{
+    if(em3d==='carregando')return
+    cena.current?.porGrupos(grupos,(id,vez)=>avisarGrupo.current?.(id,vez))
+    // Sem 3D não há queda: o resultado já pode aparecer.
+    if(em3d==='plano')for(const g of grupos)avisarGrupo.current?.(g.id,g.vez)
+  },[em3d,grupos])
+
   return <div ref={caixa} className={className} data-rolando={rolando||undefined} style={{position:'relative',overflow:'hidden',width:'100%',height:'100%'}}>
-    {em3d!=='pronto'&&<CaixaPlana conjunto={conjunto} dados={lance?.dados??SEM_DADOS} custo={custo} motivo={motivo} inscricao={inscricao} cor={cor} pesos={pesosDe(conjuracao)}/>}
+    {em3d!=='pronto'&&<CaixaPlana conjunto={conjunto} corDosDados={corDosDados} grupos={grupos} dados={lance?.dados??SEM_DADOS} custo={custo} motivo={motivo} inscricao={inscricao} cor={cor} pesos={pesosDe(conjuracao)}/>}
     {rolando&&<button type="button" aria-label="Pular a animação dos dados" title="Pular" onClick={()=>cena.current?.pular()}
       style={{position:'absolute',inset:0,zIndex:1,width:'100%',height:'100%',padding:0,border:0,background:'none',cursor:'pointer'}}/>}
   </div>

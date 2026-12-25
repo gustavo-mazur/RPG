@@ -86,6 +86,12 @@ export const sheetSchema = z.strictObject({
   pv: count, pe: count, overload: count, money: cash, round: count,
 });
 
+// Cores e conjuntos de dados. A ordem das cores é a de distribuição a quem ainda não escolheu.
+export const diceColors = ['amarelo', 'azul', 'vermelho', 'verde', 'roxo', 'ciano', 'rosa', 'branco'] as const;
+export type DiceColor = typeof diceColors[number];
+export const diceSets = ['circuito', 'astrolabio'] as const;
+export type DiceSet = typeof diceSets[number];
+
 export type Sheet = z.infer<typeof sheetSchema>;
 export type Manifestation = z.infer<typeof manifestationSchema>;
 export type Card = z.infer<typeof cardSchema>;

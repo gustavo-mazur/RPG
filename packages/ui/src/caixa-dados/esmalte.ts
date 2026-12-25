@@ -1,10 +1,20 @@
-import {BackSide,Color,ShaderMaterial,Vector2,Vector3,type Texture} from 'three'
+import type {DiceColor,DiceSet} from '@rpg/schemas'
+import {BackSide,Color,Matrix3,ShaderMaterial,Vector2,Vector3,type Texture} from 'three'
 import {astrolabio} from './astrolabio'
-import {CORES_DA_CAIXA,CORES_DO_DADO} from './cores'
+import {CORES_DA_CAIXA,CORES_DO_DADO,PALETA,corOuOrigem,tintasDe} from './cores'
 
 const cor=(c:string)=>({value:new Color(c)})
 /** Contorno preto em volta do dado, em unidades da cena. É o mesmo em dado grande ou pequeno. */
 const TRACO=.1
+
+const NEUTRO=new Vector3(.74,.81,.94)
+/** Leva os rosas da gema para outra cor: o tom forte vira a cor pedida e o fraco clareia. O rosa fica como foi desenhado. */
+function matizDe(cor:DiceColor){
+  const m=new Matrix3()
+  if(cor==='rosa')return m
+  const {r,g,b}=new Color(PALETA[cor])
+  return m.set(r,1,r*.25, g,1,g*.25, b,1,b*.25)
+}
 
 /**
  * Corpo do dado em tinta chapada: cada face tem um tom só, conforme o lado para onde olha, e a aresta é um fio.
@@ -15,6 +25,7 @@ export function esmalte(gravacao:Texture,vencedora:Vector3){
   const c=CORES_DO_DADO,uniformes={
     uArcano:{value:false},uGravacao:{value:gravacao},
     uCorpo:cor(c.corpo),uTinta:cor(c.gravacao),uRealce:cor(c.realce),uRecuo:cor(c.recuo),uFora:cor(c.fora),uFio:cor(c.fio),uMeia:cor(c.meia),uSombra:cor(c.sombra),
+    uMatiz:{value:new Matrix3()},uVeu:{value:NEUTRO.clone()},
     uVencedora:{value:vencedora},uFoco:{value:0},uApagado:{value:0},
   }
   const material=new ShaderMaterial({uniforms:uniformes,
@@ -53,13 +64,20 @@ export function esmalte(gravacao:Texture,vencedora:Vector3){
         if(aresta)corpo=luz>.55?uFio:uSombra;
         else corpo=mix(corpo,uRealce,vence*uFoco);
         // O dado fora da conta usa as mesmas faixas, em cinza.
-        corpo=mix(corpo,uFora*(corpo.r/uCorpo.r),uApagado);
+        corpo=mix(corpo,uFora*(dot(corpo,vec3(1.))/dot(uCorpo,vec3(1.))),uApagado);
         vec3 fundo=mix(uTinta,mix(uRecuo,uFora*.3,uApagado),(1.-vence)*uFoco);
         gl_FragColor=vec4(mix(corpo,fundo,aresta?0.:texture2D(uGravacao,vUv).r),1.);
         #include <colorspace_fragment>
       }`,
   })
-  return {material,uniformes}
+  function pintar(conjunto:DiceSet,cor?:DiceColor|null){
+    const qual=corOuOrigem(conjunto,cor),t=tintasDe(qual),u=uniformes,{r,g,b}=new Color(PALETA[qual])
+    u.uArcano.value=conjunto==='astrolabio'
+    for(const [alvo,tom] of [[u.uCorpo,t.corpo],[u.uTinta,t.gravacao],[u.uRealce,t.realce],[u.uRecuo,t.recuo],[u.uFora,t.fora],[u.uFio,t.fio],[u.uMeia,t.meia],[u.uSombra,t.sombra]] as const)alvo.value.set(tom)
+    u.uMatiz.value=matizDe(qual)
+    u.uVeu.value.copy(NEUTRO).lerp(new Vector3(r,g,b),.4)
+  }
+  return {material,uniformes,pintar}
 }
 
 /** Casca virada do avesso, um pouco maior que o dado: só a beira aparece, e vira o contorno. */
