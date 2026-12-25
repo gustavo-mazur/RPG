@@ -227,3 +227,19 @@ async function medir2(page: Page, projeto: string) {
   expect.soft(lado).toBeNull()
   if (projeto !== 'celular') expect.soft(baixo).toBeNull()
 }
+
+test('escolher efeito: nenhum texto passa da sua placa', async ({ page, api }, info) => {
+  const ficha = await api.ready(recruit('Nivaldo'))
+  await page.goto(`/ficha/${ficha.id}?aba=essencia`, { timeout: 60_000 })
+  await page.getByRole('region', { name: 'Formas e efeitos' }).getByRole('button', { name: 'Adicionar efeito' }).first().click()
+  const placas = popup(page, 'Novo efeito').locator('.dv-campos-opcao')
+  await expect(placas.first()).toBeVisible()
+  await page.waitForTimeout(1100)
+  if (process.env.E2E_CAPTURAS) await page.screenshot({ path: join(process.env.E2E_CAPTURAS, `novo-efeito-${info.project.name}.png`) })
+  expect(await placas.count()).toBeGreaterThan(5)
+  const vazam = await placas.evaluateAll(lista => lista.filter(placa => {
+    const { top, bottom } = placa.getBoundingClientRect(), texto = placa.querySelector('.dv-campos-opcao-texto')!.getBoundingClientRect()
+    return texto.top < top + 4 || texto.bottom > bottom - 8
+  }).map(placa => placa.textContent))
+  expect(vazam).toEqual([])
+})

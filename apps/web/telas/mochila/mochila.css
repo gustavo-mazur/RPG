@@ -5,6 +5,11 @@
 .mochila-uso { grid-area: uso; min-width: 0; min-height: 0; padding: 14px 0 10px; box-sizing: border-box }
 .mochila-implantes { grid-area: implantes; display: flex; flex-direction: column; min-width: 0; min-height: 0 }
 .mochila-implantes > .dv-implantes { flex: 1; min-height: 0 }
+/* Quatro por linha: mais largo, o módulo cresce e passa da altura da baia. */
+.mochila-implantes .dv-implantes-grade { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); scroll-snap-type: y mandatory }
+.mochila-implantes .dv-implantes-grade > li { scroll-snap-align: start }
+/* O aviso de excesso pede uma linha a mais. */
+.mochila:has(.dv-implantes-excesso) { grid-template-rows: minmax(0, 1fr) 385px }
 
 .mochila-itens { grid-area: itens; min-width: 0; min-height: 0 }
 .mochila-grupos { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; height: 100%; min-height: 0 }
@@ -59,7 +64,8 @@
 /* Notebook: sem altura para tudo lado a lado, os itens e os implantes descem e a página rola. */
 @media (min-width: 1200px) and (max-width: 1599px), (min-width: 1200px) and (max-height: 859px) {
   .conta.ficha:has(.mochila) { height: auto; min-height: 100dvh }
-  .mochila { height: auto; grid-template: "lado uso" 640px "itens itens" auto "implantes implantes" 355px / minmax(0, 1fr) minmax(0, 1fr) }
+  .mochila { height: auto; grid-template: "lado uso" 640px "itens itens" auto "implantes implantes" auto / minmax(0, 1fr) minmax(0, 1fr) }
+  .mochila:has(.dv-implantes-excesso) { grid-template-rows: 640px auto auto }
   .mochila-grupos, .mochila-grupo ul { height: auto; overflow: visible }
 }
 

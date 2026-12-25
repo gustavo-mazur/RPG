@@ -62,7 +62,7 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 
 | Página | Situação |
 | --- | --- |
-| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação, telas da Campanha, leitura da ficha (link e mestre), notas do mestre, Entrar e Nova senha | Montadas, desligadas em produção |
+| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação, telas da Campanha, leitura da ficha (link e mestre), notas do mestre, Entrar e Nova senha | Montadas |
 
 | Assunto | Decidido sem o dono |
 | --- | --- |
@@ -90,11 +90,10 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Recuperar senha | A mensagem é a mesma exista ou não a conta. O convite pendente não acompanha o link do e-mail |
 | Tablet e notebook | Até 1199 px, Personagem, Mochila e Criação se empilham como no celular. Em notebook, a Mochila rola. Em 1919 × 909 nada muda |
 
-### Falta antes de colocar no ar
+### Troca para o site novo
 
-- Revisão do dono e decisão de trocar (`telas.ts`; `entrar` antes das telas com conta).
+- Feito em 25/12/2026: o dono aprovou a troca, e todas as telas de `telas.ts` estão ligadas, com as cores novas no aplicativo e na página sem internet.
 - Cópia de segurança do banco e teste da migração numa cópia do banco real.
-- Página sem internet (`offline.html`), cores do manifesto e cache da PWA na identidade nova.
-- Testes das telas antigas e retirada delas, só depois da troca.
+- Retirar as telas antigas e os testes delas. Hoje eles só ficam fora da rodada (`playwright.config.ts`).
 - Conferir em celular real, Safari, Firefox e leitor de tela, e o envio de e-mail da nova senha.
 - A suíte das telas novas cria mais de 150 contas em 10 minutos e esbarra no limite da API: rode computador e celular em separado.

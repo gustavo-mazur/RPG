@@ -12,18 +12,18 @@ export type Tela =
  * `entrar` precisa estar no ar antes de qualquer tela que exija conta: o site antigo não sabe voltar a elas.
  */
 export const TROCADAS: Readonly<Record<Tela, boolean>> = {
-  personagens: false,
-  campanhas: false,
-  campanha: false,
+  personagens: true,
+  campanhas: true,
+  campanha: true,
   /** Ficha de um jogador, lida pelo mestre. */
-  mestre: false,
-  convite: false,
+  mestre: true,
+  convite: true,
   /** Todas as abas e também a criação por etapas. */
-  ficha: false,
+  ficha: true,
   /** Ficha aberta pelo link de leitura. */
-  ler: false,
-  entrar: false,
-  'nova-senha': false,
+  ler: true,
+  entrar: true,
+  'nova-senha': true,
 }
 
 /** Telas que abrem sem conta. */

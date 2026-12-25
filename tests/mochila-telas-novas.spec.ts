@@ -296,3 +296,18 @@ test('sair com a edição aberta avisa', async ({ page, api }) => {
   await popup(page, 'Fechar sem salvar?').getByRole('button', { name: 'Fechar sem salvar' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
+
+test('implante acima do limite de Sobrecarga: módulo, vaga e aviso aparecem inteiros', async ({ page, api }, info) => {
+  const projeto = info.project.name
+  const ficha = await pronta(api, recruit('Nivaldo'), { ...comum(), implants: ['Olho de vigia noturna', 'Braço hidráulico', 'Ouvido'].map((name, i) => ({ id: 'i' + i, name, description: '', cybernetic: true, days: 3, installed: true })), overload: 3 })
+  await abrir(page, ficha.id)
+  await expect(page.locator('.dv-implantes-excesso')).toBeVisible()
+  await medir(page, projeto, 'implante-excesso')
+  for (const tamanho of projeto === 'celular' ? [{ width: 390, height: 844 }] : [{ width: 1919, height: 909 }, { width: 1536, height: 730 }, { width: 1366, height: 768 }, { width: 768, height: 1024 }]) {
+    await page.setViewportSize(tamanho)
+    await page.waitForTimeout(300)
+    if (process.env.E2E_CAPTURAS) await page.locator('.mochila-implantes').screenshot({ path: join(process.env.E2E_CAPTURAS, `implantes-${tamanho.width}.png`) })
+    const [cabe, todo] = await page.locator('.dv-implantes-grade').evaluate(e => [e.clientHeight, e.scrollHeight])
+    expect.soft(todo! - cabe!, `implantes cortados em ${tamanho.width}`).toBeLessThanOrEqual(1)
+  }
+})

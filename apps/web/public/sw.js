@@ -1,5 +1,5 @@
 // A ficha e os links de leitura sempre consultam o servidor.
-const CACHE = 'convergencia-assets-v3'
+const CACHE = 'convergencia-assets-v4'
 // Guardados na instalação para a tela offline.
 const OFFLINE = ['/icon-192.png','/icon-512.png','/favicon.svg']
 self.addEventListener('install', event => {

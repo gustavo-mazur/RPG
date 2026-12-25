@@ -6,7 +6,7 @@ function manifest(): MetadataRoute.Manifest {
     id:'/',name:'A Convergência RPG',short_name:'Convergência',
     description:'Personagens e fichas de jogo do primeiro playtest.',
     start_url:'/',scope:'/',display:'standalone',lang:'pt-BR',
-    background_color:'#f2eeea',theme_color:'#211c26',
+    background_color:'#cddcd0',theme_color:'#05171a',
     icons:[
       ...[192,512].map(n=>({src:'/icon-'+n+'.png',sizes:n+'x'+n,type:'image/png'})),
       {src:'/icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'},
