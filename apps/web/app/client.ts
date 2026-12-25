@@ -8,7 +8,7 @@ export type Character = {id:string;name:string;active:boolean;version:string;rev
 export type ProfileView = {description:string;history:string;revision:number;portrait:{version:string;crop:Crop}|null}
 export type CampaignSummary = {id:string;name:string;role:'master'|'player'}
 export type Basic = {id:string;name:string;player:string;portrait:string|null;mine:boolean}
-export type Vital = Basic & {active:boolean;pv:number;maxPv:number;pe:number;maxPe:number;overload:number;maxOverload:number;defense:number;conditions:string[]}
+export type Vital = Basic & {active:boolean;pv:number;maxPv:number;pe:number;maxPe:number;overload:number;maxOverload:number;defense:number;conditions:string[];memberId:string}
 export type CampaignView =
   | {id:string;name:string;role:'master';code:string;members:{id:string;name:string}[];characters:Vital[]}
   | {id:string;name:string;role:'player';masterName:string;characters:Basic[]}

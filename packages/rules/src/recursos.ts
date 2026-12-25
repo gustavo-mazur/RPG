@@ -24,3 +24,6 @@ export function previewResource(s: Sheet, key: Resource, delta: number): Sheet |
   if (key === 'pe' && s.pe + delta < 0 || s[key] + delta > 1_000_000) return null;
   return applyResources(s, { [key]: delta });
 }
+
+/** Condição crítica: nenhum Ponto de Vida (p. 17). O livro remete as consequências à mesa. */
+export const isCritical = ({ pv }: { pv: number }) => pv <= 0;
