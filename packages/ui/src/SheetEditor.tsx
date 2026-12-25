@@ -1,16 +1,17 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import { abilities, aspects, attributes, skills } from '@rpg/catalog'
-import { applySection, calculate, sectionNames, validateCreation, type Place, type Section } from '@rpg/rules'
-import { sheetSchema, type Sheet } from '@rpg/schemas'
+import { calculate, formulas, validateCreation, type Place, type Section } from '@rpg/rules'
+import { sheetSchema } from '@rpg/schemas'
 import { type EditorProps, Store, Panel, Note, useSheet, title, targets, signed } from './common'
 import { Identity, Attributes, Wheel, PickSkills, PickAbilities } from './Character'
 import { Draft, Editable, Pending } from './Panels'
 import { Essence } from './Essence'
 import { Inventory, Conditions, Adjustments } from './Inventory'
 import { Resources, Tests, Combat, DefenseModifier, Learned } from './Session'
-import { KeptContext, TableContext } from './kept'
-import { useDesktop } from './layout'
+import { KeptContext, TableContext, type SessaoDaTela } from './kept'
+import { useDesktop, useWide } from './layout'
+import { useMesaHidden } from './mesa'
 import { Icone, Pe, Pv } from './icones'
 import { steps, tabs, tabIcons } from './sections'
 import { DesktopSheet } from './Desktop'
@@ -18,16 +19,7 @@ import './sheet.css'
 import './desktop.css'
 
 /** As fórmulas dos valores derivados, iguais em todos os lugares onde aparecem. */
-export function useFormulas(){
-  const {sheet:s,stats:c}=useSheet()
-  return [
-    {id:'pv',label:'PV',total:c.maxPv,text:'5 + 4 × Vigor ('+s.attributes.vigor+') · p. 17'},
-    {id:'pe',label:'PE',total:c.maxPe,text:'2 + 2 × Ser ('+c.attributes.ser+') · p. 18'},
-    {id:'defense',label:'Defesa',total:c.defense,text:'10 + Destreza ('+s.attributes.destreza+') + equipamentos + modificador · p. 19'},
-    {id:'overload',label:'Sobrecarga',total:c.maxOverload,text:(title(attributes,s.overloadAttribute)||'Atributo a escolher')+' '+(s.abilities.some(x=>x.id==='limite-expandido')?'× 2 ':'')+'+ Adaptação ('+s.aspects.adaptacao+') − implantes · pp. 22–23'},
-    {id:'ser',label:'Ser',total:c.attributes.ser,text:'(Brio ('+s.attributes.brio+') + Cognição ('+s.attributes.cognicao+') + maior atributo físico ('+Math.max(s.attributes.forca,s.attributes.destreza,s.attributes.vigor)+')) ÷ 3, arredondado para cima'},
-  ]
-}
+export const useFormulas=()=>formulas(useSheet().sheet)
 
 export function Formulas(){
   const {stats:c}=useSheet()
@@ -95,30 +87,40 @@ function Guide({preview}:{preview:boolean}){
   </>
 }
 
-export default function SheetEditor(props:EditorProps){
-  const {readOnly,busy,onChange,onDraft,extra}=props
+// Na leitura nada fica em edição nem em espera.
+const leitura:SessaoDaTela={
+  espera:{all:{},set:()=>{}},
+  previa:{abrir:()=>{},mudar:()=>{},cancelar:()=>{},salvar:()=>false},
+  onHistorico:()=>{},
+}
+
+export default function SheetEditor({sessao=leitura,...props}:EditorProps&{sessao?:SessaoDaTela}){
+  const {readOnly,busy,onChange,extra}=props
+  const {espera,previa,onHistorico}=sessao
   const saved=props.sheet
   const active=props.active || readOnly
   const desktop=useDesktop()
+  const wide=useWide()
+  const [mesaHidden]=useMesaHidden()
   const [step,setStep]=useState(0)
   const [tab,setTab]=useState(0)
   const [error,setError]=useState('')
-  const [draft,setDraft]=useState<{section:Section,values:Sheet}>()
-  // Ações em andamento ficam aqui para sobreviver à troca de seção e de layout.
-  const [kept,setKept]=useState<Record<string,unknown>>({})
   const [action,setAction]=useState<string>()
   const [opened,setOpened]=useState(false)
   const [opener,setOpener]=useState<HTMLElement|null>(null)
   // Com um painel em edição, a tela inteira mostra a prévia recalculada.
-  const sheet=useMemo(()=>draft?applySection(saved,draft.section,draft.values):saved,[saved,draft])
-  const dirty=!!draft&&JSON.stringify(sheet)!==JSON.stringify(applySection(saved,draft.section,saved))
+  const draft=previa.atual
+  const sheet=draft?.ficha??saved
+  const dirty=!!draft?.mudou
   const stats=useMemo(()=>calculate(sheet),[sheet])
   const open=!!draft
+  // O histórico aparece na Mesa do computador e, no celular, junto do Desfazer do Resumo.
+  const history=active&&!readOnly&&(desktop?(wide&&!mesaHidden)||opened||!!extra:tab===0)
   useEffect(()=>{
-    onDraft?.(open,dirty)
-    return ()=>onDraft?.(false,false)
-  },[open,dirty])
-  const section=draft?.section
+    onHistorico(history)
+    return ()=>onHistorico(false)
+  },[history])
+  const section=draft?.secao
   useEffect(()=>{
     const panel=section&&document.getElementById('se-'+section)
     if(!panel)return
@@ -126,7 +128,7 @@ export default function SheetEditor(props:EditorProps){
     const box=panel.getBoundingClientRect()
     if(!desktop||box.top<52||box.top>window.innerHeight*.6)panel.scrollIntoView()
   },[section])
-  const cancel=()=>{setDraft(undefined);setError('')}
+  const cancel=()=>{previa.cancelar();setError('')}
   const go=(i:number)=>{
     if(active){
       if(draft&&i!==tab){
@@ -140,11 +142,11 @@ export default function SheetEditor(props:EditorProps){
   }
   const editing={
     draft:section,saved,preview:sheet,cancel,
-    open:(next:Section)=>{setDraft({section:next,values:saved});setKept(all=>({...all,adjust:null}));setError('')},
+    open:(next:Section)=>{previa.abrir(next);espera.set('adjust',()=>null);setError('')},
     save:()=>{
       if(!draft||busy||readOnly)return
-      if(dirty&&onChange(sheet,sectionNames[draft.section],undefined,draft.section)===false)return
-      cancel()
+      if(!previa.salvar())return
+      setError('')
       // O aviso de pendências fica no topo: leva até ele quando a edição quebra outra parte.
       const before=validateCreation(saved)
       if(dirty&&validateCreation(sheet).some(issue=>!before.includes(issue)))window.scrollTo({top:0})
@@ -171,7 +173,6 @@ export default function SheetEditor(props:EditorProps){
       if(opener?.isConnected)opener.focus()
     },
   }
-  const store={all:kept,set:(key:string,next:(previous:unknown)=>unknown)=>setKept(all=>({...all,[key]:next(all[key])}))}
   return <Store.Provider value={{...props,sheet,active,stats,go,update:(patch,action,cast)=>{
     // No rascunho nada é gravado: ações de outros painéis são ignoradas e campos só mudam a prévia.
     if(readOnly||props.locked||(action&&(busy||draft)))return
@@ -181,9 +182,9 @@ export default function SheetEditor(props:EditorProps){
       return
     }
     setError('')
-    if(draft)setDraft({section:draft.section,values:result.data})
+    if(draft)previa.mudar(result.data)
     else onChange(result.data,action,cast)
-  }}}><Draft.Provider value={editing}><KeptContext.Provider value={store}><TableContext.Provider value={table}>
+  }}}><Draft.Provider value={editing}><KeptContext.Provider value={espera}><TableContext.Provider value={table}>
     {desktop?<DesktopSheet tab={tab} step={step} opened={opened} fix={fix} error={error}/>:
     <div className="se">
       <header className="se-head">

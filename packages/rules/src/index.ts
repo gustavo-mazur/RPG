@@ -7,10 +7,23 @@ import { remaining, type Section } from './section';
 export * from './calculate';
 export * from './actions';
 export * from './section';
+export * from './recursos';
+export * from './rolagem';
+export * from './conjurar';
+export * from './equipar';
+export * from './distribuir';
+export * from './vagas';
+export * from './parcelas';
+export * from './sinal';
 
 // Onde a pendência se resolve: um painel editável em jogo ou outra parte da ficha. `cards` são os
 // limites de cartas, que a mudança de um painel pode estourar.
 export type Place = Section | 'identity' | 'essence' | 'cards' | 'items' | 'adjustments' | 'proficiencies' | 'effects';
+// Etapa da criação (0 a 5) em que cada pendência se resolve. A 6 é a revisão.
+export const creationStep: Record<Place, number> = {
+  identity: 0, attributes: 1, aspects: 1, skills: 2, abilities: 3, essence: 4, effects: 4, cards: 4,
+  items: 5, proficiencies: 5, adjustments: 5,
+};
 export type Issue = { place: Place; message: string };
 
 // `playing` é a ficha já em jogo, em que o mestre pode conceder proficiências além das 2 iniciais.
@@ -112,21 +125,4 @@ export function startGame(s: Sheet, played?: Sheet): Sheet {
     pe: before ? remaining(maxPe, before.maxPe, played.pe) : maxPe,
     overload: played?.overload ?? 0, round: played?.round ?? 1,
   };
-}
-
-export function applyResources(s: Sheet, delta: Partial<Pick<Sheet, 'pv'|'pe'|'money'|'overload'>>): Sheet {
-  const { maxPv, maxPe } = calculate(s);
-  const change = (key: 'pv'|'pe', max: number) => {
-    const amount = delta[key] ?? 0;
-    const value = s[key] + amount;
-    // Reduzir o máximo por um efeito não apaga pontos atuais ao tentar recuperar.
-    return amount > 0 ? Math.max(s[key], Math.min(max, value)) : Math.max(0, value);
-  };
-  if (s.pe + (delta.pe ?? 0) < 0) throw new Error('PE insuficientes.');
-  const money = delta.money === undefined ? s.money : Math.round((s.money + delta.money) * 100) / 100;
-  if (money < 0) throw new Error('Dinheiro insuficiente.');
-  return sheetSchema.parse({
-    ...s, money, pv: change('pv', maxPv), pe: change('pe', maxPe),
-    overload: Math.max(0, s.overload + (delta.overload ?? 0)),
-  });
 }

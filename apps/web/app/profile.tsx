@@ -113,12 +113,13 @@ function Framing({src,crop,busy,save,cancel}:{src:string;crop:Crop;busy:boolean;
   </>
 }
 
-const states={salvo:'Texto salvo',salvando:'Gravando o texto…',aguardando:'Sem conexão: o texto está guardado neste aparelho.',conflito:''}
+const states={salvo:'Texto salvo',salvando:'Gravando o texto…',aguardando:'Sem conexão: o texto está guardado neste aparelho.',conflito:'',recusado:''}
 
 /** A situação de um texto com salvamento automático e, no conflito, as duas saídas. */
-export function TextState({state,text,reload}:{state:SaveState;text:string;reload:()=>void}){
+export function TextState({state,text,reload,failure}:{state:SaveState;text:string;reload:()=>void;failure?:string}){
   // O aviso da cópia some quando o texto muda.
   const [copy,report]=useState<{text:string;status:string}>()
+  if(state==='recusado')return <p role="alert" className="se-alert">O texto não foi salvo: {failure} Ele continua guardado neste aparelho.</p>
   if(state!=='conflito')return <p><small aria-live="polite">{states[state]}</small></p>
   return <div role="alert">
     <p className="se-alert">Este texto mudou em outro aparelho</p>
@@ -136,7 +137,7 @@ export function TextState({state,text,reload}:{state:SaveState;text:string;reloa
 function Texts({path,storage,data}:{path:string;storage:string;data:Owned}){
   const client=useQueryClient()
   const saved=useMemo(()=>({description:data.description,history:data.history,revision:data.revision}),[data.description,data.history,data.revision])
-  const {value,set,state,reload}=useAutosave<{description:string;history:string}>({key:storage,saved,send:async(text,revision)=>{
+  const {value,set,state,reload,failure}=useAutosave<{description:string;history:string}>({key:storage,saved,send:async(text,revision)=>{
     try{
       const next=await request<Owned>(path+'/profile','PATCH',{revision,...text})
       client.setQueryData(['profile',path],next)

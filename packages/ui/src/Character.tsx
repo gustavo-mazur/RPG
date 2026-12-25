@@ -2,7 +2,7 @@ import { useContext, useState } from 'react'
 import { Icone, Rotulo, type Palavra } from './icones'
 import { useDesktop } from './layout'
 import { attributes, aspects, skills, abilities } from '@rpg/catalog'
-import { aspectLimit, aspectPoints, attributeDie, attributePoints, attributeValues, calculate } from '@rpg/rules'
+import { aspectCeiling, aspectLimit, aspectPoints, attributeCeiling, attributeDie, attributePoints, setAspect, setAttribute, skillSlots, trainingAspects } from '@rpg/rules'
 import { useSheet, Panel, Field, Select, Check, Stepper, title, toggle, remove, replace } from './common'
 import { AspectWheel, sectors } from './AspectWheel'
 import { Draft } from './Panels'
@@ -24,10 +24,6 @@ export function Identity(){
 const glyphs:Record<string,Palavra>={forca:'For',destreza:'Des',vigor:'Vig',cognicao:'Cog',brio:'Brio',ser:'Ser'}
 export function Attributes(){
   const {sheet:s,active,stats:c,update}=useSheet()
-  const adjust=(id:string,n:number)=>{
-    const attrs=attributeValues({attributes:{...s.attributes,[id]:n}})
-    update({attributes:attrs})
-  }
   return <Panel name="Atributos">
     {!active&&<div className="se-row"><span>Distribua {attributePoints} pontos · Máximo 3</span><b aria-live="polite">Restam {Math.max(0,c.attributesLeft)}</b></div>}
     {!active&&c.attributesLeft<0&&<p role="alert" className="se-alert">Há {-c.attributesLeft} ponto(s) de atributo a mais que os {attributePoints} disponíveis. Retire de algum atributo; nada foi apagado automaticamente.</p>}
@@ -36,7 +32,7 @@ export function Attributes(){
         const n=c.attributes[a.id],d=attributeDie(n)
         return <div className="se-attr" key={a.id} title={a.name}>
           <Rotulo palavra={glyphs[a.id]} className="rotulo-original"/>
-          {active||a.id==='ser'?<span className="caixa">{n}</span>:<Stepper name={a.name} min={1} max={Math.min(3,n+c.attributesLeft)} value={n} set={v=>adjust(a.id,v)}/>}
+          {active||a.id==='ser'?<span className="caixa">{n}</span>:<Stepper name={a.name} min={1} max={attributeCeiling(s,a.id)} value={n} set={v=>update(setAttribute(s,a.id,v))}/>}
           <small>{d?'d'+d:'—'}</small>
         </div>
       })}
@@ -56,11 +52,6 @@ export function Wheel(){
   const desktop=useDesktop()
   const a=aspects.find(item=>item.id===current)??aspects[0]
   const n=s.aspects[a.id]
-  const adjust=(value:number)=>{
-    const next={...s.aspects,[a.id]:value}
-    const {requiredAspects:r,optionalAspects:o}=calculate({...s,aspects:next})
-    update({aspects:next,chosenAspects:[...r,...s.chosenAspects.filter(id=>o.includes(id)&&!r.includes(id))].slice(0,3)})
-  }
   return <Panel name="Aspectos" variant="painel-lilas">
     {!active&&<>
       <div className="se-row"><span>{desktop?'Selecione':'Toque em'} um setor · {aspectPoints} pontos, máx. {aspectLimit}</span><b>Restam {Math.max(0,c.aspectsLeft)}</b></div>
@@ -74,7 +65,7 @@ export function Wheel(){
       </button>)}
     </div>
     <div className="se-focus" style={{borderColor:'var(--'+a.id+')'}}>
-      <div className="se-row"><h3>{a.name}</h3>{!active&&<Stepper name={a.name} value={n} max={Math.min(aspectLimit,n+c.aspectsLeft)} set={adjust}/>}</div>
+      <div className="se-row"><h3>{a.name}</h3>{!active&&<Stepper name={a.name} value={n} max={aspectCeiling(s,a.id)} set={value=>update(setAspect(s,a.id,value))}/>}</div>
       <p>{a.description}</p>
       <strong>Habilidades do aspecto</strong>
       <ul className="se-unlocks">{abilities.filter(x=>x.aspect===a.id).map(b=><li key={b.id} className={n>=b.level?'':'se-muted'}>{b.level} · {b.name}{s.abilities.some(v=>v.id===b.id)&&<> <Icone nome="confirmado" titulo="aprendida"/></>}</li>)}</ul>
@@ -82,35 +73,28 @@ export function Wheel(){
   </Panel>
 }
 export function PickSkills(){
-  const {sheet:s,stats:c,update}=useSheet()
-  const {requiredAspects:r,optionalAspects:o}=c
-  const selected=[...new Set([...r,...s.chosenAspects.filter(x=>o.includes(x))])]
+  const {sheet:s,update}=useSheet()
+  const {selected,canToggle}=trainingAspects(s)
   const upgrades=s.skills.filter(x=>x.grade===2).length
-  const groups=[
-    ['combat','Combate obrigatório',1,['luta','conjuracao','pontaria']],
-    ['defense','Defesa obrigatória',1,['determinacao','reflexos','resistencia']],
-    ['aspect','Vagas de aspecto',5,c.eligibleSkills],
-    ['free','Escolhas livres',s.attributes.cognicao,skills.map(x=>x.id)]
-  ] as const
   return <>
     <Panel name="Aspectos de treinamento">
       <p>Escolha três aspectos de maior nível. Desempate entre os que têm o mesmo valor.</p>
-      <div className="se-grid">{aspects.map(a=><Check key={a.id} disabled={r.includes(a.id)||!o.includes(a.id)||(!selected.includes(a.id)&&selected.length===3)} checked={selected.includes(a.id)} set={()=>update({chosenAspects:toggle(selected,a.id)})}>{a.name} ({s.aspects[a.id]})</Check>)}</div>
+      <div className="se-grid">{aspects.map(a=><Check key={a.id} disabled={!canToggle(a.id)} checked={selected.includes(a.id)} set={()=>update({chosenAspects:toggle(selected,a.id)})}>{a.name} ({s.aspects[a.id]})</Check>)}</div>
     </Panel>
     <Panel name={'Perícias · '+s.skills.length+' de '+(7+s.attributes.cognicao)}>
       <p>Cada perícia ocupa uma única vaga. Marque duas para iniciar em grau 2. Selecionadas em grau 2: {upgrades}/2.</p>
-      {groups.map(([source,label,max,pool])=>{
+      {skillSlots(s).map(({source,label,max,pool})=>{
         const picked=s.skills.filter(v=>v.source===source)
         const add=(id:string)=>update({skills:[...s.skills,{id,source,grade:1}]})
         return <div className="se-cluster" key={source}>
           <div className="se-row"><h3>{label}</h3><strong className={picked.length>max?'se-alert':undefined}>{picked.length} / {max}</strong></div>
           {picked.length>max&&<p role="alert" className="se-alert">Há {picked.length-max} perícia(s) a mais que as vagas de {label.toLowerCase()}. Retire as que sobrarem; nada foi apagado automaticamente.</p>}
           {picked.map(item=><div className="se-row" key={item.id}>
-            <span className={(pool as readonly string[]).includes(item.id)?'':'se-alert'}>{title(skills,item.id)}</span>
+            <span className={pool.includes(item.id)?'':'se-alert'}>{title(skills,item.id)}</span>
             <Check label={"Grau 2 em "+title(skills,item.id)} checked={item.grade===2} disabled={upgrades===2&&item.grade!==2} set={v=>update({skills:replace(s.skills,s.skills.indexOf(item),{grade:v?2:1})})}>Grau 2</Check>
             <button type="button" className="se-link" aria-label={"Retirar "+title(skills,item.id)} onClick={()=>update({skills:s.skills.filter(x=>x.id!==item.id)})}>Retirar</button>
           </div>)}
-          {picked.length<max&&<Select label={'Escolher · '+label} options={skills.filter(x=>(pool as readonly string[]).includes(x.id)&&!s.skills.some(y=>y.id===x.id))} placeholder="Selecione uma perícia" value="" set={id=>{if(id)add(id)}}/>}
+          {picked.length<max&&<Select label={'Escolher · '+label} options={skills.filter(x=>pool.includes(x.id)&&!s.skills.some(y=>y.id===x.id))} placeholder="Selecione uma perícia" value="" set={id=>{if(id)add(id)}}/>}
         </div>
       })}
       <details><summary>Descrições das perícias</summary>{skills.map(x=><p key={x.id}><strong>{x.name}</strong> · {x.description}</p>)}</details>

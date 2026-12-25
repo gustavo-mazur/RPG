@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react'
 import { suits, forms, effects, times, ranges } from '@rpg/catalog'
 import type { Sheet, Manifestation } from '@rpg/schemas'
-import { applyResources, castCost } from '@rpg/rules'
+import { addableEffects, castCost, castOutcomes, confirmCast, emptyCast, prepareCast, type CastForm } from '@rpg/rules'
 import { freshOpen, useSheet, Panel, Select, Field, Check, Num, Add, Delete, Note, remove, replace, toggle, signed, title, uid } from './common'
 import { KeptContext, useKept, useTable } from './kept'
 import { useDesktop } from './layout'
@@ -9,27 +9,20 @@ import { Carta, Icone, Rotulo, type Naipe, type Palavra } from './icones'
 
 const suitArt:Naipe[]=['espadas','copas','paus','ouros']
 
-type CastForm={cards:string[],awake:boolean,outcome:string}
-const emptyCast:CastForm={cards:[],awake:false,outcome:'Sucesso'}
-
 export function Casting({tech:t}:{tech:Manifestation}){
   const {sheet:s,update,busy}=useSheet()
   const desktop=useDesktop()
   const [form,setForm]=useKept('cast:'+t.id,emptyCast)
-  // Uma carta removida depois de marcada não entra mais no custo.
-  const cards=form.cards.filter(id=>s.cards.some(c=>c.id===id)), {awake,outcome}=form
+  const {awake,outcome}=form
   const set=(patch:Partial<CastForm>)=>{setReceipt('');setForm(previous=>({...previous,...patch}))}
   const [receipt,setReceipt]=useState('')
-  const cost=castCost(s,t,cards,awake)
-  const interrupted=outcome==='Interrupção'
-  const debit=cost.total===null?null:interrupted?Math.ceil(cost.total/2):cost.total
-  const ready=debit!==null&&cost.total!==null&&cost.total<=s.pe&&!cost.errors.length
+  const cost=prepareCast(s,t,form)
+  const {cards,spend}=cost
   const confirm=()=>{
-    if(!ready||busy)return
-    const delta=applyResources(s,{pe:-debit,overload:cost.overload})
-    const description='Conjurar '+t.name+' · '+outcome+' · −'+debit+' PE'
-    update(delta,description,{id:t.id,cardIds:cards,awaken:awake,interrupted})
-    set(emptyCast);setReceipt('Confirmado · '+description)
+    if(!cost.ready||busy)return
+    const done=confirmCast(s,t,form)
+    update(done.sheet,done.description,done.cast)
+    set(emptyCast);setReceipt('Confirmado · '+done.description)
   }
   return <div className="se-focus">
     {/* No computador o nome já está no título da Mesa. */}
@@ -38,11 +31,11 @@ export function Casting({tech:t}:{tech:Manifestation}){
     {s.abilities.some(x=>x.id==='despertar-simples')&&<Check checked={awake} set={awake=>set({awake})}>Despertar Simples</Check>}
     <p>Cartas {signed(cost.cardCost)} · Custo total {cost.total??'?'} PE{cost.dt!==null?' · DT '+cost.dt:''}</p>
     <p>{t.resolution==='passive'?'Superar ou alcançar a DT.':t.resolution==='direct'?'O alvo resiste se superar sua Conjuração.':'Supere a Defesa do alvo.'}</p>
-    <Select label="Resolução da conjuração" options={['Sucesso','Falha','Interrupção'].map(id=>({id,name:id}))} value={outcome} set={outcome=>set({outcome})}/>
+    <Select label="Resolução da conjuração" options={castOutcomes.map(id=>({id,name:id}))} value={outcome} set={(outcome:string)=>set({outcome})}/>
     <Note notes={cost.errors}/>
-    {cost.total!==null&&cost.total>s.pe&&<p className="se-alert">PE insuficientes para conjurar.</p>}
-    {debit!==null&&<p>PE {s.pe} → {s.pe-debit} · Sobrecarga {s.overload} → {s.overload+cost.overload}</p>}
-    <button className="se-btn se-primary" disabled={!ready||busy} onClick={confirm}>Confirmar conjuração</button>
+    {!cost.affordable&&<p className="se-alert">PE insuficientes para conjurar.</p>}
+    {spend!==null&&<p>PE {s.pe} → {s.pe-spend} · Sobrecarga {s.overload} → {s.overload+cost.overload}</p>}
+    <button className="se-btn se-primary" disabled={!cost.ready||busy} onClick={confirm}>Confirmar conjuração</button>
     {desktop&&receipt&&<p role="status">{receipt}</p>}
   </div>
 }
@@ -56,7 +49,7 @@ function TechniqueFields({tech:t,i}:{tech:Manifestation,i:number}){
     <Field label="Descrição" multi value={t.description} set={description=>edit({description})}/>
     <Select label="Forma de manifestação" options={forms.filter(f=>s.essence.forms.includes(f.id)||t.form===f.id)} placeholder="Escolha uma forma conhecida" value={t.form} set={form=>edit({form})}/>
     {t.effects.map((id,j)=><div className="se-row" key={j}><span>{j===0?'Principal':'Adicional'} · {title(effects,id)}</span>{!readOnly&&<button className="se-link" aria-label={"Retirar efeito "+title(effects,id)} onClick={()=>edit({effects:remove(t.effects,j)})}>Retirar</button>}</div>)}
-    {t.effects.length<3&&!readOnly&&<Select label={'Efeitos · '+t.effects.length+' / 3'} options={effects.filter(e=>s.essence.effects.includes(e.id)&&(!t.effects.includes(e.id)||!e.replication.toLowerCase().includes('não se aplica')))} placeholder="Adicionar efeito conhecido" value="" set={id=>{if(id)edit({effects:[...t.effects,id]})}}/>}
+    {t.effects.length<3&&!readOnly&&<Select label={'Efeitos · '+t.effects.length+' / 3'} options={addableEffects(s,t)} placeholder="Adicionar efeito conhecido" value="" set={id=>{if(id)edit({effects:[...t.effects,id]})}}/>}
     <div className="se-grid">
       <Select label="Tempo" options={times} value={t.time} set={time=>edit({time})}/>
       <Select label="Alcance" options={ranges} value={t.range} set={range=>edit({range})}/>

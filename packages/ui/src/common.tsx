@@ -18,7 +18,6 @@ export type EditorProps = {
   // Devolve false quando a mudança não pôde entrar na fila de salvamento.
   onChange: (sheet: Sheet, action?:string,cast?:{id:string,cardIds:string[],awaken:boolean,interrupted:boolean},section?:Section) => boolean|void
   // Há um painel em edição (`open`) e ele tem mudanças não salvas (`dirty`).
-  onDraft?: (open:boolean,dirty:boolean) => void
   onComplete: () => void
   onUndo: () => void
   // Histórico recente, do mais novo ao mais antigo. A leitura compartilhada não o recebe.

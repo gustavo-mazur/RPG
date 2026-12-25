@@ -1,12 +1,12 @@
 import { useContext, useEffect, useState } from 'react'
 import { abilities, skills } from '@rpg/catalog'
-import { creationIssues, gradeDice, grade, type Place } from '@rpg/rules'
+import { creationIssues, creationStep, currentRoll, damageText, gradeDice, grade, openActiveDefense, pendingRoll, type Place, type Resource, type RollState } from '@rpg/rules'
 import { useSheet, title, targets, signed, Panel, Note, Num } from './common'
 import { Identity, Attributes, Wheel, PickSkills, PickAbilities } from './Character'
 import { Draft, Editable, Pending } from './Panels'
 import { Essence, Casting, ManifestationRows, pendingCast } from './Essence'
 import { Inventory, Adjustments, Round } from './Inventory'
-import { unarmed, useUnarmedDamage, useAdjust, adjustLabels, resourceNames, Roll, rollStart, pendingRoll, useSkillList, SkillRow, Defense, DefenseModifier, Learned, AbilityUse, AttackRoll, attackRollProps, damageText, type Resource, type RollState } from './Session'
+import { unarmed, useUnarmedDamage, useAdjust, adjustLabels, resourceNames, Roll, useSkillList, SkillRow, Defense, DefenseModifier, Learned, AbilityUse, AttackRoll, attackRollProps } from './Session'
 import { Explanation, Review, useFormulas, type Total } from './SheetEditor'
 import { KeptContext, useTable } from './kept'
 import { useWide } from './layout'
@@ -16,8 +16,6 @@ import { steps, tabs, tabIcons } from './sections'
 
 type Props={tab:number,step:number,opened:boolean,fix:(place:Place)=>void,error:string}
 
-// Onde cada pendência da criação se resolve.
-const stepOf:Record<Place,number>={identity:0,attributes:1,aspects:1,skills:2,abilities:3,essence:4,effects:4,cards:4,items:5,proficiencies:5,adjustments:5}
 const sectionLabels={attributes:'Atributos',aspects:'Aspectos',skills:'Perícias',abilities:'Habilidades'}
 const storage='rpg:atalhos'
 
@@ -221,10 +219,7 @@ function Battle(){
   const damage=useUnarmedDamage()
   // "Rolar" da defesa ativa já abre com a opção marcada, sem apagar dados rolados antes.
   const react=(id:string)=>{
-    if(!pendingRoll(all['test:'+id]))set('test:'+id,previous=>{
-      const state=(previous as RollState|undefined)??rollStart(id)
-      return {...state,opts:{...state.opts,activeDefense:true}}
-    })
+    set('test:'+id,previous=>openActiveDefense(currentRoll({id},previous as RollState|undefined)))
     open('test:'+id)
   }
   return <div className="d-grade d-combate">
@@ -266,7 +261,7 @@ function StepNav({step}:{step:number}){
   const {sheet:s,go}=useSheet()
   const issues=creationIssues(s)
   return <nav className="d-nav" aria-label="Etapas de criação">{steps.map((name,i)=>{
-    const missing=i<6?issues.filter(x=>stepOf[x.place]===i).length:0
+    const missing=i<6?issues.filter(x=>creationStep[x.place]===i).length:0
     return <button type="button" key={name} aria-current={step===i?'step':undefined} onClick={()=>go(i)}>
       <span className="d-numero">{i+1}</span> <span>{name}</span>
       {missing>0?<span className="d-extra falta"> falta {missing}</span>:i<5&&<span className="d-extra"><Icone nome="confirmado" tamanho={16}/><span className="d-sr"> completa</span></span>}
@@ -278,7 +273,7 @@ function StepNav({step}:{step:number}){
 function Values({step,first=false}:{step:number,first?:boolean}){
   const {sheet:s,stats:c}=useSheet()
   const rows=useFormulas()
-  const issues=creationIssues(s).filter(x=>step===6||stepOf[x.place]===step)
+  const issues=creationIssues(s).filter(x=>step===6||creationStep[x.place]===step)
   // Na lateral estreita o que falta vem antes das fórmulas, para não sumir abaixo da tela.
   const missing=<>
     <h2>Falta nesta etapa</h2>

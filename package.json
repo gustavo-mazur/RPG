@@ -11,7 +11,7 @@
     "dev": "pnpm assets && pnpm --parallel --filter @rpg/api --filter @rpg/web dev",
     "build": "pnpm assets && pnpm --filter @rpg/web build",
     "typecheck": "pnpm --filter @rpg/api typecheck && pnpm --filter @rpg/web typecheck",
-    "test": "vitest run packages && pnpm --filter @rpg/api test",
+    "test": "vitest run packages apps/web && pnpm --filter @rpg/api test",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

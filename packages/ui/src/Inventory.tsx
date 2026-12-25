@@ -1,37 +1,26 @@
 import { useState } from 'react'
 import { useKept } from './kept'
 import { attributes, proficiencies, skills, type ProficiencyId } from '@rpg/catalog'
-import { advanceRound, advanceScene, lacksProficiency, meleeAttribute } from '@rpg/rules'
+import { advanceRound, advanceScene, changeItemKind, editItem, lacksProficiency, meleeAttribute, proficiencyChoices } from '@rpg/rules'
 import type { Item, Condition } from '@rpg/schemas'
 import { Icone } from './icones'
 import { freshOpen, Panel, Check, Num, Field, Add, Delete, Select, useSheet, replace, remove, toggle, targets, uid, signed, title } from './common'
 
 const kinds=[{id:'item',name:'Item'},{id:'weapon',name:'Arma'},{id:'armor',name:'Armadura'},{id:'shield',name:'Escudo'},{id:'kit',name:'Kit de primeiros socorros'}] as const
-// Q71: Proteção 1 cobre armaduras leves e escudos; Proteção 2, só armaduras pesadas.
-const categories:Record<Item['kind'],ProficiencyId[]>={
-  weapon:['brancas','disparo','fogo','ciberneticos','essencia'],armor:['protecao-1','protecao-2'],shield:['protecao-1'],
-  item:['ciberneticos','essencia'],kit:['ciberneticos','essencia'],
-}
 function Gear({item:x,i}:{item:Item,i:number}){
   const {sheet:s,update}=useSheet()
-  const edit=(patch:Partial<Item>)=>{
-    const items=replace(s.items,i,patch)
-    if(patch.equipped&&(x.kind==='armor'||x.kind==='shield')){
-      items.forEach((other,k)=>{if(k!==i&&other.kind===x.kind)items[k]={...other,equipped:false}})
-    }
-    update({items})
-  }
+  const edit=(patch:Partial<Item>)=>update({items:editItem(s.items,i,patch)})
   return <details ref={freshOpen(!x.name)}>
     <summary>{x.name||'Novo item'} × {x.quantity} {x.equipped&&'· Em uso'}</summary>
     <Field label="Nome" value={x.name} set={name=>edit({name})}/>
-    <Select<Item['kind']> label="Tipo" options={kinds} value={x.kind} set={kind=>edit({kind,equipped:false,proficiency:''})}/>
+    <Select<Item['kind']> label="Tipo" options={kinds} value={x.kind} set={kind=>update({items:changeItemKind(s.items,i,kind)})}/>
     <div className="se-grid">
       <Num min={1} label="Quantidade" value={x.quantity} set={quantity=>edit({quantity})}/>
       <Num optional decimal label="Espaços por un." value={x.spaces} set={v=>edit({spaces:Number.isNaN(v)?null:v})}/>
       <Check label={"Preparado: "+(x.name||"item novo")} checked={x.prepared} set={prepared=>edit({prepared})}>Preparado</Check>
       <Check label={"Equipado: "+(x.name||"item novo")} checked={x.equipped} set={equipped=>edit({equipped})}>Equipado</Check>
     </div>
-    <Select<ProficiencyId|''> label="Categoria de proficiência" placeholder="Sem categoria" options={proficiencies.filter(p=>categories[x.kind].includes(p.id))} value={x.proficiency} set={proficiency=>edit({proficiency})}/>
+    <Select<ProficiencyId|''> label="Categoria de proficiência" placeholder="Sem categoria" options={proficiencies.filter(p=>proficiencyChoices(x.kind).includes(p.id))} value={x.proficiency} set={proficiency=>edit({proficiency})}/>
     {lacksProficiency(s,x)&&<p className="se-alert">Sem proficiência em {title(proficiencies,x.proficiency!)}. O uso é mais difícil; o mestre define quanto.</p>}
     {x.kind==='weapon'&&<>
       <Field label="Categoria" value={x.category} set={category=>edit({category})}/>

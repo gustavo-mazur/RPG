@@ -1,5 +1,5 @@
 import { abilities, effects, ranges, times } from '@rpg/catalog';
-import type { Sheet, Manifestation } from '@rpg/schemas';
+import type { Card, Manifestation, Sheet } from '@rpg/schemas';
 import { attributeDie, attributeValues, gradeDice, grade, has, modifiers } from './calculate';
 
 export type RollOptions = {
@@ -74,6 +74,20 @@ export function succeeds(kind: 'attack' | 'direct' | 'trajectory' | 'passive', t
   return kind === 'trajectory' ? test > target : test >= target;
 }
 
+/** Se a carta pode modificar uma conjuração, por quanto e, se não, o que falta. */
+export function cardUse(s: Sheet, card: Card | undefined, awaken = false) {
+  const no = (error: string) => ({ usable: false, cost: null as number | null, errors: [error] });
+  if (!card || !card.carried) return no('Escolha uma carta transportada.');
+  if (card.cost === null) return no('Falta o custo de ' + card.name + '.');
+  const errors: string[] = [];
+  const surcharge = card.known ? 0 : s.essence.suits.includes(card.suit) ? 1 : 2;
+  if (surcharge && !has(s, 'versatilidade')) errors.push('Carta desconhecida requer Versatilidade.');
+  const efficient = s.abilities.some(a => a.id === 'eficiencia' && a.target === card.id);
+  if (efficient && card.cost < 1)
+    errors.push('Eficiência exige custo ajustado de pelo menos 1 PE em ' + card.name + '.');
+  return { usable: !errors.length, cost: Math.max(0, card.cost + surcharge - (awaken ? 2 : 0)) as number | null, errors };
+}
+
 export function castCost(s: Sheet, tech: Manifestation, cardIds: string[] = [], awaken = false) {
   const errors: string[] = [];
   const time = times.find(x => x.id === tech.time)?.modifier ?? 0;
@@ -97,21 +111,9 @@ export function castCost(s: Sheet, tech: Manifestation, cardIds: string[] = [], 
     errors.push('Repetir uma carta requer Combinação.');
   let cardCost = 0;
   for (const id of cardIds) {
-    const card = s.cards.find(c => c.id === id);
-    if (!card || !card.carried) {
-      errors.push('Escolha uma carta transportada.');
-      continue;
-    }
-    if (card.cost === null) {
-      errors.push('Falta o custo de ' + card.name + '.');
-      continue;
-    }
-    const surcharge = card.known ? 0 : s.essence.suits.includes(card.suit) ? 1 : 2;
-    if (surcharge && !has(s, 'versatilidade')) errors.push('Carta desconhecida requer Versatilidade.');
-    const efficient = s.abilities.some(a => a.id === 'eficiencia' && a.target === card.id);
-    if (efficient && card.cost < 1)
-      errors.push('Eficiência exige custo ajustado de pelo menos 1 PE em ' + card.name + '.');
-    cardCost += Math.max(0, card.cost + surcharge - (awaken ? 2 : 0));
+    const use = cardUse(s, s.cards.find(c => c.id === id), awaken);
+    errors.push(...use.errors);
+    cardCost += use.cost ?? 0;
   }
   const total = errors.length || tech.subtotal === null ? null :
     Math.max(1, tech.subtotal + time + range - (awaken ? 2 : 0) + cardCost);

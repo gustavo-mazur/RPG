@@ -122,7 +122,7 @@ function Card({base,about,note,change}:Props&{note:NoteView;change:Change}){
   const linked=!!about
   const saved=useMemo(()=>({title:note.title,body:note.body,revision:note.revision,...(linked&&{aboutId:note.aboutId})}),
     [linked,note.title,note.body,note.revision,note.aboutId])
-  const {value,set,state,reload}=useAutosave<Text>({key:'texto:'+path,saved,send:async(text,revision)=>{
+  const {value,set,state,reload,failure:refusal}=useAutosave<Text>({key:'texto:'+path,saved,send:async(text,revision)=>{
     const patch=(data:Text)=>request<NoteView>(path,'PATCH',{revision,...data})
     try{
       const next=await patch(text).catch(e=>{
@@ -156,7 +156,7 @@ function Card({base,about,note,change}:Props&{note:NoteView;change:Change}){
       {about.map(one=><option key={one.id} value={one.id}>{one.name}</option>)}
     </select></label>}
     <label className="se-field">Texto<textarea rows={5} maxLength={20_000} value={value.body} onChange={e=>set({body:e.target.value})}/></label>
-    <TextState state={state} text={value.title+'\n\n'+value.body} reload={reload}/>
+    <TextState state={state} text={value.title+'\n\n'+value.body} reload={reload} failure={refusal}/>
     <button type="button" className="se-btn se-remove" onClick={remove}><Icone nome="excluir" tamanho={16}/>Excluir anotação</button>
     {failure&&<p role="alert" className="se-alert">{failure}</p>}
   </article>
