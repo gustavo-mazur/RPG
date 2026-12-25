@@ -1,5 +1,5 @@
 // A ficha e os links de leitura sempre consultam o servidor.
-const CACHE = 'convergencia-assets-v4'
+const CACHE = 'convergencia-assets-v5'
 // Guardados na instalação para a tela offline.
 const OFFLINE = ['/icon-192.png','/icon-512.png','/favicon.svg']
 self.addEventListener('install', event => {
@@ -16,7 +16,7 @@ self.addEventListener('fetch',event=>{
   }else if(OFFLINE.includes(url.pathname)){
     // Guardados na instalação para a tela offline: o cache responde primeiro e a rede só cobre uma falta.
     event.respondWith(caches.match(req).then(hit=>hit||fetch(req)))
-  }else if(url.pathname.startsWith('/design/') || url.pathname.startsWith('/_next/static/')){
+  }else if(url.pathname.startsWith('/_next/static/')){
     event.respondWith(fetch(req).then(response=>{
       if(response.ok) {
         const copy = response.clone()

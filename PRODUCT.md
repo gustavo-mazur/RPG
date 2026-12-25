@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-PWA instalável com Next.js App Router, TypeScript, Tailwind CSS, React Hook Form, Zod e TanStack Query. API REST com NestJS, TypeORM e SQLite. Monorepo pnpm com motor de regras compartilhado. Testes em Vitest e Playwright. Antes da implementação, o design system é demonstrado em HTML e CSS locais.
+PWA instalável com Next.js App Router, TypeScript, Tailwind CSS, Zod e TanStack Query. API REST com NestJS, TypeORM e SQLite. Monorepo pnpm com motor de regras compartilhado. Testes em Vitest e Playwright. Antes da implementação, o design system é demonstrado em HTML e CSS locais.
 
 ## Users
 

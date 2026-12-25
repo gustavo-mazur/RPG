@@ -24,15 +24,9 @@
 !scripts/assets.mjs
 !scripts/backup.mjs
 !scripts/restore.mjs
-!docs/
-!docs/ficha-digital/
-!docs/ficha-digital/design/**
 **/.env*
 **/node_modules
 **/.next
-apps/web/public/design/
-apps/web/app/design.css
 apps/web/public/icon-*.png
 apps/web/public/apple-touch-icon.png
 apps/web/public/favicon.*
-docs/ficha-digital/design/previa.png

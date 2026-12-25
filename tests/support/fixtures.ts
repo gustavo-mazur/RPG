@@ -117,18 +117,5 @@ export async function guestContext(browser: Browser): Promise<BrowserContext> {
   return browser.newContext({ storageState: { cookies: [], origins: [] } })
 }
 
-export const saved = (page: Page) => page.getByRole('status').filter({ hasText: 'Alterações salvas' })
-export const statusBar = (page: Page) => page.getByRole('status').filter({ hasText: /Alterações salvas|Salvando|Aguardando reconexão|Falha ao salvar|Abrindo/ })
-
-/** Abre a ficha pelo endereço e espera o carregamento terminar. */
-export async function openFicha(page: Page, id: string) {
-  await page.goto('/#ficha=' + id)
-  await expect(saved(page)).toBeVisible()
-}
-
-/** Valor do saldo mostrado na barra de totais (ex.: "PE 8/8"). */
-export const totals = (page: Page, label: 'PV' | 'PE' | 'Sobrecarga') =>
-  page.locator('.se-totals').getByRole('button', { name: new RegExp('^' + label + ' ') })
-
 /** Alertas do aplicativo, sem o anunciador de rotas que o Next.js mantém na página. */
 export const alerts = (page: Page) => page.getByRole('alert').and(page.locator(':not(#__next-route-announcer__)'))

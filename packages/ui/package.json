@@ -2,7 +2,7 @@
   "name": "@rpg/ui",
   "private": true,
   "version": "0.1.0",
-  "main": "./src/SheetEditor.tsx",
+  "main": "./src/dossie/index.ts",
   "dependencies": {
     "@rpg/catalog": "workspace:*",
     "@rpg/rules": "workspace:*",

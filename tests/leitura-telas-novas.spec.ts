@@ -118,8 +118,7 @@ async function mesaDoMestre(browser: Browser, playwright: Parameters<typeof crea
 test.beforeEach(async ({ page }) => {
   test.setTimeout(240_000)
   await page.goto('/personagens', { timeout: 60_000 })
-  await expect.poll(async () => new URL(page.url()).pathname === '/' || await titulo(page, 'Personagens').count() > 0, { timeout: 30_000 }).toBe(true)
-  test.skip(new URL(page.url()).pathname === '/', 'telas novas ainda não trocadas neste endereço')
+  await expect(titulo(page, 'Personagens').first()).toBeVisible({ timeout: 30_000 })
 })
 
 test('link: cinco abas para ler, com explicações e sem gravar nada', async ({ browser, api, guard }, info) => {

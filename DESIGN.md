@@ -1,6 +1,6 @@
 # Identidade visual da ficha de A Convergência RPG
 
-> **Identidade antiga.** Vale só para as telas atuais, até serem trocadas. As telas novas seguem o [estilo de arte Dossiê vivo](docs/ficha-digital/design/estilo-de-arte.md), aprovado pelo dono em 24/12/2026.
+> **Identidade antiga.** As telas que a usavam saíram do site em 25/12/2026, e este documento fica como histórico. Os arquivos `desktop.css` e `layout.ts`, citados abaixo, não existem mais no código. O site segue o [estilo de arte Dossiê vivo](docs/ficha-digital/design/estilo-de-arte.md), aprovado pelo dono em 24/12/2026.
 
 [Prévia de jogo](docs/ficha-digital/design/index.html) · [Galeria editável](docs/ficha-digital/design/componentes.html) · [Ficha de papel](Inserir%20um%20t%C3%ADtulo_20261218_114223_0000.pdf) · [Plano](docs/ficha-digital/plano.md)
 
@@ -77,7 +77,7 @@ A partir de 1024 px de largura a ficha usa outro arranjo, com as mesmas regras, 
 - **Leitura pelo mestre** · mesmo arranjo, no link e na campanha, com o Perfil, sem controles que alterem a ficha, sem histórico e sem anotações.
 - **Mouse** · realce ao passar o ponteiro apenas onde existe ponteiro fino, foco sempre visível e sem animação com `prefers-reduced-motion`.
 
-O CSS fica em [desktop.css](packages/ui/src/desktop.css), separado do CSS do celular. A escolha entre os arranjos é feita em código (`layout.ts`), com um só em tela por vez. Os dois arranjos usam os mesmos ícones.
+O CSS fica em `desktop.css`, separado do CSS do celular. A escolha entre os arranjos é feita em código (`layout.ts`), com um só em tela por vez. Os dois arranjos usam os mesmos ícones.
 
 ## Perfil, Anotações e campanha
 

@@ -4,7 +4,7 @@ Base de regras do primeiro playtest em português. Abra o guia da seção e siga
 
 | Tarefa | Comece aqui |
 | --- | --- |
-| Consultar a identidade antiga, ainda em uso nas telas atuais | [Design system](DESIGN.md) · [Componentes HTML](docs/ficha-digital/design/componentes.html) |
+| Consultar a identidade antiga, que saiu do site em 25/12/2026 | [Design system](DESIGN.md) · [Componentes HTML](docs/ficha-digital/design/componentes.html) |
 | Estilizar as telas do site | [Estilo de arte](docs/ficha-digital/design/estilo-de-arte.md), com as [imagens aprovadas](docs/ficha-digital/design/componentes-tela-a/README.md) como fonte da verdade. Os [protótipos](docs/ficha-digital/prototipos/HANDOFF.md) são wireframes: valem só para ideias, posição e conteúdo |
 | Planejar a ficha digital e conferir fórmulas pendentes | [Plano da ficha](docs/ficha-digital/plano.md) · [Cálculos](docs/ficha-digital/calculos.md) |
 | Consultar a PWA, o banco, as permissões e as rotas propostas | [Arquitetura da ficha](docs/ficha-digital/arquitetura.md) |

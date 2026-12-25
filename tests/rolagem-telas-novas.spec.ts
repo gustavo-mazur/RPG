@@ -8,7 +8,7 @@ import { recruit, type SheetJson } from './support/sheets'
 
 /**
  * Painel de rolagem e rolagem livre, no computador (1919 × 909) e no celular (390 × 844), com os dados 3D de verdade.
- * Só vale onde as telas novas aparecem. Com `E2E_CAPTURAS=<pasta>`, guarda uma imagem de cada situação.
+ * Com `E2E_CAPTURAS=<pasta>`, guarda uma imagem de cada situação.
  */
 test.beforeEach(async ({ page }, info) => {
   test.setTimeout(150_000)
@@ -21,8 +21,7 @@ test.beforeEach(async ({ page }, info) => {
   })
   await page.goto('/personagens', { timeout: 60_000 })
   const titulo = page.getByRole('heading', { level: 1, name: 'Personagens', exact: true })
-  await expect.poll(async () => new URL(page.url()).pathname === '/' || await titulo.count() > 0, { timeout: 30_000 }).toBe(true)
-  test.skip(new URL(page.url()).pathname === '/', 'telas novas ainda não trocadas neste endereço')
+  await expect(titulo.first()).toBeVisible({ timeout: 30_000 })
 })
 
 type Pedido = { tipo: string; id?: string }

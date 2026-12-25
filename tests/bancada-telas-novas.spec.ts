@@ -12,8 +12,7 @@ test.beforeEach(async ({ page }, info) => {
   test.setTimeout(120_000)
   await page.setViewportSize(info.project.name === 'celular' ? { width: 390, height: 844 } : { width: 1919, height: 909 })
   await page.goto('/personagens', { timeout: 60_000 })
-  await expect.poll(async () => new URL(page.url()).pathname === '/' || await titulo(page, 'Personagens').count() > 0, { timeout: 30_000 }).toBe(true)
-  test.skip(new URL(page.url()).pathname === '/', 'telas novas ainda não trocadas neste endereço')
+  await expect(titulo(page, 'Personagens').first()).toBeVisible({ timeout: 30_000 })
 })
 
 const LONGO = 'Maximiliana Vasconcelos de Albuquerque e Sá Figueiredo Montenegro'

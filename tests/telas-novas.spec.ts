@@ -1,17 +1,11 @@
 import type { Page } from '@playwright/test'
-import { enderecoAntigo, enderecoNovo, type Lugar } from '../apps/web/app/_rotas/enderecos'
-import { TROCADAS } from '../apps/web/app/_rotas/telas'
+import { endereco, type Lugar } from '../apps/web/app/_rotas/enderecos'
 import { alerts, createAccount, expect, guestContext, test, Api } from './support/fixtures'
 import { sobra } from './support/medida'
 import { recruit } from './support/sheets'
 
 /**
  * Cada tela nova em 1919 × 909, sem rolagem nenhuma, e em 390 × 844, sem rolagem lateral.
- *
- * As telas ainda não trocadas só aparecem em desenvolvimento. Para conferi-las, com `pnpm dev` aberto:
- *   E2E_BASE_URL=http://127.0.0.1:3000 pnpm exec playwright test telas-novas
- * No build de produção, o teste confere que elas levam ao site antigo. Com `E2E_TELAS_NOVAS=1`, isso falha:
- * serve para ter certeza de que todas foram medidas.
  */
 
 /** O que existe no banco para as telas abrirem. */
@@ -92,19 +86,9 @@ for (const { nome, lugar, visitante, erros } of telas) {
     }
     const celular = testInfo.project.name === 'celular'
     await aberta.setViewportSize(celular ? { width: 390, height: 844 } : { width: 1919, height: 909 })
-    await aberta.goto(enderecoNovo(alvo))
+    await aberta.goto(endereco(alvo))
     const nova = aberta.locator(`[data-tela="${alvo.tela}"]`)
-    // O site antigo fica todo em `/`.
-    const foiAoAntigo = () => new URL(aberta.url()).pathname === '/'
-    await expect.poll(async () => foiAoAntigo() || await nova.count() > 0, { message: 'a tela abriu', timeout: 30_000 }).toBe(true)
-    if (foiAoAntigo()) {
-      expect(TROCADAS[alvo.tela], 'tela já trocada não volta ao site antigo').toBe(false)
-      expect(process.env.E2E_TELAS_NOVAS, 'a tela nova precisava aparecer').toBeFalsy()
-      const { pathname, hash } = new URL(aberta.url())
-      expect(pathname + hash).toBe(enderecoAntigo(alvo))
-      testInfo.annotations.push({ type: 'não medida', description: 'ainda não trocada: foi ao site antigo' })
-      return
-    }
+    await expect(nova, 'a tela abriu').toBeVisible({ timeout: 30_000 })
     await expect(nova.getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 15_000 })
     await aberta.waitForLoadState('networkidle')
     await medir(aberta, celular)
@@ -115,13 +99,11 @@ for (const { nome, lugar, visitante, erros } of telas) {
 test.describe('convite e leitura, por situação', () => {
   const pedido = '**/api/campaigns/invites/**', lida = '**/api/shared/character'
   test.beforeEach(() => { test.setTimeout(120_000) })
-  /** Abre a tela nova. Pula o teste quando este endereço ainda leva ao site antigo. */
+  /** Abre a tela no tamanho do projeto. */
   async function abrir(page: Page, alvo: Lugar, celular: boolean) {
     await page.setViewportSize(celular ? { width: 390, height: 844 } : { width: 1919, height: 909 })
-    await page.goto(enderecoNovo(alvo), { timeout: 60_000 })
-    const nova = page.locator(`[data-tela="${alvo.tela}"]`), foiAoAntigo = () => new URL(page.url()).pathname === '/'
-    await expect.poll(async () => foiAoAntigo() || await nova.count() > 0, { timeout: 30_000 }).toBe(true)
-    test.skip(foiAoAntigo(), 'tela ainda não trocada neste endereço')
+    await page.goto(endereco(alvo), { timeout: 60_000 })
+    await expect(page.locator(`[data-tela="${alvo.tela}"]`)).toBeVisible({ timeout: 30_000 })
   }
   /** Um mestre só deste teste, com uma campanha. */
   async function comMestre(playwright: Parameters<typeof createAccount>[0], baseURL: string, name: string) {

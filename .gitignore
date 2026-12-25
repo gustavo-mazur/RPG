@@ -32,11 +32,9 @@ desktop.ini
 *.sqlite*
 *.db*
 .next-cache/
-apps/web/public/design/
 apps/web/public/icon-*.png
 apps/web/public/apple-touch-icon.png
 apps/web/public/favicon.*
-apps/web/app/design.css
 apps/web/next-env.d.ts
 playwright-report/
 test-results/

@@ -1,20 +1,9 @@
 import type { Page, Request } from '@playwright/test'
-import { enderecoAntigo, enderecoNovo, type Lugar } from '../apps/web/app/_rotas/enderecos'
-import { TROCADAS } from '../apps/web/app/_rotas/telas'
+import { endereco } from '../apps/web/app/_rotas/enderecos'
 import { createAccount, expect, guestContext, test, type Api } from './support/fixtures'
 import { recruit } from './support/sheets'
 
-// Como as rotas novas entram, guardam segredos e mantêm a ficha aberta. Só vale onde as telas novas aparecem:
-// em desenvolvimento, ou depois de trocadas.
-test.beforeEach(async ({ page }) => {
-  await page.goto('/entrar')
-  await expect.poll(async () => new URL(page.url()).pathname !== '/entrar' || await page.locator('[data-tela]').count() > 0
-    || await page.getByRole('status').count() > 0).toBe(true)
-  // Quem já entrou é levado a Personagens; só a tela não trocada leva a `/`.
-  await page.waitForLoadState('networkidle')
-  test.skip(new URL(page.url()).pathname === '/', 'telas novas ainda não trocadas neste endereço')
-})
-
+// Como as rotas novas entram, guardam segredos e mantêm a ficha aberta.
 async function preencher(page: Page, conta: { email: string; password: string }) {
   await page.getByLabel('E-mail').fill(conta.email)
   await page.getByLabel('Senha').fill(conta.password)
@@ -128,13 +117,13 @@ test('o segredo da leitura e o da nova senha não saem no endereço de nenhum pe
   const pedidos: Request[] = []
   page.on('request', pedido => pedidos.push(pedido))
   const segredo = await lerSegredo(api)
-  await page.goto(enderecoNovo({ tela: 'ler', segredo }))
+  await page.goto(endereco({ tela: 'ler', segredo }))
   await expect(page.getByRole('heading', { name: 'Vento' })).toBeVisible()
   // Recarregar continua funcionando.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Vento' })).toBeVisible()
   const reset = 'r'.repeat(43)
-  await page.goto(enderecoNovo({ tela: 'nova-senha', segredo: reset }))
+  await page.goto(endereco({ tela: 'nova-senha', segredo: reset }))
   await page.getByLabel('Nova senha').fill('uma-senha-nova')
   await page.getByRole('button', { name: 'Definir nova senha' }).click()
   await expect(page.getByText(/inválido ou expirou/)).toBeVisible()
@@ -150,33 +139,20 @@ async function lerSegredo(api: Api) {
   return (await api.call<{ token: string }>('POST', `/characters/${ficha.id}/shares`, {})).token
 }
 
-test('links antigos levam à tela nova só depois da troca dela', async ({ page, api }) => {
+test('a raiz e os links antigos levam à tela certa', async ({ page, api }) => {
   const ficha = await api.ready()
   const campanha = await api.call<{ id: string }>('POST', '/campaigns', { name: 'Mesa' })
   const { code } = await api.call<{ code: string }>('GET', '/campaigns/' + campanha.id)
-  const lugares: Lugar[] = [
-    { tela: 'personagens' }, { tela: 'campanhas' }, { tela: 'campanha', id: campanha.id }, { tela: 'convite', codigo: code },
-    { tela: 'ficha', id: ficha.id }, { tela: 'ler', segredo: await lerSegredo(api) }, { tela: 'nova-senha', segredo: 'a'.repeat(43) },
-  ]
-  for (const lugar of lugares) {
+  const leitura = await lerSegredo(api), reset = 'a'.repeat(43)
+  for (const [antigo, novo] of [
+    ['/', '/personagens'], ['/#outra', '/personagens'], ['/#campanhas', '/campanhas'], ['/#campanha=' + campanha.id, '/campanhas/' + campanha.id],
+    ['/#convite=' + code, '/convite/' + code], ['/#ficha=' + ficha.id, '/ficha/' + ficha.id],
+    ['/#ler=' + leitura, '/ler#' + leitura], ['/#reset=' + reset, '/nova-senha#' + reset],
+  ]) {
     await page.goto('about:blank')
-    await page.goto(enderecoAntigo(lugar))
-    await page.waitForLoadState('networkidle')
+    await page.goto(antigo)
+    await expect(page.locator('[data-tela]')).toBeVisible()
     const { pathname, search, hash } = new URL(page.url())
-    expect(pathname + search + hash).toBe(TROCADAS[lugar.tela] ? enderecoNovo(lugar) : enderecoAntigo(lugar))
+    expect(pathname + search + hash, antigo).toBe(novo)
   }
-})
-
-test('o CSS do site antigo não alcança as telas novas, nem o contrário', async ({ page }) => {
-  const variaveis = () => page.evaluate(() => {
-    const raiz = getComputedStyle(document.documentElement), novo = document.querySelector('.dv')
-    return { antigo: raiz.getPropertyValue('--papel'), novo: novo ? getComputedStyle(novo).getPropertyValue('--dv-tinta') : '' }
-  })
-  await page.goto('/personagens')
-  await expect(page.getByRole('heading', { name: 'Personagens' })).toBeVisible()
-  expect(await variaveis()).toEqual({ antigo: '', novo: expect.stringMatching(/\S/) })
-  if (TROCADAS.personagens) return // `/` já leva à tela nova
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Personagens' })).toBeVisible()
-  expect(await variaveis()).toEqual({ antigo: expect.stringMatching(/\S/), novo: '' })
 })

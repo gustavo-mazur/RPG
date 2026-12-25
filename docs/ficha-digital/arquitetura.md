@@ -9,7 +9,7 @@
 | Decisão | Escopo |
 | --- | --- |
 | Q35 | Monorepo com pnpm workspaces, mantendo os livros e a documentação nos diretórios atuais. |
-| Q36 | Next.js App Router, TypeScript, Tailwind CSS, React Hook Form, Zod e TanStack Query. API REST em NestJS com TypeORM e SQLite. Vitest e Playwright para testes. |
+| Q36 | Next.js App Router, TypeScript, Tailwind CSS, Zod e TanStack Query. API REST em NestJS com TypeORM e SQLite. Vitest e Playwright para testes. |
 | Q37 | Nome, e-mail, senha protegida com Argon2id e sessão por cookie HttpOnly. Selecionar, criar, editar, duplicar e excluir personagens próprios. |
 | Q38 | [Link revogável de leitura](../adr/0005-leitura-por-link.md) para o mestre, sem exigir cadastro. |
 | Q39 | Salvamento automático com estados visíveis, retenção local de alterações pendentes e tratamento de conflitos ao reconectar. |
@@ -42,13 +42,13 @@
 | `packages/catalog` | Identificadores estáveis e definições das 26 perícias, 36 habilidades e 17 efeitos. Incluir origem e página do livro. |
 | `packages/schemas` | Esquemas Zod de entrada e resposta. Separar rascunho, conclusão, ações e leitura compartilhada. |
 | `packages/rules` | Funções de cálculo sem acesso ao banco ou à interface. Receber escolhas, contexto e resultados dos dados. Retornar valores, parcelas, páginas e pendências. |
-| `packages/ui` | Adaptar os [componentes da prévia](design/componentes.html) ao React com os [tokens aprovados](design/tokens.css). |
+| `packages/ui` | Peças visuais do [Dossiê vivo](design/estilo-de-arte.md) em `src/dossie`, bandeja e dados 3D em `src/caixa-dados` e desenhos dos naipes em `src/icones`. Sem regra de jogo. |
 
 O catálogo e os esquemas não dependem dos aplicativos. As regras usam o catálogo e os tipos compartilhados. Manter o TypeORM no servidor. Guardar os ajustes do playtest separadamente das definições extraídas do livro.
 
 ## Arranjo para computador
 
-A interface tem dois arranjos, o de celular (até 1023 px) e o de computador (a partir de 1024 px), descritos no [design system](../../DESIGN.md#comportamento-no-computador). `useDesktop` consulta `matchMedia` e renderiza um deles. O servidor sempre entrega o de celular, o que evita erro de hidratação. O rascunho de edição e as ações não confirmadas ficam no `SheetEditor`, acima dos dois arranjos, e por isso sobrevivem à troca de seção e ao redimensionamento. Não sobrevivem a recarregar a página. A API não mudou.
+As mesmas telas atendem celular e computador, e o CSS de cada peça muda o arranjo. Em 1919 × 909 cada tela cabe sem rolar; no celular ela pode rolar. A sessão da ficha (`apps/web/ficha`) fica no layout de `/ficha/[id]`, acima das abas: a fila de envio, a prévia e as rolagens em espera passam de uma aba a outra. As pastas do site estão em [Montagem](montagem.md#onde-fica-cada-coisa).
 
 ## Banco de dados proposto
 

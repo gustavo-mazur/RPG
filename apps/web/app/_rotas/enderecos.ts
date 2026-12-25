@@ -1,5 +1,3 @@
-import { mostraNova, TROCADAS, type Tela } from './telas'
-
 export const ABAS = ['jogar', 'personagem', 'essencia', 'mochila', 'perfil', 'anotacoes'] as const
 export type Aba = typeof ABAS[number]
 /** As sete etapas da criação, na ordem do servidor (`step`). */
@@ -19,8 +17,8 @@ export type Lugar =
 const parte = encodeURIComponent
 const fragmento = (segredo?: string) => segredo ? '#' + parte(segredo) : ''
 
-/** Endereço no site novo. */
-export function enderecoNovo(lugar: Lugar): string {
+/** O endereço de uma tela. */
+export function endereco(lugar: Lugar): string {
   switch (lugar.tela) {
     case 'personagens': case 'campanhas': return '/' + lugar.tela
     case 'campanha': return '/campanhas/' + parte(lugar.id)
@@ -32,23 +30,6 @@ export function enderecoNovo(lugar: Lugar): string {
     case 'ler': case 'nova-senha': return '/' + lugar.tela + fragmento(lugar.segredo)
   }
 }
-
-/** O lugar equivalente no site antigo, que não guarda aba nem etapa no endereço. */
-export function enderecoAntigo(lugar: Lugar): string {
-  switch (lugar.tela) {
-    case 'personagens': case 'entrar': return '/'
-    case 'campanhas': return '/#campanhas'
-    case 'campanha': return '/#campanha=' + parte(lugar.id)
-    case 'mestre': return '/#mestre=' + parte(lugar.campanha) + '/' + parte(lugar.ficha)
-    case 'convite': return '/#convite=' + parte(lugar.codigo)
-    case 'ficha': return '/#ficha=' + parte(lugar.id)
-    case 'ler': return lugar.segredo ? '/#ler=' + parte(lugar.segredo) : '/'
-    case 'nova-senha': return lugar.segredo ? '/#reset=' + parte(lugar.segredo) : '/'
-  }
-}
-
-/** O endereço que funciona agora: o novo, ou o antigo enquanto a tela não foi trocada. */
-export const endereco = (lugar: Lugar) => mostraNova(lugar.tela) ? enderecoNovo(lugar) : enderecoAntigo(lugar)
 
 /** Qual tela um `#` do site antigo abria. Nulo quando ele não abria nenhuma, ou veio com algo estranho. */
 export function lerAntigo(hash: string): Lugar | null {
@@ -70,11 +51,8 @@ export function lerAntigo(hash: string): Lugar | null {
   }
 }
 
-/** Para onde um link antigo vai no site novo. Nulo enquanto aquela tela não foi trocada: o antigo a mostra. */
-export function traduzirAntigo(hash: string, trocadas: Readonly<Record<Tela, boolean>> = TROCADAS): string | null {
-  const lugar = lerAntigo(hash)
-  return lugar && trocadas[lugar.tela] ? enderecoNovo(lugar) : null
-}
+/** Para onde um link antigo (`/#…`) vai. O que não se reconhece leva a Personagens. */
+export const traduzirAntigo = (hash: string) => endereco(lerAntigo(hash) ?? { tela: 'personagens' })
 
 /**
  * Para onde ir depois de entrar. Aceita só um caminho deste site; qualquer outra coisa vira nulo.

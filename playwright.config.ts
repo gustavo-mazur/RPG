@@ -1,7 +1,6 @@
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
-import { TROCADAS } from './apps/web/app/_rotas/telas'
 
 /**
  * Testes de ponta a ponta da ficha digital.
@@ -22,9 +21,6 @@ const dataDir = join(__dirname, 'tmp', 'e2e', 'data')
 if (!external && !process.env.TEST_WORKER_INDEX) {
   rmSync(dataDir, { recursive: true, force: true })
 }
-
-/** Testes das telas antigas. Só valem com a ficha antiga no ar: para voltar a elas, desligue `ficha` em `telas.ts`. */
-const ANTIGAS = /(anotacoes|auth|biblioteca|campanhas|compartilhamento|criacao|desktop|icones|jogo|layout|painel-mestre|perfil|regras|salvamento)\.spec\.ts/
 
 export default defineConfig({
   testDir: './tests',
@@ -53,10 +49,10 @@ export default defineConfig({
     navigationTimeout: 20_000,
   },
   projects: [
-    { name: 'celular', testIgnore: TROCADAS.ficha ? ANTIGAS : /desktop\.spec\.ts/, use: { browserName: 'chromium' } },
+    { name: 'celular', use: { browserName: 'chromium' } },
     // Computador: tela larga e mouse, sem toque.
     {
-      name: 'desktop', testMatch: TROCADAS.ficha ? /telas-novas\.spec\.ts/ : /(desktop|telas-novas)\.spec\.ts/,
+      name: 'desktop', testMatch: /telas-novas\.spec\.ts/,
       use: { browserName: 'chromium', ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false },
     },
   ],

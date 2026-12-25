@@ -41,7 +41,7 @@ Decisões aprovadas pelo dono em 24 e 25/12/2026 para trocar as telas atuais pel
 ## Onde fica cada coisa
 
 - `packages/rules`: toda regra de jogo, em funções puras e testadas.
-- `apps/web/app/_rotas`: endereços, acesso e a lista de telas já trocadas (`telas.ts`).
+- `apps/web/app/_rotas`: endereços, acesso e a lista de telas que abrem sem conta (`telas.ts`).
 - `apps/web/rede`: pedidos à API.
 - `apps/web/ficha`: sessão da ficha (fila, conflito, desfazer, histórico, prévia, rolagem em espera), sem visual.
 - `apps/web/traducao`: funções puras que transformam a ficha nas propriedades das peças.
@@ -96,6 +96,6 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 
 - Feito em 25/12/2026: o dono aprovou a troca, e todas as telas de `telas.ts` estão ligadas, com as cores novas no aplicativo e na página sem internet.
 - Feito em 25/12/2026: backup, migração testada numa cópia e site novo no Docker e no ngrok. Para voltar, as imagens antigas têm a etiqueta `antes-dossie`.
-- Retirar as telas antigas e os testes delas. Hoje eles só ficam fora da rodada (`playwright.config.ts`).
+- Feito em 25/12/2026: as telas antigas e os testes delas saíram do código, com a aprovação do dono. A raiz `/` só redireciona: abre Personagens, ou a tela de um link antigo (`/#convite`, `/#ler`, `/#reset`).
 - Conferir em celular real, Safari, Firefox e leitor de tela, e o envio de e-mail da nova senha.
 - A suíte das telas novas cria mais de 150 contas em 10 minutos e esbarra no limite da API: rode computador e celular em separado.

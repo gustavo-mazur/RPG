@@ -5,7 +5,7 @@ import { sobra } from './support/medida'
 import { recruit, type SheetJson } from './support/sheets'
 
 /**
- * Aba Jogar, no computador (1919 × 909) e no celular (390 × 844). Só vale onde as telas novas aparecem.
+ * Aba Jogar, no computador (1919 × 909) e no celular (390 × 844).
  * Com `E2E_CAPTURAS=<pasta>`, guarda uma imagem de cada situação.
  */
 test.beforeEach(async ({ page }, info) => {
@@ -13,8 +13,7 @@ test.beforeEach(async ({ page }, info) => {
   await page.setViewportSize(info.project.name === 'celular' ? { width: 390, height: 844 } : { width: 1919, height: 909 })
   await page.goto('/personagens', { timeout: 60_000 })
   const titulo = page.getByRole('heading', { level: 1, name: 'Personagens', exact: true })
-  await expect.poll(async () => new URL(page.url()).pathname === '/' || await titulo.count() > 0, { timeout: 30_000 }).toBe(true)
-  test.skip(new URL(page.url()).pathname === '/', 'telas novas ainda não trocadas neste endereço')
+  await expect(titulo.first()).toBeVisible({ timeout: 30_000 })
 })
 
 const tecnica = (id: string, name: string, m: SheetJson = {}) => ({

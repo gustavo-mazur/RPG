@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { destinoInterno, enderecoAntigo, enderecoNovo, lerAntigo, traduzirAntigo, type Lugar } from './enderecos'
-import { PUBLICAS, TROCADAS, type Tela } from './telas'
+import { destinoInterno, endereco, lerAntigo, traduzirAntigo, type Lugar } from './enderecos'
 
 const segredo = 'Ab_9-'.repeat(8) + 'xyz'
-const trocar = (...telas: Tela[]) =>
-  Object.fromEntries(Object.keys(TROCADAS).map(tela => [tela, telas.includes(tela as Tela)])) as Record<Tela, boolean>
-const todas = trocar(...Object.keys(TROCADAS) as Tela[])
-
 const casos: [string, Lugar, string][] = [
   ['', { tela: 'personagens' }, '/personagens'],
   ['#campanhas', { tela: 'campanhas' }, '/campanhas'],
@@ -21,47 +16,33 @@ const casos: [string, Lugar, string][] = [
 describe('links antigos', () => {
   it.each(casos)('%s', (hash, lugar, novo) => {
     expect(lerAntigo(hash)).toEqual(lugar)
-    expect(traduzirAntigo(hash, todas)).toBe(novo)
-    // Ida e volta: a tela não trocada devolve a pessoa ao mesmo link.
-    expect(enderecoAntigo(lugar)).toBe('/' + hash)
+    expect(traduzirAntigo(hash)).toBe(novo)
   })
 
-  it('só leva ao endereço novo a tela já trocada', () => {
-    for (const [hash, { tela }] of casos) {
-      const so = trocar(tela)
-      expect(casos.filter(([outro]) => traduzirAntigo(outro, so)).map(([outro]) => outro)).toEqual([hash])
-    }
-    expect(casos.every(([hash]) => traduzirAntigo(hash, trocar()) === null)).toBe(true)
-  })
-
-  it('deixa com o site antigo o que não reconhece', () => {
+  it('leva a Personagens o que não reconhece', () => {
     for (const hash of ['#', '#=', '#outra', '#ficha=', '#ficha=..', '#ficha=a/b', '#ficha=a?b', '#mestre=c-1', '#mestre=a/b/c',
       '#ler=', '#ler=a b', '#convite=//x', '#ficha=%2e%2e']) {
-      if (hash === '#') expect(lerAntigo(hash)).toEqual({ tela: 'personagens' })
-      else expect(traduzirAntigo(hash, todas), hash).toBeNull()
+      expect(traduzirAntigo(hash), hash).toBe('/personagens')
     }
   })
 
   it('o segredo nunca entra na parte do endereço que vai ao servidor', () => {
     for (const tela of ['ler', 'nova-senha'] as const) {
-      for (const ir of [enderecoNovo, enderecoAntigo]) {
-        const url = new URL(ir({ tela, segredo }), 'https://mesa.invalid')
-        expect(url.pathname + url.search).not.toContain(segredo)
-        expect(url.hash).toContain(segredo)
-      }
+      const url = new URL(endereco({ tela, segredo }), 'https://mesa.invalid')
+      expect(url.pathname + url.search).not.toContain(segredo)
+      expect(url.hash).toContain(segredo)
     }
   })
 })
 
-describe('endereços novos', () => {
+describe('endereços', () => {
   it('ficha: aba, criação e etapa', () => {
-    expect(enderecoNovo({ tela: 'ficha', id: 'f', aba: 'mochila' })).toBe('/ficha/f?aba=mochila')
-    expect(enderecoNovo({ tela: 'ficha', id: 'f', etapa: 3 })).toBe('/ficha/f/criacao?etapa=3')
-    expect(enderecoAntigo({ tela: 'ficha', id: 'f', aba: 'mochila' })).toBe('/#ficha=f')
+    expect(endereco({ tela: 'ficha', id: 'f', aba: 'mochila' })).toBe('/ficha/f?aba=mochila')
+    expect(endereco({ tela: 'ficha', id: 'f', etapa: 3 })).toBe('/ficha/f/criacao?etapa=3')
   })
   it('a volta sobrevive à codificação', () => {
     const volta = '/ficha/f?aba=mochila&x=1'
-    const url = new URL(enderecoNovo({ tela: 'entrar', volta }), 'https://mesa.invalid')
+    const url = new URL(endereco({ tela: 'entrar', volta }), 'https://mesa.invalid')
     expect(url.searchParams.get('volta')).toBe(volta)
   })
 })
@@ -74,9 +55,4 @@ describe('destino depois de entrar', () => {
     '/x/..//mau.example', 'javascript:alert(1)', 'personagens', '/entrar', '/entrar?volta=/entrar', '/api/auth/me', '/x/../api/auth/me'])('recusa %j', valor => {
     expect(destinoInterno(valor)).toBeNull()
   })
-})
-
-it('nenhuma tela que exige conta vai ao ar antes de Entrar', () => {
-  const comConta = (Object.keys(TROCADAS) as Tela[]).filter(tela => TROCADAS[tela] && !PUBLICAS.includes(tela))
-  expect(TROCADAS.entrar || !comConta.length, 'troque também `entrar`').toBe(true)
 })

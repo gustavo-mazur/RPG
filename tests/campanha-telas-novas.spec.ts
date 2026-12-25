@@ -18,8 +18,7 @@ type Conta = { api: Api; page: Page }
 test.beforeEach(async ({ page }) => {
   test.setTimeout(180_000)
   await page.goto('/campanhas', { timeout: 60_000 })
-  await expect.poll(async () => new URL(page.url()).pathname === '/' || await page.getByRole('heading', { level: 1, name: 'Campanhas' }).count() > 0, { timeout: 30_000 }).toBe(true)
-  test.skip(new URL(page.url()).pathname === '/', 'telas novas ainda não trocadas neste endereço')
+  await expect(page.getByRole('heading', { level: 1, name: 'Campanhas' }).first()).toBeVisible({ timeout: 30_000 })
 })
 
 const tamanho = (celular: boolean) => celular ? { width: 390, height: 844 } : { width: 1919, height: 909 }

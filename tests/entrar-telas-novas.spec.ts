@@ -4,7 +4,6 @@ import { sobra } from './support/medida'
 
 /**
  * Entrar e Nova senha do site novo, no computador (1919 × 909) e no celular (390 × 844).
- * Só vale onde as telas novas aparecem: em desenvolvimento, ou depois de trocadas.
  * Poucas contas de propósito: a API aceita 150 tentativas por endereço em 10 minutos.
  */
 test.beforeEach(async ({ page }, info) => {
@@ -12,8 +11,7 @@ test.beforeEach(async ({ page }, info) => {
   await page.context().clearCookies()
   await page.setViewportSize(info.project.name === 'celular' ? { width: 390, height: 844 } : { width: 1919, height: 909 })
   await page.goto('/entrar', { timeout: 60_000 })
-  await expect.poll(async () => new URL(page.url()).pathname === '/' || await titulo(page, 'Entrar').count() > 0, { timeout: 30_000 }).toBe(true)
-  test.skip(new URL(page.url()).pathname === '/', 'telas novas ainda não trocadas neste endereço')
+  await expect(titulo(page, 'Entrar').first()).toBeVisible({ timeout: 30_000 })
 })
 
 const titulo = (page: Page, nome: string) => page.getByRole('heading', { level: 1, name: nome })

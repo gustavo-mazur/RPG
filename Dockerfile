@@ -22,7 +22,6 @@ WORKDIR /app/apps/api
 CMD ["node","--require","ts-node/register","src/main.ts"]
 
 FROM deps AS web
-COPY docs/ficha-digital/design/ docs/ficha-digital/design/
 COPY scripts/assets.mjs scripts/
 COPY apps/web/ apps/web/
 RUN pnpm build
