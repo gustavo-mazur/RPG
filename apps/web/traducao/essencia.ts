@@ -97,14 +97,15 @@ export function mudancaDaTecnica(m: Partial<Tecnica>): Partial<Manifestation> {
   if (m.subtotal !== undefined) nova.subtotal = m.subtotal
   return nova
 }
-export const mudarManifestacao = (s: Sheet, id: string, m: Partial<Tecnica>): Pick<Sheet, 'manifestations'> =>
-  ({ manifestations: trocar(s.manifestations, id, mudancaDaTecnica(m)) })
+/** Troca a que está na ficha ou, se ela não estiver, põe no fim. */
+export const guardarManifestacao = (s: Sheet, t: Manifestation): Pick<Sheet, 'manifestations'> => ({
+  manifestations: s.manifestations.some(x => x.id === t.id) ? trocar(s.manifestations, t.id, t) : [...s.manifestations, t],
+})
 export const excluirManifestacao = (s: Sheet, id: string): Pick<Sheet, 'manifestations'> => ({ manifestations: sem(s.manifestations, id) })
-export const criarManifestacao = (s: Sheet, id: string): Pick<Sheet, 'manifestations'> => ({
-  manifestations: [...s.manifestations, {
-    id, name: '', description: '', form: s.essence.forms[0] ?? '', effects: s.essence.effects.slice(0, 1),
-    time: 'padrao', range: 'curto', resolution: 'direct', complex: false, subtotal: null, damage: '',
-  }],
+/** Ainda fora da ficha. Nasce com a primeira forma e o primeiro efeito conhecidos. */
+export const novaManifestacao = (s: Sheet, id: string): Manifestation => ({
+  id, name: '', description: '', form: s.essence.forms[0] ?? '', effects: s.essence.effects.slice(0, 1),
+  time: 'padrao', range: 'curto', resolution: 'direct', complex: false, subtotal: null, damage: '',
 })
 
 export function bancada(s: Sheet, t: Manifestation): Omit<PropsBancada, 'aoMudar' | 'aoUsar' | 'aoExcluir' | 'disabled' | 'confirmando'> {

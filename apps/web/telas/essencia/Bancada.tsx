@@ -1,27 +1,30 @@
 'use client'
 import { useEffect, useRef } from 'react'
+import type { Sheet } from '@rpg/schemas'
 import { Botao } from '@rpg/ui/src/dossie'
+import { BancadaDeManifestacao } from '@rpg/ui/src/dossie/bancada'
 import { useFichaAberta } from '../../app/_rotas/ficha'
-import { Folha } from '../moldura'
+import { bancada } from '../../traducao/essencia'
+import { MesaDaFicha } from '../ficha/MesaDaFicha'
+import { DoLivro } from './DoLivro'
+import type { useBancada } from './useBancada'
 
-/** O que a bancada abre: uma manifestação nova ou uma da ficha. */
-export type Montagem = { tipo: 'criar' } | { tipo: 'editar'; id: string }
-
-/**
- * **Provisória: o encaixe da bancada.** Ela ocupa a área útil inteira da aba, no lugar das outras peças.
- * Quem montar a de verdade troca só este componente: `montagem` diz se é nova ou qual editar, e `aoFechar` volta para a aba.
- * Nada foi criado na ficha quando ela abre em `criar`. Para ler e gravar: `useFichaAberta()` e `useMudar()`, com
- * `criarManifestacao`, `mudarManifestacao`, `excluirManifestacao` e `bancada` de `traducao/essencia.ts`.
- */
-export function Bancada({ montagem, aoFechar }: { montagem: Montagem; aoFechar: () => void }) {
+/** Cria, edita e exclui uma manifestação, no lugar das outras peças da aba. */
+export function Bancada({ ficha, aberta }: { ficha: Sheet; aberta: ReturnType<typeof useBancada> }) {
   const { estado } = useFichaAberta()
   const inicio = useRef<HTMLDivElement>(null)
   useEffect(() => { inicio.current?.focus({ preventScroll: true }) }, [])
-  const nome = montagem.tipo === 'editar' && estado.ficha?.manifestations.find(t => t.id === montagem.id)?.name.trim()
-  return <div ref={inicio} tabIndex={-1} role="region" aria-label="Bancada" className="conta-estado essencia-bancada">
-    <Folha titulo={montagem.tipo === 'criar' ? 'Nova manifestação' : nome || 'Sem nome'}>
-      <p>A bancada ainda está em montagem.</p>
-      <div className="conta-folha-acoes"><Botao onClick={aoFechar}>Voltar</Botao></div>
-    </Folha>
-  </div>
+  const { rascunho, nova, falta } = aberta
+  if (!rascunho) return null
+  const tecnica = rascunho.agora
+  return <MesaDaFicha titulo="Essência" resumo={[nova ? 'Nova manifestação' : 'Editando manifestação']}
+    acoes={estado.situacao !== 'conflito' && <div className="essencia-bancada-acoes">
+      <Botao onClick={() => void aberta.cancelar()}>Cancelar</Botao>
+      <Botao disabled={!falta || estado.ocupada} onClick={aberta.salvar}>Salvar</Botao>
+    </div>}>
+    <div ref={inicio} tabIndex={-1} role="group" aria-label={nova ? 'Nova manifestação' : 'Editando manifestação'} className="essencia-bancada">
+      <BancadaDeManifestacao key={tecnica.id} {...bancada(ficha, tecnica)} aoMudar={aberta.mudar} aoUsar={aberta.usar} aoExcluir={nova ? undefined : aberta.excluir} />
+      <DoLivro ficha={ficha} tecnica={tecnica} />
+    </div>
+  </MesaDaFicha>
 }

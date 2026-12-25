@@ -5,8 +5,8 @@ import { atributosDaFicha, distribuicao, escolherSobrecarga, mudarAspecto, mudar
 import { baralho, cartasSemNaipe, criarCarta, dominarNaipe, excluirCarta, mao, mudarCarta } from './cartas'
 import { ataques, condicoes, laudo, medidores, reacoes, removerCondicao } from './combate'
 import {
-  alternarCarta, alternarEfeito, bancada, criarManifestacao, desfechoDaRegra, efeitosQueFaltam, excluirManifestacao, fichaDeConjuracao, manifestacoes,
-  mudancaDaTecnica, mudarManifestacao, roleta, tecnica,
+  alternarCarta, alternarEfeito, bancada, desfechoDaRegra, efeitosQueFaltam, excluirManifestacao, fichaDeConjuracao, guardarManifestacao, manifestacoes,
+  mudancaDaTecnica, novaManifestacao, roleta, tecnica,
 } from './essencia'
 import { carta, completa, item, manifestacao, rascunho, recruta, TODAS, vazia } from './fichas'
 import { aprender, esquecer, estante, habilidades, vincular } from './habilidades'
@@ -178,7 +178,7 @@ describe('Essência', () => {
   })
   it('a bancada vai e volta sem mudar a técnica', () => {
     for (const s of [completa(), rascunho()]) for (const t of s.manifestations) {
-      expect(com(s, mudarManifestacao(s, t.id, tecnica(t)))).toEqual(s)
+      expect(com(s, guardarManifestacao(s, { ...t, ...mudancaDaTecnica(tecnica(t)) }))).toEqual(s)
       const b = bancada(s, t)
       expect(b.efeitos).toHaveLength(3)
       t.effects.forEach((id, i) => expect(b.efeitos[i].map(e => e.id)).toContain(id))
@@ -197,10 +197,10 @@ describe('Essência', () => {
     expect(bancada(t, t.manifestations[0]).efeitos.map(l => l.map(e => e.id))).toEqual([['dano', 'transmutacao'], ['dano'], ['dano']])
   })
   it('cria e exclui', () => {
-    const s = com(completa(), criarManifestacao(completa(), 'nova'))
+    const s = com(completa(), guardarManifestacao(completa(), novaManifestacao(completa(), 'nova')))
     expect(manifestacoes(s).at(-1)!.custo).toBeNull()
     expect(com(s, excluirManifestacao(s, 'nova'))).toEqual(completa())
-    expect(com(vazia(), criarManifestacao(vazia(), 'nova')).manifestations[0]).toMatchObject({ form: '', effects: [] })
+    expect(novaManifestacao(vazia(), 'nova')).toMatchObject({ form: '', effects: [] })
   })
   it('prepara a ficha de conjuração', () => {
     const s = { ...completa(), pe: 6 }, [clarao, muro, semCusto] = s.manifestations

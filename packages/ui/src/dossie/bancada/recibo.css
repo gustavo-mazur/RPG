@@ -21,7 +21,11 @@
 .dv-bancada-conta dd { display: flex; align-items: center; gap: 6px; margin: 0; font: 900 24px/1 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums }
 .dv-bancada-conta dd > b { min-width: 22px; text-align: center }
 .dv-bancada-conta .dv-botao { scale: .74; margin: -1px -6px }
-@media (pointer: coarse) { .dv-bancada-conta .dv-botao { scale: 1; margin: 2px 0 } }
+/* No toque os botões crescem e não cabem ao lado do rótulo: descem uma linha, dentro do papel. */
+@media (pointer: coarse) {
+  .dv-bancada-conta .dv-botao { scale: 1; margin: 2px 0 }
+  .dv-bancada-conta div:has(.dv-botao) { flex-direction: column; gap: 0; padding-top: 4px }
+}
 .dv-bancada-selo { margin-top: 2px; color: var(--dv-magia) }
 
 .dv-bancada-acoes { display: grid; justify-items: center; gap: 8px; margin-top: 10px }

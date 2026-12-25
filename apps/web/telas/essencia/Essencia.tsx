@@ -5,7 +5,7 @@ import { useFichaAberta } from '../../app/_rotas/ficha'
 import { cartasSemNaipe } from '../../traducao/cartas'
 import { resumoDaEssencia, type TipoDePeca } from '../../traducao/essencia'
 import { MesaDaFicha } from '../ficha/MesaDaFicha'
-import { Bancada, type Montagem } from './Bancada'
+import { Bancada } from './Bancada'
 import { Baralho } from './Baralho'
 import { CartasSemNaipe } from './CartasSemNaipe'
 import { Conhecidos } from './Conhecidos'
@@ -13,6 +13,7 @@ import { EscolherPeca } from './EscolherPeca'
 import { Identidade } from './Identidade'
 import { Manifestacoes } from './Manifestacoes'
 import { SobreAPeca, type Peca } from './SobreAPeca'
+import { useBancada } from './useBancada'
 import { useMudar } from './useMudar'
 import './essencia.css'
 
@@ -20,7 +21,7 @@ import './essencia.css'
 export function Essencia() {
   const { estado } = useFichaAberta()
   const mudar = useMudar()
-  const [montagem, montar] = useState<Montagem | null>(null)
+  const naBancada = useBancada(), montando = !!naBancada.rascunho
   const [peca, ver] = useState<Peca | null>(null)
   const [adicionando, adicionar] = useState<TipoDePeca | null>(null)
   const [soltas, verSoltas] = useState(false)
@@ -29,17 +30,17 @@ export function Essencia() {
   // Ao voltar da bancada, o foco fica nas manifestações, de onde ela foi aberta.
   const antes = useRef(false), tecnicas = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (antes.current && !montagem) tecnicas.current?.focus({ preventScroll: true })
-    antes.current = !!montagem
-  }, [montagem])
+    if (antes.current && !montando) tecnicas.current?.focus({ preventScroll: true })
+    antes.current = montando
+  }, [montando])
 
-  if (montagem) return <MesaDaFicha titulo="Essência"><Bancada montagem={montagem} aoFechar={() => montar(null)} /></MesaDaFicha>
+  if (montando) return <Bancada ficha={ficha} aberta={naBancada} />
   return <MesaDaFicha titulo="Essência" resumo={resumoDaEssencia(ficha)}
     acoes={semNaipe.length > 0 && estado.situacao !== 'conflito' && <Botao onClick={() => verSoltas(true)}>{`Cartas sem naipe (${semNaipe.length})`}</Botao>}>
     <div className="essencia">
       <Identidade ficha={ficha} mudar={mudar} aoAdicionar={adicionar} />
       <Conhecidos ficha={ficha} aoVer={ver} aoAdicionar={adicionar} />
-      <div className="essencia-tecnicas" ref={tecnicas} tabIndex={-1} role="group" aria-label="Manifestações da ficha"><Manifestacoes ficha={ficha} aoMontar={montar} /></div>
+      <div className="essencia-tecnicas" ref={tecnicas} tabIndex={-1} role="group" aria-label="Manifestações da ficha"><Manifestacoes ficha={ficha} aoMontar={naBancada.abrir} /></div>
       <Baralho ficha={ficha} mudar={mudar} />
     </div>
     <CartasSemNaipe cartas={semNaipe} mudar={mudar} aberta={soltas && semNaipe.length > 0} aoFechar={() => verSoltas(false)} />

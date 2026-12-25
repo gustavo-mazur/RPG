@@ -5,12 +5,13 @@ import type { Aba } from '../../app/_rotas/enderecos'
 import { useFichaAberta } from '../../app/_rotas/ficha'
 import type { PropsAviso } from '../moldura'
 import { baixarFicha } from './baixar'
+import { edicoesAbertas } from './edicoes'
 import type { Perguntar } from './usePergunta'
 
 /** O que a ficha tem a dizer ao lado do título, do mais urgente para o menos. */
 export function useAvisos(aba: Aba, irPara: (aba: Aba) => void, perguntar: Perguntar) {
   const { sessao, estado } = useFichaAberta()
-  const { situacao, falha, ficha, previa, pendentes, semArmazenamento } = estado
+  const { situacao, falha, ficha, pendentes, semArmazenamento } = estado
   const [recado, avisar] = useState('')
   // Cada nova tentativa passa por "salvando": o aviso fica até uma dar certo.
   const [semRede, marcar] = useState(false)
@@ -26,6 +27,7 @@ export function useAvisos(aba: Aba, irPara: (aba: Aba) => void, perguntar: Pergu
     const resultado = await sessao.descartar()
     if (!resultado.ok) avisar(resultado.mensagem)
   }
+  const outra = edicoesAbertas(estado).find(e => e.aba !== aba)
   const aviso: PropsAviso | null =
     recado ? { texto: recado, aoFechar: () => avisar('') }
       : situacao === 'recusada' ? {
@@ -37,8 +39,8 @@ export function useAvisos(aba: Aba, irPara: (aba: Aba) => void, perguntar: Pergu
         aoTentar: sessao.tentarDeNovo,
       }
       : semArmazenamento ? { texto: 'Este aparelho não guarda as mudanças. Espere salvar antes de sair.' }
-      : previa?.mudou && aba !== 'personagem' ? {
-        texto: 'Há uma edição sem salvar em Personagem.', acoes: <Botao tipo="pequeno" onClick={() => irPara('personagem')}>Ver</Botao>,
+      : outra ? {
+        texto: `Há uma edição sem salvar em ${outra.nome}.`, acoes: <Botao tipo="pequeno" onClick={() => irPara(outra.aba)}>Ver</Botao>,
       }
       : null
   return { aviso, avisar }

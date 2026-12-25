@@ -27,7 +27,8 @@ export type PropsRecibo = {
   confirmando?: boolean
   aoMudarSubtotal: (valor: number) => void
   aoUsar: () => void
-  aoExcluir: () => void
+  /** Sem ele não há o que excluir, e o botão some. */
+  aoExcluir?: () => void
 }
 
 type Impresso = Pick<PropsRecibo, 'nome' | 'custo' | 'dt' | 'subtotal' | 'conta'> & { erros: readonly string[]; pergunta: boolean; disabled: boolean }
@@ -96,7 +97,7 @@ export function Recibo({ nome, sinal, custo, dt, subtotal, conta, erros = [], di
         <h4 className="dv-bancada-titulo-papel">Excluir?</h4>
         <p><b>{m.nome || 'Manifestação sem nome'}</b></p>
         <p>Não dá para desfazer.</p>
-        <button type="button" className="dv-nativo dv-bancada-usar dv-bancada-perigo" onClick={() => { perguntar(false); aoExcluir() }}><Moldura desenho={BOTAO} />Confirmar exclusão</button>
+        <button type="button" className="dv-nativo dv-bancada-usar dv-bancada-perigo" onClick={() => { perguntar(false); aoExcluir?.() }}><Moldura desenho={BOTAO} />Confirmar exclusão</button>
         <button type="button" className="dv-nativo dv-bancada-usar dv-bancada-menor" data-cancelar onClick={() => perguntar(false)}><Moldura desenho={BOTAO_MENOR} />Cancelar</button>
       </div>
     : <>
@@ -134,7 +135,7 @@ export function Recibo({ nome, sinal, custo, dt, subtotal, conta, erros = [], di
     </div>
     {!pergunta && <div className="dv-bancada-acoes">
       <button type="button" className="dv-nativo dv-bancada-usar" disabled={disabled || custo === null} data-tipo="secundario" onClick={aoUsar}>{botao}<span>Usar em Jogar</span><ParafusoForte tipo="liso" tamanho={14} /></button>
-      <button type="button" className="dv-nativo dv-bancada-usar dv-bancada-menor" data-excluir disabled={disabled} onClick={() => perguntar(true)}><Moldura desenho={BOTAO_MENOR} />Excluir</button>
+      {aoExcluir && <button type="button" className="dv-nativo dv-bancada-usar dv-bancada-menor" data-excluir disabled={disabled} onClick={() => perguntar(true)}><Moldura desenho={BOTAO_MENOR} />Excluir</button>}
     </div>}
   </section>
 }

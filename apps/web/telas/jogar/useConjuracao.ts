@@ -4,9 +4,8 @@ import { useFichaAberta } from '../../app/_rotas/ficha'
 import { manifestacoes } from '../../traducao/essencia'
 import { andamentoAtual, chaveDaManifestacao, conjuracaoFeita, conjurada, FEITA, TESTE_DA_CONJURACAO } from '../rolagem'
 import { useJogo } from './contexto'
+import { ESCOLHIDA } from './escolhida'
 import { naMesa } from './pendente'
-
-const ESCOLHIDA = 'jogar:manifestacao'
 
 /** A manifestação escolhida e a conjuração em preparo. É a mesma que o painel de rolagem abre: nada se escolhe duas vezes. */
 export function useConjuracao() {

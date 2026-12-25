@@ -4,7 +4,7 @@ import type { Sheet } from '@rpg/schemas'
 import { Botao, Janela, Manifestacao, Manifestacoes as Grade, Painel } from '@rpg/ui/src/dossie'
 import { manifestacoes, type ManifestacaoDaFicha } from '../../traducao/essencia'
 import { useAbrirRolagem } from '../rolagem'
-import type { Montagem } from './Bancada'
+import type { Montagem } from './useBancada'
 
 /** Quantas cabem em duas colunas ao lado da escolhida. Acima disso, "Ver todas" abre um popup. */
 const CABEM = 6

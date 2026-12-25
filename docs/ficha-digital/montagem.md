@@ -62,8 +62,8 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 
 | Página | Situação |
 | --- | --- |
-| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar | Montadas |
-| Bancada da Essência, Mochila, Criação, Campanha, Mestre, conteúdo da leitura, Entrar | Por montar, nesta ordem |
+| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência | Montadas |
+| Mochila, Criação, Campanha, Mestre, conteúdo da leitura, Entrar | Por montar, nesta ordem |
 
 | Assunto | Decidido sem o dono |
 | --- | --- |
@@ -76,3 +76,4 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Rolagem livre | Até 10 dados por vez, limite medido na bandeja |
 | Conjurar sem rolar | Continua como ação secundária: cobra o custo do resultado marcado, sem dados |
 | Edição da Essência | Grava na hora, como as outras edições, e o Desfazer para nela |
+| Bancada de manifestação | Salvar fica fora do Desfazer, como o resto da aba. Excluir pede confirmação |
