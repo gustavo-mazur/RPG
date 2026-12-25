@@ -58,6 +58,8 @@ export const estante = (s: Sheet, aspecto: Aspecto): { aspecto: Aspecto; valor: 
     }),
   }
 }
+/** Em ordem de nível, e na do livro dentro de cada um. */
+export const porNivel = (pastas: readonly PastaDaEstante[]) => [...pastas].sort((a, b) => a.nivel - b.nivel)
 export const aprender = (s: Sheet, id: string): Pick<Sheet, 'abilities'> => ({ abilities: [...s.abilities, { id }] })
 /** Tira a última aquisição: as anteriores podem já ter uma carta ligada. */
 export function esquecer(s: Sheet, id: string): Pick<Sheet, 'abilities'> {

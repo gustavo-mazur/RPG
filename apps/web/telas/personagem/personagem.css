@@ -1,0 +1,130 @@
+/* Aba Personagem. No computador tudo cabe em 1919 × 909; no celular as partes se empilham. */
+.personagem { display: grid; grid-template: "id roda hab" minmax(0, 1fr) "id per per" auto / 326px minmax(0, 1fr) minmax(0, 1.08fr); gap: 12px 18px; height: 100%; min-height: 0; padding: 0 6px; box-sizing: border-box }
+.personagem-identidade { grid-area: id; display: flex; flex-direction: column; gap: 4px; min-height: 0 }
+.personagem-identidade > .dv-cracha { flex: 1; height: auto }
+.personagem-identidade > .dv-medidor { flex: none }
+
+/* Roda: o disco usa a altura que sobra. O texto fica acima e abaixo da placa, à direita dele. */
+.personagem-roda { position: relative; min-width: 0; min-height: 0; container-type: size }
+.personagem > .personagem-roda { grid-area: roda }
+.personagem-roda h2 { margin: 0; font: 900 34px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: left }
+.personagem-roda p { margin: 0; font-size: 16px; line-height: 1.25 }
+.personagem [data-falta], .personagem-edicao [data-falta] { color: var(--dv-alerta-tinta) }
+.personagem-roda-alto, .personagem-roda-baixo { display: grid; gap: 6px; justify-items: start }
+
+.personagem-habilidades { grid-area: hab; min-height: 0 }
+.personagem-conta { font: 800 24px/1 var(--dv-fonte-titulo) }
+.personagem-nada { margin: 0; font-size: 16px }
+
+.personagem-pericias { grid-area: per; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding-bottom: 6px }
+.personagem-pericias > div { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.personagem-pericias > div > div { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.personagem-numeros { margin: 8px 0 0; border-top: 2px solid var(--dv-tinta) }
+.personagem-numeros > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 5px 2px; border-bottom: 1px solid var(--dv-tinta) }
+.personagem-numeros dt { font: 800 22px/1.1 var(--dv-fonte-titulo) }
+.personagem-numeros dd { margin: 0; font: 900 30px/1 var(--dv-fonte-titulo); white-space: nowrap }
+
+.personagem-acoes { display: flex; gap: 10px }
+
+/* Edição */
+.personagem-edicao { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); gap: 18px; height: 100%; min-height: 0; padding: 0 6px; box-sizing: border-box; outline: none }
+.personagem-lado { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0 }
+.personagem-lado > .personagem-roda { flex: 1 }
+.personagem-lado > .dv-painel { flex: none }
+.personagem-lado > .personagem-escolhidas { flex: 1 }
+.personagem-empate { display: flex; flex-wrap: wrap; gap: 4px 8px }
+.personagem-vagas { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 0; list-style: none; font-size: 15px }
+.personagem-vagas b { font: 800 20px/1 var(--dv-fonte-titulo); white-space: nowrap }
+.personagem-treinadas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px 14px; margin: 0; padding: 0 4px; list-style: none }
+.personagem-vaga { display: block; width: 100%; min-height: 34px; padding: 0 12px; border: 1.75px dashed var(--dv-tinta); border-radius: 6px; font: 800 19px/1 var(--dv-fonte-titulo) }
+.personagem-vaga:focus-visible { border-style: solid; box-shadow: 0 0 0 3px var(--dv-tinta) }
+@media (hover: hover) { .personagem-vaga:hover { border-style: solid } }
+.personagem-aprendida { display: flex; align-items: center; gap: 8px; min-height: 46px }
+.personagem-aprendida > .dv-habilidade { flex: 1; min-width: 0 }
+.personagem-aprendida > .dv-botao { flex: 0 1 auto; min-width: 0; max-width: 220px }
+.personagem-aprendida > .dv-botao .dv-botao-texto { overflow: hidden; text-overflow: ellipsis }
+
+/* Com um aviso ao lado, quem cede espaço é o nome: os totais ficam inteiros. */
+@media (min-width: 761px) {
+  .ficha:has(.personagem-edicao) .conta-resumo.dv-plaqueta { flex: 0 100 auto; min-width: 70px }
+  .ficha:has(.personagem-edicao) .conta-resumo ~ .conta-resumo.dv-plaqueta { flex: none }
+}
+/* Um texto aberto rola na própria lista, sem espremer a roda. */
+@media (min-width: 761px) { .personagem-aprendidas .dv-habilidades ul { max-height: 200px } }
+
+/* Popups */
+.personagem-explicacao { display: grid; gap: 12px; font-size: 16px }
+.personagem-explicacao p { margin: 0 }
+.personagem-explicacao .dv-campos { flex-wrap: wrap; row-gap: 8px }
+.personagem-pagina { color: var(--dv-tinta-fraca) }
+.personagem-contas, .personagem-contas ul { margin: 0; padding: 0; list-style: none }
+.personagem-contas { columns: 2; column-gap: 32px }
+.personagem-contas > li { break-inside: avoid; padding-bottom: 16px }
+.personagem-contas h3 { display: flex; justify-content: space-between; margin: 0; padding-bottom: 4px; border-bottom: 2px solid var(--dv-tinta); font: 900 26px/1 var(--dv-fonte-titulo) }
+.personagem-contas li li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--dv-tinta) }
+.personagem-contas small { color: var(--dv-tinta-fraca); font-size: 13px }
+.personagem-contas p { margin: 6px 0 0 }
+.personagem-popup { display: grid; gap: 14px }
+.personagem-popup-alto { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px }
+.personagem-popup-alto .dv-busca { flex: 1 1 240px }
+.personagem-popup p { margin: 0 }
+.personagem-grupos { columns: 3; column-gap: 16px }
+.personagem-grupos section { break-inside: avoid; padding: 0 2px 10px }
+.personagem-grupos h3 { margin: 0 0 4px; font: 900 24px/1.1 var(--dv-fonte-titulo) }
+.personagem-grupos ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none }
+.personagem-sobre { min-height: 4em; padding-top: 10px; border-top: 2px solid var(--dv-tinta) }
+.personagem-estantes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start }
+.personagem-estantes > .dv-estante, .personagem-explicacao > .dv-estante { height: auto; max-height: none }
+
+/* A peça só abre a placa ao lado com mais de 820 px: ela recebe essa largura, e as colunas de dentro usam a do lugar.
+   As medidas são registradas para virarem px aqui, porque a peça também é um contêiner. */
+@property --personagem-lugar { syntax: '<length>'; inherits: true; initial-value: 0px }
+@property --personagem-disco { syntax: '<length>'; inherits: true; initial-value: 0px }
+@media (min-width: 761px) {
+  .personagem-roda > * { --personagem-lugar: 100cqw; --personagem-disco: min(98.5cqh, 56cqw) }
+  .personagem-roda > .dv-roda-peca { width: max(100%, 822px) }
+  .personagem-roda .dv-roda-arranjo { grid-template-columns: var(--personagem-disco) calc(var(--personagem-lugar) - var(--personagem-disco) - 18px) }
+  .personagem-roda-alto, .personagem-roda-baixo { position: absolute; z-index: 1; left: calc(var(--personagem-disco) + 18px); right: 0 }
+  .personagem-roda-alto { top: 4px }
+  .personagem-roda-baixo { bottom: 4px }
+}
+/* Janela menor que a combinada: a página rola, e nada encolhe. */
+@media (min-width: 761px) and (max-width: 1599px), (min-width: 761px) and (max-height: 859px) {
+  .conta.ficha:has(.personagem, .personagem-edicao) { height: auto; min-height: 100dvh }
+  .personagem-pericias { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) }
+  .personagem { height: auto; grid-template: "id roda" 420px "id hab" auto "per per" auto / 326px minmax(0, 1fr) }
+  .personagem-edicao { height: auto; grid-template-columns: minmax(0, 1fr) }
+  .personagem-lado > .personagem-roda { flex: none; height: 460px }
+}
+
+@media (max-width: 760px) {
+  .personagem, .personagem-edicao { display: flex; flex-direction: column; gap: 18px; height: auto; padding: 0 }
+  .personagem-identidade { gap: 8px }
+  .personagem-identidade > .dv-cracha { flex: none; height: 520px }
+  .personagem-roda { container-type: normal; display: grid; gap: 14px }
+  .personagem-roda-alto { order: -1 }
+  .personagem-habilidades .dv-habilidades ul { height: auto }
+  .personagem-pericias { grid-template-columns: minmax(0, 1fr); gap: 18px }
+  .personagem-pericias > div { gap: 18px }
+  .personagem-lado { display: contents }
+  .personagem-lado > .personagem-distribuir { order: 1 }
+  .personagem-lado > .personagem-roda { order: 2; flex: none }
+  .personagem-lado > .personagem-escolhidas { order: 3; flex: none }
+  .personagem-lado > .personagem-aprendidas { order: 4 }
+  .personagem-treinadas { grid-template-columns: minmax(0, 1fr) }
+  .personagem-vaga { min-height: 44px }
+  .personagem-aprendida { flex-wrap: wrap; padding-block: 4px }
+  .personagem-aprendida > .dv-habilidade { flex: 1 1 100% }
+  .personagem-contas { columns: 1 }
+  .personagem-grupos { columns: 1 }
+  .personagem-estantes { grid-template-columns: minmax(0, 1fr) }
+  .personagem-acoes { flex-wrap: wrap }
+  /* Salvar fica sempre à mão: a aba em edição é comprida. O aviso, também preso embaixo, sobe. */
+  .conta-acoes:has(.personagem-acoes[data-editando]) { position: fixed; z-index: 20; inset: auto 0 0; padding: 8px 10px 10px; background: var(--dv-chassi); border-top: 2px solid var(--dv-tinta) }
+  .personagem-acoes[data-editando] { flex-wrap: nowrap; justify-content: space-between; gap: 6px; width: 100% }
+  .personagem-acoes[data-editando] .dv-botao .dv-tampa { padding-inline: 6px }
+  .personagem-acoes[data-editando] .dv-botao .dv-botao-texto { padding-inline: 5px; font-size: 22px }
+  .ficha:has(.personagem-edicao) .conta-mesa { margin-bottom: 84px }
+  .ficha:has(.personagem-edicao) .conta-aviso { bottom: 88px }
+  .ficha:has(.personagem-edicao):has(.conta-aviso) .conta-mesa { margin-bottom: 210px }
+}
