@@ -5,7 +5,7 @@ import { ICONES_ESSENCIA, NOME_ASPECTO, ATRIBUTOS } from '@rpg/ui/src/dossie'
 import { describe, expect, it } from 'vitest'
 import {
   ALVOS, ASPECTOS_DA_PECA, ATRIBUTOS_DA_PECA, DESFECHOS, desenhoDoSinal, DURACOES, ICONES_DE_EFEITO, ICONES_DE_FORMA, NAIPES, PAPEIS,
-  RESOLUCOES, SINAIS_SEM_DESENHO, TIPOS_DE_ITEM, USOS,
+  RESOLUCOES, TIPOS_DE_ITEM, USOS,
 } from './vocabulario'
 
 const ids = (lista: readonly { id: string }[]) => lista.map(x => x.id).sort()
@@ -49,8 +49,7 @@ describe('Sinal da Essência', () => {
     for (const sinal of essenceSigns) expect(desenhoDoSinal(sinal)).toMatch(/^M[\d.]/)
     expect(desenhoDoSinal(effectSign('Bocejos infinitos'))).toBe(desenhoDoSinal('padrao'))
   })
-  it('lista os efeitos que ainda esperam desenho', () => {
-    expect(SINAIS_SEM_DESENHO).toHaveLength(15)
-    expect(desenhoDoSinal('protecao')).not.toBe(desenhoDoSinal('condicao'))
+  it('dá um desenho próprio a cada efeito', () => {
+    expect(new Set(essenceSigns.map(desenhoDoSinal)).size).toBe(essenceSigns.length)
   })
 })

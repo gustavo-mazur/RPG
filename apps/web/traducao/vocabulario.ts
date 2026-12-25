@@ -4,7 +4,7 @@ import type { castOutcomes, EssenceSign } from '@rpg/rules'
 import type { Condition, Item, Manifestation } from '@rpg/schemas'
 import type { Aspecto, Desfecho, IconeDeArea, NomeAtributo, NomeIconeEssencia, NomeNaipe, PropsPastaDeCampanha, TipoDeItem } from '@rpg/ui/src/dossie'
 import { MOTIVO_PADRAO } from '@rpg/ui/src/caixa-dados/selo'
-import { SINAIS } from '../app/dossie/exemplosConjuracao'
+import { SINAIS_DOS_EFEITOS } from './sinais'
 
 /**
  * As palavras da ficha e as das peças, um par por linha. `para` leva à peça e `de` volta à ficha.
@@ -83,18 +83,6 @@ export const ICONES_DE_AREA: Readonly<Record<string, IconeDeArea>> = {
   'Sessões': 'sessoes', Pessoas: 'pessoas', Lugares: 'lugares', Pistas: 'pistas', 'Pendências': 'pendencias',
 }
 
-/**
- * Sinal da Essência → caminho de traço que o selo desenha. Só há três sinais prontos, os da galeria, e dois
- * têm efeito conhecido nos exemplos: Absorver (Proteção) e Bocejo (Condição). Os outros esperam desenho.
- * Os ícones dos cartuchos não servem: são figuras cheias, e o selo pede de um a três traços.
- */
-const DESENHOS_DO_SINAL: Record<EssenceSign, string> = {
-  protecao: SINAIS.absorver, condicao: SINAIS.bocejo,
-  dano: MOTIVO_PADRAO, recuperacao: MOTIVO_PADRAO, movimentacao: MOTIVO_PADRAO, construcao: MOTIVO_PADRAO,
-  fortificacao: MOTIVO_PADRAO, transmutacao: MOTIVO_PADRAO, percepcao: MOTIVO_PADRAO, aceleracao: MOTIVO_PADRAO,
-  duracao: MOTIVO_PADRAO, espaco: MOTIVO_PADRAO, aprimoramento: MOTIVO_PADRAO, acumulo: MOTIVO_PADRAO,
-  conversao: MOTIVO_PADRAO, transferencia: MOTIVO_PADRAO, interrupcao: MOTIVO_PADRAO, padrao: MOTIVO_PADRAO,
-}
+/** Sinal da Essência → caminho de traço que o selo desenha. Texto sem efeito conhecido recebe o padrão. */
+const DESENHOS_DO_SINAL: Record<EssenceSign, string> = { ...SINAIS_DOS_EFEITOS, padrao: MOTIVO_PADRAO }
 export const desenhoDoSinal = (sinal: EssenceSign) => DESENHOS_DO_SINAL[sinal]
-export const SINAIS_SEM_DESENHO = (Object.keys(DESENHOS_DO_SINAL) as EssenceSign[])
-  .filter(s => s !== 'padrao' && DESENHOS_DO_SINAL[s] === MOTIVO_PADRAO)
