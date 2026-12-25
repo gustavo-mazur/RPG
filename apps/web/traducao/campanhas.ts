@@ -1,7 +1,8 @@
-import type { JogadorDaCampanha, PessoaDaCampanha, PropsCartaoDoPersonagem, PropsConvocacao } from '@rpg/ui/src/dossie'
+import type { JogadorDaCampanha, OpcaoDeEscolha, PessoaDaCampanha, PropsCartaoDoPersonagem, PropsConvocacao } from '@rpg/ui/src/dossie'
 import { isCritical } from '@rpg/rules'
 import type { Basic, CampaignView, Vital } from '../app/client'
 import type { CampanhaDaLista, Convite } from '../rede/campanhas'
+import type { PersonagemDaLista } from '../rede/personagens'
 import { fotoPequena } from './texto'
 import { PAPEIS } from './vocabulario'
 
@@ -27,6 +28,13 @@ export const pastas = (lista: readonly CampanhaDaLista[]): PastaDaLista[] => lis
   return tipo === 'mestre' ? { id: c.id, titulo: c.name, tipo, personagens: c.characters.map(pessoa) }
     : { id: c.id, titulo: c.name, tipo, mestre: c.masterName, ...grupo(c.characters) }
 })
+
+/** As fichas da conta que ainda não estão nesta campanha. A que está em outra aparece, com o motivo. */
+export const fichasParaLevar = (fichas: readonly PersonagemDaLista[], campanha: string): OpcaoDeEscolha[] =>
+  fichas.filter(f => f.campaign?.id !== campanha).map(f => ({
+    id: f.id, nome: f.sheet.name.trim() || 'Novo personagem', frase: f.campaign?.name ?? (f.active ? 'Em jogo' : 'Rascunho'),
+    indisponivel: f.campaign ? 'em outra campanha' : undefined,
+  }))
 
 export const convocacao = (c: Convite, codigo: string): Pick<PropsConvocacao, 'campanha' | 'mestre' | 'codigo' | 'situacao'> => ({
   campanha: c.name, mestre: c.masterName, codigo, situacao: c.role === 'master' ? 'mestre' : c.role === 'player' ? 'entrou' : 'pronta',

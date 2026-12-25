@@ -2,7 +2,7 @@
 .dv-cartao { position: relative; isolation: isolate; box-sizing: border-box; width: 100%; min-width: 0; padding: 17px 17px 21px 20px; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; transition: translate .16s cubic-bezier(.2, .9, .3, 1) }
 .dv-cartao > .dv-foco { visibility: hidden }
 .dv-cartao:has(.dv-cartao-nome button:focus-visible) > .dv-foco { visibility: visible }
-.dv-cartao-pessoa { min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 6px }
+.dv-cartao-pessoa { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; gap: 6px }
 .dv-cartao-foto { position: relative; min-height: 0 }
 .dv-cartao-foto > .dv-foto { position: absolute; inset: 0; min-height: 0 }
 .dv-cartao-foto > svg { position: absolute; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); fill: none; stroke-linejoin: bevel }
@@ -23,7 +23,6 @@
 /* Em criação: a foto e o nome já valem; no lugar dos medidores, a vaga de cada um. */
 .dv-cartao-vaga { display: block; width: 100%; height: 88px; overflow: visible }
 .dv-cartao-vaga rect { x: 1px; y: 1px; width: calc(100% - 2px); height: calc(100% - 2px); rx: 9px; fill: none; stroke: var(--dv-tinta); stroke-width: 2px; stroke-dasharray: 9 6 }
-.dv-cartao[data-situacao=em-criacao] .dv-cartao-pessoa { grid-template-columns: minmax(0, 1fr) }
 .dv-cartao[data-situacao=em-criacao] .dv-cartao-medidores { position: relative; padding-inline: 4px }
 .dv-cartao-carimbo { position: absolute; inset: 0; display: grid; place-items: center; container-type: inline-size }
 .dv-cartao-carimbo .dv-carimbo-tinta { background: var(--dv-folha); font-size: min(32px, 13cqi); white-space: nowrap }

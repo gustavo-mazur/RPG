@@ -1,0 +1,77 @@
+/* Campanha: painel do mestre e visão do jogador. No computador cabe na janela; listas longas rolam por dentro. */
+/* O nome chega a 80 letras: o longo diminui para ficar em uma linha, e nunca passa de duas. */
+.conta-topo:has(~ .conta-area > :is(.campanha-mestre, .campanha-jogador)) h1 { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere }
+.conta-topo:has(~ .conta-area > [data-nome=longo]) h1 { font-size: 44px; line-height: .9 }
+.conta-topo:has(~ .conta-area > :is(.campanha-mestre, .campanha-jogador)) :is(.conta-resumo, .conta-acoes) { flex: none }
+.campanha-atalho { display: none }
+.campanha-botoes { display: flex; flex-wrap: wrap; gap: 8px }
+.campanha-mestre, .campanha-jogador { display: grid; gap: 22px; height: 100%; min-height: 0 }
+:where(.campanha-cartoes, .campanha-suas > ul, .campanha-grupo > ul, .campanha-jogadores .dv-painel-miolo) { margin: 0; padding: 0; list-style: none; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--dv-chassi) transparent }
+
+/* Mestre */
+.campanha-mestre { grid-template-columns: minmax(0, 1fr) 440px }
+/* O respiro de baixo é das condições, penduradas na borda do cartão. */
+.campanha-mestre > .campanha-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); grid-auto-rows: max-content; gap: 38px 16px; padding: 10px 8px 34px }
+.campanha-cartoes > li { display: grid; min-width: 0 }
+.campanha-lado { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; min-height: 0; padding-top: 6px }
+.campanha-convite { min-width: 0 }
+.campanha-codigo { display: flex; justify-content: center; gap: 18px; margin: 4px 0 14px; font: 700 50px/1 var(--dv-fonte-rotulo); user-select: all }
+.campanha-convite .campanha-botoes { justify-content: center }
+.campanha-recado { min-height: 20px; margin: 8px 0 0; text-align: center; font-weight: 700 }
+.campanha-jogadores .dv-painel-miolo { overflow: hidden auto; scrollbar-width: thin }
+.campanha-jogadores { min-height: 0; max-height: calc(100% - 18px); align-self: start }
+.campanha-jogadores .dv-campanha-jogadores { grid-template-columns: minmax(0, 1fr) }
+
+/* Jogador */
+.campanha-jogador { grid-template-columns: 430px minmax(0, 1fr); padding: 4px 8px 8px; box-sizing: border-box }
+:is(.campanha-suas, .campanha-grupo) { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-width: 0; min-height: 0 }
+.campanha-suas { grid-template-rows: auto minmax(0, 1fr) auto }
+.campanha-suas:not(:has(> ul)) { grid-template-rows: auto auto; align-content: start }
+:is(.campanha-suas, .campanha-grupo) > h2 { margin: 0; font: 850 34px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: left }
+.campanha-suas > ul { display: grid; padding: 12px 4px 4px }
+.campanha-suas > ul[data-varias] { grid-auto-rows: max-content; gap: 22px }
+.campanha-suas li, .campanha-grupo li { display: grid; min-width: 0; min-height: 0 }
+.campanha-levar { display: grid; justify-items: start; gap: 10px }
+.campanha-levar p { margin: 0; font-size: 16px }
+.campanha-vazio { align-self: start; margin: 12px 0 0; padding: 40px 18px; border: 2px dashed var(--dv-tinta); border-radius: 9px; text-align: center; font-size: 20px }
+.campanha-grupo > ul { display: grid; gap: 22px 16px; padding: 12px 4px 4px }
+.campanha-grupo > ul[data-quantos=poucos] { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); grid-template-rows: minmax(0, 1fr) }
+.campanha-grupo > ul[data-quantos=poucos] > li { max-width: 456px }
+.campanha-grupo > ul[data-quantos=dez] { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(300px, calc(50% - 11px)) }
+.campanha-grupo > ul[data-quantos=muitos] { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); grid-auto-rows: 320px }
+
+.campanha-cracha { position: relative; isolation: isolate; box-sizing: border-box; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; padding: 36px 20px 26px }
+.campanha-cracha > .dv-cracha-presilha { top: -9px; left: 50%; translate: -50% 0; width: 92px; height: 35px }
+.campanha-foto { position: relative; min-height: 0 }
+.campanha-foto > .dv-foto { position: absolute; inset: 0; min-height: 0 }
+.campanha-quem { min-width: 0; display: grid; gap: 4px; padding-top: 4px; border-top: 2px solid var(--dv-tinta) }
+.dv .campanha-quem h3 { margin: 0; font: 850 30px/.95 var(--dv-fonte-titulo) }
+.dv .campanha-quem h3:is([data-tamanho=pequeno], [data-tamanho=minimo]) { font-size: 23px }
+.campanha-quem h3 > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding: 2px 0 }
+.campanha-quem p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16px }
+.campanha-quem .campanha-botoes { margin-top: 6px }
+/* Com mais de uma ficha, a foto vai para o lado e o cartão fica baixo. */
+[data-varias] .campanha-cracha { grid-template: minmax(150px, auto) / 118px minmax(0, 1fr); gap: 12px }
+[data-varias] .campanha-quem { align-content: center; border-top: 0 }
+
+@media (min-width: 761px) and (max-width: 1300px) {
+  .campanha-mestre { grid-template-columns: minmax(0, 1fr) 360px }
+  .campanha-jogador { grid-template-columns: 360px minmax(0, 1fr) }
+  .campanha-grupo > ul[data-quantos] { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); grid-template-rows: none; grid-auto-rows: 320px }
+}
+@media (max-width: 760px) {
+  .conta-topo:has(~ .conta-area > :is(.campanha-mestre, .campanha-jogador)) h1 { -webkit-line-clamp: 4 }
+  .conta-topo:has(~ .conta-area > [data-nome=longo]) h1 { font-size: 34px; line-height: 1 }
+  .conta-topo:has(~ .conta-area > :is(.campanha-mestre, .campanha-jogador)) .conta-acoes { flex: 1 1 100% }
+  .campanha-atalho { display: contents }
+  .campanha-mestre, .campanha-jogador { display: flex; flex-direction: column; gap: 28px; height: auto; padding: 0 }
+  .campanha-mestre > .campanha-cartoes { grid-template-columns: minmax(0, 1fr); padding: 6px 0 30px; overflow: visible }
+  .campanha-lado { grid-template-rows: none }
+  .campanha-convite { scroll-margin-top: 20px }
+  .campanha-codigo { font-size: 42px; gap: 12px }
+  .campanha-suas > ul, .campanha-grupo > ul { padding: 12px 0 0; overflow: visible }
+  .campanha-suas > ul:not([data-varias]) { grid-template-rows: 480px }
+  .campanha-grupo > ul[data-quantos] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 270px; gap: 22px 10px }
+  .campanha-grupo .campanha-cracha { padding-inline: 16px }
+  .dv .campanha-grupo .campanha-quem h3 { font-size: 23px }
+}

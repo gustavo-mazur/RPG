@@ -62,8 +62,8 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 
 | Página | Situação |
 | --- | --- |
-| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação | Montadas |
-| Campanha, Mestre, conteúdo da leitura, Entrar | Por montar, nesta ordem |
+| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação, telas da Campanha | Montadas |
+| Leitura da ficha (link e mestre), notas do mestre, Entrar | Por montar, nesta ordem |
 
 | Assunto | Decidido sem o dono |
 | --- | --- |
@@ -81,3 +81,5 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Mochila | Toda mudança entra no histórico e pode ser desfeita |
 | Criação, etapa 4 | No computador, as 36 habilidades aparecem em listas, com o texto ao lado |
 | Criação, etapa 7 | "Concluir" carimba e abre a ficha em Jogar. Cada pendência leva à sua etapa |
+| Campanha do jogador | Retirar a ficha pede confirmação. Ao trocar, a nova entra antes de a antiga sair |
+| Painel do mestre | Atualiza sozinho a cada 30 s, só com a aba visível |

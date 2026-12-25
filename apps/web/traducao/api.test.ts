@@ -3,7 +3,7 @@ import type { Vital } from '../app/client'
 import type { Nota } from '../rede/anotacoes'
 import type { PersonagemDaLista } from '../rede/personagens'
 import { areas, areasDoMestre, notaDoJogador, notaDoMestre, notaFixada, notas } from './anotacoes'
-import { cartoesDoMestre, convocacao, jogadores, pastas } from './campanhas'
+import { cartoesDoMestre, convocacao, fichasParaLevar, jogadores, pastas } from './campanhas'
 import { completa, rascunho } from './fichas'
 import { recibo } from './mochila'
 import { arquivo, chaves } from './personagens'
@@ -44,6 +44,16 @@ describe('Campanhas', () => {
     expect(convocacao(convite, 'ABCD2345')).toEqual({ campanha: 'Turno', mestre: 'Helena', codigo: 'ABCD2345', situacao: 'pronta' })
     expect(convocacao({ ...convite, role: 'master' }, '').situacao).toBe('mestre')
     expect(convocacao({ ...convite, role: 'player' }, '').situacao).toBe('entrou')
+  })
+  it('oferece as fichas que ainda não estão na campanha', () => {
+    const ficha = (id: string, active: boolean, campaign: PersonagemDaLista['campaign']): PersonagemDaLista =>
+      ({ ...base, id, name: '', active, sheet: active ? completa() : rascunho(), portrait: null, step: 1, campaign })
+    expect(fichasParaLevar([ficha('a', true, null), ficha('b', false, null), ficha('c', true, { id: 'c', name: 'Turno' }), ficha('d', true, { id: 'x', name: 'Andar' })], 'c'))
+      .toEqual([
+        { id: 'a', nome: 'Jade', frase: 'Em jogo', indisponivel: undefined },
+        { id: 'b', nome: 'Novo personagem', frase: 'Rascunho', indisponivel: undefined },
+        { id: 'd', nome: 'Jade', frase: 'Andar', indisponivel: 'em outra campanha' },
+      ])
   })
   it('monta o painel do mestre, com quem ainda não levou ficha', () => {
     const vital = (id: string, mais: Partial<Vital> = {}): Vital => ({
