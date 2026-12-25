@@ -1,11 +1,12 @@
-import { applyResources, calculate, damageText, editItem, lacksProficiency } from '@rpg/rules'
-import type { Item, Sheet } from '@rpg/schemas'
+import { attributes, proficiencies, skills, type ProficiencyId } from '@rpg/catalog'
+import { applyResources, calculate, changeItemKind, damageText, editItem, lacksProficiency, meleeAttribute, proficiencyChoices } from '@rpg/rules'
+import type { Implant, Item, Sheet } from '@rpg/schemas'
 import type {
   Implante, ItemCarregado, LancamentoDeDinheiro, LugarEquipado, MovimentoDeDinheiro, PropsBaiaDeImplantes, PropsEstojoDeCarga, PropsItem,
 } from '@rpg/ui/src/dossie'
 import type { Extrato } from '../rede/personagens'
-import { comSinal, ouNada, sem } from './texto'
-import { TIPOS_DE_ITEM } from './vocabulario'
+import { comSinal, ouNada, sem, semAcento } from './texto'
+import { ALVOS, TIPOS_DE_ITEM } from './vocabulario'
 
 /** O que o item ocupa, com a quantidade, pela conta da regra. Nulo quando ninguém informou. */
 const espacosDe = (s: Sheet, item: Item) => item.spaces === null ? null : calculate({ ...s, items: [item] }).load
@@ -93,3 +94,77 @@ export const recibo = ({ initial, entries }: Extrato): LancamentoDeDinheiro[] =>
   })),
   ...(initial ? [{ id: 'inicial', motivo: 'Saldo inicial', valor: initial }] : []),
 ]
+
+// ---- Edição: nada aqui grava, só devolve o que muda na ficha.
+
+export const novoItem = (id: string, partida: Partial<Item> = {}): Item =>
+  ({ id, name: '', kind: 'item', description: '', quantity: 1, spaces: null, prepared: true, equipped: false, ...partida })
+export const novoImplante = (id: string): Implant => ({ id, name: '', description: '', installed: true, cybernetic: false, days: 0 })
+
+/** Troca o que tem o mesmo id ou põe no fim. */
+const guardar = <T extends { id: string }>(lista: readonly T[], x: T) => lista.some(y => y.id === x.id) ? lista.map(y => y.id === x.id ? x : y) : [...lista, x]
+/** Em uso, a armadura ou o escudo guarda o outro do mesmo tipo. */
+export const guardarItem = (s: Sheet, item: Item): Pick<Sheet, 'items'> => ({ items: porEmUso(guardar(s.items, item), item.id, item.equipped) })
+export const guardarImplante = (s: Sheet, implante: Implant): Pick<Sheet, 'implants'> => ({ implants: guardar(s.implants, implante) })
+export const excluirItem = (s: Sheet, id: string): Pick<Sheet, 'items'> => ({ items: sem(s.items, id) })
+export const mudarItem = (s: Sheet, id: string, mudanca: Partial<Item>): Pick<Sheet, 'items'> => {
+  const i = s.items.findIndex(x => x.id === id)
+  return { items: i < 0 ? s.items : editItem(s.items, i, mudanca) }
+}
+export const mudarTipo = (item: Item, kind: Item['kind']): Item => changeItemKind([item], 0, kind)[0]
+
+type Opcao = { id: string; nome: string }
+const nomes = (lista: readonly { id: string; name: string }[]): Opcao[] => lista.map(({ id, name }) => ({ id, nome: name }))
+export const TIPOS: { id: Item['kind']; nome: string }[] = (['item', 'weapon', 'armor', 'shield', 'kit'] as const).map(id => ({ id, nome: ROTULOS[id] }))
+export const PROFICIENCIAS = nomes(proficiencies) as { id: ProficiencyId; nome: string }[]
+export const PERICIAS: Opcao[] = nomes(skills)
+export const ALVOS_DE_AJUSTE: Opcao[] = Object.entries(ALVOS).filter(([id]) => id).map(([id, nome]) => ({ id, nome }))
+export const proficienciasDoTipo = (kind: Item['kind']) => PROFICIENCIAS.filter(p => proficiencyChoices(kind).includes(p.id))
+/** Corpo a corpo, só Força ou Destreza (p. 4). */
+export const atributosDaArma = (item: Item) => nomes(attributes.filter(a => !item.melee || a.id === 'forca' || a.id === 'destreza'))
+export const atributoDaArma = (item: Item) => item.melee ? meleeAttribute(item) : item.attribute || undefined
+export const nomeEm = (lista: readonly Opcao[], id: string | undefined) => lista.find(x => x.id === id)?.nome
+
+export const faltaProficiencia = (s: Sheet, item: Item) =>
+  lacksProficiency(s, item) ? `Sem proficiência em ${nomeEm(PROFICIENCIAS, item.proficiency)}. O uso é mais difícil; o mestre define quanto.` : undefined
+/** Os itens com o texto da busca no nome, no tipo ou na descrição. */
+export const procurarItens = (s: Sheet, busca: string) => {
+  const procurado = semAcento(busca), achados = new Set(s.items
+    .filter(x => semAcento([x.name, ROTULOS[x.kind], x.description].join(' ')).includes(procurado)).map(x => x.id))
+  return itens(s).filter(x => achados.has(x.id))
+}
+
+/** O que pôr o item em uso, ou mudá-lo, faz com a Defesa, o ataque e a carga. Só o que muda. */
+export function efeitoDaMudanca(s: Sheet, mudanca: Partial<Sheet>): { nome: string; antes: string; depois: string }[] {
+  const nova = { ...s, ...mudanca }, antes = calculate(s), depois = calculate(nova)
+  return ([
+    ['Defesa', antes.defense, depois.defense], ['Limite de Sobrecarga', antes.maxOverload, depois.maxOverload],
+    ['Carga', antes.load, depois.load],
+  ] as const).filter(([, a, b]) => a !== b).map(([nome, a, b]) => ({ nome, antes: numero(a), depois: numero(b) }))
+}
+const numero = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
+/** O ataque da arma como ficaria em uso. */
+export const ataqueDaArma = (s: Sheet, item: Item) => {
+  if (item.kind !== 'weapon') return undefined
+  const ataque = calculate({ ...s, items: [{ ...item, equipped: true }] }).attacks[0]
+  return ataque && ([damageText(ataque), item.damageType?.trim()].filter(Boolean).join(' ') || undefined)
+}
+/** Rótulos e valores do item para ler, sem os vazios. */
+export function dadosDoItem(s: Sheet, x: Item): { rotulo: string; valor: string }[] {
+  const espacos = espacosDe(s, x)
+  const pares: [string, string | undefined][] = [
+    ['Tipo', ROTULOS[x.kind]], ['Espaços', espacos === null ? 'Pendente' : numero(espacos)],
+    ['Dano', ataqueDaArma(s, x)], ['Perícia', x.kind === 'weapon' ? nomeEm(PERICIAS, x.skill) : undefined],
+    ['Atributo', x.kind === 'weapon' ? nomeEm(nomes(attributes), atributoDaArma(x)) : undefined],
+    ['Crítico', x.kind === 'weapon' ? x.critical : undefined], ['Alcance', x.kind === 'weapon' ? x.range : undefined],
+    ['Categoria', x.kind === 'weapon' ? x.category : undefined],
+    ...x.kind === 'armor' || x.kind === 'shield' ? [
+      ['Defesa', comSinal(x.defense ?? 0)],
+      ['Penalidade', x.penalty ? comSinal(-x.penalty) + (x.penaltyTarget ? ' em ' + ALVOS[x.penaltyTarget] : ', sem alvo') : undefined],
+    ] as [string, string | undefined][] : [],
+    ['Proficiência', nomeEm(PROFICIENCIAS, x.proficiency)],
+  ]
+  return pares.flatMap(([rotulo, valor]) => valor?.trim() ? [{ rotulo, valor }] : [])
+}
+export const proficienciasDaFicha = (s: Sheet): string[] =>
+  [...PROFICIENCIAS.filter(p => s.trained?.includes(p.id)).map(p => p.nome), ...s.proficiencies.map(p => p.trim()).filter(Boolean)]

@@ -1,0 +1,74 @@
+/* Aba Mochila. No computador tudo cabe em 1919 × 909; no celular as partes se empilham. */
+.mochila { display: grid; grid-template: "lado itens uso" minmax(0, 1fr) "lado implantes uso" 355px / 480px minmax(0, 1fr) 440px; gap: 12px 18px; height: 100%; min-height: 0; padding: 0 6px; box-sizing: border-box }
+.mochila-lado { grid-area: lado; display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0 }
+.mochila-lado > .dv-carga { flex: none }
+.mochila-uso { grid-area: uso; min-width: 0; min-height: 0; padding: 14px 0 10px; box-sizing: border-box }
+.mochila-implantes { grid-area: implantes; display: flex; flex-direction: column; min-width: 0; min-height: 0 }
+.mochila-implantes > .dv-implantes { flex: 1; min-height: 0 }
+
+.mochila-itens { grid-area: itens; min-width: 0; min-height: 0 }
+.mochila-grupos { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; height: 100%; min-height: 0 }
+.mochila-grupo { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0 }
+/* No computador a busca fica na linha dos títulos, antes do último "Novo". */
+.mochila-busca { position: absolute; z-index: 1; top: 0; right: 92px; width: 200px }
+.mochila-grupo header { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.mochila-grupo header > .dv-botao:nth-of-type(1):not(:last-child) { margin-left: auto }
+.mochila-todos { padding-bottom: 14px }
+.mochila-grupo h3 { margin: 0; font: 900 28px/1 var(--dv-fonte-titulo) }
+.mochila-grupo ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); align-content: start; gap: 12px 6px; flex: 1; min-height: 0; margin: 0; padding: 6px 2px 10px; list-style: none; overflow: hidden auto }
+.mochila-grupo li { min-width: 0 }
+/* O nome inteiro e a descrição ficam no popup do item. */
+.mochila-grupo .dv-itens-ficha strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.mochila-grupo .dv-itens .dv-itens-espuma { min-height: 108px }
+.mochila-grupo .dv-itens-placa b { font-size: 18px }
+.mochila-nada { font-size: 16px }
+
+.mochila-proficiencias { flex: 1; min-width: 0; min-height: 0 }
+.mochila-proficiencias ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0 18px; box-sizing: border-box; height: 100%; margin: 0; padding: 0; list-style: none; overflow: hidden auto }
+.mochila-proficiencias li { padding: 6px 2px; border-bottom: 1px solid var(--dv-tinta); font: 800 20px/1.1 var(--dv-fonte-titulo); overflow-wrap: anywhere }
+.mochila-proficiencias p { margin: 0; font-size: 16px }
+
+/* Popups */
+.mochila-sobre, .mochila-editar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; font-size: 16px }
+.mochila-editar { gap: 10px }
+.mochila-sobre p, .mochila-editar p { margin: 0 }
+.mochila-editar h3 { margin: 0; font: 900 24px/1.1 var(--dv-fonte-titulo) }
+.mochila-editar > .dv-botao { justify-self: start }
+.mochila-sobre .dv-campos { flex-wrap: wrap; row-gap: 8px }
+.mochila-texto { white-space: pre-wrap; overflow-wrap: anywhere }
+.mochila-alerta { color: var(--dv-alerta-tinta); font-weight: 700 }
+.mochila-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px }
+.mochila-quantidade { display: flex; align-items: center; gap: 10px }
+.mochila-quantidade output { min-width: 1.4em; text-align: center; font: 900 32px/1 var(--dv-fonte-titulo) }
+.mochila-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px 12px; align-items: end }
+.mochila-marcas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px }
+.mochila-outra { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center }
+.mochila-ajuste { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px 12px; align-items: center; min-width: 0; margin: 0; padding: 10px 0; border: 0; border-top: 2px solid var(--dv-tinta) }
+.mochila-ajuste legend { float: left; grid-column: 1 / -1; padding: 0; font: 900 22px/1.1 var(--dv-fonte-titulo) }
+.mochila-ajuste > .dv-botao { justify-self: start }
+.mochila-dinheiro { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start }
+.mochila-extrato h3 { margin: 0; font: 900 26px/1 var(--dv-fonte-titulo) }
+.mochila-extrato, .mochila-conta { display: grid; gap: 12px; font-size: 16px }
+.mochila-extrato p, .mochila-conta p { margin: 0 }
+.mochila-extrato ul, .mochila-conta ul { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--dv-tinta) }
+.mochila-extrato li, .mochila-conta li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: baseline; padding: 7px 2px; border-bottom: 1px solid var(--dv-tinta); overflow-wrap: anywhere }
+.mochila-extrato li b, .mochila-conta li b { font: 900 24px/1 var(--dv-fonte-titulo) }
+.mochila-extrato [data-saida] { color: var(--dv-alerta-tinta) }
+.mochila-extrato small { grid-column: 1 / -1; font-size: 14px; color: var(--dv-tinta-fraca) }
+
+@media (max-width: 760px) {
+  .mochila { display: flex; flex-direction: column; gap: 22px; height: auto; padding: 0 }
+  .mochila-lado { display: contents }
+  .mochila-proficiencias { order: 3 }
+  .mochila-implantes { order: 2 }
+  .mochila-uso { order: 1; height: 640px }
+  .mochila-busca { position: static; width: auto }
+  /* Aqui a lista já aparece inteira. */
+  .mochila-grupo header > .dv-botao:not(:last-child) { display: none }
+  .mochila-grupo .dv-itens-ficha strong { font-size: 19px }
+  .mochila-grupo .dv-itens-placa b { font-size: 14px; white-space: nowrap }
+  .mochila-grupo .dv-itens-placa { gap: 2px; padding-inline: 4px }
+  .mochila-grupos { grid-template-columns: minmax(0, 1fr); height: auto }
+  .mochila-grupo ul { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible }
+  .mochila-proficiencias ul, .mochila-marcas, .mochila-dinheiro { grid-template-columns: minmax(0, 1fr) }
+}

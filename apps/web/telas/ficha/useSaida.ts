@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useFichaAberta } from '../../app/_rotas/ficha'
 import { useIr } from '../../app/_rotas/Ir'
 import { NA_BANCADA } from '../essencia/rascunho'
+import { NA_MOCHILA } from '../mochila/edicao'
 import { edicoesAbertas } from './edicoes'
 import type { Perguntar } from './usePergunta'
 
@@ -27,6 +28,7 @@ export function useSaida(perguntar: Perguntar) {
         if (!await perguntar({ titulo: 'Sair sem salvar?', texto: abertas.length > 1 ? `As edições abertas em ${abertas.join(' e ')} serão perdidas.` : `A edição aberta em ${abertas[0]} será perdida.`, sim: 'Sair sem salvar', nao: 'Continuar aqui', perde: true })) return
         sessao.previa.cancelar()
         sessao.esperar(NA_BANCADA, () => undefined)
+        sessao.esperar(NA_MOCHILA, () => undefined)
       }
       if (sessao.estado().pendentes) {
         await Promise.race([sessao.esvaziar(), new Promise(pronto => setTimeout(pronto, ESPERA))])
