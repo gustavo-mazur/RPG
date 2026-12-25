@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import '@rpg/ui/src/dossie'
 import { ArteBraco, ArteOlho, BaiaDeImplantes, ModuloDeImplante, type Implante } from '@rpg/ui/src/dossie/implantes'
-import '@rpg/ui/src/dossie/implantes/implantes.css'
 import './implantes-galeria.css'
 
 // Exemplos. Cada implante instalado tira 2 do limite (p. 23), ou 1 com Implantes Adaptados (p. 33).

@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react'
 import '@rpg/ui/src/dossie'
 import { CaixaDoBaralho, Compartimento, type CartaDoBaralho, type PropsCompartimento } from '@rpg/ui/src/dossie/baralho'
-import '@rpg/ui/src/dossie/baralho/baralho.css'
 import './baralhoGaleria.css'
 
 const MOTIVO = 'M5 8Q12 3 19 8M5 16Q12 21 19 16'
@@ -22,7 +21,7 @@ function Viva({ inicio, dominios, conhece, leva }: { inicio: CartaDoBaralho[]; d
   const [dominados, setDominados] = useState<Naipes>(dominios)
   const n = useRef(0)
   return <CaixaDoBaralho cartas={cartas} dominados={dominados} motivo={MOTIVO} conhece={conhece} leva={leva}
-    aoCriar={naipe => { const id = `nova${++n.current}`; setCartas(c => [...c, { id, nome: '', naipe, custo: 1, naMao: true }]); return id }}
+    aoCriar={naipe => { const id = `nova${++n.current}`; setCartas(c => [...c, { id, nome: '', naipe, custo: null, naMao: true }]); return id }}
     aoMudar={(id, m) => setCartas(c => c.map(x => x.id === id ? { ...x, ...m } : x))}
     aoExcluir={id => setCartas(c => c.filter(x => x.id !== id))}
     aoDominar={(naipe, d) => setDominados(l => d ? [...l, naipe] : l.filter(x => x !== naipe))} />
@@ -36,6 +35,7 @@ const ESTADOS: [string, Partial<PropsCompartimento>][] = [
   ['Na mão', { cartas: uma }],
   ['Foco', { cartas: uma, forcar: { id: 's', estado: 'foco' } }],
   ['Escolhida', { cartas: uma, escolhida: 's' }],
+  ['Sem custo', { cartas: [{ ...FOLHA[0], custo: null }] }],
   ['Não conhecida', { cartas: [{ ...FOLHA[0], naMao: false, conhecida: false }] }],
   ['Vaga', { cartas: [] }],
   ['Naipe fechado', { naipe: 'copas', cartas: [], dominado: false }],

@@ -21,6 +21,7 @@ const muitas = { ...ficha, nome: LONGA.nome, dt: 34, total: 24, pe: { antes: 38,
 export function GaleriaConjuracao() {
   return <>
     <Faixa />
+    <SemCusto />
     <section id="conj-manifestacao" className="gal-bloco">
       <h2>Manifestações</h2>
       <div className="gal-bilhetes">
@@ -105,6 +106,24 @@ function Mao({ n }: { n: number }) {
   const [escolhidas, setEscolhidas] = useState<string[]>(n === 9 ? ['aceleracao'] : [])
   return <div className="gal-mao"><MaoDeCartas rotulo={`Mão de ${n}`} motivo={SINAIS.absorver} cartas={CARTAS.slice(0, n).map(c => ({ ...c, escolhida: escolhidas.includes(c.id) }))}
     aoEscolher={id => setEscolhidas(e => e.includes(id) ? e.filter(x => x !== id) : [...e, id])} /></div>
+}
+
+/** Custo ainda não preenchido: mostra "?" e não aceita clique. */
+function SemCusto() {
+  const [cliques, setCliques] = useState(0)
+  const clicou = () => setCliques(n => n + 1)
+  return <section id="conj-sem-custo" className="gal-bloco">
+    <h2>Sem custo</h2>
+    <div className="gal-faixa">
+      <Manifestacoes rotulo="Manifestações sem custo">
+        <li><Manifestacao {...TECNICAS[0]} custo={null} aoEscolher={clicou} /></li>
+        <li><Manifestacao {...TECNICAS[1]} aoEscolher={clicou} /></li>
+        <li><Manifestacao {...TECNICAS[2]} custo={null} compacta aoEscolher={clicou} /></li>
+      </Manifestacoes>
+      <div className="gal-mao"><MaoDeCartas rotulo="Mão com carta sem custo" motivo={SINAIS.absorver} cartas={CARTAS.slice(0, 4).map((c, i) => i === 1 ? { ...c, custo: null } : c)} aoEscolher={clicou} /></div>
+    </div>
+    <p role="status">Cliques aceitos: {cliques}</p>
+  </section>
 }
 
 const PE_CHEIO = 9

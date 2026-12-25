@@ -1,7 +1,7 @@
 // Suporte, corda e ilhós da folha 10, em tamanho fixo.
 
 /** Placa escura parafusada, com a boca de onde sai o cordão. */
-export const Suporte = () => <svg viewBox="0 0 18 38" width="18" height="38" className="dv-suporte" aria-hidden>
+export const Suporte = () => <svg viewBox="0 0 18 38" width="18" height="38" className="dv-condicao-suporte" aria-hidden>
   <path d="M4 0H14L18 4V34L14 38H4L0 34V4Z" fill="var(--dv-tinta)" />
   <path d="M4.7 1.6H13.3L16.4 4.7V33.3L13.3 36.4H4.7L1.6 33.3V4.7Z" fill="var(--dv-chassi-face)" />
   <path d="M1.6 5.4V4.7L4.7 1.6H13.3L16.4 4.7V5.4L13 3H5Z" fill="var(--dv-chassi-aresta)" />

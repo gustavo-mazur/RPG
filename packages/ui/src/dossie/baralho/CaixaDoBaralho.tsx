@@ -4,7 +4,6 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { Botao } from '../botoes/Botao'
 import type { NomeNaipe } from '../conjuracao/naipes'
 import { Moldura } from '../moldura/Moldura'
-import { CONSULTA_REDUZIR } from '../movimento/tempos'
 import { Orelha, Parafuso } from '../pecas/Metal'
 import { Compartimento, type PropsCompartimento } from './Compartimento'
 import { EditorDaCarta, type MudancaDeCarta } from './EditorDaCarta'
@@ -12,6 +11,7 @@ import { BASE, CAIXA, PAINEL, PLACA } from './formas'
 import { Canto } from './Canto'
 import { COMPARTIMENTOS, contagem, contar, type CartaDoBaralho } from './logica'
 import { colunas, useEscala } from './medida'
+import { semMovimento } from '../movimento/semMovimento'
 
 export type PropsCaixaDoBaralho = {
   cartas: readonly CartaDoBaralho[]
@@ -46,7 +46,7 @@ export function CaixaDoBaralho({ cartas, dominados, motivo, conhece, leva, porqu
     requestAnimationFrame(() => (carta?.isConnected ? carta : raiz.current)?.focus())
   }
   // A carta nova entra e assenta antes de o editor cobrir a caixa.
-  const abrirDepois = (id: string) => setTimeout(() => setEditando(id), window.matchMedia(CONSULTA_REDUZIR).matches ? 0 : 560)
+  const abrirDepois = (id: string) => setTimeout(() => setEditando(id), semMovimento() ? 0 : 560)
   const atual = cartas.find(c => c.id === escolhida)
   const aberta = cartas.find(c => c.id === editando)
   const { conhecidas, naMao } = contar(cartas)

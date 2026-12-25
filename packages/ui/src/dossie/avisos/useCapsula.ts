@@ -3,7 +3,7 @@
 import { createTimeline, type Timeline } from 'animejs/timeline'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { CURVA } from '../movimento/tempos'
-import { semMovimento } from '../estante/useAbertura'
+import { semMovimento } from '../movimento/semMovimento'
 import { ESCONDIDA, PARADA } from './formas'
 import type { SituacaoEnvio } from './tipos'
 

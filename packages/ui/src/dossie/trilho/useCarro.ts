@@ -3,7 +3,8 @@
 import { createTimeline } from 'animejs/timeline'
 import { cubicBezier } from 'animejs/easings/cubic-bezier'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import { CONSULTA_REDUZIR, CURVA } from '../movimento/tempos'
+import { CURVA } from '../movimento/tempos'
+import { semMovimento } from '../movimento/semMovimento'
 
 /** Arranca pesado e chega devagar. */
 const INERCIA = cubicBezier(0.5, 0, 0.25, 1)
@@ -27,7 +28,7 @@ export function useCarro(pista: RefObject<HTMLElement | null>, alvo: number) {
       el.style.setProperty('--g', String(o.g))
     }
     const largura = el.querySelector<HTMLElement>('.dv-trilho-etapa')?.offsetWidth || 1
-    if (matchMedia(CONSULTA_REDUZIR).matches || o.i < 0 || alvo < 0) {
+    if (semMovimento() || o.i < 0 || alvo < 0) {
       o.i = alvo
       o.g = 0
       return aplicar()

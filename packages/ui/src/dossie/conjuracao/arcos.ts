@@ -1,4 +1,6 @@
 export const CUSTO_MAXIMO = 12
+/** Aviso de quem não tem custo e, por isso, não pode ser usada. */
+export const SEM_CUSTO = 'Sem custo'
 const RAIO = 44, VAO = 10.5
 const n = (v: number) => +v.toFixed(2)
 const ponto = (graus: number) => {

@@ -1,0 +1,13 @@
+.gal-compactos-item { display: grid; gap: 8px; width: 530px; max-width: 100% }
+.gal-compactos-item > [data-n] { display: grid; gap: 8px; align-items: center }
+.gal-compactos-item > [data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.gal-compactos-item > [data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.gal-compactos-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 16px 14px }
+.gal-compactos-grade h3 { margin: 0 0 6px }
+.gal-compactos-grade ul, .gal-compactos-estados ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none }
+.gal-compactos-estados { display: flex; flex-wrap: wrap; gap: 24px }
+.gal-compactos-estados ul { gap: 12px; align-content: start; width: 296px }
+.gal-compactos-estados ul + ul { width: 250px }
+.gal-compactos-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px }
+.gal-compactos-preenche { width: 320px; max-width: 100%; height: 160px; margin-top: 16px }
+@media (max-width: 600px) { .gal-compactos-item > [data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)) } }

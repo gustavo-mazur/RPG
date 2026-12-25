@@ -2,7 +2,8 @@
 
 import { createTimeline } from 'animejs/timeline'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import { CONSULTA_REDUZIR, CURVA } from '../movimento/tempos'
+import { CURVA } from '../movimento/tempos'
+import { semMovimento } from '../movimento/semMovimento'
 
 /** Comprimento da haste em repouso e curso do carro, em px. */
 const HASTE = 59, CURSO = 36
@@ -28,7 +29,7 @@ export function useAlavanca(raiz: RefObject<HTMLElement | null>, vez: number, te
     const puxou = visto.current.vez !== vez, travou = visto.current.tentativa !== tentativa
     visto.current = { vez, tentativa }
     const botao = raiz.current?.querySelector<HTMLElement>('.dv-dinheiro-alavanca')
-    if (!botao || !(puxou || travou) || matchMedia(CONSULTA_REDUZIR).matches) return
+    if (!botao || !(puxou || travou) || semMovimento()) return
 
     atual.current?.cancel()
     const alvo = posicao.current

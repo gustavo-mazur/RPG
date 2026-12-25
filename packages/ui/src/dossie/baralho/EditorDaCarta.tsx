@@ -6,7 +6,7 @@ import { Segmentos } from '../botoes/Segmentos'
 import type { NomeNaipe } from '../conjuracao/naipes'
 import { Moldura } from '../moldura/Moldura'
 import { CAMPO, EDITOR, FOCO } from './formas'
-import { COMPARTIMENTOS, nomeDoNaipe, type CartaDoBaralho } from './logica'
+import { COMPARTIMENTOS, mudarCusto, nomeDoNaipe, type CartaDoBaralho } from './logica'
 
 export type MudancaDeCarta = Partial<Omit<CartaDoBaralho, 'id'>>
 
@@ -34,11 +34,12 @@ export function EditorDaCarta({ carta, dominados, aoMudar, aoExcluir, aoFechar }
         <Caixa><input className="dv-nativo" maxLength={120} placeholder="Nome da carta" value={carta.nome} onChange={e => aoMudar({ nome: e.target.value })} /></Caixa>
       </label>
       <div className="dv-baralho-custo">
-        <BotaoMetal sinal="menos" rotulo="Diminuir o custo" disabled={carta.custo <= 0} onClick={() => aoMudar({ custo: carta.custo - 1 })} />
-        <output aria-live="polite">{carta.custo} <small>PE</small></output>
-        <BotaoMetal sinal="mais" rotulo="Aumentar o custo" onClick={() => aoMudar({ custo: carta.custo + 1 })} />
+        <BotaoMetal sinal="menos" rotulo="Diminuir o custo" disabled={!carta.custo} onClick={() => aoMudar({ custo: mudarCusto(carta.custo, -1) })} />
+        <output aria-live="polite">{carta.custo ?? '?'} <small>PE</small></output>
+        <BotaoMetal sinal="mais" rotulo="Aumentar o custo" onClick={() => aoMudar({ custo: mudarCusto(carta.custo, 1) })} />
       </div>
     </div>
+    {carta.custo === null && <p className="dv-baralho-alerta">Sem custo. A carta não pode ser usada até você preencher.</p>}
     <Segmentos rotulo="Naipe da carta" opcoes={COMPARTIMENTOS} valor={carta.naipe} aoMudar={naipe => aoMudar({ naipe })} />
     <label>Texto da carta
       <Caixa><textarea className="dv-nativo" rows={4} maxLength={1000} placeholder="O que esta carta muda?" value={carta.texto ?? ''} onChange={e => aoMudar({ texto: e.target.value })} /></Caixa>

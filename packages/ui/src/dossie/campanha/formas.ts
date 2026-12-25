@@ -38,3 +38,5 @@ export const BOTAO = desenhar(botao, [
   { cor: 'var(--dv-chassi)', recuo: 8.25 },
 ])
 export const FOCO_BOTAO = desenhar(botao, foco)
+/** Etiqueta de jogador, na lista do mestre: crachá deitado, só folha e espessura. */
+export const ETIQUETA = desenhar(recortar({ corte: 11 }), [{ cor: 'var(--dv-tinta)' }, ...folhaForte({ margem: [0, 0, 4, 0], traco: 2.5 })])

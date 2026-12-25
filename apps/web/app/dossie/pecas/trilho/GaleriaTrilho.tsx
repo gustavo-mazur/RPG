@@ -1,25 +1,24 @@
 'use client'
 
 import '@rpg/ui/src/dossie'
-import { Prensa, TrilhoDeEtapas, type Etapa, type Situacao } from '@rpg/ui/src/dossie/trilho'
-import '@rpg/ui/src/dossie/trilho/trilho.css'
+import { Prensa, TrilhoDeEtapas, type Etapa, type SituacaoDaEtapa } from '@rpg/ui/src/dossie/trilho'
 import { useState } from 'react'
 import '../../galeria.css'
 import './trilho.css'
 
 const NOMES = ['Perfil', 'Atributos e aspectos', 'Perícias', 'Habilidades', 'Essência e cartas', 'Equipamentos', 'Revisão']
-const etapas = (s: (Situacao | number)[]): Etapa[] => NOMES.map((nome, i) => {
+const etapas = (s: (SituacaoDaEtapa | number)[]): Etapa[] => NOMES.map((nome, i) => {
   const v = s[i] ?? 'a-fazer'
   return { id: nome, nome, situacao: typeof v === 'number' ? 'falta' : v, faltam: typeof v === 'number' ? v : undefined }
 })
-const FOLHA: (Situacao | number)[] = ['completa', 'completa', 'a-fazer', 1]
-const TUDO: Situacao[] = NOMES.map(() => 'completa')
+const FOLHA: (SituacaoDaEtapa | number)[] = ['completa', 'completa', 'a-fazer', 1]
+const TUDO: SituacaoDaEtapa[] = NOMES.map(() => 'completa')
 
-function Viva({ id, inicial = FOLHA, em = 2 }: { id: string; inicial?: (Situacao | number)[]; em?: number }) {
+function Viva({ id, inicial = FOLHA, em = 2 }: { id: string; inicial?: (SituacaoDaEtapa | number)[]; em?: number }) {
   const [lista, setLista] = useState(() => etapas(inicial))
   const [atual, setAtual] = useState(NOMES[em])
   const [concluida, setConcluida] = useState(false)
-  const muda = (todas: boolean, situacao: Situacao) => {
+  const muda = (todas: boolean, situacao: SituacaoDaEtapa) => {
     setLista(l => l.map(e => todas || e.id === atual ? { id: e.id, nome: e.nome, situacao } : e))
     if (situacao !== 'completa') setConcluida(false)
   }
@@ -35,7 +34,7 @@ function Viva({ id, inicial = FOLHA, em = 2 }: { id: string; inicial?: (Situacao
   </div>
 }
 
-function Uma({ id, legenda, situacao, atual, estado }: { id: string; legenda: string; situacao: Situacao; atual?: boolean; estado?: 'cima' | 'foco' }) {
+function Uma({ id, legenda, situacao, atual, estado }: { id: string; legenda: string; situacao: SituacaoDaEtapa; atual?: boolean; estado?: 'cima' | 'foco' }) {
   const etapa: Etapa = { id: 'p', numero: 3, nome: 'Perícias', situacao, faltam: situacao === 'falta' ? 1 : undefined, 'data-estado': estado }
   return <figure id={`trilho-${id}`} className="gal-mostra gal-trilho33-uma">
     <TrilhoDeEtapas etapas={[etapa]} atual={atual ? 'p' : ''} aoIr={() => {}} />

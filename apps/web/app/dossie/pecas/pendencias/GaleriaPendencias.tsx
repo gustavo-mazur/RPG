@@ -1,20 +1,19 @@
 'use client'
 
 import '@rpg/ui/src/dossie'
-import { AmostraDaTira, QuadroDePendencias, type Pendencia } from '@rpg/ui/src/dossie/pendencias'
-import '@rpg/ui/src/dossie/pendencias/pendencias.css'
+import { AmostraDaTira, QuadroDePendencias, type ItemPendente } from '@rpg/ui/src/dossie/pendencias'
 import { useState } from 'react'
 import './pendencias-galeria.css'
 
 // Frases da folha 34.
-const FOLHA: Pendencia[] = [
+const FOLHA: ItemPendente[] = [
   { id: 'graus', etapa: 3, texto: 'Eleve duas perícias ao grau 2.' },
   { id: 'habilidades', etapa: 4, texto: 'Escolha três habilidades.' },
   { id: 'manifestacao', etapa: 5, texto: 'Dê um nome à manifestação.' },
   { id: 'proficiencias', etapa: 6, texto: 'Escolha exatamente 2 proficiências.' },
   { id: 'ajustes', etapa: 6, texto: 'Informe o motivo de cada ajuste da mesa.' },
 ]
-const MUITAS: Pendencia[] = [
+const MUITAS: ItemPendente[] = [
   { id: 'longa', etapa: 2, texto: 'Distribua os pontos de atributo e de aspecto que ainda sobram e escolha qual atributo vale para a Sobrecarga antes de continuar a criação.' },
   { id: 'nome', etapa: 1, texto: 'Dê um nome ao personagem.' },
   ...Array.from({ length: 12 }, (_, i) => ({ ...FOLHA[i % 5]!, id: `m${i}` })),

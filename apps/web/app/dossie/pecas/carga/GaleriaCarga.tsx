@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { Botao } from '@rpg/ui/src/dossie'
 import { EstojoDeCarga, type ItemCarregado, type PropsEstojoDeCarga } from '@rpg/ui/src/dossie/carga'
-import '@rpg/ui/src/dossie/carga/carga.css'
+import '../../galeria.css'
+import './galeriaCarga.css'
 
 const item = (nome: string, espacos: number | null, preparado = false): ItemCarregado => ({ id: nome, nome, espacos, preparado })
 const NOVE = [item('Faca de combate', 1, true), item('Pistola', 1, true), item('Kit médico', 1, true), item('Rádio', 1, true),

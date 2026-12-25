@@ -3,9 +3,3 @@
 @import "./rodada.css";
 @import "./condicao.css";
 @import "./habilidade.css";
-
-/* Barra de rolagem de metal, sempre à vista: é o único sinal de que há mais itens abaixo. */
-.dv-rola::-webkit-scrollbar { width: 9px }
-.dv-rola::-webkit-scrollbar-track { border: solid var(--dv-tinta); border-width: 0 0 0 1.5px; background: var(--dv-trilho-luz) }
-.dv-rola::-webkit-scrollbar-thumb { border: 1.5px solid var(--dv-tinta); background: linear-gradient(90deg, var(--dv-metal-luz) 2px, var(--dv-metal) 0 4px, var(--dv-metal-sombra) 0) }
-@supports not selector(::-webkit-scrollbar) { .dv-rola { scrollbar-width: thin; scrollbar-color: var(--dv-trilho-sombra) var(--dv-trilho-luz) } }

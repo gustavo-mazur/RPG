@@ -2,15 +2,14 @@
 
 import { useState } from 'react'
 import '@rpg/ui/src/dossie'
-import { RodaDeAspectos, RodaPequena, type Aspecto, type Valores } from '@rpg/ui/src/dossie/roda'
-import '@rpg/ui/src/dossie/roda/roda.css'
+import { RodaDeAspectos, RodaPequena, type Aspecto, type ValoresDosAspectos } from '@rpg/ui/src/dossie/roda'
 import './galeriaRoda.css'
 
-const FOLHA: Valores = { combate: 1, defesa: 2, criacao: 0, introspeccao: 2, manipulacao: 0, adaptacao: 0 }
-const ZERO: Valores = { combate: 0, defesa: 0, criacao: 0, introspeccao: 0, manipulacao: 0, adaptacao: 0 }
+const FOLHA: ValoresDosAspectos = { combate: 1, defesa: 2, criacao: 0, introspeccao: 2, manipulacao: 0, adaptacao: 0 }
+const ZERO: ValoresDosAspectos = { combate: 0, defesa: 0, criacao: 0, introspeccao: 0, manipulacao: 0, adaptacao: 0 }
 
 function Viva({ inicio = FOLHA, limite = 2, aberto = null, editavel = true, total }:
-  { inicio?: Valores; limite?: number; aberto?: Aspecto | null; editavel?: boolean; total?: number }) {
+  { inicio?: ValoresDosAspectos; limite?: number; aberto?: Aspecto | null; editavel?: boolean; total?: number }) {
   const [valores, setValores] = useState(inicio)
   const [escolhido, setEscolhido] = useState(aberto)
   const sobra = total === undefined ? undefined : total - Object.values(valores).reduce((a, b) => a + b, 0)

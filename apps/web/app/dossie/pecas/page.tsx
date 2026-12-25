@@ -1,17 +1,5 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import '@rpg/ui/src/dossie/arquivo/arquivo.css'
-import '@rpg/ui/src/dossie/distribuir/distribuir.css'
-import '@rpg/ui/src/dossie/convocacao/convocacao.css'
-import '@rpg/ui/src/dossie/convocacao/codigo.css'
-import '@rpg/ui/src/dossie/fichario/fichario.css'
-import '../galeria.css'
-import './arquivo/arquivo.css'
-import './carga/galeriaCarga.css'
-import './convocacao/convocacao-galeria.css'
-import './distribuir/distribuir.css'
-import './fichario/fichario.css'
-import './pecas.css'
 import { Galeria } from '../Galeria'
 import { GaleriaArquivo } from './arquivo/GaleriaArquivo'
 import { GaleriaAvisos } from './avisos/GaleriaAvisos'
@@ -22,6 +10,7 @@ import { GaleriaCampos } from './campos/GaleriaCampos'
 import { GaleriaCarga } from './carga/GaleriaCarga'
 import { GaleriaCartuchos } from './cartuchos/GaleriaCartuchos'
 import { GaleriaChaves } from './chaves/GaleriaChaves'
+import { GaleriaCompactos } from './compactos/GaleriaCompactos'
 import { GaleriaConvocacao } from './convocacao/GaleriaConvocacao'
 import { GaleriaCredencial } from './credencial/GaleriaCredencial'
 import { GaleriaDinheiro } from './dinheiro/GaleriaDinheiro'
@@ -30,11 +19,15 @@ import { GaleriaEstante } from './estante/GaleriaEstante'
 import { GaleriaFichario } from './fichario/GaleriaFichario'
 import { GaleriaImplantes } from './implantes/GaleriaImplantes'
 import { GaleriaItens } from './itens/GaleriaItens'
+import { GaleriaJanela } from './janela/GaleriaJanela'
+import { GaleriaMesa } from './mestre/GaleriaMesa'
 import { GaleriaPendencias } from './pendencias/GaleriaPendencias'
 import { GaleriaRoda } from './roda/GaleriaRoda'
 import { GaleriaRoleta } from './roleta/GaleriaRoleta'
 import { GaleriaSuporte } from './suporte/GaleriaSuporte'
 import { GaleriaTrilho } from './trilho/GaleriaTrilho'
+import '../galeria.css'
+import './pecas.css'
 
 export const metadata: Metadata = { title: 'Dossiê vivo · todas as peças', robots: { index: false } }
 
@@ -44,6 +37,7 @@ const PECAS = [
   ['carga', 'Carga', GaleriaCarga], ['itens', 'Itens', GaleriaItens], ['suporte', 'Equipado', GaleriaSuporte],
   ['implantes', 'Implantes', GaleriaImplantes], ['dinheiro', 'Dinheiro', GaleriaDinheiro], ['credencial', 'Credencial', GaleriaCredencial],
   ['arquivo', 'Personagens', GaleriaArquivo], ['distribuir', 'Atributos', GaleriaDistribuir], ['campos', 'Campos e escolha', GaleriaCampos],
+  ['compactos', 'Tamanhos compactos', GaleriaCompactos], ['janela', 'Janela comum', GaleriaJanela], ['mestre', 'Mesa do mestre', GaleriaMesa],
   ['fichario', 'Fichário', GaleriaFichario], ['trilho', 'Etapas', GaleriaTrilho], ['pendencias', 'Falta preencher', GaleriaPendencias],
   ['campanha', 'Campanha', GaleriaCampanha], ['convocacao', 'Convocação', GaleriaConvocacao], ['chaves', 'Chaves de leitura', GaleriaChaves],
   ['avisos', 'Avisos', GaleriaAvisos],

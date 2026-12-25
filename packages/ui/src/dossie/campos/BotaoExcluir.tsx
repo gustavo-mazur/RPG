@@ -2,12 +2,12 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Moldura } from '../moldura/Moldura'
-import { CONSULTA_REDUZIR } from '../movimento/tempos'
 import { ParafusoForte } from '../pecas/ParafusoForte'
 import { BotaoPlaca } from './BotaoPlaca'
 import { Presilha } from './Ferragens'
 import { CAIXA, DOBRADICA, ENCAIXE, TAMPA, TAMPA_FOCO, VERSO } from './formas'
 import { juntar } from './logica'
+import { semMovimento } from '../movimento/semMovimento'
 
 /** Quanto dura fechar: a tampa desce, a caixa recolhe e o fecho bate. Igual a excluir.css. */
 const FECHAR = 460, APERTAR = 150
@@ -47,7 +47,7 @@ export function BotaoExcluir({ nome, aoExcluir, disabled = false, motivo, classN
 
   useEffect(() => {
     if (aberta || !montada) return
-    const espera = matchMedia(CONSULTA_REDUZIR).matches ? 0 : FECHAR + (apertado ? APERTAR : 0)
+    const espera = semMovimento() ? 0 : FECHAR + (apertado ? APERTAR : 0)
     const t = setTimeout(() => { setMontada(false); raiz.current?.removeAttribute('data-baixo') }, espera)
     return () => clearTimeout(t)
   }, [aberta, montada, apertado])

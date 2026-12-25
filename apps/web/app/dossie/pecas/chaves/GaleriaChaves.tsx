@@ -2,18 +2,17 @@
 
 import { useRef, useState } from 'react'
 import '@rpg/ui/src/dossie'
-import { ArteDaChave, ChavesDeLeitura, type Endereco, type EstadoDaChave, type LinkAtivo, type PropsChaves } from '@rpg/ui/src/dossie/chaves'
-import '@rpg/ui/src/dossie/chaves/chaves.css'
+import { ArteDaChave, ChavesDeLeitura, type EnderecoDeLeitura, type EstadoDaChave, type LinkDeLeitura, type PropsChavesDeLeitura } from '@rpg/ui/src/dossie/chaves'
 import './chaves.css'
 
-const DOIS: LinkAtivo[] = [{ id: 'a', criadoEm: '2026-12-23T23:05' }, { id: 'b', criadoEm: '2026-12-22T19:47' }]
-const ONZE: LinkAtivo[] = ['12-23T21:04', '12-22T19:47', '12-20T23:12', '12-18T14:30', '12-15T22:12', '12-11T09:55', '12-08T20:01', '12-01T18:40', '11-24T22:26', '11-17T21:33', '11-10T13:08']
+const DOIS: LinkDeLeitura[] = [{ id: 'a', criadoEm: '2026-12-23T23:05' }, { id: 'b', criadoEm: '2026-12-22T19:47' }]
+const ONZE: LinkDeLeitura[] = ['12-23T21:04', '12-22T19:47', '12-20T23:12', '12-18T14:30', '12-15T22:12', '12-11T09:55', '12-08T20:01', '12-01T18:40', '11-24T22:26', '11-17T21:33', '11-10T13:08']
   .map((d, i) => ({ id: `m${i}`, criadoEm: `2026-${d}` }))
 const URL = 'https://exemplo/#ler=...'
 
 /** A galeria faz o papel da tela: cria, copia e revoga. */
 function Viva({ inicio = [], novo, falha, atraso = 500, ...props }:
-  { inicio?: LinkAtivo[]; novo?: Endereco; falha?: boolean; atraso?: number } & Partial<PropsChaves>) {
+  { inicio?: LinkDeLeitura[]; novo?: EnderecoDeLeitura; falha?: boolean; atraso?: number } & Partial<PropsChavesDeLeitura>) {
   const [links, setLinks] = useState(inicio)
   const [endereco, setEndereco] = useState(novo)
   const [criando, setCriando] = useState(false)

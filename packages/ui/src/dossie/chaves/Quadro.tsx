@@ -1,11 +1,10 @@
 'use client'
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { CONSULTA_REDUZIR } from '../movimento/tempos'
 import { arrumar, soltar, type LinkAtivo } from './logica'
 import { Nicho } from './Nicho'
+import { semMovimento } from '../movimento/semMovimento'
 
-const reduz = () => matchMedia(CONSULTA_REDUZIR).matches
 
 /** O quadro de ganchos: um nicho por link, pelo menos quatro. O que não couber rola por dentro, de nicho em nicho. */
 export function Quadro({ links, copiada, revogando = [], aoRevogar }: {
@@ -43,12 +42,12 @@ export function Quadro({ links, copiada, revogando = [], aoRevogar }: {
     const el = lista.current!, li = novas[0] && el.querySelector<HTMLElement>(`[data-id="${CSS.escape(novas[0])}"]`)
     if (!li) return
     const fora = li.offsetLeft < el.scrollLeft - 1 || li.offsetLeft + li.offsetWidth > el.scrollLeft + el.clientWidth + 1
-    if (fora) el.scrollTo({ left: li.offsetLeft, behavior: reduz() ? 'auto' : 'smooth' })
+    if (fora) el.scrollTo({ left: li.offsetLeft, behavior: semMovimento() ? 'auto' : 'smooth' })
   }, [novas])
 
   const andar = (sentido: number) => {
     const el = lista.current!, passo = el.querySelector('li')!.offsetWidth + 8
-    el.scrollBy({ left: sentido * passo, behavior: reduz() ? 'auto' : 'smooth' })
+    el.scrollBy({ left: sentido * passo, behavior: semMovimento() ? 'auto' : 'smooth' })
   }
   const rola = rolo.parte < .99
   return <div className="dv-chaves-quadro">

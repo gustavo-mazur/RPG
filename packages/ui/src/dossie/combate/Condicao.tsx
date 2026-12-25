@@ -78,7 +78,7 @@ function Item({ item, saindo, novo, aoRemover, aoSair }: NaLista<CondicaoAtiva> 
       .add('.dv-etiqueta', { rotate: [0, 4], y: [0, 3], duration: TEMPO.toque })
       .add('.dv-etiqueta', { y: 64, x: 10, rotate: 11, duration: TEMPO.longo, ease: CURVA.sair })
       .add('.dv-etiqueta', { opacity: 0, duration: TEMPO.curto, ease: CURVA.sair }, `-=${TEMPO.curto}`)
-      .add('.dv-suporte, .dv-cordao', { opacity: 0, duration: TEMPO.curto }, `-=${TEMPO.toque}`)
+      .add('.dv-condicao-suporte, .dv-cordao', { opacity: 0, duration: TEMPO.curto }, `-=${TEMPO.toque}`)
       .add(raiz.current!, { height: 0, marginBottom: 0, duration: TEMPO.curto })
   }, [saindo], () => { if (saindo) aoSair() })
   return <li ref={raiz} inert={saindo} aria-hidden={saindo || undefined} data-saindo={saindo || undefined}>

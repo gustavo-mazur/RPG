@@ -3,7 +3,7 @@
 import { animate } from 'animejs/animation'
 import { cubicBezier } from 'animejs/easings/cubic-bezier'
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { CONSULTA_REDUZIR } from '../movimento/tempos'
+import { semMovimento } from '../movimento/semMovimento'
 
 export const DURACAO = 840
 /** A capa é pesada: custa a sair, ganha velocidade e chega devagar. */
@@ -71,7 +71,7 @@ export function useAbertura(raiz: RefObject<HTMLElement | null>, aberta: boolean
     if (vez === 0) return
     const alvo = aberta ? 1 : 0
     const acabar = () => { lugar.current = alvo; limpar(el); setFim(vez) }
-    if (matchMedia(CONSULTA_REDUZIR).matches) return acabar()
+    if (semMovimento()) return acabar()
     const t = { p: lugar.current }
     pintar(el, t.p, aberta)
     const anima = animate(t, {

@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { BotaoExcluir, CampoDeEscolha, CampoDeTexto, CampoLongo, filtrar, JanelaDeEscolha } from '.'
+import { BotaoExcluir, CampoDeEscolha, CampoDeTexto, CampoLongo, filtrarOpcoes, JanelaDeEscolha } from '.'
 
 describe('campos', () => {
   it('busca sem ligar para acento e maiúscula, no nome e na frase', () => {
     const lista = [{ nome: 'Proteção', frase: 'reduz ataques' }, { nome: 'Dano', frase: 'fere um alvo' }]
-    expect(filtrar(lista, ' PROTECAO ').map(o => o.nome)).toEqual(['Proteção'])
-    expect(filtrar(lista, 'alvo').map(o => o.nome)).toEqual(['Dano'])
-    expect(filtrar(lista, '')).toHaveLength(2)
+    expect(filtrarOpcoes(lista, ' PROTECAO ').map(o => o.nome)).toEqual(['Proteção'])
+    expect(filtrarOpcoes(lista, 'alvo').map(o => o.nome)).toEqual(['Dano'])
+    expect(filtrarOpcoes(lista, '')).toHaveLength(2)
   })
 
   it('liga rótulo, erro e contador ao campo', () => {

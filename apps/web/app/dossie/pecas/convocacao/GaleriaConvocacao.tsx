@@ -2,7 +2,9 @@
 
 import '@rpg/ui/src/dossie'
 import { useEffect, useRef, useState } from 'react'
-import { Convocacao, EntrarComCodigo, type PropsConvocacao, type Situacao } from '@rpg/ui/src/dossie/convocacao'
+import { Convocacao, EntrarComCodigo, type PropsConvocacao, type SituacaoDaConvocacao } from '@rpg/ui/src/dossie/convocacao'
+import '../../galeria.css'
+import './convocacao-galeria.css'
 
 const DADOS = { campanha: 'O andar que não existe', mestre: 'Helena', codigo: 'K7QM2RXD' }
 const LONGO = 'O estranho caso do elevador que só para no andar que ninguém consegue encontrar'.padEnd(80, '.').slice(0, 80)
@@ -10,7 +12,7 @@ const LONGO = 'O estranho caso do elevador que só para no andar que ninguém co
 /** A peça como o produto a usaria: a galeria faz o papel do servidor. */
 function Viva() {
   const [aberta, setAberta] = useState(false)
-  const [situacao, setSituacao] = useState<Situacao>('pronta')
+  const [situacao, setSituacao] = useState<SituacaoDaConvocacao>('pronta')
   const relogio = useRef<number>(undefined)
   useEffect(() => () => clearTimeout(relogio.current), [])
   return <div id="convocacao-viva">
@@ -45,7 +47,7 @@ const ESTADOS: [string, string, Partial<PropsConvocacao>][] = [
 ]
 
 function Trocas() {
-  const [situacao, setSituacao] = useState<Situacao>('pronta')
+  const [situacao, setSituacao] = useState<SituacaoDaConvocacao>('pronta')
   const [volta, setVolta] = useState(0)
   return <div id="convocacao-trocas">
     <p className="gal-convocacao-controles">

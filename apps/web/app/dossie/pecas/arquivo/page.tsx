@@ -1,9 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import '@rpg/ui/src/dossie/arquivo/arquivo.css'
-import '../../galeria.css'
-import './arquivo.css'
 import { GaleriaArquivo } from './GaleriaArquivo'
+import '../../galeria.css'
 
 export const metadata: Metadata = { title: 'Dossiê vivo · arquivo de personagens', robots: { index: false } }
 

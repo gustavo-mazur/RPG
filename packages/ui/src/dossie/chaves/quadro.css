@@ -8,13 +8,13 @@
 .dv-chaves-arte text { fill: var(--dv-tinta); stroke: none; font-family: var(--dv-fonte-titulo); font-weight: 900; text-anchor: middle }
 .dv-chaves-nicho > .dv-botao { position: absolute; bottom: 6px; min-width: min(100%, 104px) }
 
-.dv-chaves-chave, .dv-chaves-etiqueta, .dv-chaves-gancho, [data-p=argola], [data-p=cima], [data-p=baixo] { transform-box: view-box }
+.dv-chaves-chave, .dv-chaves-etiqueta, .dv-chaves-gancho, .dv-chaves-chave :is([data-p=argola], [data-p=cima], [data-p=baixo]) { transform-box: view-box }
 .dv-chaves-chave { transform-origin: 71px 92px; transition: rotate 460ms cubic-bezier(.3, 2.2, .5, 1) }
 .dv-chaves-etiqueta { transform-origin: 95px 180px; transition: rotate 520ms cubic-bezier(.3, 2.4, .5, 1) 80ms }
 .dv-chaves-gancho { transform-origin: 71px 40px }
-[data-p=cima] { transform-origin: 66px 200px }
-[data-p=baixo] { transform-origin: 60px 280px }
-[data-p=cima], [data-p=baixo] { opacity: 0 }
+.dv-chaves-chave [data-p=cima] { transform-origin: 66px 200px }
+.dv-chaves-chave [data-p=baixo] { transform-origin: 60px 280px }
+.dv-chaves-chave :is([data-p=cima], [data-p=baixo]) { opacity: 0 }
 .dv-chaves-frente, .dv-chaves-costas { transform-box: view-box; transform-origin: 108px 260px; transition: scale 130ms ease-in }
 .dv-chaves-costas { scale: 0 1 }
 .dv-chaves-nicho[data-copiada] .dv-chaves-frente { scale: 0 1 }

@@ -3,7 +3,8 @@
 import { animate } from 'animejs/animation'
 import { cubicBezier } from 'animejs/easings/cubic-bezier'
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { CONSULTA_REDUZIR, CURVA } from '../movimento/tempos'
+import { CURVA } from '../movimento/tempos'
+import { semMovimento } from '../movimento/semMovimento'
 
 const trecho = (p: number, de: number, ate: number) => Math.min(1, Math.max(0, (p - de) / (ate - de)))
 const PESO = cubicBezier(.55, .05, .3, 1)
@@ -48,7 +49,7 @@ export function usePercurso(raiz: RefObject<HTMLElement | null>, alvo: number, d
     const el = raiz.current
     if (!el) return
     const acabar = () => { lugar.current = alvo; pintar(el, alvo); setFim(alvo) }
-    if (lugar.current === alvo || matchMedia(CONSULTA_REDUZIR).matches) return acabar()
+    if (lugar.current === alvo || semMovimento()) return acabar()
     const t = { v: lugar.current }
     const anima = animate(t, {
       v: alvo, ease: 'linear', duration: duracao * Math.abs(alvo - t.v),

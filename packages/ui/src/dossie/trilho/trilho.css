@@ -1,5 +1,5 @@
 /* Trilho de etapas, folha 33. `.dv-trilho` sozinho é do metal comum: aqui tudo leva sufixo. */
-.dv-trilho-etapas { container: trilho / inline-size; display: flex; flex-wrap: wrap; align-items: flex-start; min-width: 0 }
+.dv-trilho-etapas { container: dv-trilho / inline-size; display: flex; flex-wrap: wrap; align-items: flex-start; min-width: 0 }
 .dv-trilho-via { flex: 1; min-width: 0; padding: 0 14px }
 /* `--t` é o alto das placas; `--r`, o alto do trilho. A altura sai dos dois. */
 .dv-trilho-pista { --t: 14px; --r: 168px; --m: 15px; --ov: clamp(8px, calc(100cqw / var(--n) * .07), 15px); --g: 0; position: relative; isolation: isolate; container-type: inline-size; height: calc(var(--r) + 42px) }
@@ -62,7 +62,7 @@
 .dv-trilho-visor { display: none }
 
 /* Estreito: placas só com número e pino, etapa atual inteira no visor e a prensa embaixo. */
-@container trilho (max-width: 759px) {
+@container dv-trilho (max-width: 759px) {
   [data-compacta] .dv-trilho-via { flex-basis: 100%; padding: 0 12px }
   [data-compacta] .dv-trilho-pista { --t: 14px; --r: 98px; --m: 7px; --ov: 5px }
   [data-compacta] .dv-trilho-nome, [data-compacta] .dv-trilho-texto .dv-trilho-falta { display: none }

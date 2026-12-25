@@ -3,9 +3,10 @@
 import { animate } from 'animejs/animation'
 import { cleanInlineStyles } from 'animejs/utils'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { CONSULTA_REDUZIR, CURVA } from '../movimento/tempos'
+import { CURVA } from '../movimento/tempos'
 import { useMudou } from '../movimento/useMudou'
 import { DesenhoDoPrendedor } from './Ferragens'
+import { semMovimento } from '../movimento/semMovimento'
 
 /**
  * Só se move quando `fixada` muda. Fixar: aperta a alça e abre a boca no alto, desce, morde.
@@ -20,7 +21,7 @@ export function Prendedor({ fixada }: { fixada: boolean }) {
   useLayoutEffect(() => {
     const el = raiz.current
     if (!vez || !el) return
-    if (matchMedia(CONSULTA_REDUZIR).matches) { if (!fixada) setSaiu(vez); return }
+    if (semMovimento()) { if (!fixada) setSaiu(vez); return }
     const alca = el.querySelector<SVGGElement>('.dv-fichario-alca')!, cima = el.querySelector<SVGGElement>('.dv-fichario-cima')!
     const vao = el.querySelector<SVGPathElement>('.dv-fichario-vao-da-boca')!
     // Unidades do desenho: 70 são uns 13 px na tela.

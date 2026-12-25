@@ -2,7 +2,6 @@
 
 import '@rpg/ui/src/dossie'
 import { Item, ObjetoDoTipo, VagaDeItem, type PropsItem, type TipoDeItem } from '@rpg/ui/src/dossie/itens'
-import '@rpg/ui/src/dossie/itens/itens.css'
 import { useState } from 'react'
 import './itens.css'
 

@@ -2,9 +2,9 @@
 
 import { animate } from 'animejs/animation'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import { CONSULTA_REDUZIR, CURVA, TEMPO } from '../movimento/tempos'
+import { CURVA, TEMPO } from '../movimento/tempos'
+import { semMovimento } from '../movimento/semMovimento'
 
-export const semMovimento = () => window.matchMedia(CONSULTA_REDUZIR).matches
 
 /** Cada pasta empurra as de baixo pela soma do que ainda falta abrir nas de cima. */
 function empurrar(lista: Element) {

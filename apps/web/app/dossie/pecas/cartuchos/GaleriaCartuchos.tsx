@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { effects, forms } from '@rpg/catalog'
 import '@rpg/ui/src/dossie'
 import { Cartucho, EstojoDeCartuchos, IconeEssencia, VagaDeCartucho, type NomeIconeEssencia } from '@rpg/ui/src/dossie/cartuchos'
-import '@rpg/ui/src/dossie/cartuchos/cartuchos.css'
 import './galeriaCartuchos.css'
 
 const FRASES: Record<NomeIconeEssencia, string> = {

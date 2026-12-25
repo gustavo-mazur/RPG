@@ -1,13 +1,12 @@
 'use client'
 
 import '@rpg/ui/src/dossie'
-import { PastaDeCampanha, type Pessoa, type PropsPasta } from '@rpg/ui/src/dossie/campanha'
-import '@rpg/ui/src/dossie/campanha/campanha.css'
+import { PastaDeCampanha, type PessoaDaCampanha, type PropsPastaDeCampanha } from '@rpg/ui/src/dossie/campanha'
 import { useState } from 'react'
 import { FOTOS } from '../../exemplosIdentidade'
 import './campanha.css'
 
-const p = (id: string, nome: string, foto: Pessoa['foto'] = FOTOS.comum, jogador?: string): Pessoa => ({ id, nome, foto, jogador })
+const p = (id: string, nome: string, foto: PessoaDaCampanha['foto'] = FOTOS.comum, jogador?: string): PessoaDaCampanha => ({ id, nome, foto, jogador })
 const TRES = [p('celia', 'Célia do Arquivo', FOTOS.comum, 'Téo'), p('zeca', 'Zeca Fontes', FOTOS.clara, 'Mara'), p('irene', 'Irene Salgado', FOTOS.ilustracao, 'Lia')]
 const NIVALDO = p('nivaldo', 'Nivaldo Epaminondas', FOTOS.comum, 'Duda')
 const gente = (n: number) => Array.from({ length: n }, (_, i) => ({ ...TRES[i % 3], id: `g${i}` }))
@@ -48,7 +47,7 @@ function Viva() {
   </>
 }
 
-const Caso = ({ nome, ...props }: PropsPasta & { nome: string }) =>
+const Caso = ({ nome, ...props }: PropsPastaDeCampanha & { nome: string }) =>
   <figure className="gal-mostra gal-campanha-caso" data-caso={nome}><PastaDeCampanha {...props} /><figcaption>{nome}</figcaption></figure>
 
 const jogador = { tipo: 'jogador', titulo: 'O andar que não existe', mestre: 'Helena', colegas: TRES, aoAbrir: nada, aoLevarFicha: nada, aoSair: nada } as const

@@ -6,6 +6,8 @@ import type { Faces, NomeAtributo } from '@rpg/ui/src/dossie'
 import { DistribuirAtributos } from '@rpg/ui/src/dossie/distribuir'
 
 import { Estados } from './Estados'
+import '../../galeria.css'
+import './distribuir.css'
 
 type Valores = Record<Exclude<NomeAtributo, 'ser'>, number>
 // Contas de exemplo, de regras/01_personagem. A peça não sabe nenhuma delas.

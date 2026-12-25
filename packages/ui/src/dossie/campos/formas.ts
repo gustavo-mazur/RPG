@@ -20,6 +20,7 @@ const chapa = (baixo: number, fio?: number, traco: number = TRACO.grosso): Camad
 }
 
 const campo = recortar({ corte: 12 })
+const campoP = recortar({ corte: 8 })
 export const CAMPO = desenhar(campo, chapa(4))
 /** Segundo aro que aparece no ponteiro. */
 export const ARO = desenhar(campo, [{ cor: TINTA, recuo: 7, espessura: TRACO.fio, margem: [0, 0, 4, 0] }])
@@ -36,6 +37,18 @@ export const PASSOS = desenhar(recortar({ corte: 6 }), [{ cor: TINTA }, { cor: '
 export const TECLA = desenhar(recortar({ corte: 4 }), metalForte({ traco: TRACO.plano, chanfro: 3, espessura: 3 }))
 export const MARCA = desenhar(recortar({ corte: 5 }), folhaForte({ fio: 3 }))
 export const SELETOR = desenhar(recortar({ corte: 12 }), [{ cor: TINTA }, ...metalForte({ margem: [0, 0, 4, 0], traco: TRACO.grosso, chanfro: 3 })])
+
+// Tamanho compacto: as mesmas chapas, com corte e traço menores. Saem primeiro o aro e a folga, nunca o contorno e a espessura.
+export const CAMPO_P = desenhar(campoP, chapa(3, undefined, TRACO.medio))
+export const ARO_P = desenhar(campoP, [{ cor: TINTA, recuo: 5, espessura: TRACO.fio, margem: [0, 0, 3, 0] }])
+export const FOCO_P = anel(campoP)
+export const ENCAIXE_P = desenhar(recortar({ corte: 5 }), [
+  { cor: TINTA }, { cor: 'var(--dv-folha-luz)', recuo: TRACO.fio }, { cor: 'var(--dv-folha)', recuo: TRACO.fio, margem: [2, 0, 0, 0] },
+])
+export const PASSOS_P = desenhar(recortar({ corte: 4 }), [{ cor: TINTA }, { cor: 'var(--dv-metal-sombra)', recuo: TRACO.plano }])
+export const TECLA_P = desenhar(recortar({ corte: 3 }), metalForte({ traco: TRACO.fio, chanfro: 2, espessura: 1.5 }))
+export const MARCA_P = desenhar(recortar({ corte: 4 }), folhaForte({ traco: 2.25 }))
+export const SELETOR_P = desenhar(campoP, [{ cor: TINTA }, ...metalForte({ margem: [0, 0, 3, 0], chanfro: 2, espessura: 3 })])
 
 // Janela: aro de metal com orelhas nos cantos, chassi dentro e o trilho correndo em volta.
 const quadro = recortar({ corte: 18, topo: entrePontas(54, 5), lados: entrePontas(58, 5), base: entrePontas(96, 5) })

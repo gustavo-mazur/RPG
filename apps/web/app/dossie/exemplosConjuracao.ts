@@ -8,7 +8,7 @@ export const SINAIS = {
   peso: `${no(6.4, 7.4)}M8.2 7.9C13 9 16.6 12 17.3 16.2${cheio(17.8, 17.8)}`,
   bocejo: `${no(4.4, 16)}M6.1 15.4C9 14.2 8.4 8.8 10.5 8.3${no(12, 7.4)}M13.5 8.3C15.6 8.8 15 14.2 17.9 15.4${no(19.6, 16)}`,
 }
-type Tecnica = Pick<PropsManifestacao, 'nome' | 'frase' | 'motivo' | 'custo'> & { campos: NonNullable<PropsManifestacao['campos']> }
+type Tecnica = Pick<PropsManifestacao, 'nome' | 'frase' | 'motivo'> & { custo: number; campos: NonNullable<PropsManifestacao['campos']> }
 export const TECNICAS: Tecnica[] = [
   { nome: 'Absorver', frase: 'Puxa para si o que atinge um aliado próximo.', motivo: SINAIS.absorver, custo: 2, campos: [{ rotulo: 'Alcance', valor: 'Pessoal' }, { rotulo: 'Tempo', valor: 'Ação padrão' }] },
   { nome: 'Peso morto', frase: 'O ar em volta do alvo fica pesado e lento.', motivo: SINAIS.peso, custo: 3, campos: [{ rotulo: 'Alcance', valor: 'Curto (6 m)' }, { rotulo: 'Tempo', valor: 'Ação padrão' }, { rotulo: 'Dano', valor: '1d6' }] },
@@ -20,7 +20,7 @@ export const LONGA: Tecnica = {
   campos: [{ rotulo: 'Alcance', valor: 'Extremo (120 m)' }, { rotulo: 'Tempo', valor: 'Três ações completas' }, { rotulo: 'Dano', valor: '12d12 + 24' }],
 }
 const TEXTO = 'Texto da carta escrito pelo jogador.'
-export const CARTAS: CartaDaMao[] = [
+export const CARTAS: (CartaDaMao & { custo: number })[] = [
   { id: 'superacao', nome: 'Superação', naipe: 'espadas', custo: 1, texto: TEXTO }, { id: 'intensificar', nome: 'Intensificar', naipe: 'espadas', custo: 1, texto: TEXTO },
   { id: 'erosao', nome: 'Erosão', naipe: 'paus', custo: 1, texto: TEXTO }, { id: 'aceleracao', nome: 'Aceleração', naipe: 'ouros', custo: 1, texto: TEXTO },
   { id: 'controle', nome: 'Controle', naipe: 'copas', custo: 2, texto: TEXTO }, { id: 'eco', nome: 'Eco', naipe: 'paus', custo: 1, texto: TEXTO },

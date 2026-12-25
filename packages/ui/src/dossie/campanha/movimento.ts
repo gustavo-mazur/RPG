@@ -1,9 +1,9 @@
 // Os três movimentos da pasta. O React desenha o fim; aqui só se chega até ele.
 import { animate } from 'animejs/animation'
 import { createTimeline } from 'animejs/timeline'
-import { CONSULTA_REDUZIR, CURVA } from '../movimento/tempos'
+import { CURVA } from '../movimento/tempos'
+import { semMovimento } from '../movimento/semMovimento'
 
-export const semMovimento = () => matchMedia(CONSULTA_REDUZIR).matches
 const um = (raiz: HTMLElement, classe: string) => raiz.querySelector<HTMLElement>(`.dv-campanha-${classe}`)
 
 /** A capa parte de onde está (levantada ou não) e vira até ficar de perfil na dobradiça. */

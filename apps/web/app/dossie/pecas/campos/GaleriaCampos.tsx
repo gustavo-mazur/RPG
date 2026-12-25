@@ -5,7 +5,6 @@ import { effects } from '@rpg/catalog'
 import '@rpg/ui/src/dossie'
 import { BotaoExcluir, CaixaDeMarcar, CampoDeEscolha, CampoDeTexto, CampoLongo, JanelaDeEscolha, Seletor, type OpcaoDeEscolha } from '@rpg/ui/src/dossie/campos'
 import { IconeEssencia, type NomeIconeEssencia } from '@rpg/ui/src/dossie/cartuchos'
-import '@rpg/ui/src/dossie/campos/campos.css'
 import '../../galeria.css'
 import './galeriaCampos.css'
 

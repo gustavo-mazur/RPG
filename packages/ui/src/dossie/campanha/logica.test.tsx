@@ -1,4 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { ListaDeJogadores } from './ListaDeJogadores'
+import { textoDasFichas } from './logica'
 import { describe, expect, it } from 'vitest'
 import { PastaDeCampanha } from '.'
 import { contagem, lotacao, nomeValido } from './logica'
@@ -24,5 +26,17 @@ describe('pasta de campanha', () => {
     expect(html).not.toMatch(/<button(?:(?!<\/button>).)*<button/s)
     expect(html).toContain('Levar ficha')
     expect(html).toContain('Sair da campanha')
+  })
+})
+
+describe('lista de jogadores', () => {
+  it('conta as fichas e trata a lista vazia', () => {
+    expect([0, 1, 2].map(textoDasFichas)).toEqual(['Sem ficha ainda', '1 ficha', '2 fichas'])
+    expect(renderToStaticMarkup(<ListaDeJogadores jogadores={[]} />)).toContain('Ninguém entrou ainda.')
+  })
+  it('sem ação de remover, só mostra', () => {
+    const lista = [{ id: 'a', nome: 'Duda', fichas: 1 }]
+    expect(renderToStaticMarkup(<ListaDeJogadores jogadores={lista} />)).not.toContain('Remover')
+    expect(renderToStaticMarkup(<ListaDeJogadores jogadores={lista} aoRemover={() => {}} />)).toContain('aria-label="Remover Duda"')
   })
 })

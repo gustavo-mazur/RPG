@@ -4,7 +4,8 @@ import { animate } from 'animejs/animation'
 import { get, set } from 'animejs/utils'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { passos } from '../pecas/Rolete'
-import { CONSULTA_REDUZIR, CURVA } from '../movimento/tempos'
+import { CURVA } from '../movimento/tempos'
+import { semMovimento } from '../movimento/semMovimento'
 
 /** Espera o puxão da alavanca; depois cada roda, da direita para a esquerda, para um pouco mais tarde. */
 const ESPERA = 260, GIRO = 320, DEGRAU = 170
@@ -19,7 +20,7 @@ export function Tambor({ algarismo, sobe, ordem, entrando }: { algarismo: number
   useLayoutEffect(() => {
     const fita = raiz.current?.firstElementChild as HTMLElement | null
     const altura = fita?.offsetHeight
-    if (!vez || !passo || !fita || !altura || matchMedia(CONSULTA_REDUZIR).matches) return
+    if (!vez || !passo || !fita || !altura || semMovimento()) return
     // Interrompida no meio, a roda continua de onde está; a fita acaba um algarismo além de cada ponta.
     const de = Math.max(Math.min(0, passo) - 1, Math.min(Math.max(0, passo) + 1, passo + Number(get(fita, 'y', false)) / altura)) * altura
     set(fita, { y: de })

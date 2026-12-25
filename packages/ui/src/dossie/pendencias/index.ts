@@ -1,3 +1,6 @@
+import '../comum.css'
+import './pendencias.css'
+
 export { AmostraDaTira } from './Amostra'
-export { QuadroDePendencias, type PropsPendencias } from './QuadroDePendencias'
-export type { Pendencia } from './texto'
+export { QuadroDePendencias, type PropsPendencias as PropsQuadroDePendencias } from './QuadroDePendencias'
+export type { Pendencia as ItemPendente } from './texto'

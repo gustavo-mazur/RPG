@@ -1,6 +1,7 @@
 // Movimento das cartas e das garras. O React já desenhou o fim; aqui cada peça só percorre o caminho.
 import { createTimeline, type Timeline } from 'animejs/timeline'
-import { CONSULTA_REDUZIR, CURVA } from '../movimento/tempos'
+import { CURVA } from '../movimento/tempos'
+import { semMovimento } from '../movimento/semMovimento'
 
 /** Altura da carta. Igual à do pilha.css. */
 const ALTA = 235
@@ -23,7 +24,7 @@ export function fotografar(raiz: HTMLElement, ids: readonly string[]): Retrato {
 }
 
 export function mover(raiz: HTMLElement, retrato: Retrato, antes: Estado, agora: Estado) {
-  if (window.matchMedia(CONSULTA_REDUZIR).matches) return []
+  if (semMovimento()) return []
   const parar: (() => void)[] = []
   const tocar = (limpar: () => void, montar: (t: Timeline) => void) => {
     let t: Timeline | null = null, feito = false

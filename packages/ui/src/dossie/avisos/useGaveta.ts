@@ -4,7 +4,7 @@ import type { JSAnimation } from 'animejs/animation'
 import { createTimeline, type Timeline } from 'animejs/timeline'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { CURVA } from '../movimento/tempos'
-import { semMovimento } from '../estante/useAbertura'
+import { semMovimento } from '../movimento/semMovimento'
 import type { SituacaoGaveta } from './tipos'
 
 /** p: quanto a gaveta saiu (0 emperrada, 1 aberta). e: balanço da etiqueta, em graus. */

@@ -2,7 +2,7 @@
 
 import {
   Abas, AcaoTopo, Ataque, BarraTopo, Botao, BotaoMetal, Condicao, Condicoes, Golpes, Habilidade, Habilidades, Icone, IconeCombate, MarcaAspecto, NOME_ASPECTO, Painel,
-  Pendencia, Reacao, RiscoTopo, Rodada, Rolete, Salvamento, VagaCondicao, type Aspecto, type CondicaoAtiva, type PropsGolpe, type PropsHabilidade, type SituacaoSalvamento,
+  EtiquetaDePendencias, Reacao, RiscoTopo, Rodada, Rolete, Salvamento, VagaCondicao, type Aspecto, type CondicaoAtiva, type PropsGolpe, type PropsHabilidade, type SituacaoSalvamento,
 } from '@rpg/ui/src/dossie'
 import { useState, type ReactNode } from 'react'
 import { ABAS, ATAQUES, CONDICOES, HABILIDADES, MUITAS_HABILIDADES, MUITOS_ATAQUES, REACOES, TONTO, type Golpe, type Hab } from './exemplos-combate'
@@ -44,7 +44,7 @@ const Direita = () => <>
   <AcaoTopo nome="Compartilhar" icone={<Icone nome="compartilhar" tamanho={19} />} /><AcaoTopo nome="Anotar" destaque />
 </>
 const Esquerda = ({ situacao = 'salvo', pendencias = 1 }: { situacao?: SituacaoSalvamento; pendencias?: number }) => <>
-  <AcaoTopo nome="Fichas" icone={<IconeCombate nome="pasta" tamanho={19} />} href="#topo" /><Salvamento situacao={situacao} /><Pendencia total={pendencias} onClick={nada} />
+  <AcaoTopo nome="Fichas" icone={<IconeCombate nome="pasta" tamanho={19} />} href="#topo" /><Salvamento situacao={situacao} /><EtiquetaDePendencias total={pendencias} onClick={nada} />
 </>
 
 /** A parte de baixo da tela Jogar, no tamanho real. */

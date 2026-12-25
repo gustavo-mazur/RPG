@@ -61,3 +61,7 @@
 /* Não conhecida: o lugar dela, em contorno. */
 .dv-carta-vaga { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: color-mix(in srgb, var(--dv-folha) 45%, var(--dv-mesa)); stroke: var(--dv-tinta); stroke-width: 2; stroke-dasharray: 7 4.5 }
 .dv-carta[data-desconhecida] :is(.dv-carta-nome, .dv-carta-texto) { color: var(--dv-tinta-fraca) }
+
+/* Sem custo: o "?" fica numa plaquinha de alerta, como toda falta. */
+.dv-carta-indice[data-sem-custo] b { margin: -5px 0 1px; padding: 5px 5px 4px; background: var(--dv-alerta); color: var(--dv-tinta); outline: 2px solid var(--dv-tinta); scale: none }
+.dv-carta[aria-disabled=true] { cursor: not-allowed }

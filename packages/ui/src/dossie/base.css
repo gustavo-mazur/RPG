@@ -1,3 +1,10 @@
+/* Base comum. Nada aqui alcança as telas antigas, e nada aqui depende do CSS delas.
+   O reset tem peso zero (`:where`): qualquer classe de peça vence. */
+:where(.dv, .dv *), :where(.dv, .dv *)::before, :where(.dv, .dv *)::after { box-sizing: border-box }
+:where(.dv button) svg { flex-shrink: 0 }
+:where(.dv button, .dv input, .dv select, .dv textarea) { font: inherit; color: inherit }
+:where(body:has(> .dv)) { margin: 0 }
+
 /* Raiz e controles nativos. Os seletores dobrados vencem `button:disabled` e
    `:focus-visible` de apps/web/app/base.css e design.css, venha qual CSS vier antes. */
 .dv {
@@ -12,6 +19,9 @@
 }
 .dv-nativo.dv-nativo:focus-visible { outline: none }
 .dv-nativo.dv-nativo:disabled { opacity: 1; cursor: not-allowed }
+/* Quem recebe foco e não é `dv-nativo`, como uma lista que rola. */
+.dv :focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 3px }
+.dv ::selection { background: var(--dv-magia-claro); color: var(--dv-tinta) }
 .dv-oculto {
   position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
@@ -30,4 +40,8 @@
 @media (forced-colors: active) {
   .dv-moldura, .dv svg { forced-color-adjust: none }
   .dv-nativo.dv-nativo:focus-visible { outline: 3px solid Highlight; outline-offset: 3px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dv, .dv *, .dv *::before, .dv *::after { transition: none !important; animation: none !important }
 }

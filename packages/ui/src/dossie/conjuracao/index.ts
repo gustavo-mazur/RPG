@@ -1,3 +1,6 @@
+import '../comum.css'
+import './conjuracao.css'
+
 export { Selo } from './Selo'
 export { Manifestacao, Manifestacoes, type PropsManifestacao } from './Manifestacao'
 export { Carta, type PropsCarta } from './Carta'

@@ -1,9 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import '@rpg/ui/src/dossie/distribuir/distribuir.css'
-import '../../galeria.css'
-import './distribuir.css'
 import { GaleriaDistribuir } from './GaleriaDistribuir'
+import '../../galeria.css'
 
 export const metadata: Metadata = { title: 'Dossiê vivo · distribuir atributos', robots: { index: false } }
 

@@ -1,6 +1,9 @@
 /* Campos, caixa de marcar e seletor, folha 42. */
-@import "./janela.css";
+@import "../janela/janela.css";
+@import "./botao.css";
+@import "./opcoes.css";
 @import "./excluir.css";
+@import "./compacto.css";
 
 .dv-campos-bloco { box-sizing: border-box; min-width: 0; color: var(--dv-tinta) }
 .dv-campos-caixa { position: relative; isolation: isolate; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; min-height: 102px; padding: 9px 10px 17px }
@@ -80,6 +83,12 @@ textarea.dv-campos-entrada {
   background: repeating-linear-gradient(transparent 0 calc(var(--linha) - 2px), var(--dv-tinta) 0 var(--linha)) local;
 }
 textarea.dv-campos-entrada[rows="3"] { min-height: calc(var(--linha) * 3) }
+
+/* Ocupa a altura de quem o contém; o texto rola por dentro. */
+.dv-campos-preenche { display: flex; flex-direction: column; height: 100%; min-height: 0 }
+.dv-campos-preenche > .dv-campos-caixa { flex: 1; min-height: 0 }
+.dv-campos-preenche :is(.dv-campos-fila, .dv-campos-miolo) { min-height: 0 }
+.dv-campos-preenche textarea.dv-campos-entrada { align-self: stretch; height: auto; min-height: 0; max-height: none; field-sizing: fixed }
 
 /* Número: a placa de dentro e, ao lado, a caixa com as duas teclas. */
 .dv-campos-numero .dv-campos-miolo > .dv-campos-rebite { margin-inline: 4px 0 }

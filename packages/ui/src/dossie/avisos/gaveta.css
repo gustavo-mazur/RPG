@@ -10,3 +10,8 @@
 .dv-avisos-gaveta > .dv-avisos-botao { margin-top: 28px; width: min(400px, 100%) }
 .dv-avisos-gaveta .dv-avisos-tampa { min-height: 70px }
 .dv-avisos-gaveta .dv-avisos-rotulo { font-size: clamp(26px, 7cqw, 34px) }
+/* Duas versões da ficha: um botão ao lado do outro, ou empilhados quando a gaveta é estreita. */
+.dv-avisos-versoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; width: 100%; margin-top: 28px }
+.dv-avisos-versoes .dv-avisos-botao { width: 100% }
+.dv-avisos-versoes .dv-avisos-tampa { min-height: 62px; gap: 6px; padding-inline: 16px }
+.dv-avisos-versoes .dv-avisos-rotulo.dv-avisos-rotulo { font-size: 23px }

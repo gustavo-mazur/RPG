@@ -4,6 +4,8 @@ import '@rpg/ui/src/dossie'
 import { useState } from 'react'
 import { CrachaDoArquivo, GavetaDePersonagens, type PersonagemDoArquivo, type PropsCrachaDoArquivo, type RascunhoDoArquivo } from '@rpg/ui/src/dossie/arquivo'
 import { ENORME, ETAPAS, MUITOS, PERSONAGENS, RASCUNHOS } from './exemplos'
+import '../../galeria.css'
+import './arquivo.css'
 
 const nada = () => {}
 

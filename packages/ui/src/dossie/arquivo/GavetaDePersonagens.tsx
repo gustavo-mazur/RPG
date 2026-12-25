@@ -8,7 +8,7 @@ import { CrachaDoArquivo, type PersonagemDoArquivo } from './CrachaDoArquivo'
 import { vizinho } from './fila'
 import { FRENTE, FUNDO } from './formas'
 import { Parede, Puxador, Quina } from './Puxador'
-import { useArrumar } from './useArrumar'
+import { useArrumar } from '../movimento/useArrumar'
 import { useFila } from './useFila'
 import { VagaDeCriar } from './Vaga'
 
@@ -41,7 +41,7 @@ export function GavetaDePersonagens({ personagens, rascunhos = [], etapas, ocupa
   const [iniciais] = useState(() => new Set([...personagens, ...rascunhos].map(i => i.id)))
   const pendente = useRef<Pendente>(null)
   const chave = [...jogo.lista, ...rasc.lista].map(n => n.item.id).join('|')
-  const registrar = useArrumar(miolo, chave)
+  const registrar = useArrumar(miolo, '.dv-arquivo-lugar', chave, TEMPO.longo)
   const saindo = [...jogo.lista, ...rasc.lista].some(n => n.saindo)
   const [arrumando, setArrumando] = useState(false)
   useEffect(() => {

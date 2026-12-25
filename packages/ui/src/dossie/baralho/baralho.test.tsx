@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { mudarCusto } from './logica'
 import { describe, expect, it } from 'vitest'
 import { CaixaDoBaralho } from './CaixaDoBaralho'
 import { contagem, contar, guardadas, type CartaDoBaralho } from './logica'
@@ -22,5 +23,17 @@ describe('baralho', () => {
     expect(html).toContain('Dominar Controle')
     expect(html).not.toContain('Dominar Ataque')
     expect(html).toContain('na mão')
+  })
+})
+
+describe('custo nulo', () => {
+  it('sai do vazio só para cima e não passa de zero', () => {
+    expect([mudarCusto(null, 1), mudarCusto(null, -1), mudarCusto(0, -1), mudarCusto(3, 1)]).toEqual([0, null, 0, 4])
+  })
+  it('mostra "?" e a carta continua clicável para editar', () => {
+    const html = renderToStaticMarkup(<CaixaDoBaralho cartas={[{ ...cartas[0], custo: null }]} dominados={['espadas']} motivo="M0 0" />)
+    expect(html).toContain('<b>?</b>')
+    expect(html).toContain('não pode ser usada')
+    expect(html).not.toContain('aria-disabled="true"')
   })
 })

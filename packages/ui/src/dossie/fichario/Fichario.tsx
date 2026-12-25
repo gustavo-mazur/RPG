@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Moldura } from '../moldura/Moldura'
-import { CONSULTA_REDUZIR } from '../movimento/tempos'
 import { ParafusoForte } from '../pecas/ParafusoForte'
 import { Busca } from '../painel/Busca'
 import { Divisorias } from './Divisorias'
@@ -12,7 +11,8 @@ import { BEIRA, CHASSI, LOMBADA, PAINEL, REGUA } from './formas'
 import { visiveis, type AreaDoFichario, type MudancaDaNota, type NotaDoFichario } from './logica'
 import { copiarFolha, rasgar, virarFolha } from './mover'
 import { Placa } from './Placa'
-import { useArrumar } from './useArrumar'
+import { useArrumar } from '../movimento/useArrumar'
+import { semMovimento } from '../movimento/semMovimento'
 
 export type PropsFichario = {
   areas: readonly AreaDoFichario[]
@@ -24,6 +24,9 @@ export type PropsFichario = {
   aoEscolherArea: (id: string | null) => void
   aoEscolherNota: (id: string) => void
   aoCriarArea?: (nome: string) => void
+  aoRenomearArea?: (id: string, nome: string) => void
+  /** Chamado depois da confirmação. As notas ficam sem área, e a tela volta a `area={null}`. */
+  aoExcluirArea?: (id: string) => void
   aoCriarNota?: (area: string | null) => void
   aoMudarNota?: (id: string, mudanca: MudancaDaNota) => void
   aoFixar?: (id: string, fixada: boolean) => void
@@ -46,10 +49,9 @@ export function Fichario({ areas, notas, area, nota, somenteLeitura, situacao, m
 
   const mostradas = visiveis(notas, area, busca)
   const aberta = notas.find(n => n.id === nota)
-  const arrumar = useArrumar(lista, mostradas.map(n => n.id).join('|'))
-  const parado = () => matchMedia(CONSULTA_REDUZIR).matches
+  const arrumar = useArrumar(lista, '.dv-fichario-item', mostradas.map(n => n.id).join('|'))
   /** Guarda a folha como está antes de um gesto que troca a nota. */
-  const guardar = () => { if (folha.current && aberta && !parado()) virando.current = copiarFolha(folha.current) }
+  const guardar = () => { if (folha.current && aberta && !semMovimento()) virando.current = copiarFolha(folha.current) }
 
   useLayoutEffect(() => {
     const antiga = virando.current
@@ -69,7 +71,7 @@ export function Fichario({ areas, notas, area, nota, somenteLeitura, situacao, m
     // Espera a lista aparecer (na tela estreita ela estava escondida).
     await new Promise(requestAnimationFrame)
     const item = lista.current?.querySelector<HTMLElement>(`[data-nota="${CSS.escape(id)}"]`)
-    if (item && !parado() && !rasgo.current) {
+    if (item && !semMovimento() && !rasgo.current) {
       item.scrollIntoView({ block: 'nearest' })
       rasgo.current = rasgar(item)
       await rasgo.current.fim
@@ -90,6 +92,7 @@ export function Fichario({ areas, notas, area, nota, somenteLeitura, situacao, m
       {['c', 'b'].map(l => <span key={l} className="dv-fichario-lombada" data-lado={l} aria-hidden><Moldura desenho={LOMBADA} /></span>)}
       {['ce', 'cd', 'be', 'bd'].map((c, i) => <ParafusoForte key={c} tamanho={21} giro={[10, -25, 35, 0][i]} className={`dv-fichario-canto dv-fichario-${c}`} />)}
       <Divisorias areas={areas} notas={notas} escolhida={area} aoCriar={somenteLeitura ? undefined : p.aoCriarArea}
+        aoRenomear={somenteLeitura ? undefined : p.aoRenomearArea} aoExcluir={somenteLeitura ? undefined : p.aoExcluirArea}
         aoEscolher={id => { if (id !== area) { guardar(); setPasso('lista'); setPerguntando(null); p.aoEscolherArea(id) } }} />
       <div className="dv-fichario-meio">
         <Moldura desenho={PAINEL} />

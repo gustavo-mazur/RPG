@@ -1,5 +1,6 @@
 // Geometria da roda (unidades do desenho, centro em 0,0) e chapas da placa.
 import { estrela } from '../../icones/geometria.mjs'
+import type { Aspecto } from '../combate/icones'
 import { recortar } from '../moldura/contorno'
 import { desenhar } from '../moldura/Moldura'
 import { metalForte, TRACO } from '../moldura/nanquim'
@@ -8,8 +9,8 @@ import { metalForte, TRACO } from '../moldura/nanquim'
 export const ASPECTOS = [
   ['combate', 'Combate'], ['defesa', 'Defesa'], ['criacao', 'Criação'],
   ['introspeccao', 'Introspecção'], ['manipulacao', 'Manipulação'], ['adaptacao', 'Adaptação'],
-] as const
-export type Aspecto = typeof ASPECTOS[number][0]
+] as const satisfies readonly (readonly [Aspecto, string])[]
+export type { Aspecto }
 export type Valores = Readonly<Record<Aspecto, number>>
 
 /** Raios medidos na folha 19: miolo, anéis dos pontos, disco claro, anel escuro e aro de metal. */

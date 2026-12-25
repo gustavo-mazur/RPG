@@ -1,0 +1,45 @@
+/* Tamanho compacto: campo de 58 px, marcar e seletor de 40 px. O desenho é o mesmo, com corte e traço menores (formas.ts). */
+[data-compacto].dv-campos-bloco .dv-campos-caixa { gap: 2px; min-height: 58px; padding: 5px 7px 9px }
+[data-compacto] .dv-campos-topo { gap: 6px; min-height: 12px; padding-inline: 5px 4px }
+[data-compacto] .dv-campos-rotulo { flex: 0 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 12px; letter-spacing: -.05em }
+[data-compacto] .dv-campos-contador { flex: none; font: 400 12px/12px var(--dv-fonte-rotulo); letter-spacing: -.05em; color: var(--dv-tinta-fraca) }
+[data-compacto] .dv-campos-erro { flex: none; gap: 5px; max-width: 78%; margin: -13px -11px 0 auto; padding: 3px 7px 5px; font-size: 16px }
+[data-compacto] .dv-campos-erro ~ .dv-campos-contador { display: none }
+[data-compacto] .dv-campos-fila { gap: 4px }
+[data-compacto] .dv-campos-miolo { min-height: 30px; padding: 0 }
+[data-compacto] .dv-campos-entrada { min-height: max(28px, calc(var(--dv-alvo) - 4px)) }
+[data-compacto] input.dv-campos-entrada, [data-compacto].dv-campos-escolha .dv-campos-entrada { height: auto; border-bottom-width: 2.5px; font-size: 23px; line-height: 1 }
+[data-compacto].dv-campos-escolha .dv-campos-entrada span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.15 }
+[data-compacto] :is(.dv-campos-trava, .dv-campos-miolo) > .dv-parafuso { width: 10px; height: 10px }
+[data-compacto] .dv-campos-trava { width: 16px; height: 28px }
+[data-compacto] .dv-campos-lingueta { left: -2px; width: 20px; height: 28px }
+[data-compacto] .dv-campos-rebite { margin-inline: 4px }
+[data-compacto] > .dv-campos-caixa > .dv-campos-presilha { bottom: -2px; left: calc(50% - 17px); width: 34px; height: 11px }
+[data-compacto] > .dv-campos-notas { margin-top: 3px; line-height: 1.25 }
+
+[data-compacto].dv-campos-numero .dv-campos-miolo > .dv-campos-rebite { display: none }
+[data-compacto].dv-campos-numero input.dv-campos-entrada { height: max(30px, calc(var(--dv-alvo) - 4px)); padding: 0; font-size: 25px }
+[data-compacto] .dv-campos-passos { width: 30px; padding: 1.75px 1.75px 2.75px }
+[data-compacto] .dv-campos-tecla { min-height: calc((max(28px, var(--dv-alvo) - 4px) - 4px) / 2) }
+[data-compacto] .dv-campos-tecla span[data-sinal] { width: 11px; height: 7px; margin: 0 0 1px }
+
+[data-compacto].dv-campos-longo .dv-campos-caixa { padding-bottom: 9px }
+[data-compacto].dv-campos-longo .dv-campos-miolo { padding: 3px 1px 5px }
+[data-compacto].dv-campos-longo .dv-campos-rebite { margin-top: 5px }
+[data-compacto] textarea.dv-campos-entrada { --linha: 22px; min-height: var(--linha); margin-right: 3px; font-size: 14px }
+[data-compacto] textarea.dv-campos-entrada[rows="3"] { min-height: calc(var(--linha) * 3) }
+[data-compacto].dv-campos-preenche textarea.dv-campos-entrada { min-height: 0 }
+[data-compacto] .dv-campos-rola::-webkit-scrollbar { width: 12px }
+
+[data-compacto].dv-campos-bloco .dv-campos-marcar { min-height: 40px; padding: 5px 6px 8px }
+[data-compacto] .dv-campos-marcar .dv-campos-miolo { gap: 7px; min-height: 27px; padding: 0 5px }
+[data-compacto] .dv-campos-quadro { width: 25px; height: 23px }
+[data-compacto] .dv-campos-quadro svg { top: 2px; left: 4px; width: 18px; height: 18px }
+[data-compacto] .dv-campos-marca-nome { font-size: 20px }
+
+.dv-campos-seletor[data-compacto] { gap: 5px; min-height: 40px; padding: 5px 7px 9px }
+.dv-campos-seletor[data-compacto] > .dv-parafuso { width: 10px; height: 10px }
+.dv-campos-seletor[data-compacto] .dv-segmento { min-height: 26px; padding-inline: 3px; font-size: 19px; white-space: nowrap }
+.dv-campos-seletor[data-compacto] .dv-campos-corre { left: 22px; width: calc((100% - 44px) / var(--n)); height: 11px }
+.dv-campos-seletor[data-compacto] .dv-campos-presilha { left: calc(50% - 15px); bottom: 0; width: 30px; height: 10px }
+@media (pointer: coarse) { .dv-campos-seletor[data-compacto] .dv-segmento { min-height: 40px } }

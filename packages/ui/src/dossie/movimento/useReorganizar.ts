@@ -2,7 +2,8 @@
 
 import { createLayout, type AutoLayout } from 'animejs/layout'
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
-import { CONSULTA_REDUZIR, CURVA, TEMPO } from './tempos'
+import { CURVA, TEMPO } from './tempos'
+import { semMovimento } from './semMovimento'
 
 /**
  * FLIP para listas do React. Chame `registrar()` logo antes do `setState`
@@ -40,7 +41,7 @@ export function useReorganizar(
   }, [chave])
 
   return useCallback(() => {
-    if (!layout.current || window.matchMedia(CONSULTA_REDUZIR).matches) return
+    if (!layout.current || semMovimento()) return
     layout.current.record()
     registrado.current = true
   }, [])

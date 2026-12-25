@@ -19,5 +19,21 @@
 .dv-cartao-medidores { min-width: 0; display: grid; gap: 4px }
 .dv-cartao-condicoes { position: absolute; z-index: 1; left: 22px; right: 22px; top: calc(100% - 9px); display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; zoom: .72; pointer-events: none }
 .dv-cartao-condicoes .dv-etiqueta > strong { max-width: none; white-space: nowrap }
-@media (hover: hover) { .dv-cartao:hover { translate: 0 -5px } .dv-cartao:hover .dv-cartao-nome button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px } }
+
+/* Em criação: a foto e o nome já valem; no lugar dos medidores, a vaga de cada um. */
+.dv-cartao-vaga { display: block; width: 100%; height: 88px; overflow: visible }
+.dv-cartao-vaga rect { x: 1px; y: 1px; width: calc(100% - 2px); height: calc(100% - 2px); rx: 9px; fill: none; stroke: var(--dv-tinta); stroke-width: 2px; stroke-dasharray: 9 6 }
+.dv-cartao[data-situacao=em-criacao] .dv-cartao-pessoa { grid-template-columns: minmax(0, 1fr) }
+.dv-cartao[data-situacao=em-criacao] .dv-cartao-medidores { position: relative; padding-inline: 4px }
+.dv-cartao-carimbo { position: absolute; inset: 0; display: grid; place-items: center; container-type: inline-size }
+.dv-cartao-carimbo .dv-carimbo-tinta { background: var(--dv-folha); font-size: min(32px, 13cqi); white-space: nowrap }
+/* Sem ficha: só o contorno, do mesmo tamanho dos outros. */
+.dv-cartao[data-situacao=sem-ficha] { min-height: 318px; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 10px; text-align: center }
+.dv-cartao[data-situacao=sem-ficha] > .dv-cartao-vaga { position: absolute; inset: 0; z-index: -1; height: 100% }
+.dv-cartao[data-situacao=sem-ficha] rect { rx: 14px; fill: color-mix(in srgb, var(--dv-folha) 45%, var(--dv-mesa)); stroke-width: 2.5px; stroke-dasharray: 12 8 }
+.dv .dv-cartao[data-situacao=sem-ficha] .dv-cartao-nome { max-width: 100%; font-size: 40px; line-height: 1; overflow-wrap: anywhere }
+.dv-cartao[data-situacao=sem-ficha] p { display: grid; gap: 4px; max-width: 26ch; margin: 0; color: var(--dv-tinta-fraca) }
+.dv-cartao[data-situacao=sem-ficha] p b { color: var(--dv-tinta); font: 800 24px/1 var(--dv-fonte-titulo) }
+
+@media (hover: hover) { .dv-cartao:not([data-situacao=sem-ficha], [data-situacao=em-criacao]:not([data-abre])):hover { translate: 0 -5px } .dv-cartao:hover .dv-cartao-nome button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px } }
 @media (prefers-reduced-motion: reduce) { .dv-cartao { transition: none } }

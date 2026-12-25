@@ -28,3 +28,9 @@ export const contar = (notas: readonly NotaDoFichario[], area: string | null) =>
 
 /** Nome na placa: título, ou o começo do texto, ou "Sem título". */
 export const nomeDaNota = (n: NotaDoFichario) => n.titulo.trim() || n.texto.trim().split('\n')[0] || 'Sem título'
+
+/** Excluir a área nunca apaga anotação. */
+export function textoDaExclusao(nome: string, notas: number) {
+  const sorte = notas === 0 ? 'Ela está vazia.' : notas === 1 ? 'A anotação dela continua em “Todas”.' : `As ${notas} anotações dela continuam em “Todas”.`
+  return `A área “${nome}” deixa de existir. ${sorte}`
+}

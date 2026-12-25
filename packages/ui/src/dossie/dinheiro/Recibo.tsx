@@ -3,8 +3,9 @@
 import { createTimeline } from 'animejs/timeline'
 import { set } from 'animejs/utils'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { CONSULTA_REDUZIR, CURVA } from '../movimento/tempos'
+import { CURVA } from '../movimento/tempos'
 import { comSinal, numero, type Lancamento } from './conta'
+import { semMovimento } from '../movimento/semMovimento'
 
 // Pontas de baixo: cortada a 45 graus (parado) ou picotada (depois de imprimir).
 const CORTADA = 'M2 0V4L14 16H186L198 4V0'
@@ -37,7 +38,7 @@ export function Recibo({ linhas, saiu }: { linhas: readonly Lancamento[]; saiu: 
   const raiz = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const [papel, velho] = raiz.current!.querySelectorAll<HTMLElement>('.dv-dinheiro-papel')
-    if (!memoria.vez || matchMedia(CONSULTA_REDUZIR).matches) return
+    if (!memoria.vez || semMovimento()) return
     const h = papel.offsetHeight
     set(papel, { y: -h })
     set(velho, { opacity: 1, y: 0, x: 0, rotate: 0 })

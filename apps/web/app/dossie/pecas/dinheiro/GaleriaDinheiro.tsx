@@ -1,16 +1,15 @@
 'use client'
 
 import '@rpg/ui/src/dossie'
-import { CaixaDeDinheiro, type Lancamento, type PropsCaixaDeDinheiro, type Rascunho } from '@rpg/ui/src/dossie/dinheiro'
-import '@rpg/ui/src/dossie/dinheiro/dinheiro.css'
+import { CaixaDeDinheiro, type LancamentoDeDinheiro, type PropsCaixaDeDinheiro, type RascunhoDeMovimento } from '@rpg/ui/src/dossie/dinheiro'
 import { useState } from 'react'
 import '../../galeria.css'
 import './dinheiro.css'
 
-const RECIBO: Lancamento[] = [{ id: 'a', motivo: 'Munição', valor: -25 }, { id: 'b', motivo: 'Pagamento', valor: 60 }]
-const PARADO: Rascunho = { tipo: 'saida', valor: '25', motivo: 'Munição' }
+const RECIBO: LancamentoDeDinheiro[] = [{ id: 'a', motivo: 'Munição', valor: -25 }, { id: 'b', motivo: 'Pagamento', valor: 60 }]
+const PARADO: RascunhoDeMovimento = { tipo: 'saida', valor: '25', motivo: 'Munição' }
 
-function Viva({ id, inicial, rascunho = PARADO, recibo = RECIBO, ...resto }: { id?: string; inicial: number; rascunho?: Rascunho; recibo?: Lancamento[] } & Partial<Pick<PropsCaixaDeDinheiro, 'desligado' | 'motivoDesligado' | 'data-estado'>>) {
+function Viva({ id, inicial, rascunho = PARADO, recibo = RECIBO, ...resto }: { id?: string; inicial: number; rascunho?: RascunhoDeMovimento; recibo?: LancamentoDeDinheiro[] } & Partial<Pick<PropsCaixaDeDinheiro, 'desligado' | 'motivoDesligado' | 'data-estado'>>) {
   const [saldo, setSaldo] = useState(inicial)
   const [linhas, setLinhas] = useState(recibo)
   const [form, setForm] = useState(rascunho)

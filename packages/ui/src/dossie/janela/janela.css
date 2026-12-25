@@ -1,0 +1,81 @@
+/* Janela: desce pelos trilhos, as presas travam, e sai pelo mesmo caminho. */
+.dv-janela { --largura: 880px; --topo: 24px; box-sizing: border-box; width: min(var(--largura), calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - var(--topo)); margin: var(--topo) auto auto; padding: 0; border: 0; background: none; overflow: visible; text-align: left }
+.dv-janela[open] { display: flex; flex-direction: column }
+.dv-janela::backdrop { background: transparent; transition: background-color 220ms linear }
+.dv-janela[data-fase=dentro]::backdrop { background: color-mix(in srgb, #05171a 76%, transparent) }
+.dv-janela[data-fase=saindo] { pointer-events: none }
+.dv-janela[data-fase=saindo]::backdrop { transition-delay: 80ms }
+.dv-janela[data-fase=saindo]:has([data-escolheu])::backdrop { transition-delay: 250ms }
+.dv-janela[data-fase=saindo] > .dv-janela-guia { transition: opacity 80ms linear 210ms }
+.dv-janela[data-fase=saindo]:has([data-escolheu]) > .dv-janela-guia { transition-delay: 380ms }
+
+.dv-janela-quadro {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 14px; min-height: 0; box-sizing: border-box; padding: 0 54px 44px; color: var(--dv-tinta);
+  translate: 0 calc(-100dvh - 40px); transition: translate 220ms cubic-bezier(.55, 0, 1, .6) 70ms;
+}
+[data-fase=dentro] > .dv-janela-quadro { translate: 0 0; transition: translate 380ms cubic-bezier(.45, 0, .25, 1.22) }
+[data-fase=saindo] > .dv-janela-quadro[data-escolheu] { transition-delay: 240ms }
+.dv-janela-quadro > .dv-moldura { z-index: -1 }
+
+/* Os dois trilhos por onde ela corre, presos no alto da tela. */
+.dv-janela-guia { position: absolute; top: calc(var(--topo) * -1); bottom: 60px; left: 30px; width: 10px; box-sizing: content-box; border: solid var(--dv-tinta); border-width: 0 3px; background: var(--dv-metal); opacity: 0; transition: opacity 120ms linear 180ms }
+.dv-janela-guia[data-lado=d] { left: auto; right: 30px }
+[data-fase=dentro] > .dv-janela-guia { opacity: 1; transition-delay: 0s }
+
+/* Presas: seguram a janela no trilho; só fecham quando ela chega. */
+.dv-janela-presa { position: absolute; isolation: isolate; top: 23%; left: -5px; display: grid; place-items: center; width: 40px; height: 46px; padding-bottom: 3px; box-sizing: border-box; translate: -16px 0; transition: translate 70ms cubic-bezier(.4, 0, 1, 1) }
+.dv-janela-presa[data-n="2"] { top: auto; bottom: 17% }
+.dv-janela-presa[data-lado=d] { left: auto; right: -5px; translate: 16px 0 }
+.dv-janela-presa > .dv-moldura { z-index: -1 }
+[data-fase=dentro] > .dv-janela-quadro > .dv-janela-presa { translate: 0 0; transition: translate 140ms cubic-bezier(.3, 1.6, .6, 1) 330ms }
+[data-fase=saindo] > [data-escolheu] > .dv-janela-presa { transition-delay: 170ms }
+
+.dv-janela-titulo { position: relative; isolation: isolate; align-self: center; display: flex; align-items: center; justify-content: space-between; gap: 18px; min-width: min(100%, 420px); max-width: 100%; box-sizing: border-box; margin-top: -12px; min-height: 80px; padding: 12px 18px 20px; text-align: center }
+.dv-janela .dv-janela-titulo h2 { min-width: 0; margin: 0; font: 900 52px/1 var(--dv-fonte-titulo); letter-spacing: normal; scale: var(--dv-altura-letra); overflow-wrap: anywhere }
+.dv-janela h2:focus { outline: none }
+
+.dv-janela-folha { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; padding: 8px 10px 8px 6px }
+.dv-janela-acoes { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 40px; padding-bottom: 4px }
+.dv-janela-acoes .dv-campos-botao { width: min(100%, 290px) }
+.dv-janela-acoes .dv-campos-face { min-height: 66px; font-size: 39px }
+
+/* Janela comum: título e botões menores, e a altura que o conteúdo pedir. Só o conteúdo rola. */
+.dv-janela[data-largura] { --topo: clamp(20px, 11dvh, 110px); max-height: calc(100dvh - var(--topo) - 12px) }
+.dv-janela[data-largura=pequena] { --largura: 480px }
+.dv-janela[data-largura=media] { --largura: 680px }
+.dv-janela[data-largura=grande] { --largura: 960px; --topo: 24px }
+.dv-janela[data-largura] > .dv-janela-quadro { gap: 12px; padding: 0 46px 42px }
+.dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-titulo { min-width: min(100%, 260px); min-height: 60px; padding: 8px 14px 14px; gap: 14px }
+.dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-titulo h2 { font-size: 36px }
+.dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-folha { padding: 6px }
+.dv-janela-conteudo { min-height: 0; padding: 14px 16px 16px; overflow: hidden auto; overscroll-behavior: contain; overflow-wrap: anywhere }
+.dv-janela-conteudo > :first-child { margin-top: 0 }
+.dv-janela-conteudo > :last-child { margin-bottom: 0 }
+.dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-acoes { gap: 10px 20px }
+.dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-acoes .dv-campos-botao { flex: 1 1 160px; width: auto; min-width: 0; max-width: 230px }
+.dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-acoes .dv-campos-face { min-height: 46px; font-size: 28px }
+
+@media (max-width: 600px) {
+  .dv-janela { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0 }
+  .dv-janela-quadro { flex: 1; gap: 12px; padding: 0 24px 34px }
+  .dv-janela-titulo { min-width: 0; min-height: 0; margin-top: 8px; padding-block: 9px 15px; gap: 10px }
+  .dv-janela .dv-janela-titulo h2 { font-size: 34px }
+  .dv-janela-folha { flex: 1; padding-inline: 2px 4px }
+  .dv-janela-trilho, .dv-janela-guia, .dv-janela-presa { display: none }
+  .dv-janela-acoes { flex-wrap: nowrap; gap: 8px }
+  .dv-janela-acoes .dv-campos-botao { width: auto; flex: 1; min-width: 0 }
+  .dv-janela-acoes .dv-campos-face { min-height: 52px; font-size: 28px }
+  /* A comum não cobre a tela: cresce com o conteúdo e deixa o fundo à vista para tocar e fechar. */
+  .dv-janela[data-largura] { --topo: 8px; width: calc(100vw - 16px); height: fit-content; max-height: calc(100dvh - 24px); margin: 8px auto auto }
+  .dv-janela[data-largura] > .dv-janela-quadro { padding: 0 24px 34px }
+  .dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-titulo { min-width: 0; max-width: calc(100% - 12px); padding-block: 12px 18px }
+  .dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-titulo h2 { font-size: 26px }
+  .dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-folha { flex: 0 1 auto }
+  .dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-acoes .dv-campos-botao { flex: 1 }
+  .dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-acoes .dv-campos-face { padding-inline: 6px; font-size: 19px }
+  .dv-janela[data-largura] > .dv-janela-quadro > .dv-janela-acoes { gap: 8px }
+  .dv-janela-conteudo { padding: 12px 10px 14px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-janela::backdrop, .dv-janela, .dv-janela * { transition: none !important }
+}

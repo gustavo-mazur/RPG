@@ -30,6 +30,23 @@ import { Painel, Pericias, Pericia } from '@rpg/ui/src/dossie'
 
 A classe `dv` fica na raiz da tela e liga tokens e letras. Um diálogo aberto fora dela precisa da sua.
 
+O CSS vem junto: o `index.ts` de cada pasta importa a base `comum.css`, o CSS das peças de que depende e o seu. A tela não importa CSS de peça. O CSS da própria tela deve ser importado no componente cliente, depois das peças; importado na página de servidor, ele carrega antes delas e perde.
+
+## Montar telas
+
+| Preciso de | Peça |
+| --- | --- |
+| Muitos campos numa tela | `compacto` em `CampoDeTexto`, `CampoLongo` e `CampoDeEscolha` (58 px), `Seletor` e `CaixaDeMarcar` (40 px). Vale a partir de 115 px de largura |
+| Texto que ocupa a altura do lugar | `CampoLongo` com `preenche`. O texto rola por dentro |
+| Muitas perícias | `Pericia` com `compacta` (34 px; 44 px no toque). O atributo sai da vista: agrupe por atributo |
+| Escolher perícias e graus | `PericiaEditavel`. A placa marca, as teclas mudam o grau, `maximo` e `motivo` vêm da regra |
+| Janela para qualquer conteúdo | `Janela`, com `acoes` em `BotaoPlaca`. Fecha por Esc e pelo fundo; `fecharNoFundo={false}` protege o que foi digitado |
+| Escolher uma entre muitas | `JanelaDeEscolha` |
+| Jogadores da campanha, para o mestre | `ListaDeJogadores` |
+| Ficha em criação, ou jogador sem ficha | `CartaoDoPersonagem` com `situacao` |
+| Duas versões da mesma ficha | `GavetaEmperrada` com `conflito` |
+| Custo não preenchido | `custo={null}` em `Carta`, `Manifestacao` e no baralho: mostra "?" e não aceita clique. `travaSemCusto={false}` libera a lista de quem edita |
+
 ## Onde está cada coisa
 
 | Preciso de | Arquivo |
@@ -41,12 +58,14 @@ A classe `dv` fica na raiz da tela e liga tokens e letras. Um diálogo aberto fo
 | Parafuso, furo, trava, trinco, presilha, trilho, plaqueta | [pecas/Metal.tsx](pecas/Metal.tsx) |
 | Divisória, campo com rótulo, carimbo | [pecas/Papel.tsx](pecas/Papel.tsx) |
 | Ícones e dados | [icones/geometria.ts](icones/geometria.ts). Naipes: `Naipe` |
+| Movimento reduzido fora do React | [movimento/semMovimento.ts](movimento/semMovimento.ts) |
+| Itens que trocam de lugar | [movimento/useArrumar.ts](movimento/useArrumar.ts) |
 | Animação | [movimento/](movimento/), conforme o [guia](../../../../docs/ficha-digital/design/guia-animejs.md) |
 
 ## Criar um componente
 
 1. Recorte a peça na folha aprovada e deixe ao lado do código.
-2. Crie a pasta do assunto com o componente, `formas.ts` e o `.css`. Importe o `.css` em `dossie.css` e exporte em `index.ts`.
+2. Crie a pasta do assunto com o componente, `formas.ts` e o `.css`. No `index.ts` da pasta, importe `../comum.css`, o CSS das peças que ela usa e o dela, nessa ordem. Exporte a pasta no `index.ts` da raiz. Nome que já existe em outra pasta ganha um nome claro ali: dois iguais se anulam.
 3. Em `formas.ts`, fora do componente, declare o contorno e as chapas, do fundo para a frente:
 
    ```ts

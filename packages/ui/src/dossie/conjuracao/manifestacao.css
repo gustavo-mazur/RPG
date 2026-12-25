@@ -94,3 +94,5 @@
 @container (min-width: 760px) { .dv-manifestacoes ul { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 @container (min-width: 1200px) { .dv-manifestacoes ul { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
 .dv-manifestacoes[data-compactas] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr)); gap: 8px 12px }
+.dv-manifestacao[aria-disabled=true] { cursor: not-allowed }
+.dv-manifestacao[aria-disabled=true]:active { translate: none }

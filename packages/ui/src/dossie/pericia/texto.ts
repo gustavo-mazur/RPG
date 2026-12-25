@@ -21,3 +21,9 @@ export function descrever({ nome, ajuste, atributo, grau, dados, resultado }: {
     resultado !== null && `resultado ${resultado}`,
   ].filter(Boolean).join(', ')
 }
+
+/** O que os controles da edição permitem. Quem está marcada sempre pode ser desmarcada, mesmo acima do máximo. */
+export const edicao = (grau: Grau, maximo: Grau) => {
+  const marcada = grau > 0
+  return { marcada, podeMarcar: marcada || maximo > 0, podeDescer: grau > 1, podeSubir: marcada && grau < maximo }
+}

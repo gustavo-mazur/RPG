@@ -1,3 +1,4 @@
+import { textoDaExclusao } from './logica'
 import { describe, expect, it } from 'vitest'
 import { contar, nomeDaNota, visiveis } from './logica'
 
@@ -22,4 +23,10 @@ describe('fichário', () => {
     expect(nomeDaNota(NOTAS[1])).toBe('Irene cobriu minha ronda.')
     expect(nomeDaNota({ id: 'd', titulo: ' ', texto: '' })).toBe('Sem título')
   })
+})
+
+it('excluir a área diz que as notas ficam', () => {
+  expect(textoDaExclusao('Pistas', 0)).toContain('vazia')
+  expect(textoDaExclusao('Pistas', 1)).toContain('A anotação dela continua')
+  expect(textoDaExclusao('Pistas', 4)).toContain('As 4 anotações dela continuam')
 })

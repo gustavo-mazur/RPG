@@ -1,4 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { PericiaEditavel } from './PericiaEditavel'
+import { edicao } from './texto'
 import { describe, expect, it } from 'vitest'
 import { reagir } from './gaveta'
 import { MarcaGrau } from './MarcaGrau'
@@ -59,5 +61,22 @@ describe('Perícia', () => {
     const d = [...s.matchAll(/<path fill="currentColor" d="([^"]+)"/g)].map(m => m[1]).join('')
     const cheios = d.split('M').length - 1
     expect(cheios).toBe(grau)
+  })
+})
+
+describe('perícia editável', () => {
+  const editavel = (grau: Grau, mais = {}) => renderToStaticMarkup(<PericiaEditavel nome="Luta" atributo="Brio" grau={grau} aoMudarGrau={() => {}} {...mais} />)
+  it('só a marcada escolhe grau, e o máximo barra marcar e subir', () => {
+    expect(edicao(0, 2)).toEqual({ marcada: false, podeMarcar: true, podeDescer: false, podeSubir: false })
+    expect(edicao(1, 2)).toEqual({ marcada: true, podeMarcar: true, podeDescer: false, podeSubir: true })
+    expect(edicao(0, 0).podeMarcar).toBe(false)
+    // Acima do máximo ainda dá para descer e desmarcar.
+    expect(edicao(2, 0)).toEqual({ marcada: true, podeMarcar: true, podeDescer: true, podeSubir: false })
+  })
+  it('diz o estado e o motivo', () => {
+    expect(editavel(0)).toContain('aria-pressed="false"')
+    expect(editavel(0)).not.toContain('Aumentar o grau')
+    expect(editavel(1)).toContain('Aumentar o grau de Luta')
+    expect(editavel(0, { maximo: 0, motivo: 'Sem vaga' })).toMatch(/aria-disabled="true"[^]*Sem vaga/)
   })
 })

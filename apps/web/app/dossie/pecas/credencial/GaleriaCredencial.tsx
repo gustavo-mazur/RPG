@@ -2,7 +2,6 @@
 
 import { Botao, type FotoCracha } from '@rpg/ui/src/dossie'
 import { Credencial, type DadosCredencial, type PropsCredencial } from '@rpg/ui/src/dossie/credencial'
-import '@rpg/ui/src/dossie/credencial/credencial.css'
 import { useState } from 'react'
 import { FOTOS } from '../../exemplosIdentidade'
 import './credencial.css'

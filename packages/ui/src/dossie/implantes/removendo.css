@@ -1,6 +1,6 @@
 /* Removendo: o módulo sobe inclinado por cima da borda e deixa a baia à vista, com os cabos e os botões.
    Nada muda de tamanho: célula, painel e fita ficam onde estavam. O .66 é o SUBIDA de gestos.ts. */
-[data-removendo] { z-index: 3 }
+.dv-implantes-vaga[data-removendo] { z-index: 3 }
 .dv-implantes-corpo[data-erguido] { z-index: 4; transform: translateY(calc(var(--h) * -.66)) rotate(-5deg) }
 .dv-implantes-corpo[data-erguido] .dv-implantes-contatos { bottom: -3px }
 .dv-implantes-corpo[data-erguido] .dv-implantes-contatos b { display: none }

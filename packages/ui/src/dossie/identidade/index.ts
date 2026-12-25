@@ -1,4 +1,7 @@
 // Grupo identidade: crachá, Defesa, atributos e medidores. Folhas 02 a 06.
+import '../comum.css'
+import './identidade.css'
+
 export { Atributo, Atributos, type PropsAtributo } from './Atributo'
 export { ATRIBUTOS, SinalAtributo, type NomeAtributo } from './SinalAtributo'
 export { Cracha, type PropsCracha } from './Cracha'

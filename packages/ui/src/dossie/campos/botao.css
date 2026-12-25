@@ -1,0 +1,13 @@
+/* Botão em placa */
+.dv-campos-botao { --c-face: var(--dv-folha); position: relative; isolation: isolate; display: block; padding: 0 0 6px; user-select: none; color: var(--dv-tinta) }
+.dv-campos-botao > .dv-foco { visibility: hidden }
+.dv-campos-botao:focus-visible > .dv-foco { visibility: visible }
+.dv-campos-face { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 46px; box-sizing: border-box; padding: 3px 11px 5px; font: 800 28px/1 var(--dv-fonte-titulo); text-align: center; translate: 0 0; transition: translate var(--dv-tempo-toque) var(--dv-curva-assentar) }
+.dv-campos-face > span { min-width: 0; scale: var(--dv-altura-letra) }
+.dv-campos-botao[data-tom=escuro]:not(:disabled) { --c-face: var(--dv-chassi); --c-luz: var(--dv-chassi-aresta); --c-sombra: var(--dv-chassi-fundo); --c-fio: var(--dv-metal); color: var(--dv-folha) }
+.dv-campos-botao[data-tom=vermelho] { --c-face: var(--dv-pv); --c-luz: var(--dv-pv-claro); --c-sombra: #6e1f0e; --c-fio: #6e1f0e; color: var(--dv-folha-luz) }
+@media (hover: hover) { .dv-campos-botao:not(:disabled):hover .dv-campos-face { translate: 0 var(--dv-sobe) } }
+.dv-campos-botao:not(:disabled):is(:active, [data-apertado]) .dv-campos-face { translate: 0 6px }
+.dv-campos-botao > .dv-campos-presilha { bottom: -4px }
+.dv-campos-botao:is(:active, :disabled) > .dv-campos-presilha { visibility: hidden }
+@media (prefers-reduced-motion: reduce) { .dv-campos-botao * { transition: none !important } }

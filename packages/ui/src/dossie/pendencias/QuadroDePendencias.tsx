@@ -4,7 +4,7 @@ import { animate } from 'animejs/animation'
 import { cleanInlineStyles } from 'animejs/utils'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Moldura } from '../moldura/Moldura'
-import { CONSULTA_REDUZIR, CURVA, TEMPO } from '../movimento/tempos'
+import { CURVA, TEMPO } from '../movimento/tempos'
 import { ParafusoForte } from '../pecas/ParafusoForte'
 import { Rolete } from '../pecas/Rolete'
 import { Grampo, Prancheta } from './Ferragens'
@@ -14,6 +14,7 @@ import { anuncio, linhasDe, mesclar, type Pendencia } from './texto'
 import { Tira } from './Tira'
 import { useVirada } from './useVirada'
 import { Verso } from './Verso'
+import { semMovimento } from '../movimento/semMovimento'
 
 export type PropsPendencias = {
   pendencias: readonly Pendencia[]
@@ -44,7 +45,7 @@ export function QuadroDePendencias({ pendencias, aoEscolher, rotulo = 'Falta pre
     const novas: Lugar[] = []
     for (const l of linhas) {
       if (l.estado !== 'caindo') { soltos.current.delete(l.p.id); continue }
-      if (soltos.current.has(l.p.id) || window.matchMedia(CONSULTA_REDUZIR).matches) continue
+      if (soltos.current.has(l.p.id) || semMovimento()) continue
       soltos.current.add(l.p.id)
       const li = lista.current?.querySelector(`[data-id="${CSS.escape(l.p.id)}"] .dv-pendencias-tira`)
       const de = li?.getBoundingClientRect(), base = camada.current?.getBoundingClientRect()
@@ -77,7 +78,7 @@ export function QuadroDePendencias({ pendencias, aoEscolher, rotulo = 'Falta pre
     setMemoria(m => ({ ...m, linhas: m.linhas.filter(l => l.estado !== 'vazia') }))
   }, [sobrando])
   useLayoutEffect(() => {
-    if (!antes.current.size || window.matchMedia(CONSULTA_REDUZIR).matches) return antes.current.clear()
+    if (!antes.current.size || semMovimento()) return antes.current.clear()
     lista.current?.querySelectorAll<HTMLElement>('li[data-id]').forEach(li => {
       const de = antes.current.get(li.dataset.id!)
       const dy = de === undefined ? 0 : de - li.getBoundingClientRect().top

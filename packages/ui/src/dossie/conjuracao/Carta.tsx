@@ -17,8 +17,8 @@ import { descreverCarta } from './texto'
 export type PropsCarta = {
   nome: string
   naipe: NomeNaipe
-  /** Custo em PE. */
-  custo: number
+  /** Custo em PE. Nulo mostra "?". */
+  custo: number | null
   /** Escrito pelo jogador. O desenho encolhe para o texto caber; se nem assim couber, o texto rola. */
   texto?: string
   /** Sinal da Essência, desenhado no verso. */
@@ -28,6 +28,8 @@ export type PropsCarta = {
   usada?: boolean
   /** Falso deixa a carta em contorno tracejado, sem ação. */
   conhecida?: boolean
+  /** Sem custo, a carta não aceita clique. Falso libera, para quem só edita ou organiza. */
+  travaSemCusto?: boolean
 }
 type Nativo = Omit<ComponentProps<'button'>, 'children' | 'ref' | 'aria-label' | 'aria-pressed'> & {
   /** Força um estado visual (`cima` ou `foco`). */
@@ -42,11 +44,12 @@ const PONTOS = Array.from({ length: 24 }, (_, i) => {
 })
 
 /** Carta espessa, folha 14. O botão fica parado e só o desenho sobe, para o ponteiro não perder a carta. */
-export function Carta({ nome, naipe, custo, texto, motivo, escolhida = false, usada = false, conhecida = true, disabled = false, className = '', ...nativo }: PropsCarta & Nativo) {
+export function Carta({ nome, naipe, custo, texto, motivo, escolhida = false, usada = false, conhecida = true, travaSemCusto = true, disabled = false, className = '', onClick, ...nativo }: PropsCarta & Nativo) {
   const raiz = useRef<HTMLButtonElement>(null)
   const { vez } = useMudou(usada)
   const { vez: vezEscolha } = useMudou(escolhida)
   const titulo = nome.trim() || 'Sem nome'
+  const travada = custo === null && travaSemCusto
 
   useMovimento(raiz, () => {
     if (vez === 0 || !usada || !raiz.current) return
@@ -64,7 +67,7 @@ export function Carta({ nome, naipe, custo, texto, motivo, escolhida = false, us
     createTimeline().add('.dv-carta-fita', { y: [-22, 0], duration: TEMPO.curto })
   }, [vezEscolha])
 
-  return <button type="button" {...nativo} ref={raiz} disabled={disabled || !conhecida} aria-pressed={conhecida ? escolhida : undefined}
+  return <button type="button" {...nativo} ref={raiz} disabled={disabled || !conhecida} aria-disabled={travada || undefined} onClick={e => { if (!travada) onClick?.(e) }} aria-pressed={conhecida ? escolhida : undefined}
     aria-label={descreverCarta({ nome: titulo, custo, naipe, texto, usada, conhecida })}
     data-naipe={naipe} data-usada={usada || undefined} data-desconhecida={!conhecida || undefined}
     className={`dv-nativo dv-carta ${disabled ? 'dv-desligada' : ''} ${className}`}>
@@ -76,7 +79,7 @@ export function Carta({ nome, naipe, custo, texto, motivo, escolhida = false, us
           ? <><Moldura desenho={BASE} /><Moldura desenho={FRENTE} /></>
           : <svg className="dv-carta-vaga" viewBox="0 0 150 235" aria-hidden><path d="M14 1.5H136L148.5 14V221L136 233.5H14L1.5 221V14Z" /></svg>}
         {escolhida && conhecida && <span className="dv-carta-furo"><i /><svg className="dv-carta-fita" viewBox="0 0 24 40" width="24" height="40" aria-hidden><path d="M1 1.5L12 9.5L23 1.5V39H1Z" /></svg></span>}
-        <span className="dv-carta-indice" data-largo={custo > 9 || undefined}><b>{custo}</b><small>PE</small><Simbolo naipe={naipe} tamanho={16} /></span>
+        <span className="dv-carta-indice" data-largo={(custo ?? 0) > 9 || undefined} data-sem-custo={custo === null || undefined}><b>{custo ?? '?'}</b><small>PE</small><Simbolo naipe={naipe} tamanho={16} /></span>
         <strong className="dv-carta-nome" lang="pt-BR" data-longo={titulo.length > 12 ? 'muito' : titulo.length > 10 || undefined}>{titulo}</strong>
         <FundoDoNaipe naipe={naipe} soNaipe={!conhecida} />
         <span className="dv-carta-texto" {...(conhecida && texto && texto.length > TEXTO_QUE_CABE && { 'data-rola': true, tabIndex: -1 })}>{conhecida ? texto : 'Não conhecida'}</span>

@@ -6,7 +6,7 @@
 .dv-condicoes li { margin-bottom: 6px }
 .dv-condicoes li[data-saindo] { position: relative; z-index: 1; pointer-events: none }
 .dv-condicao { position: relative; isolation: isolate; display: flex; align-items: center; box-sizing: border-box; min-height: 45px; padding-bottom: 7px }
-.dv-suporte { flex: none; z-index: 0 }
+.dv-condicao-suporte { flex: none; z-index: 0 }
 .dv-etiqueta { position: relative; isolation: isolate; flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; box-sizing: border-box; min-height: 38px; margin-left: 11px; padding: 4px 12px 5px 27px; transform-origin: 14px 50%; color: var(--dv-tinta) }
 .dv-ilhos { position: absolute; left: 6px; top: 50%; margin-top: -8.5px }
 .dv-cordao { position: absolute; top: 50%; pointer-events: none }

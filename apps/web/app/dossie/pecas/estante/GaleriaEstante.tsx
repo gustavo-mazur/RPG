@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { Botao } from '@rpg/ui/src/dossie'
 import { EstanteDeHabilidades, PastaDeHabilidade, type PropsPastaDeHabilidade } from '@rpg/ui/src/dossie/estante'
-import '@rpg/ui/src/dossie/estante/estante.css'
 import { DEFESA, MANIPULACAO, type Exemplo } from './exemplos'
 import './estanteGaleria.css'
 

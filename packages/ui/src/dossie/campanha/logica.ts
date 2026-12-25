@@ -16,3 +16,5 @@ export function nomeValido(texto: string) {
 }
 
 export const tamanhoDoTitulo = (titulo: string) => titulo.length > 46 ? 'longo' : titulo.length > 24 ? 'medio' : undefined
+
+export const textoDasFichas = (n: number) => n === 0 ? 'Sem ficha ainda' : n === 1 ? '1 ficha' : `${n} fichas`

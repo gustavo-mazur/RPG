@@ -1,9 +1,7 @@
 'use client'
 
 import '@rpg/ui/src/dossie'
-import '@rpg/ui/src/dossie/itens/itens.css'
-import { SuporteDoEquipado, type LugarEquipado, type PropsSuporte } from '@rpg/ui/src/dossie/suporte'
-import '@rpg/ui/src/dossie/suporte/suporte.css'
+import { SuporteDoEquipado, type LugarEquipado, type PropsSuporteDoEquipado } from '@rpg/ui/src/dossie/suporte'
 import { useState } from 'react'
 import './suporte-galeria.css'
 
@@ -33,7 +31,7 @@ function Vivo() {
     aoTrocar={id => { por(id, em(id)?.id === NA_MOCHILA[id]!.id ? { ...NA_MOCHILA[id]!, id: `${id}-outro`, nome: `Outro: ${NA_MOCHILA[id]!.nome}` } : NA_MOCHILA[id]); setEscolhido(undefined) }} /></div>
 }
 
-const Mostra = ({ legenda, ...p }: { legenda: string } & Partial<PropsSuporte> & { lugares: LugarEquipado[] }) =>
+const Mostra = ({ legenda, ...p }: { legenda: string } & Partial<PropsSuporteDoEquipado> & { lugares: LugarEquipado[] }) =>
   <figure><div><SuporteDoEquipado {...parado} {...p} rotulo={legenda} /></div><figcaption>{legenda}</figcaption></figure>
 const par = (a: Partial<LugarEquipado>, b: Partial<LugarEquipado>) => [{ ...ARMA, ...a }, { ...ARMA, id: 'b', ...b }]
 

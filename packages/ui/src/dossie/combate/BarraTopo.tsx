@@ -82,7 +82,7 @@ export function Salvamento({ situacao }: { situacao: SituacaoSalvamento }) {
 }
 
 /** Etiqueta amarela de pendência. `total` já vem contado; com zero ela não aparece. */
-export function Pendencia({ total, onClick }: { total: number; onClick: () => void }) {
+export function EtiquetaDePendencias({ total, onClick }: { total: number; onClick: () => void }) {
   if (total <= 0) return null
   const nome = `${total} ${total === 1 ? 'pendência' : 'pendências'}`
   return <button type="button" className="dv-nativo dv-topo-acao dv-topo-pendencia" onClick={onClick} aria-label={nome}>

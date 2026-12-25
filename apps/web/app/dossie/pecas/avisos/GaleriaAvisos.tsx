@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react'
 import '@rpg/ui/src/dossie'
 import { AvisoDeConexao, GavetaEmperrada, TuboDeSalvamento, type SituacaoConexao, type SituacaoEnvio, type SituacaoGaveta } from '@rpg/ui/src/dossie/avisos'
-import '@rpg/ui/src/dossie/avisos/avisos.css'
 import '../../galeria.css'
 import './avisos.css'
 
@@ -15,6 +14,7 @@ export function GaleriaAvisos() {
   const [envio, setEnvio] = useState<SituacaoEnvio>('salvo')
   const [pendentes, setPendentes] = useState(3)
   const [gaveta, setGaveta] = useState<SituacaoGaveta>('emperrada')
+  const [versao, setVersao] = useState('')
   const tentativas = useRef(0)
   const relogio = useRef(0)
   const depois = (ms: number, fazer: () => void) => { window.clearTimeout(relogio.current); relogio.current = window.setTimeout(fazer, ms) }
@@ -38,6 +38,13 @@ export function GaleriaAvisos() {
       {/* A primeira tentativa emperra; a segunda abre. */}
       <GavetaEmperrada situacao={gaveta} aoTentar={() => { if (++tentativas.current > 1) setGaveta('aberta') }} />
     </div>
+
+    <h2>Duas versões da ficha</h2>
+    <div id="avisos-conflito" className="gal-avisos-quadro">
+      <GavetaEmperrada conflito={{ aoManterMinha: () => setVersao('Ficou a sua versão.'), aoUsarDoServidor: () => setVersao('Ficou a versão do servidor.') }} />
+      <p role="status">{versao}</p>
+    </div>
+    <div id="avisos-conflito-390" className="gal-avisos-390"><GavetaEmperrada conflito={{ aoManterMinha: () => {}, aoUsarDoServidor: () => {} }} /></div>
 
     <h2>Salvamento, para mexer</h2>
     <div className="gal-avisos-controles">

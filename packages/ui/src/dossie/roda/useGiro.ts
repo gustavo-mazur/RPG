@@ -3,8 +3,9 @@
 import { animate, type JSAnimation } from 'animejs/animation'
 import { cubicBezier } from 'animejs/easings/cubic-bezier'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { CONSULTA_REDUZIR, CURVA } from '../movimento/tempos'
+import { CURVA } from '../movimento/tempos'
 import { ASPECTOS, caminho, type Aspecto } from './formas'
+import { semMovimento } from '../movimento/semMovimento'
 
 /** Tempo de recolher a placa e abaixar o pedaço antes de girar. Acompanha `girando` nas folhas de estilo. */
 const RECOLHER = 180
@@ -63,7 +64,7 @@ export function useGiro(disco: RefObject<SVGGElement | null>, escolhido: Aspecto
       setMostrado(escolhido)
     }
     giro.current?.pause()
-    if (direto || Math.abs(falta) < .5 || window.matchMedia(CONSULTA_REDUZIR).matches) return parar()
+    if (direto || Math.abs(falta) < .5 || semMovimento()) return parar()
     setEngatado(null)
     const passos = Math.max(1, Math.abs(falta) / 60)
     const ida = Math.min(600, 225 + 125 * passos) - TRANCO

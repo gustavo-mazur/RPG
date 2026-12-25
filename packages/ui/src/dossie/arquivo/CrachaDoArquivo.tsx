@@ -8,7 +8,7 @@ import { MedidorSobrecarga } from '../identidade/MedidorSobrecarga'
 import { PresilhaCracha } from '../identidade/metais'
 import { tamanhoDoNome } from '../identidade/nome'
 import { Moldura } from '../moldura/Moldura'
-import { RodaPequena, type Valores } from '../roda'
+import { RodaPequena, type ValoresDosAspectos } from '../roda'
 import { Confirmacao } from './Confirmacao'
 import { CRACHA_ARQUIVO, FOCO_ARQUIVO } from './formas'
 import { OrelhaDeAcao } from './Orelha'
@@ -23,7 +23,7 @@ export type PersonagemDoArquivo = {
   esquadrao?: string
   campanha?: string
   foto?: FotoCracha | null
-  aspectos: Valores
+  aspectos: ValoresDosAspectos
   /** Limite de pontos por aspecto no nível, para a roda. */
   limiteAspecto?: number
   pv: Recurso

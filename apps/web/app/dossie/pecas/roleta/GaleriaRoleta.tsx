@@ -1,8 +1,7 @@
 'use client'
 
 import '@rpg/ui/src/dossie'
-import { RoletaDaEssencia, type ItemDaRoleta, type PropsRoleta } from '@rpg/ui/src/dossie/roleta'
-import '@rpg/ui/src/dossie/roleta/roleta.css'
+import { RoletaDaEssencia, type ItemDaRoleta, type PropsRoletaDaEssencia } from '@rpg/ui/src/dossie/roleta'
 import { useState } from 'react'
 import { SINAIS } from '../../exemplosConjuracao'
 import './galeriaRoleta.css'
@@ -19,7 +18,7 @@ const EFEITOS = ([
   ['transferencia', 'Transferência'], ['interrupcao', 'Interrupção'],
 ] as const).map(([id, nome]) => ({ id, nome, icone: id }))
 
-type Exemplo = Omit<PropsRoleta, 'aoEscolherForma' | 'aoEscolherEfeito'>
+type Exemplo = Omit<PropsRoletaDaEssencia, 'aoEscolherForma' | 'aoEscolherEfeito'>
 const BASE: Exemplo = {
   conceito: 'Desinteresse', formaPrimaria: 'Bocejos', efeitoPrimario: 'Proteção', motivo: SINAIS.bocejo,
   formas: FORMAS.slice(0, 2), vagasDeForma: 3, efeitos: EFEITOS.slice(0, 5), vagasDeEfeito: 3, forma: 'fortificacao-revestimento', efeito: 'protecao',

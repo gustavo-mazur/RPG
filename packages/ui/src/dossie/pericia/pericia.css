@@ -57,9 +57,64 @@
 .dv-pericia[data-aberta] :is(.dv-trinco-e, .dv-trinco-d) { top: 40px }
 .dv-pericia[data-aberta] .dv-trinco-e { left: 2px } .dv-pericia[data-aberta] .dv-trinco-d { right: 2px }
 
+/* Compacta: 34 px, mesmo desenho. A gaveta sai menos e os berços encolhem. */
+.dv-pericia[data-compacta] { --altura: 34px; --sai: 29px }
+.dv-pericia[data-compacta] .dv-placa { gap: 5px; padding: 0 6px 4px }
+.dv-pericia[data-compacta] .dv-grau { width: 18px; height: 12px; margin-left: 0 }
+.dv-pericia[data-compacta] .dv-pericia-nome { font-size: 19px; line-height: 1.15; padding-bottom: 0 }
+.dv-pericia[data-compacta] .dv-pericia-nome[data-longo] { font-size: 18px }
+.dv-pericia[data-compacta] .dv-placa > .dv-divisoria { height: 16px }
+.dv-pericia[data-compacta] .dv-pericia-atributo { display: none }
+.dv-pericia[data-compacta] .dv-pericia-dados { width: 50px }
+.dv-pericia[data-compacta] .dv-pericia-dados .dv-plaqueta { height: 22px }
+.dv-pericia[data-compacta] .dv-pericia-dados .dv-plaqueta b { font-size: 19px }
+.dv-pericia[data-compacta][data-muitos] .dv-pericia-dados { width: 41px; gap: 0 1px }
+.dv-pericia[data-compacta] .dv-gaveta { top: 1px; left: 8px; right: 8px; height: 31px; gap: 6px; padding: 1px 18px 8px }
+.dv-pericia[data-compacta][data-aberta] .dv-gaveta { top: calc(1px + var(--sai)) }
+.dv-pericia[data-compacta] .dv-corredica { height: 14px; width: 8px }
+.dv-pericia[data-compacta] .dv-berco { flex: 0 1 34px; height: 21px }
+.dv-pericia[data-compacta] .dv-gaveta > .dv-divisoria { height: 20px }
+.dv-pericia[data-compacta] .dv-gaveta > .dv-plaqueta { height: 22px }
+.dv-pericia[data-compacta] .dv-gaveta > .dv-plaqueta b { font-size: 21px }
+.dv-pericia[data-compacta] :is(.dv-trinco-e, .dv-trinco-d) { top: 3px; scale: .72 }
+.dv-pericia[data-compacta][data-aberta] :is(.dv-trinco-e, .dv-trinco-d) { top: 19px }
+
+/* Modo de edição: a placa marca, as teclas escolhem o grau. */
+.dv-pericia-editavel[data-marcada] {
+  --p-face: var(--dv-chassi); --p-luz: var(--dv-chassi-aresta); --p-sombra: var(--dv-chassi); --p-fio: var(--dv-folha);
+  color: var(--dv-folha);
+}
+.dv-pericia-editavel .dv-pericia-atributo { width: auto; max-width: 64px; overflow: hidden; text-overflow: ellipsis; line-height: 1.2 }
+.dv-pericia-editavel[data-compacta] .dv-placa > .dv-divisoria { display: none }
+.dv-pericia-marcar { position: absolute; inset: 0 }
+.dv-pericia-marcar[aria-disabled] { cursor: not-allowed }
+.dv-pericia-editavel .dv-placa:has(.dv-pericia-marcar:focus-visible) > .dv-foco { visibility: visible }
+.dv-pericia-editavel .dv-placa:active { translate: none }
+.dv-pericia-editavel .dv-placa:has(.dv-pericia-marcar:active:not([aria-disabled])) { translate: 0 2px }
+.dv-pericia-editavel .dv-placa > :not(button, .dv-moldura, .dv-pericia-grau) { pointer-events: none }
+.dv-pericia-editavel[data-marcada] .dv-placa > .dv-furo { --dv-tinta: var(--dv-chassi); --dv-furo: var(--dv-metal-luz) }
+.dv-pericia-editavel[data-alerta] :is(.dv-pericia-nome, .dv-grau, .dv-pericia-grau output) { color: var(--dv-alerta) }
+.dv-pericia-grau { position: relative; display: flex; align-items: center; gap: 4px; flex: none; color: var(--dv-tinta) }
+.dv-pericia-grau output { min-width: 17px; color: var(--dv-folha); font: 900 32px/1 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums; text-align: center }
+@media (hover: hover) { .dv-pericia-editavel:not(.dv-desligada):has(.dv-pericia-marcar:hover) .dv-placa { translate: 0 -1px } }
+.dv-pericia-editavel[data-compacta] output { min-width: 13px; font-size: 23px }
+.dv-pericia-editavel[data-compacta] .dv-pericia-grau { gap: 2px }
+.dv-pericia-grau .dv-medidor-tecla .dv-tampa { width: 30px; height: 30px }
+.dv-pericia-editavel[data-compacta] .dv-medidor-tecla { --lateral: 2px }
+.dv-pericia-editavel[data-compacta] .dv-medidor-tecla .dv-tampa { width: 24px; height: 22px }
+.dv-pericia-editavel[data-compacta] .dv-medidor-tecla svg:not(.dv-rebite) { width: 13px; height: 13px }
+.dv-pericia-editavel[data-compacta] .dv-medidor-tecla .dv-rebite { display: none }
+@media (pointer: coarse) {
+  .dv-pericia-grau .dv-medidor-tecla .dv-tampa { width: 44px; height: 42px }
+  .dv-pericia-editavel[data-compacta] .dv-medidor-tecla .dv-tampa { width: 40px; height: 34px }
+}
+@media (pointer: coarse) { .dv-pericia[data-compacta] { --altura: 44px; --sai: 39px } .dv-pericia[data-compacta][data-aberta] :is(.dv-trinco-e, .dv-trinco-d) { top: 29px } }
+
 /* No toque a gaveta recebe o dedo, para que ele não caia na perícia que está embaixo dela. */
 @media (pointer: coarse) { .dv-pericia[data-aberta] .dv-gaveta { pointer-events: auto } }
 
 .dv-pericias { container-type: inline-size }
 .dv-pericias ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 12px; margin: 0; padding: 0; list-style: none }
+/* Compactas: uma coluna por grupo de atributo, linhas mais juntas. */
+.dv-pericias[data-compactas] ul { gap: 4px 12px }
 @container (min-width: 540px) { .dv-pericias ul { grid-template-columns: repeat(2, minmax(0, 1fr)) } }

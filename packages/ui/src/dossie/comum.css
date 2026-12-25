@@ -1,0 +1,7 @@
+/* Base de todas as peças. Cada pasta importa este arquivo e, depois, o próprio CSS. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./pecas/pecas.css";
+@import "./pecas/rolete.css";
+@import "./botoes/botoes.css";
+@import "./painel/painel.css";

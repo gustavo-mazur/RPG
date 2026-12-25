@@ -71,10 +71,10 @@ export function Compartimento({ naipe, cartas, dominado, motivo, porque = PORQUE
         {(dominado || !coberto) && (cartas.length
           ? <ul className="dv-baralho-pilha" aria-label={`Cartas de ${nome}`} inert={!dominado} style={medidas} data-pilha={n > 1 || undefined} data-curta={n > 2 || undefined} data-rola={n > 3 || undefined}>
             {cartas.map(c => {
-              const marcas = [c.naMao && 'na mão', c.conhecida === false && 'não conhecida'].filter(Boolean).join(', ')
+              const marcas = [c.custo === null && 'não pode ser usada', c.naMao && 'na mão', c.conhecida === false && 'não conhecida'].filter(Boolean).join(', ')
               return <li key={c.id} data-carta={c.id} data-frente={c.id === frente || undefined} data-escolhida={c.id === escolhida || undefined} data-nova={c.conhecida === false || undefined}>
                 <div className="dv-baralho-peca">
-                  <Carta nome={c.nome} naipe={c.naipe} custo={c.custo} texto={c.texto} motivo={motivo}
+                  <Carta nome={c.nome} naipe={c.naipe} custo={c.custo} texto={c.texto} motivo={motivo} travaSemCusto={false}
                     data-estado={forcar?.id === c.id ? forcar.estado : undefined} aria-current={c.id === escolhida || undefined}
                     aria-describedby={marcas ? `${id}-${c.id}` : undefined} onClick={() => aoEscolher?.(c.id)} />
                   {c.naMao && <svg className="dv-baralho-fita" viewBox="0 0 34 16" width="34" height="16" aria-hidden>
