@@ -39,8 +39,9 @@ export function useEdicao() {
     marcar(true)
     try {
       // A tentativa recusada ainda ocupa a fila, e é só ela: sai para esta entrar no lugar.
-      const { situacao, pendentes } = sessao.estado()
-      if (e.volta && situacao === 'recusada' && pendentes === 1) {
+      // No rascunho, a nova edição já toma o lugar da recusada.
+      const { situacao, pendentes, personagem } = sessao.estado()
+      if (personagem?.active && e.volta && situacao === 'recusada' && pendentes === 1) {
         const largou = await sessao.descartar()
         if (!largou.ok) return acusar(largou.mensagem)
       }
@@ -62,6 +63,7 @@ export function useEdicao() {
     editarProficiencias: () => { const s = sessao.estado().ficha; if (s) abrir('proficiencias', { trained: s.trained ?? [], proficiencies: s.proficiencies }) },
     editarAjustes: () => { const s = sessao.estado().ficha; if (s) abrir('ajustes', { adjustments: s.adjustments, defenseModifier: s.defenseModifier ?? 0 }) },
     editarCapacidade: () => { const s = sessao.estado().ficha; if (s) abrir('capacidade', { capacity: s.capacity }) },
+    editarDinheiro: () => { const s = sessao.estado().ficha; if (s) abrir('dinheiro', { money: s.money }) },
     mudar<T extends Tipo>(tipo: T, mudanca: Partial<Valores[T]>) {
       const e = edicaoAberta(sessao.estado().espera) as EdicaoDe<T> | undefined
       if (e?.tipo !== tipo) return

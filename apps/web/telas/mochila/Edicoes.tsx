@@ -13,11 +13,11 @@ import type { EmEdicao } from './useEdicao'
 
 const titulo = (e: Edicao) => e.tipo === 'item' ? e.novo ? 'Novo item' : 'Editar item'
   : e.tipo === 'implante' ? e.novo ? 'Novo implante' : 'Editar implante'
-    : e.tipo === 'proficiencias' ? 'Proficiências' : e.tipo === 'ajustes' ? 'Ajustes da mesa' : 'Capacidade da mochila'
+    : e.tipo === 'proficiencias' ? 'Proficiências' : e.tipo === 'ajustes' ? 'Ajustes da mesa' : e.tipo === 'dinheiro' ? 'Dinheiro inicial' : 'Capacidade da mochila'
 
 /** O popup de edição. Um por vez, e nada muda na ficha antes de "Salvar". */
 export function Edicoes({ ficha, edicao: { edicao: e, mudar, salvar, cancelar, salvando, erro } }: { ficha: Sheet; edicao: EmEdicao }) {
-  return <Janela aberta={!!e} titulo={e ? titulo(e) : ''} largura={e?.tipo === 'item' ? 'grande' : e?.tipo === 'capacidade' ? 'pequena' : 'media'}
+  return <Janela aberta={!!e} titulo={e ? titulo(e) : ''} largura={e?.tipo === 'item' ? 'grande' : e?.tipo === 'capacidade' || e?.tipo === 'dinheiro' ? 'pequena' : 'media'}
     fecharNoFundo={false} aoFechar={() => void cancelar()} acoes={<>
       <BotaoPlaca tom="escuro" disabled={salvando} onClick={() => void salvar()}>{salvando ? 'Salvando…' : 'Salvar'}</BotaoPlaca>
       <BotaoPlaca disabled={salvando} onClick={() => void cancelar()}>Cancelar</BotaoPlaca>
@@ -31,6 +31,7 @@ export function Edicoes({ ficha, edicao: { edicao: e, mudar, salvar, cancelar, s
         <p>O livro não diz quantos espaços cabem (p. 35). Combine com o mestre.</p>
         <CampoNumero opcional decimal rotulo="Espaços" valor={e.agora.capacity} aoMudar={capacity => mudar('capacidade', { capacity })} />
       </>}
+      {e.tipo === 'dinheiro' && <CampoNumero decimal rotulo="Dinheiro" max={999999999} valor={e.agora.money} aoMudar={money => mudar('dinheiro', { money })} />}
       <Efeito titulo="Ao salvar" mudancas={efeitoDaMudanca(ficha, aplicar(ficha, e))} />
       {erro && <p role="alert" className="mochila-alerta">{erro}</p>}
     </div>}

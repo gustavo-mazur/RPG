@@ -23,7 +23,7 @@ export function Bancada({ ficha, aberta }: { ficha: Sheet; aberta: ReturnType<ty
       <Botao disabled={!falta || estado.ocupada} onClick={aberta.salvar}>Salvar</Botao>
     </div>}>
     <div ref={inicio} tabIndex={-1} role="group" aria-label={nova ? 'Nova manifestação' : 'Editando manifestação'} className="essencia-bancada">
-      <BancadaDeManifestacao key={tecnica.id} {...bancada(ficha, tecnica)} aoMudar={aberta.mudar} aoUsar={aberta.usar} aoExcluir={nova ? undefined : aberta.excluir} />
+      <BancadaDeManifestacao key={tecnica.id} {...bancada(ficha, tecnica)} aoMudar={aberta.mudar} aoUsar={estado.personagem?.active ? aberta.usar : undefined} aoExcluir={nova ? undefined : aberta.excluir} />
       <DoLivro ficha={ficha} tecnica={tecnica} />
     </div>
   </MesaDaFicha>

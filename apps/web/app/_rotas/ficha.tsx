@@ -24,15 +24,15 @@ export function useFichaAberta() {
   return aberta
 }
 
-/** Rascunho abre na criação, e ficha pronta, nas abas. Verdadeiro quando a pessoa está no lugar certo. */
-export function useLugarDaFicha(lugar: 'abas' | 'criacao') {
+/** Rascunho abre na criação, e ficha pronta, nas abas. Verdadeiro quando a pessoa está no lugar certo. `segurar` adia a troca. */
+export function useLugarDaFicha(lugar: 'abas' | 'criacao', segurar = false) {
   const { id, estado: { personagem } } = useFichaAberta()
   const ir = useIr()
   const certo = personagem && personagem.active === (lugar === 'abas')
   const etapa = personagem?.step ?? 1
   useEffect(() => {
-    if (certo === false) ir(lugar === 'abas' ? { tela: 'ficha', id, etapa } : { tela: 'ficha', id }, { trocar: true })
-  }, [certo, lugar, id, etapa, ir])
+    if (certo === false && !segurar) ir(lugar === 'abas' ? { tela: 'ficha', id, etapa } : { tela: 'ficha', id }, { trocar: true })
+  }, [certo, segurar, lugar, id, etapa, ir])
   return !!certo
 }
 

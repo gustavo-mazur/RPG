@@ -62,8 +62,8 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 
 | Página | Situação |
 | --- | --- |
-| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação (etapas 1 a 4) | Montadas |
-| Criação (etapas 5 a 7), Campanha, Mestre, conteúdo da leitura, Entrar | Por montar, nesta ordem |
+| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação | Montadas |
+| Campanha, Mestre, conteúdo da leitura, Entrar | Por montar, nesta ordem |
 
 | Assunto | Decidido sem o dono |
 | --- | --- |
@@ -80,3 +80,4 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Dinheiro | Caixa e extrato abrem em popup. O saldo fica no botão do alto da Mochila |
 | Mochila | Toda mudança entra no histórico e pode ser desfeita |
 | Criação, etapa 4 | No computador, as 36 habilidades aparecem em listas, com o texto ao lado |
+| Criação, etapa 7 | "Concluir" carimba e abre a ficha em Jogar. Cada pendência leva à sua etapa |

@@ -21,7 +21,7 @@ export function CatalogoDeHabilidades({ ficha, mudar, children }: { ficha: Sheet
       <EstanteDeHabilidades aspecto={aspecto} valor={valor} semPlaca>
         <PastaDeHabilidade key={id} {...pasta} abertaDeInicio />
       </EstanteDeHabilidades>
-      {/* O botão da pasta só aprende depois de ela fechar: trocar de habilidade nesse meio-tempo perderia o toque. */}
+      {/* Fora da pasta, que fica sempre aberta aqui: o botão não some com a rolagem do texto. */}
       <div className="criacao-aprender">
         {recusa && <p>{pasta.falta ? pasta.falta + '.' : recusa}</p>}
         <Botao disabled={!!recusa} aria-label={`Aprender ${pasta.nome}${vezes ? ' de novo' : ''}`} onClick={() => mudar(s => aprender(s, id))}>{vezes && !recusa ? 'Aprender de novo' : 'Aprender'}</Botao>

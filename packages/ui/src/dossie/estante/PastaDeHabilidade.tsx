@@ -40,14 +40,16 @@ export type PropsPastaDeHabilidade = {
 }
 
 /** Pasta de uma habilidade na sua prateleira. Use dentro de `EstanteDeHabilidades`. */
-export function PastaDeHabilidade({ nome, nivel, texto, estado = 'disponivel', requisito, falta, faltam, aoAprender,
+export function PastaDeHabilidade({ nome, nivel, texto, estado: recebido = 'disponivel', requisito, falta, faltam, aoAprender,
   abertaDeInicio = false, disabled = false, titulo = 4, 'data-estado': forcado }: PropsPastaDeHabilidade) {
   const raiz = useRef<HTMLLIElement>(null)
   const id = useId()
   const [aberta, setAberta] = useState(abertaDeInicio)
   // O texto continua desenhado enquanto a pasta fecha.
   const [montada, setMontada] = useState(abertaDeInicio)
-  const depois = useRef<(() => void) | null>(null)
+  // Aprender grava na hora; até a pasta fechar, ela continua desenhada como estava.
+  const [segura, setSegura] = useState<EstadoDaPasta | null>(null)
+  const estado = segura ?? recebido
   const { anterior, vez } = useMudou(estado)
   const [caiu, setCaiu] = useState(0)
   const [presa, setPresa] = useState(0)
@@ -61,8 +63,7 @@ export function PastaDeHabilidade({ nome, nivel, texto, estado = 'disponivel', r
 
   useAbertura(raiz, aberta, () => {
     flushSync(() => setMontada(false))
-    depois.current?.()
-    depois.current = null
+    setSegura(null)
   })
 
   useGestos({ raiz, vez, caindo, fechando, anterior, setCaiu, setPresa })
@@ -71,15 +72,15 @@ export function PastaDeHabilidade({ nome, nivel, texto, estado = 'disponivel', r
   const situacao = fechando ? 'disponivel' : estado
   const escrito = bloqueada ? falta : caindo ? antiga.current.falta : undefined
   const alternar = () => {
-    depois.current = null
+    setSegura(null)
     if (!aberta) setMontada(true)
     setAberta(!aberta)
   }
-  // A pasta fecha primeiro e só então é aprendida.
+  // A mudança sai já no toque. A presilha só fecha depois da pasta.
   const aprender = () => {
-    if (semMovimento()) return aoAprender?.()
-    depois.current = aoAprender ?? null
-    setAberta(false)
+    if (segura) return
+    if (!semMovimento()) { setSegura(recebido); setAberta(false) }
+    aoAprender?.()
   }
   const visivel = aberta || montada
   return <li ref={raiz} className="dv-estante-pasta" data-situacao={situacao} data-estado={forcado}
@@ -104,7 +105,7 @@ export function PastaDeHabilidade({ nome, nivel, texto, estado = 'disponivel', r
       <div id={id} hidden={!visivel} className="dv-estante-texto">
         {paragrafos(texto).map(t => <p key={t}>{t}</p>)}
         {requisito && <p><strong>Pré-requisito:</strong> {requisito}</p>}
-        {estado === 'disponivel' && aoAprender && <Botao tipo="pequeno" aria-label={`Aprender ${nome}`} disabled={disabled} onClick={aprender}>Aprender</Botao>}
+        {estado === 'disponivel' && (aoAprender || segura) && <Botao tipo="pequeno" aria-label={`Aprender ${nome}`} disabled={disabled} onClick={aprender}>Aprender</Botao>}
       </div>
     </div>
     {estado === 'aprendida' && <Presilha />}

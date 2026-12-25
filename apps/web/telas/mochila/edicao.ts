@@ -12,6 +12,8 @@ export type Valores = {
   proficiencias: Pick<Sheet, 'proficiencies'> & { trained: NonNullable<Sheet['trained']> }
   ajustes: Pick<Sheet, 'adjustments'> & { defenseModifier: number }
   capacidade: Pick<Sheet, 'capacity'>
+  /** Só no rascunho: em jogo, o dinheiro passa pela caixa. */
+  dinheiro: Pick<Sheet, 'money'>
 }
 export type Tipo = keyof Valores
 /** `antes` é como estava ao abrir. `volta` diz por que o servidor não ficou com ele. */
@@ -42,6 +44,7 @@ export function nomeDaAcao(e: Edicao) {
     case 'implante': return (e.novo ? 'Novo implante: ' : 'Editar implante: ') + e.agora.name.trim()
     case 'proficiencias': return 'Editar proficiências'
     case 'ajustes': return 'Editar ajustes da mesa'
+    case 'dinheiro': return 'Dinheiro inicial: ' + e.agora.money.toLocaleString('pt-BR')
     case 'capacidade': return 'Capacidade da mochila: ' + (e.agora.capacity === null ? 'pendente' : e.agora.capacity.toLocaleString('pt-BR'))
   }
 }

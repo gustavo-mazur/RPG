@@ -6,10 +6,10 @@ import { roleta, type TipoDePeca } from '../../traducao/essencia'
 import { EditarIdentidade } from './EditarIdentidade'
 import type { Mudar } from './useMudar'
 
-type Props = { ficha: Sheet; mudar: Mudar; aoAdicionar: (tipo: TipoDePeca) => void }
+type Props = { ficha: Sheet; mudar: Mudar; aoAdicionar: (tipo: TipoDePeca) => void; /** Na criação, o botão é pequeno e fica no canto da roleta. */ compacta?: boolean }
 
 /** A roleta com o conceito, a forma e o efeito primários e o sinal. Girar só aponta: nada muda na ficha. */
-export function Identidade({ ficha, mudar, aoAdicionar }: Props) {
+export function Identidade({ ficha, mudar, aoAdicionar, compacta = false }: Props) {
   const [apontada, apontar] = useState<{ forma?: string; efeito?: string }>({})
   const [editando, editar] = useState(false)
   const r = roleta(ficha), descricao = ficha.essence.description.trim()
@@ -20,7 +20,7 @@ export function Identidade({ ficha, mudar, aoAdicionar }: Props) {
       aoAdicionarForma={() => aoAdicionar('forma')} aoAdicionarEfeito={() => aoAdicionar('efeito')} />
     <div className="essencia-descricao">
       <p>{descricao || 'Sem descrição.'}</p>
-      <Botao onClick={() => editar(true)}>Editar Essência</Botao>
+      <Botao tipo={compacta ? 'pequeno' : undefined} aria-label="Editar Essência" onClick={() => editar(true)}>{compacta ? 'Editar' : 'Editar Essência'}</Botao>
     </div>
     <EditarIdentidade ficha={ficha} mudar={mudar} aberta={editando} aoFechar={() => editar(false)} />
   </section>

@@ -5,7 +5,7 @@ import { sobra } from './support/medida'
 import { recruit, type SheetJson } from './support/sheets'
 
 /**
- * A criação de personagem nova, no computador (1919 × 909) e no celular (390 × 844): a moldura e as etapas 1 a 4.
+ * A criação de personagem nova, no computador (1919 × 909) e no celular (390 × 844): a moldura e as sete etapas.
  * Com `E2E_CAPTURAS=<pasta>`, guarda uma imagem de cada situação medida.
  */
 test.beforeEach(async ({ page }, info) => {
@@ -51,16 +51,18 @@ async function medir(page: Page, projeto: string, nome: string, { rola = false }
       const c = e.getBoundingClientRect()
       if (c.height > 1 && (c.left < -1 || c.right > innerWidth + 1) && !e.closest('.dv-roda-peca') && !e.matches('.dv-nivel')) achados.push('fora da janela: ' + nomeDe(e))
     }
+    // Na revisão, nenhum texto sai da própria casa.
+    for (const e of visiveis('.revisao-numeros > div, .revisao-lista li')) if (e.scrollWidth > e.clientWidth + 1) achados.push('texto encavalado: ' + nomeDe(e))
     if (comPopup || celular) return achados.slice(0, 6)
-    if (!rola) for (const e of visiveis('.criacao-etapa .dv-rola, .criacao-etapa .dv-credencial-dados')) if (e.scrollHeight > e.clientHeight + 1) achados.push(`rola por dentro (${e.scrollHeight} em ${e.clientHeight}): ` + nomeDe(e))
+    if (!rola) for (const e of visiveis('.criacao-etapa .dv-rola, .criacao-etapa .dv-credencial-dados, .criacao-etapa .dv-painel-miolo, .essencia-conhecidos, .mochila-grupo ul, .mochila-proficiencias ul')) if (e.scrollHeight > e.clientHeight + 1) achados.push(`rola por dentro (${e.scrollHeight} em ${e.clientHeight}): ` + nomeDe(e))
     // Com a ficha fechada, ou em conflito, não há etapa.
     const etapa = document.querySelector('.criacao-etapa')?.getBoundingClientRect()
     if (!etapa) return achados
-    for (const e of visiveis('.criacao-etapa > * > *, .criacao-lado > *, .personagem-grupos > *, .dv-credencial-metade')) {
+    for (const e of visiveis('.criacao-etapa > * > *, .dv-carga-aviso, .essencia > *, .essencia > * > *, .mochila > *, .mochila > * > *, .criacao-lado > *, .personagem-grupos > *, .dv-credencial-metade')) {
       const c = e.getBoundingClientRect()
       if (!e.matches('dialog') && c.bottom > etapa.bottom + 2) achados.push(`passa ${Math.round(c.bottom - etapa.bottom)} px da área: ` + nomeDe(e))
     }
-    const partes = visiveis('.criacao-mesa > *, .criacao-lado > *, .personagem-popup > *, .criacao-etapa > * > *, .conta-topo > *').filter(e => !e.matches('dialog'))
+    const partes = visiveis('.criacao-mesa > *, .criacao-lado > *, .essencia > *, .mochila > *, .mochila-lado > *, .mochila-grupo > header > *, .mochila-busca, .mochila-grupo h3, .personagem-popup > *, .criacao-etapa > * > *, .conta-topo > *').filter(e => !e.matches('dialog'))
     for (const [i, a] of partes.entries()) for (const b of partes.slice(i + 1)) {
       if (a.contains(b) || b.contains(a)) continue
       const p = a.getBoundingClientRect(), q = b.getBoundingClientRect()
@@ -94,7 +96,7 @@ for (const [situacao, sheet] of [['vazia', undefined], ['cheia', cheia()]] as co
   test(`cada etapa cabe na tela: ficha ${situacao}`, async ({ page, api }, info) => {
     const ficha = await api.draft(sheet)
     await abrir(page, ficha.id, 7)
-    for (const n of [1, 2, 3, 4]) {
+    for (const n of [1, 2, 3, 4, 5, 6, 7]) {
       await placa(page, n).click()
       await expect(titulo(page, NOMES[n - 1])).toBeVisible()
       await medir(page, info.project.name, `etapa-${n}-${situacao}`)
@@ -163,6 +165,200 @@ test('do zero à quarta etapa: tudo é gravado ao mudar e o trilho acompanha', a
   })
   expect((await gravada(api, ficha)).skills).toHaveLength(8)
   expect((await api.get(ficha.id)).active).toBe(false)
+})
+
+/** Recruta pronto para concluir, com nomes longos e tudo o que cabe numa ficha de nível 1. */
+const pronta = (nome = 'Samira'): SheetJson => {
+  const s = recruit(nome)
+  const item = (id: string, name: string, mais = {}) => ({ id, name, description: 'Texto do item.', kind: 'item', prepared: false, equipped: false, quantity: 1, spaces: 1, ...mais })
+  return {
+    ...s, player: 'Jogadora de nome comprido', squad: 'Esquadrão de nome bem comprido', motivation: 'Encontrar quem sumiu no setor 4 e voltar para contar a história inteira.', money: 1250,
+    essence: { ...s.essence, concept: 'Vibração das cordas invisíveis', description: 'O ar treme antes de cada gesto e responde ao som da voz.', primaryForm: 'Ondas concêntricas', primaryEffect: 'Dano',
+      forms: ['emanacao', 'manipulacao', 'conjuracao'], effects: ['dano', 'protecao', 'movimentacao', 'percepcao', 'condicao'], suits: ['ataque'] },
+    items: [item('a', 'Lança de ponta partida', { kind: 'weapon', prepared: true, equipped: true, damage: '1d8', melee: true }), item('b', 'Corda de dez metros'), item('c', 'Lanterna de sinalização'), item('d', 'Kit', { kind: 'kit', prepared: true })],
+    implants: [{ id: 'i', name: 'Olho de vidro fumê', description: '', installed: true, cybernetic: true, days: 0 }],
+    manifestations: ['Vendaval', 'Sopro que derruba muralhas', 'Eco', 'Muro de ar', 'Voo curto', 'Lâmina', 'Silêncio'].map((name, i) => ({ ...s.manifestations[0], id: 'm' + i, name })),
+  }
+}
+const prensa = (page: Page) => page.getByRole('button', { name: 'Concluir criação' })
+const jogando = (page: Page, id: string) => expect(page).toHaveURL(new RegExp(`/ficha/${id}(\\?aba=jogar)?$`), { timeout: 40_000 })
+
+test('etapas 5 a 7 com a ficha pronta, os popups e a bancada', async ({ page, api }, info) => {
+  const projeto = info.project.name, ficha = await api.draft(pronta(LONGO))
+  await abrir(page, ficha.id, 5)
+  await medir(page, projeto, 'etapa-5-pronta')
+  // Sem rolagem na criação.
+  await expect(page.getByRole('button', { name: 'Conjurar' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Editar Essência' }).click()
+  await medir(page, projeto, 'editar-essencia')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Nova manifestação' }).click()
+  await expect(page.getByRole('group', { name: 'Nova manifestação' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Usar em Jogar' })).toHaveCount(0)
+  await expect(trilho(page)).toHaveCount(0)
+  await medir(page, projeto, 'bancada')
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).click()
+  await expect(page.getByRole('group', { name: 'Manifestações da ficha' })).toBeFocused()
+
+  await placa(page, 6).click()
+  await medir(page, projeto, 'etapa-6-pronta')
+  await page.getByRole('button', { name: /Lança de ponta partida/ }).first().click()
+  await expect(popup(page, 'Lança de ponta partida')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Atacar' })).toHaveCount(0)
+  await medir(page, projeto, 'item')
+  await popup(page, 'Lança de ponta partida').getByRole('button', { name: 'Aumentar quantidade' }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /^Dinheiro: / }).click()
+  await popup(page, 'Dinheiro inicial').getByLabel('Dinheiro').fill('300')
+  await popup(page, 'Dinheiro inicial').getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByRole('button', { name: 'Dinheiro: 300' })).toBeVisible()
+  await expect.poll(async () => { const s = await gravada(api, ficha); return [s.money, s.items[0].quantity] }).toEqual([300, 2])
+  // No rascunho nada entra no histórico.
+  expect(await api.history(ficha.id)).toHaveLength(0)
+
+  await placa(page, 7).click()
+  await medir(page, projeto, 'etapa-7-pronta')
+  await expect(prensa(page)).not.toHaveAttribute('aria-disabled')
+  await page.getByRole('button', { name: 'Editar Equipamentos' }).click()
+  await expect(titulo(page, 'Equipamentos')).toBeVisible()
+
+  // O bloco mais cheio, com pendências junto.
+  const falta = await api.draft({ ...pronta(LONGO), attributes: { forca: 1, destreza: 2, vigor: 1, cognicao: 3, brio: 1, ser: 1 }, overloadAttribute: '', skills: cheia().skills, chosenAspects: [], trained: [], capacity: 2 })
+  await abrir(page, falta.id, 7)
+  await medir(page, projeto, 'etapa-7-com-faltas')
+  await placa(page, 6).click()
+  await medir(page, projeto, 'etapa-6-carga-acima')
+})
+
+test('do rascunho vazio até a ficha aberta em Jogar', async ({ page, api }, info) => {
+  test.setTimeout(240_000)
+  const largo = info.project.name === 'desktop', ficha = await api.draft()
+  const continuar = async (n: number) => {
+    await page.getByRole('button', { name: 'Continuar para ' + NOMES[n - 1] }).click()
+    await expect(titulo(page, NOMES[n - 1])).toBeVisible()
+  }
+  await page.goto('/ficha/' + ficha.id)
+  await expect(titulo(page, 'Perfil')).toBeVisible({ timeout: 40_000 })
+  await page.getByLabel('Nome', { exact: true }).fill('Vento')
+  await continuar(2)
+  for (const nome of ['Vigor', 'Vigor', 'Destreza', 'Destreza']) await page.getByRole('button', { name: 'Somar 1 em ' + nome }).click()
+  await page.getByRole('button', { name: 'Usar Vigor na Sobrecarga' }).click()
+  for (const [nome, pontos] of [['Combate', 2], ['Defesa', 2], ['Introspecção', 1]] as const) {
+    if (nome !== 'Combate') await page.getByRole('button', { name: new RegExp(`^${nome}, 0`) }).click()
+    for (let i = 0; i < pontos; i++) await page.getByRole('button', { name: 'Aumentar ' + nome }).click()
+  }
+  await continuar(3)
+  for (const nome of ['Luta', 'Reflexos', 'Atletismo', 'Resistência', 'Pontaria', 'Conjuração', 'Percepção', 'Artes'])
+    await page.getByRole('button', { name: nome, exact: true }).click()
+  for (const nome of ['Luta', 'Reflexos']) await page.getByRole('button', { name: new RegExp(`(Aumentar|Subir).*${nome}`) }).click()
+  await continuar(4)
+  for (const nome of ['Bloqueio Firme', 'Esquiva Instintiva', 'Versatilidade']) {
+    await page.getByRole('button', { name: new RegExp(largo ? `^${nome}, nível` : nome) }).first().click()
+    await page.getByRole('button', { name: 'Aprender ' + nome }).click()
+  }
+  await continuar(5)
+  await expect(placa(page, 5)).toHaveAccessibleName(/falta 1$/)
+  await page.getByRole('button', { name: 'Editar Essência' }).click()
+  for (const [campo, texto] of [['Elemento ou conceito', 'Ar'], ['Forma primária', 'Onda'], ['Efeito primário', 'Dano']])
+    await popup(page, 'Editar Essência').getByLabel(campo).fill(texto)
+  await page.keyboard.press('Escape')
+  await expect(placa(page, 5)).toHaveAccessibleName(/completa$/)
+  await continuar(6)
+  await expect(placa(page, 6)).toHaveAccessibleName(/falta 1$/)
+
+  // A Revisão mostra o que falta e leva até lá.
+  await continuar(7)
+  await expect(prensa(page)).toHaveAttribute('aria-disabled', 'true')
+  await page.getByRole('list', { name: 'Falta em Equipamentos' }).getByRole('button').click()
+  await expect(titulo(page, 'Equipamentos')).toBeVisible()
+  await page.getByRole('button', { name: 'Editar proficiências' }).click()
+  const marcas = popup(page, 'Proficiências').getByRole('checkbox')
+  await marcas.nth(0).check(); await marcas.nth(1).check()
+  await popup(page, 'Proficiências').getByRole('button', { name: 'Salvar' }).click()
+  await expect(placa(page, 6)).toHaveAccessibleName(/completa$/)
+  await continuar(7)
+  await expect(page.getByText(/^Você começa com 17 PV/)).toBeVisible()
+  await expect(prensa(page)).not.toHaveAttribute('aria-disabled')
+  await prensa(page).click()
+  await jogando(page, ficha.id)
+  await expect(titulo(page, 'Jogar')).toBeVisible({ timeout: 40_000 })
+  const { active, sheet } = await api.get(ficha.id)
+  expect(active).toBe(true)
+  expect(sheet).toMatchObject({ name: 'Vento', pv: 17, overload: 0, essence: { concept: 'Ar', primaryForm: 'Onda', primaryEffect: 'Dano' } })
+  expect(sheet.trained).toHaveLength(2)
+  expect(sheet.abilities).toHaveLength(3)
+})
+
+test('manifestação montada na criação, e a edição aberta segura a prensa', async ({ page, api }) => {
+  const ficha = await api.draft(pronta())
+  await abrir(page, ficha.id, 5)
+  await page.getByRole('button', { name: 'Nova manifestação' }).click()
+  await page.getByRole('group', { name: 'Nova manifestação' }).getByLabel('Nome').fill('Rajada')
+  // Aberta e sem salvar, em outra etapa.
+  await page.evaluate(() => history.pushState(null, '', '?etapa=7'))
+  await expect(aviso(page, 'Há uma edição sem salvar em Essência e cartas.')).toBeVisible()
+  await expect(prensa(page)).toHaveAttribute('aria-disabled', 'true')
+  await page.getByRole('button', { name: 'Ver', exact: true }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await expect(titulo(page, 'Essência e cartas')).toBeVisible()
+  await expect.poll(async () => (await gravada(api, ficha)).manifestations.map((m: SheetJson) => m.name)).toContain('Rajada')
+})
+
+test('conclusão recusada: diz por quê, e a ficha continua editável', async ({ page, api, guard }, info) => {
+  guard.allow(/status of 400/)
+  const ficha = await api.draft(pronta())
+  await abrir(page, ficha.id, 7)
+  const pedido = `**/api/characters/${ficha.id}/complete`
+  await page.route(pedido, rota => rota.fulfill({ status: 400, json: { message: 'Escolha três habilidades.' } }))
+  await prensa(page).click()
+  await expect(aviso(page, 'Não concluiu. Escolha três habilidades.')).toBeVisible()
+  await expect(titulo(page, 'Revisão')).toBeVisible()
+  await salvo(page)
+  await medir(page, info.project.name, 'conclusao-recusada')
+  await page.unroute(pedido)
+  await placa(page, 1).click()
+  await page.getByLabel('Nome', { exact: true }).fill('Samira Duas')
+  await expect.poll(async () => (await gravada(api, ficha)).name).toBe('Samira Duas')
+  await placa(page, 7).click()
+  await prensa(page).click()
+  await jogando(page, ficha.id)
+  expect((await api.get(ficha.id)).active).toBe(true)
+})
+
+test('ficha reaberta: dá para cancelar a reabertura', async ({ page, api }, info) => {
+  // O servidor não reabre mais fichas: só as antigas estão assim, e a resposta dele é imitada aqui.
+  const ficha = await api.draft(pronta())
+  await page.route(`**/api/characters/${ficha.id}/actions`, rota => rota.fulfill({ json: [{ id: 'r', action: 'Ficha reaberta', createdAt: new Date().toISOString(), canUndo: false, editing: true }] }))
+  let cancelou = 0
+  await page.route(`**/api/characters/${ficha.id}/reopen/cancel`, async rota => {
+    cancelou++
+    const volta = await api.call<Ficha>('POST', `/characters/${ficha.id}/complete`, { revision: ficha.revision, operationId: crypto.randomUUID() })
+    await rota.fulfill({ status: 201, json: volta })
+  })
+  await abrir(page, ficha.id, 7)
+  await expect(page.getByText(/^A ficha volta ao jogo/)).toBeVisible()
+  await medir(page, info.project.name, 'reaberta')
+  await page.getByRole('main').getByRole('button', { name: 'Cancelar edição' }).click()
+  await popup(page, 'Cancelar a edição?').getByRole('button', { name: 'Continuar aqui' }).click()
+  expect(cancelou).toBe(0)
+  await page.getByRole('main').getByRole('button', { name: 'Cancelar edição' }).click()
+  await popup(page, 'Cancelar a edição?').getByRole('button', { name: 'Cancelar edição' }).click()
+  await jogando(page, ficha.id)
+  expect(cancelou).toBe(1)
+})
+
+test('aprender grava no toque, mesmo trocando de habilidade em seguida', async ({ page, api }, info) => {
+  test.skip(info.project.name !== 'celular', 'no computador o botão fica fora da pasta')
+  const ficha = await api.draft({ ...pronta(), abilities: [] })
+  await abrir(page, ficha.id, 4)
+  await page.getByRole('button', { name: /Bloqueio Firme/ }).first().click()
+  // Toque duplo em aprender e, com a pasta ainda fechando, outro nela: antes, isso perdia a escolha.
+  await page.getByRole('button', { name: 'Aprender Bloqueio Firme' }).evaluate(async (botao: HTMLElement) => {
+    const cabeca = botao.closest('.dv-estante-pasta')!.querySelector<HTMLElement>('.dv-estante-cabeca')!
+    for (const e of [botao, botao, cabeca]) { e.click(); await new Promise(pronto => setTimeout(pronto, 20)) }
+  })
+  await expect(page.getByText('1 de 3', { exact: true })).toBeVisible()
+  await expect.poll(async () => (await gravada(api, ficha)).abilities).toEqual([{ id: 'bloqueio-firme' }])
 })
 
 test('o rascunho reabre onde parou, e dá para ir a qualquer etapa', async ({ page, api }) => {

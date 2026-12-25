@@ -35,6 +35,8 @@
 .essencia-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px }
 .essencia-acoes p { flex: 1 1 120px; margin: 0; font-size: 15px; line-height: 1.15 }
 .essencia-acoes [data-falta] { color: var(--dv-alerta-tinta) }
+/* Na criação: só a lista. */
+.essencia-montadas ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)) }
 .essencia-nada { margin: 0; font: 800 26px/1.1 var(--dv-fonte-titulo) }
 
 .essencia-baralho { grid-area: bar; min-width: 0 }

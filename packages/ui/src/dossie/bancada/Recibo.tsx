@@ -26,7 +26,8 @@ export type PropsRecibo = {
   disabled?: boolean
   confirmando?: boolean
   aoMudarSubtotal: (valor: number) => void
-  aoUsar: () => void
+  /** Sem ele não há onde usar ainda, e o botão some. */
+  aoUsar?: () => void
   /** Sem ele não há o que excluir, e o botão some. */
   aoExcluir?: () => void
 }
@@ -134,7 +135,7 @@ export function Recibo({ nome, sinal, custo, dt, subtotal, conta, erros = [], di
       </div>}
     </div>
     {!pergunta && <div className="dv-bancada-acoes">
-      <button type="button" className="dv-nativo dv-bancada-usar" disabled={disabled || custo === null} data-tipo="secundario" onClick={aoUsar}>{botao}<span>Usar em Jogar</span><ParafusoForte tipo="liso" tamanho={14} /></button>
+      {aoUsar && <button type="button" className="dv-nativo dv-bancada-usar" disabled={disabled || custo === null} data-tipo="secundario" onClick={aoUsar}>{botao}<span>Usar em Jogar</span><ParafusoForte tipo="liso" tamanho={14} /></button>}
       {aoExcluir && <button type="button" className="dv-nativo dv-bancada-usar dv-bancada-menor" data-excluir disabled={disabled} onClick={() => perguntar(true)}><Moldura desenho={BOTAO_MENOR} />Excluir</button>}
     </div>}
   </section>

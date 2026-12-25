@@ -60,7 +60,8 @@ export type ManifestacaoDaFicha = Pick<PropsManifestacao, 'nome' | 'frase' | 'mo
   erros: readonly string[]
 }
 /** Custo que não fecha, por falta do subtotal ou por erro na técnica, chega nulo e trava a peça. */
-export const manifestacoes = (s: Sheet): ManifestacaoDaFicha[] => s.manifestations.map(t => {
+/** `pe` é quanto há para gastar: no rascunho, o máximo, porque a ficha só recebe os PE ao entrar em jogo. */
+export const manifestacoes = (s: Sheet, pe = s.pe): ManifestacaoDaFicha[] => s.manifestations.map(t => {
   const { cost, errors } = manifestationUse(s, t)
   const campos = [
     { rotulo: 'Alcance', valor: ranges.find(x => x.id === t.range)?.name }, { rotulo: 'Tempo', valor: times.find(x => x.id === t.time)?.name },
@@ -68,7 +69,7 @@ export const manifestacoes = (s: Sheet): ManifestacaoDaFicha[] => s.manifestatio
   ].filter((c): c is { rotulo: string; valor: string } => !!c.valor)
   return {
     id: t.id, nome: t.name, frase: ouNada(t.description), motivo: motivoDaManifestacao(t), custo: cost, campos,
-    falta: cost !== null && cost > s.pe ? faltaPe(cost - s.pe) : undefined, erros: errors,
+    falta: cost !== null && cost > pe ? faltaPe(cost - pe) : undefined, erros: errors,
   }
 })
 
