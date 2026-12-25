@@ -144,3 +144,4 @@
 @media (prefers-reduced-motion: reduce) {
   .dv-fichario * { transition: none !important }
 }
+@media (pointer: coarse) { .dv-fichario-vaga { height: 44px } }

@@ -18,11 +18,12 @@
 /* Um tamanho só para os nomes comuns; só nome longo de verdade reduz. */
 .dv .dv-arquivo-nome { flex: 1; min-width: 0; margin: 0; font: 850 28px/.92 var(--dv-fonte-titulo) }
 .dv .dv-arquivo-nome:is([data-tamanho=pequeno], [data-tamanho=minimo]) { font-size: 21px; line-height: .95 }
-.dv-arquivo-nome > button { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding: 3px 0 1px; margin-bottom: 4px; scale: var(--dv-altura-letra) }
-.dv-arquivo-nome:is([data-tamanho=pequeno], [data-tamanho=minimo]) > button { -webkit-line-clamp: 3 }
-/* O nome é o botão, e a área de clique é o crachá inteiro. */
+.dv-arquivo-nome > button { position: static; display: block; width: 100% }
+.dv-arquivo-nome > button > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding: 3px 0 1px; margin-bottom: 4px; scale: var(--dv-altura-letra) }
+.dv-arquivo-nome:is([data-tamanho=pequeno], [data-tamanho=minimo]) > button > span { -webkit-line-clamp: 3 }
+/* O nome é o botão, e a área de clique é o crachá inteiro. A escala da letra fica no span: no botão, ela prenderia a área ao nome. */
 .dv-arquivo-nome > button::after { content: ""; position: absolute; inset: 0; z-index: 1 }
-.dv-arquivo-nome > button { position: static }
+.dv-arquivo-cracha[data-confirmando] .dv-arquivo-nome > button { pointer-events: none }
 .dv-arquivo-posto { display: grid; margin: 0; font: 400 13px/1.45 var(--dv-fonte-rotulo) }
 .dv-arquivo-posto > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .dv-arquivo-medidores { display: grid; gap: 4px; zoom: .72 }

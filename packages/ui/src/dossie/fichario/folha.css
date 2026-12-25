@@ -58,3 +58,4 @@ p.dv-fichario-area { margin: 0; min-height: 26px }
 /* Parada, para a galeria: a tira de um lado e o resto do outro. */
 .dv-fichario-item[data-estado=rasgada] > .dv-fichario-resto { translate: 16px 0 }
 
+@media (pointer: coarse) { .dv-fichario-area { flex-wrap: wrap } .dv-fichario-area select { flex: 1 1 200px; height: 44px; font-size: 16px } }

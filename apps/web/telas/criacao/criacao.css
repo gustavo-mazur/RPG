@@ -172,7 +172,10 @@
   /* Voltar e Continuar ficam sempre à mão. O aviso, também preso embaixo, sobe. */
   .criacao .conta-acoes { position: fixed; z-index: 20; inset: auto 0 0; margin: 0; padding: 8px 10px 10px; background: var(--dv-chassi); border-top: 2px solid var(--dv-tinta) }
   .criacao-nav { justify-content: space-between; width: 100% }
+  /* Acima da barra de Voltar e Continuar, que fica presa ao pé da tela. */
+  .criacao-pericias > .personagem-popup > .personagem-sobre { position: sticky; z-index: 5; bottom: 71px; max-height: 30vh; overflow-y: auto; padding: 8px 10px 10px; background: var(--dv-folha) }
   .criacao .conta-mesa { margin-bottom: 84px }
   .criacao .conta-aviso { bottom: 88px }
   .criacao:has(.conta-aviso) .conta-mesa { margin-bottom: 210px }
 }
+@media (max-width: 760px) { .revisao-linhas dd { display: block; overflow: visible } }

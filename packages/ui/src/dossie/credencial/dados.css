@@ -106,7 +106,8 @@
   .dv-credencial-motivo > :is(label, span) { align-self: auto; border: 0; padding: 0 }
   .dv-credencial-motivo p, .dv-credencial-motivo textarea { flex: none; width: 100% }
   .dv-credencial-colunas > div { padding-inline: 3px }
-  .dv-credencial-colunas input { padding-inline: 2px; font-size: 14px }
+  .dv-credencial-colunas input { padding-inline: 2px; font-size: 16px }
   .dv-credencial-nivel b, .dv-credencial-aba > span { font-size: 52px }
   .dv-credencial-folha { padding-inline: 16px }
+  .dv-credencial-folha textarea.dv-credencial-pauta { font-size: 16px }
 }

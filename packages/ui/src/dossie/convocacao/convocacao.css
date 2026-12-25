@@ -123,3 +123,4 @@
 .dv-convocacao-abrir:disabled { cursor: progress }
 .dv-convocacao-foco { fill: none; stroke: none }
 .dv-convocacao:has(.dv-convocacao-abrir:focus-visible) .dv-convocacao-foco { stroke: var(--dv-tinta); stroke-width: 24; stroke-linejoin: round }
+@media (pointer: coarse) { .dv-convocacao-botao::after { content: ""; position: absolute; inset: -3px 0 } }

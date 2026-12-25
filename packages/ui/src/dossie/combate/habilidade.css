@@ -6,6 +6,7 @@
 .dv-habilidades[data-quadro] ul { margin: 0 -20px 0 0; padding-right: 20px }
 
 .dv-habilidade { --sai: 0px; position: relative; display: flex; align-items: center; gap: 7px; padding: 6px 0 6px 1px }
+.dv-habilidade[data-toca] { cursor: pointer; -webkit-tap-highlight-color: transparent }
 .dv-habilidade-margem { align-self: stretch; display: flex; flex-direction: column; justify-content: space-evenly; padding-block: 3px; --dv-furo: var(--dv-tinta) }
 .dv-habilidade-marca { display: grid; place-items: center; width: 35px; flex: none }
 .dv-habilidade > .dv-divisoria { align-self: stretch }

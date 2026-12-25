@@ -32,6 +32,6 @@ export function TodasAsPericias({ ficha, mudar, children }: Pick<Props, 'ficha' 
       </li>)}</ul>
     </section>)}</div>
     {!grupos.length && <p role="status">Nenhuma perícia encontrada.</p>}
-    <p className="personagem-sobre">{sobre ? <><b>{sobre.nome}.</b> {sobre.texto} <b>Aspectos:</b> {sobre.aspectos.join(', ') || 'nenhum'}.</> : 'Aponte uma perícia para ler sobre ela.'}</p>
+    <p className="personagem-sobre">{sobre ? <><b>{sobre.nome}.</b> {sobre.texto} <b>Aspectos:</b> {sobre.aspectos.join(', ') || 'nenhum'}.</> : 'Aponte ou toque numa perícia para ler sobre ela.'}</p>
   </div>
 }

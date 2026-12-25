@@ -35,7 +35,6 @@ export function GavetaDePersonagens({ personagens, rascunhos = [], etapas, ocupa
   const raiz = useRef<HTMLElement>(null)
   const miolo = useRef<HTMLDivElement>(null)
   const jogo = useFila(personagens), rasc = useFila(rascunhos)
-  const [escolhido, setEscolhido] = useState<string>()
   const [aviso, setAviso] = useState('')
   // Quem não estava na primeira pintura chega subindo de dentro da gaveta.
   const [iniciais] = useState(() => new Set([...personagens, ...rascunhos].map(i => i.id)))
@@ -83,8 +82,8 @@ export function GavetaDePersonagens({ personagens, rascunhos = [], etapas, ocupa
       <div ref={miolo} className="dv-arquivo-miolo" data-vazia={vazia || undefined}>
         <ul className="dv-arquivo-grade" aria-label="Em jogo" data-poucos={jogo.lista.length < 4 || undefined}>
           {jogo.lista.map(({ item: { id, ...p }, saindo }, i) => <li key={id} data-id={id} data-novo={!iniciais.has(id) || undefined} className="dv-arquivo-lugar">
-            <CrachaDoArquivo {...p} desligado={!!ocupado} escolhido={escolhido === id} abrindo={abrindo === id} triturando={saindo}
-              aoEscolher={() => setEscolhido(id)} aoAbrir={() => aoAbrir(id)} aoDuplicar={() => acrescentar(() => aoDuplicar(id))}
+            <CrachaDoArquivo {...p} desligado={!!ocupado} abrindo={abrindo === id} triturando={saindo}
+              aoAbrir={() => aoAbrir(id)} aoDuplicar={() => acrescentar(() => aoDuplicar(id))}
               aoExcluir={() => excluir(id, p.nome, i, false)} aoTriturado={fim(jogo.concluir, id)} />
           </li>)}
           {!muitos && <li className="dv-arquivo-item-vaga">{vaga}</li>}

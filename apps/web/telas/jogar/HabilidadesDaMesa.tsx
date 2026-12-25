@@ -19,7 +19,7 @@ export function HabilidadesDaMesa() {
   const lista = habilidades(s), compacta = lista.length > COM_TEXTO, cabem = lista.length <= SO_NOME ? lista : lista.slice(0, SO_NOME)
   // As sempre ativas não se usam, e na leitura nenhuma: o botão abre o texto inteiro do livro.
   const acao = (h: HabilidadeDaFicha) => h.usavel && !soLeitura ? { nome: 'Usar', aoAcionar: () => { verTodas(false); rolar({ tipo: 'habilidade', id: h.id }) } }
-    : { nome: 'Ler', aoAcionar: () => { verTodas(false); ler(h) } }
+    : { nome: 'Ler', inteira: true, aoAcionar: () => { verTodas(false); ler(h) } }
   const peca = (h: HabilidadeDaFicha, curta: boolean) => <li key={h.chave} style={{ '--linhas': linhas(h) } as CSSProperties}>
     <Habilidade nome={h.nome} aspecto={h.aspecto} custo={h.custo} impedimento={soLeitura ? undefined : h.impedimento} compacta={curta} nivel={3} acao={acao(h)}><Texto h={h} /></Habilidade>
   </li>

@@ -31,7 +31,7 @@
 .dv-estante-nivel { flex: none; min-width: 25px; margin-left: 6px; text-align: center; font: 900 37px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
 .dv-estante-cabeca > .dv-divisoria { flex: none; align-self: center; height: 33px; border-left-width: 3px; margin-right: 4px }
 .dv-estante-rotulo { flex: 1; min-width: 0; position: relative; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding-block: 6px }
-.dv-estante-nome { font: 900 min(32px, 7.6cqw)/1.04 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: left; overflow-wrap: anywhere; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
+.dv-estante-nome { font: 900 min(32px, 7.6cqw)/1.04 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: left; overflow-wrap: break-word; transition: translate var(--dv-tempo-curto) var(--dv-curva-assentar) }
 /* A primeira linha da regra mora embaixo do nome e só aparece; nada muda de tamanho. */
 .dv-estante-resumo { position: absolute; left: 0; right: 0; bottom: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 13px/16px var(--dv-fonte-texto); opacity: 0; transition: opacity var(--dv-tempo-curto) }
 .dv-estante-falta { font: 700 13px/1.2 var(--dv-fonte-texto); color: var(--dv-alerta-tinta); padding-top: 3px }

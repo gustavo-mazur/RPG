@@ -177,7 +177,7 @@ button.dv-rolagem-miolo { text-align: center }
   .dv-rolagem-titulo > .dv-parafuso { display: none }
   .dv-rolagem-titulo h2 { font-size: 24px; text-align: left } .dv-rolagem-titulo h2[data-longo] { font-size: 19px }
   .dv-rolagem-titulo p { max-width: 40%; padding-left: 8px } .dv-rolagem-titulo p b { font-size: 17px } .dv-rolagem-titulo p span { font-size: 12px; letter-spacing: -.07em }
-  .dv-rolagem-fechar { width: 40px; height: 40px }
+  .dv-rolagem-fechar { width: 44px; height: 44px }
   .dv-rolagem-bandeja { order: 2; height: clamp(250px, 34dvh, 420px) }
   .dv-rolagem-placa { order: 3; align-self: center; height: 92px; gap: 11px; padding: 6px 20px 11px 16px }
   .dv-rolagem-placa > .dv-furo { display: none }

@@ -11,6 +11,7 @@
   background: none; color: inherit; font: 400 var(--dv-letra-texto)/1.3 var(--dv-fonte-texto);
 }
 .dv-bancada-campo input[type=text] { padding-top: 2px }
+@media (pointer: coarse) { .dv-bancada-campo :is(textarea, input[type=text]) { font-size: 16px } }
 .dv-bancada-campo textarea { resize: none; height: 100%; min-height: 46px; scrollbar-width: thin; scrollbar-color: var(--dv-chassi) transparent }
 .dv-bancada-resolucao { align-items: flex-start; width: 368px }
 .dv-bancada-resolucao p { align-self: stretch; width: 0; min-width: 100%; margin: 0; font-size: 12.5px; line-height: 1.2 }

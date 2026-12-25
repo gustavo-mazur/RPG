@@ -42,4 +42,14 @@
 .dv-campos-seletor[data-compacto] .dv-segmento { min-height: 26px; padding-inline: 3px; font-size: 19px; white-space: nowrap }
 .dv-campos-seletor[data-compacto] .dv-campos-corre { left: 22px; width: calc((100% - 44px) / var(--n)); height: 11px }
 .dv-campos-seletor[data-compacto] .dv-campos-presilha { left: calc(50% - 15px); bottom: 0; width: 30px; height: 10px }
-@media (pointer: coarse) { .dv-campos-seletor[data-compacto] .dv-segmento { min-height: 40px } }
+@media (pointer: coarse) {
+  .dv-campos-seletor[data-compacto] .dv-segmento { min-height: 44px }
+  /* Abaixo de 16 px o iPhone aproxima a tela ao tocar no campo. */
+  [data-compacto] textarea.dv-campos-entrada { font-size: 16px }
+  /* Diminuir e aumentar lado a lado, cada um do tamanho do dedo. */
+  [data-compacto] .dv-campos-passos { grid-template: 1fr / 1fr 1fr; width: 92px }
+  [data-compacto] .dv-campos-tecla { min-height: 44px }
+  [data-compacto] .dv-campos-tecla:has([data-sinal="-1"]) { order: -1 }
+  [data-compacto] .dv-campos-tecla span[data-sinal] { width: 16px; height: 10px }
+}
+@media (max-width: 760px) { .dv-campos-seletor .dv-segmentos .dv-segmento.dv-segmento { padding-inline: 1px; font-size: clamp(13px, 3.65vw, 19px) } }

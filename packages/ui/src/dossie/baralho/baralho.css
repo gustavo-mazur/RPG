@@ -37,7 +37,7 @@
 :is(.dv-baralho-nova, .dv-baralho-fechar).dv-nativo:focus-visible { outline: 3px solid var(--dv-folha-luz); outline-offset: -5px }
 @media (hover: hover) { :is(.dv-baralho-nova.dv-baralho-nova, .dv-baralho-fechar.dv-baralho-fechar):hover { background: var(--dv-chassi) } }
 .dv-baralho-nova.dv-baralho-nova:active, .dv-baralho-fechar.dv-baralho-fechar:active { translate: 0 2px }
-@media (pointer: coarse) { .dv-baralho-nova, .dv-baralho-fechar { height: 32px } }
+@media (pointer: coarse) { .dv-baralho-nova, .dv-baralho-fechar { height: 44px } }
 
 .dv-baralho-rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px; min-height: 40px; padding-top: 8px }
 .dv-baralho-placar { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: min(100%, 190px); box-sizing: border-box; height: 38px; margin: 0; padding: 0 11px 3px; color: var(--dv-tinta); font: 900 24px/1 var(--dv-fonte-titulo) }

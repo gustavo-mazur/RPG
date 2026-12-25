@@ -71,6 +71,7 @@
 
 @media (pointer: coarse) {
   .dv-ficha .dv-segmento { min-height: 44px }
-  .dv-ficha .dv-ligacao { --y: 0px !important; min-height: 44px; margin: -8px 0 }
+  .dv-ficha .dv-ligacao { --y: 0px !important; min-height: 44px; margin: 4px 0; padding: 0 10px; border: 2px solid var(--dv-tinta); border-radius: 6px; background: var(--dv-folha-luz) }
+  .dv-ficha .dv-ligacao .dv-ligacao-texto { text-decoration: none }
   .dv-ficha-acao-tampa { min-height: 44px }
 }

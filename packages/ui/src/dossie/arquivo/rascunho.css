@@ -2,6 +2,7 @@
 .dv-arquivo-rascunho { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; outline: none }
 .dv-arquivo-rascunho:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
 .dv-arquivo-papel { position: relative; isolation: isolate; padding: 18px 18px 24px }
+.dv-arquivo-papel[data-toca] { cursor: pointer; -webkit-tap-highlight-color: transparent }
 .dv-arquivo-papel header { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 2px solid var(--dv-tinta); padding-bottom: 3px }
 .dv .dv-arquivo-papel h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 850 42px/1.1 var(--dv-fonte-titulo) }
 .dv-arquivo-papel h3::before { content: ""; width: 11px; height: 11px; background: radial-gradient(circle, var(--dv-metal) 1.5px, var(--dv-tinta) 2px 4.5px, transparent 5px) }

@@ -36,6 +36,8 @@
 
 /* Celular: a coluna é estreita, e cada medidor encolhe inteiro para a leitura caber. */
 @media (max-width: 760px) {
+  /* Sem ponteiro não há como ler o nome cortado: ele usa duas linhas. */
+  .dv-cartao-base > span { white-space: normal; overflow-wrap: anywhere; font-size: 13px; line-height: 1.1; max-height: 2.2em }
   .dv-cartao:not([data-situacao]) .dv-cartao-foto { min-height: 116px }
   .dv-cartao:not([data-situacao]) .dv-cartao-medidores { container-type: inline-size; align-content: space-evenly }
   @container (max-width: 250px) { .dv-cartao-medidores > .dv-medidor { zoom: .7 } }

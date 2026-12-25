@@ -34,7 +34,9 @@ export function CartaoDeRascunho({ nome, etapa, campanha, etapas, desligado, tri
   }
   return <article ref={raiz} tabIndex={-1} className="dv-arquivo-rascunho" aria-label={`Rascunho: ${escrito}`}
     inert={triturando && !!aoTriturado} data-triturando={triturando || undefined}>
-    <div className="dv-arquivo-papel">
+    {/* O cartão inteiro continua o rascunho; no teclado e no leitor de tela, quem faz isso é o botão. */}
+    <div className="dv-arquivo-papel" data-toca={!confirmando && !desligado || undefined}
+      onClick={e => { if (!confirmando && !desligado && !(e.target as Element).closest('button')) aoContinuar() }}>
       <Moldura desenho={RASCUNHO} />
       <header>
         <h3>Rascunho</h3>

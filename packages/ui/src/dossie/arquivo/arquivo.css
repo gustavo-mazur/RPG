@@ -23,7 +23,7 @@
 }
 .dv-arquivo-lugar { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); position: relative }
 .dv-arquivo-item-vaga { display: grid; min-width: 0 }
-.dv-arquivo-lugar:has(:focus-visible, :focus-within, [data-escolhido]) { z-index: 2 }
+.dv-arquivo-lugar:has(:focus-visible, :focus-within) { z-index: 2 }
 @media (hover: hover) { .dv-arquivo-lugar:hover { z-index: 3 } }
 
 .dv-arquivo-lado { flex: none; width: 320px; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 24px 4px 16px 0 }

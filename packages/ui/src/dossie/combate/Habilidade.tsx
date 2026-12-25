@@ -55,7 +55,7 @@ export type PropsHabilidade = {
   /** Texto inteiro da regra. */
   children: ReactNode
   /** Sem ação, não há botão. É o caso comum de "Sempre ativa". */
-  acao?: { nome: string; aoAcionar: () => void }
+  acao?: { nome: string; aoAcionar: () => void; /** Só lê, sem gastar nada: o bloco inteiro responde ao toque. */ inteira?: boolean }
   /** Já usada neste turno: fura a folha e recolhe o botão. */
   usada?: boolean
   /** Por que não dá para usar agora, como "Faltam 2 PE". Desliga o botão. */
@@ -82,7 +82,10 @@ export function Habilidade({ nome, aspecto, custo, children, acao, usada = false
     animate('.dv-habilidade-furo', { scale: [0, 1], duration: TEMPO.toque, ease: CURVA.bater })
   }, [vez])
 
-  return <div ref={raiz} className="dv-habilidade" data-compacta={compacta || undefined} data-estado={estado} data-usada={usada || undefined}>
+  // O bloco inteiro responde; no teclado e no leitor de tela, quem age é o botão.
+  const tocar = compacta ? () => setAberta(!aberta) : acao?.inteira && !disabled ? acao.aoAcionar : undefined
+  return <div ref={raiz} className="dv-habilidade" data-toca={!!tocar || undefined}
+    onClick={tocar && (e => { if (!(e.target as Element).closest('button, a, input, select')) tocar() })} data-compacta={compacta || undefined} data-estado={estado} data-usada={usada || undefined}>
     <span className="dv-habilidade-margem" aria-hidden><Furo tamanho={7} /><Furo tamanho={7} />{!compacta && <Furo tamanho={7} />}</span>
     <span className="dv-habilidade-marca"><MarcaAspecto aspecto={aspecto} tamanho={compacta ? 24 : 32} /><span className="dv-oculto">{NOME_ASPECTO[aspecto]}</span></span>
     <Divisoria />
@@ -97,7 +100,7 @@ export function Habilidade({ nome, aspecto, custo, children, acao, usada = false
       <div id={id} hidden={compacta && !aberta} className="dv-habilidade-texto">{children}</div>
     </div>
     {usada && <span className="dv-habilidade-furo"><Furo tamanho={17} /><span className="dv-oculto">Usada neste turno</span></span>}
-    {acao && <BotaoTrilho {...acao} habilidade={nome} usada={usada} disabled={disabled || !!impedimento} />}
+    {acao && <BotaoTrilho nome={acao.nome} aoAcionar={acao.aoAcionar} habilidade={nome} usada={usada} disabled={disabled || !!impedimento} />}
   </div>
 }
 

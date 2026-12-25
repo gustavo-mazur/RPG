@@ -39,7 +39,7 @@ export function SuasFichas({ id, fichas, ocupado, mudar }: Props) {
       {fichas.map(f => {
         const nome = f.nome.trim() || 'Novo personagem'
         const rascunho = minhas.data?.some(m => m.id === f.id && !m.active)
-        return <li key={f.id}><CrachaDaCampanha nome={f.nome} jogador={f.jogador} foto={f.foto}>
+        return <li key={f.id}><CrachaDaCampanha nome={f.nome} jogador={f.jogador} foto={f.foto} aoAbrir={minhas.isPending ? undefined : () => abrir(f.id)}>
           {rascunho && <p><b>Rascunho</b></p>}
           <div className="campanha-botoes">
             <Botao tipo="pequeno" aria-label={'Abrir a ficha de ' + nome} disabled={minhas.isPending} onClick={() => abrir(f.id)}>Abrir ficha</Botao>

@@ -106,7 +106,7 @@
 .dv-pericia-editavel[data-compacta] .dv-medidor-tecla .dv-rebite { display: none }
 @media (pointer: coarse) {
   .dv-pericia-grau .dv-medidor-tecla .dv-tampa { width: 44px; height: 42px }
-  .dv-pericia-editavel[data-compacta] .dv-medidor-tecla .dv-tampa { width: 40px; height: 34px }
+  .dv-pericia-editavel[data-compacta] .dv-medidor-tecla .dv-tampa { width: 44px; height: 42px }
 }
 @media (pointer: coarse) { .dv-pericia[data-compacta] { --altura: 44px; --sai: 39px } .dv-pericia[data-compacta][data-aberta] :is(.dv-trinco-e, .dv-trinco-d) { top: 29px } }
 

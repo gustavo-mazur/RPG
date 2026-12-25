@@ -48,6 +48,7 @@
 .dv-chaves-rolagem { display: flex; flex: none; align-items: center; gap: 8px; height: 24px; margin: 0 8px 4px; visibility: hidden }
 .dv-chaves-rolagem[data-rola] { visibility: visible }
 .dv-chaves-rolagem button { width: var(--dv-alvo); height: 24px; border: 3px solid var(--dv-tinta); background: var(--dv-metal); font: 900 24px/18px var(--dv-fonte-titulo); text-align: center }
+@media (pointer: coarse) { .dv-chaves-rolagem { height: 44px } .dv-chaves-rolagem button { height: 44px } }
 .dv-chaves-rolagem button:disabled { background: var(--dv-folha-sombra); color: var(--dv-tinta-fraca) }
 .dv-chaves-rolagem button:focus-visible.dv-nativo { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
 .dv-chaves-rolagem > span { position: relative; flex: 1; height: 12px; border: 2px solid var(--dv-tinta); background: var(--dv-trilho-sombra) }

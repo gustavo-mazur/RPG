@@ -64,4 +64,4 @@
   .dv-topo-pendencia-nome { display: none }
   .dv-topo-salvo > .dv-topo-acao-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 }
-@media (pointer: coarse) { .dv-topo-acao { height: 44px; min-width: 44px; justify-content: center } .dv-topo-acao.dv-topo-pendencia { height: 32px } .dv-topo-pendencia::after { inset: -6px 0 } }
+@media (pointer: coarse) { .dv-topo-peca .dv-topo-abas { height: 56px } .dv-topo-aba .dv-topo-aba-corpo { height: 46px } .dv-topo-aba[aria-current] .dv-topo-aba-corpo { height: 51.5px } .dv-topo-acao { height: 44px; min-width: 44px; justify-content: center } .dv-topo-acao.dv-topo-pendencia { height: 32px } .dv-topo-pendencia::after { inset: -6px 0 } }

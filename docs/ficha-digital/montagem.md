@@ -89,6 +89,8 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Entrar e Nova senha | Formulário simples com as peças prontas. O visual fica separado da lógica para trocar depois |
 | Recuperar senha | A mensagem é a mesma exista ou não a conta. O convite pendente não acompanha o link do e-mail |
 | Tablet e notebook | Até 1199 px, Personagem, Mochila e Criação se empilham como no celular. Em notebook, a Mochila rola. Em 1919 × 909 nada muda |
+| Toque nos cartões | O crachá, o rascunho, a própria ficha na campanha e a habilidade que só se lê respondem no cartão inteiro, com um toque. Duplicar e Excluir ficam sempre à vista no toque |
+| Tamanho no toque | Botões novos ou corrigidos com 44 px e campos com 16 px, para o iPhone não aproximar a tela |
 
 ### Troca para o site novo
 

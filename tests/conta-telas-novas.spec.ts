@@ -34,10 +34,9 @@ async function semSobra(page: Page, celular: boolean) {
   expect.soft(lado, 'rolagem lateral').toBeNull()
   if (!celular) expect.soft(baixo, 'rolagem vertical').toBeNull()
 }
-/** No toque, o primeiro toque escolhe o crachá e mostra as ações; no computador, o ponteiro faz isso. */
+/** No computador, as ações aparecem com o ponteiro em cima; no toque, ficam sempre à vista. */
 async function escolher(page: Page, nome: string, toque: boolean) {
-  const abrir = cracha(page, nome).getByRole('button', { name: nome, exact: true })
-  if (toque) await abrir.tap(); else await abrir.hover()
+  if (!toque) await cracha(page, nome).getByRole('button', { name: nome, exact: true }).hover()
 }
 
 test('Personagens cabe com 0, 1, 6 e 12 fichas', async ({ page, playwright, baseURL }, info) => {
@@ -74,6 +73,24 @@ test('criar, continuar o rascunho na etapa em que parou e abrir a ficha', async 
   await page.getByRole('button', { name: 'Criar personagem' }).click()
   await chegar(page, /^\/ficha\/[\w-]+\/criacao\?etapa=1$/)
   expect(await api.call<unknown[]>('GET', '/characters')).toHaveLength(3)
+})
+
+test('o crachá e o rascunho abrem em qualquer ponto, com um toque só', async ({ page, playwright, baseURL }, info) => {
+  const toque = info.project.name === 'celular'
+  const api = await outraConta(page, playwright, baseURL!, 'toque')
+  const pronta = await api.ready(recruit('Íris')), rascunho = await api.draft(recruit('Caio'))
+  const cartoes = [
+    { cartao: () => cracha(page, 'Íris').locator('.dv-arquivo-corpo'), destino: '/ficha/' + pronta.id },
+    { cartao: () => page.getByRole('article', { name: 'Rascunho: Caio' }).locator('.dv-arquivo-papel'), destino: new RegExp(`^/ficha/${rascunho.id}/criacao`) },
+  ]
+  // Foto, meio, medidores e rodapé: longe do nome e do botão.
+  for (const { cartao, destino } of cartoes) for (const [x, y] of [[.2, .25], [.5, .5], [.8, .4], [.5, .9]]) {
+    await page.goto('/personagens')
+    const { width, height } = (await cartao().boundingBox())!
+    const position = { x: width * x, y: height * y }
+    if (toque) await cartao().tap({ position }); else await cartao().click({ position })
+    await chegar(page, destino)
+  }
 })
 
 test('duplicar abre a cópia, e excluir pergunta antes', async ({ page, playwright, baseURL }, info) => {

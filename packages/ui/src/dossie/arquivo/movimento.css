@@ -14,8 +14,8 @@
 .dv-arquivo-orelha:not(:disabled):active { translate: var(--de) 3px }
 
 /* Primeiro o crachá sobe, depois as plaquetas saem; na volta, o contrário. */
-.dv-arquivo-cracha:is(:has(:focus-visible), [data-escolhido], [data-estado=cima]):not([data-triturando], [data-confirmando]) .dv-arquivo-corpo { translate: 0 -16px; transition-delay: 0ms }
-.dv-arquivo-cracha:is(:has(:focus-visible), [data-escolhido], [data-estado=cima]) > .dv-arquivo-orelha { pointer-events: auto; --de: 0px; margin-top: -16px; transition: translate 260ms cubic-bezier(.3, 1.4, .5, 1) 110ms, margin-top 200ms var(--dv-curva-assentar) }
+.dv-arquivo-cracha:is(:has(:focus-visible), [data-estado=cima]):not([data-triturando], [data-confirmando]) .dv-arquivo-corpo { translate: 0 -16px; transition-delay: 0ms }
+.dv-arquivo-cracha:is(:has(:focus-visible), [data-estado=cima]) > .dv-arquivo-orelha { pointer-events: auto; --de: 0px; margin-top: -16px; transition: translate 260ms cubic-bezier(.3, 1.4, .5, 1) 110ms, margin-top 200ms var(--dv-curva-assentar) }
 @media (hover: hover) {
   .dv-arquivo-cracha:not([data-triturando], [data-confirmando]):hover .dv-arquivo-corpo { translate: 0 -16px; transition-delay: 0ms }
   .dv-arquivo-cracha:hover > .dv-arquivo-orelha { pointer-events: auto; --de: 0px; margin-top: -16px; transition: translate 260ms cubic-bezier(.3, 1.4, .5, 1) 110ms, margin-top 200ms var(--dv-curva-assentar) }
@@ -65,7 +65,16 @@
   .dv-arquivo-orelha { z-index: 2; width: auto; opacity: 0; --para-dentro: 24px; transition: translate 180ms var(--dv-curva-assentar), opacity var(--dv-tempo-toque) }
   .dv-arquivo-orelha[data-lado=esquerda] { left: -14px; padding: 0 10px }
   .dv-arquivo-orelha[data-lado=direita] { right: -14px; padding: 0 10px }
-  .dv-arquivo-cracha:is(:has(:focus-visible), [data-escolhido], [data-estado=cima]) > .dv-arquivo-orelha { opacity: 1 }
+  .dv-arquivo-cracha:is(:has(:focus-visible), [data-estado=cima]) > .dv-arquivo-orelha { opacity: 1 }
+}
+/* No toque não há ponteiro em cima: as plaquetas ficam sempre à vista, penduradas embaixo do crachá. */
+@media (hover: none) {
+  .dv-arquivo-cracha:not([data-triturando], [data-confirmando]) { padding-bottom: 38px }
+  .dv-arquivo-cracha.dv-arquivo-cracha > .dv-arquivo-orelha { --de: 0px; z-index: 0; top: auto; bottom: 0; width: auto; margin-top: 0; padding: 6px 16px 0; opacity: 1; pointer-events: auto }
+  .dv-arquivo-cracha > .dv-arquivo-orelha[data-lado=esquerda] { left: 14px }
+  .dv-arquivo-cracha > .dv-arquivo-orelha[data-lado=direita] { right: 14px }
+  .dv-arquivo-miolo:not([data-vazia]) > .dv-arquivo-grade { padding-bottom: 40px }
+  @media (min-width: 761px) { .dv-arquivo-miolo:not([data-vazia]) > .dv-arquivo-grade { grid-auto-rows: minmax(640px, 1fr) } }
 }
 @media (prefers-reduced-motion: reduce) {
   .dv-arquivo-corpo, .dv-arquivo-vaga, .dv-arquivo-orelha, .dv-arquivo-presilha > svg, .dv-arquivo-presilha::after { transition: none !important }
