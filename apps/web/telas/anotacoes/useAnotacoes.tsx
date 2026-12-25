@@ -3,27 +3,30 @@ import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Botao, nomeDaNota, notasVisiveis, type MudancaDaNota } from '@rpg/ui/src/dossie'
 import { ApiError, message } from '../../app/client'
-import { criarArea, excluirArea, excluirNota, listarAreas, listarNotas, renomearArea, type Area, type Nota } from '../../rede/anotacoes'
+import { criarArea, excluirArea, excluirNota, listarAreas, renomearArea, type Area, type Caderno as Lugar, type Nota } from '../../rede/anotacoes'
 import { areas as traduzirAreas, notaDoJogador, notas as traduzirNotas } from '../../traducao/anotacoes'
 import type { PropsAviso } from '../moldura'
 import { avisoDoTexto, SITUACAO } from '../ficha/AvisoDoTexto'
-import { enviarNota, novaNota, type TextoDaNota } from './enviar'
+import { enviarNota, lerNotas, novaNota, type TextoDaNota } from './enviar'
 import { useTextos } from './useTextos'
 
 export type Caderno = { areas: Area[]; notas: Nota[] }
-export const chaveDoCaderno = (ficha: string) => ['caderno', ficha]
-export const abrirCaderno = async (ficha: string): Promise<Caderno> => {
-  const [areas, notas] = await Promise.all([listarAreas(ficha), listarNotas({ ficha })])
+export const chaveDoCaderno = (onde: Lugar) => 'ficha' in onde ? ['caderno', onde.ficha] : ['caderno-do-mestre', onde.campanha]
+export const abrirCaderno = async (onde: Lugar): Promise<Caderno> => {
+  const [areas, notas] = await Promise.all(['ficha' in onde ? listarAreas(onde.ficha) : [], lerNotas(onde)])
   return { areas, notas }
 }
 /** Os limites do servidor. */
 const LIMITE_DE_NOTAS = 500, LIMITE_DE_AREAS = 30
 const sumiu = (erro: unknown) => erro instanceof ApiError && erro.status === 404
 
-/** O caderno aberto: a área e a nota escolhidas, e cada ação já ligada ao servidor. */
-export function useAnotacoes(ficha: string, { areas, notas }: Caderno) {
+/**
+ * O caderno aberto: a área e a nota escolhidas, e cada ação já ligada ao servidor. No do mestre as áreas são os
+ * personagens da campanha: elas vêm de fora e não se criam, renomeiam nem excluem.
+ */
+export function useAnotacoes(onde: Lugar, { areas, notas }: Caderno) {
   const consultas = useQueryClient()
-  const chave = chaveDoCaderno(ficha)
+  const chave = chaveDoCaderno(onde), ficha = 'ficha' in onde ? onde.ficha : null
   const [erro, falhar] = useState('')
   const [recado, avisar] = useState('')
   const [ocupado, ocupar] = useState(false)
@@ -35,12 +38,12 @@ export function useAnotacoes(ficha: string, { areas, notas }: Caderno) {
   const guardar = (nota: Nota) => mudar(c => ({ notas: [nota, ...c.notas.filter(n => n.id !== nota.id)].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) }))
   const reler = () => consultas.invalidateQueries({ queryKey: chave })
 
-  const textoDaNota = useTextos(ficha, notas, async (id, texto, revision) => {
+  const textoDaNota = useTextos(onde, notas, async (id, texto, revision) => {
     // A exclusão já foi pedida: enviar agora traria a nota de volta.
     if (excluindo.current.has(id)) throw new ApiError(0, 'A nota está sendo excluída.')
     try {
-      const salva = await enviarNota(ficha, id, texto, revision, () => {
-        avisar('A área desta nota não existe mais. O texto foi salvo em “Todas”.')
+      const salva = await enviarNota(onde, id, texto, revision, () => {
+        avisar((ficha ? 'A área desta nota não existe mais.' : 'O personagem desta nota saiu da campanha.') + ' O texto foi salvo em “Todas”.')
         void reler()
       })
       guardar(salva)
@@ -82,7 +85,7 @@ export function useAnotacoes(ficha: string, { areas, notas }: Caderno) {
     const aviso = avisoDoTexto({ state, falha: failure?.mensagem, nome, conteudo: comProblema.title + '\n\n' + comProblema.body }, {
       avisar, aoTentar: texto.flush,
       usarSalvo: () => void tentar(async () => {
-        const lido = await abrirCaderno(ficha), salva = lido.notas.find(n => n.id === comProblema.id)
+        const lido = await abrirCaderno(onde), salva = lido.notas.find(n => n.id === comProblema.id)
         if (salva) texto.server(salva)
         texto.reload()
         consultas.setQueryData(chave, lido)
@@ -110,7 +113,7 @@ export function useAnotacoes(ficha: string, { areas, notas }: Caderno) {
         void tentar(async () => {
           // Repetir um envio sem resposta usa o mesmo identificador, e o servidor devolve a mesma nota.
           const id = nova.current ||= crypto.randomUUID()
-          const criada = await novaNota(ficha, id, naArea, () => { void reler() })
+          const criada = await novaNota(onde, id, naArea, () => { void reler() })
           nova.current = ''
           guardar(criada)
           escolherNota(criada.id)
@@ -124,14 +127,14 @@ export function useAnotacoes(ficha: string, { areas, notas }: Caderno) {
       aoExcluir: (id: string) => void tentar(async () => {
         excluindo.current.add(id)
         try {
-          await excluirNota({ ficha }, id).catch(e => { if (!sumiu(e)) throw e })
+          await excluirNota(onde, id).catch(e => { if (!sumiu(e)) throw e })
           // O rascunho sai junto, para não trazer de volta uma nota excluída.
           textoDaNota(id)?.reload()
           mudar(c => ({ notas: c.notas.filter(n => n.id !== id) }))
           if (nota === id) escolherNota(notasVisiveis(daPeca, areaAtual).find(n => n.id !== id)?.id ?? null)
         } finally { excluindo.current.delete(id) }
       }),
-      aoCriarArea: areas.length >= LIMITE_DE_AREAS ? undefined : (nome: string) => void tentar(async () => {
+      ...ficha && { aoCriarArea: areas.length >= LIMITE_DE_AREAS ? undefined : (nome: string) => void tentar(async () => {
         const criada = await criarArea(ficha, { id: crypto.randomUUID(), name: nome })
         mudar(c => ({ areas: [...c.areas, criada] }))
         irParaArea(criada.id)
@@ -146,7 +149,7 @@ export function useAnotacoes(ficha: string, { areas, notas }: Caderno) {
         // Uma mudança ainda não enviada apontava para ela.
         for (const n of atuais) if (n.areaId === id && situacao(n.id)?.state !== 'salvo') mudarTexto(n.id, { areaId: null })
         escolherArea(null)
-      }),
+      }) },
     },
   }
 }

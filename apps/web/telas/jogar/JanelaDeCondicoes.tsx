@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { Condition } from '@rpg/schemas'
 import { Botao, BotaoPlaca, CampoDeEscolha, CampoDeTexto, CampoLongo, Janela, JanelaDeEscolha, Seletor } from '@rpg/ui/src/dossie'
+import { useSoLeitura } from '../../app/_rotas/ficha'
 import { removerCondicao } from '../../traducao/combate'
 import { comSinal, trocar } from '../../traducao/texto'
 import { ALVOS, DURACOES } from '../../traducao/vocabulario'
@@ -13,6 +14,7 @@ const PRAZOS = [{ id: 'round', nome: 'Rodadas' }, { id: 'scene', nome: 'Cenas' }
 /** Todas as condições, com o efeito inteiro, e o formulário de criar e editar. */
 export function JanelaDeCondicoes({ modo, aoFechar }: { modo: 'lista' | 'nova' | null; aoFechar: () => void }) {
   const { s, fazer } = useJogo()
+  const lendo = useSoLeitura()
   const [rascunho, mudar] = useState<Rascunho | null>(null)
   // Cada abertura começa do pedido: a lista, ou uma condição nova.
   const [antes, lembrar] = useState(modo)
@@ -27,22 +29,23 @@ export function JanelaDeCondicoes({ modo, aoFechar }: { modo: 'lista' | 'nova' |
   const voltar = () => modo === 'nova' ? aoFechar() : mudar(null)
   return <Janela aberta={!!modo} titulo={!rascunho ? 'Condições' : rascunho.id ? 'Editar condição' : 'Nova condição'} aoFechar={aoFechar} fecharNoFundo={!rascunho}
     acoes={rascunho ? <><BotaoPlaca tom="escuro" disabled={!!falta(rascunho)} onClick={salvar}>{rascunho.id ? 'Salvar' : 'Adicionar'}</BotaoPlaca><BotaoPlaca onClick={voltar}>Cancelar</BotaoPlaca></>
-      : <><BotaoPlaca tom="escuro" onClick={() => mudar(VAZIO)}>Nova condição</BotaoPlaca><BotaoPlaca onClick={aoFechar}>Fechar</BotaoPlaca></>}>
+      : <>{!lendo && <BotaoPlaca tom="escuro" onClick={() => mudar(VAZIO)}>Nova condição</BotaoPlaca>}<BotaoPlaca onClick={aoFechar}>Fechar</BotaoPlaca></>}>
     {rascunho ? <Formulario r={rascunho} mudar={m => mudar({ ...rascunho, ...m })} />
-      : s.conditions.length ? <ul className="jogar-lista">{s.conditions.map(c => <Linha key={c.id} c={c} aoEditar={() => mudar(paraEditar(c))}
-        aoRemover={() => fazer('Remover ' + (c.name || 'condição'), f => ({ ...f, ...removerCondicao(f, c.id) }))} />)}</ul>
+      : s.conditions.length ? <ul className="jogar-lista">{s.conditions.map(c => <Linha key={c.id} c={c} {...!lendo && {
+        aoEditar: () => mudar(paraEditar(c)), aoRemover: () => fazer('Remover ' + (c.name || 'condição'), f => ({ ...f, ...removerCondicao(f, c.id) })),
+      }} />)}</ul>
         : <p>Nenhuma condição.</p>}
   </Janela>
 }
 
-function Linha({ c, aoEditar, aoRemover }: { c: Condition; aoEditar: () => void; aoRemover: () => void }) {
+function Linha({ c, aoEditar, aoRemover }: { c: Condition; aoEditar?: () => void; aoRemover?: () => void }) {
   const nome = c.name.trim() || 'Sem nome', acabou = c.duration !== 'manual' && !c.remaining
   return <li>
     <div><b>{nome}</b>
       <span>{[c.target && ALVOS[c.target] + ' ' + comSinal(c.value), acabou ? 'Encerrada' : DURACOES[c.duration](c.remaining), c.origin.trim() && 'De: ' + c.origin.trim()].filter(Boolean).join(' · ')}</span>
       {c.description.trim() && <p>{c.description}</p>}</div>
-    <Botao tipo="pequeno" aria-label={`Editar ${nome}`} onClick={aoEditar}>Editar</Botao>
-    <Botao tipo="pequeno" aria-label={`Remover ${nome}`} onClick={aoRemover}>Remover</Botao>
+    {aoEditar && <Botao tipo="pequeno" aria-label={`Editar ${nome}`} onClick={aoEditar}>Editar</Botao>}
+    {aoRemover && <Botao tipo="pequeno" aria-label={`Remover ${nome}`} onClick={aoRemover}>Remover</Botao>}
   </li>
 }
 

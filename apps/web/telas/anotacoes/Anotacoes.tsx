@@ -10,7 +10,7 @@ import './anotacoes.css'
 /** O caderno particular da ficha. Nem o mestre nem quem tem o link de leitura o vê. */
 export function Anotacoes() {
   const { id } = useFichaAberta()
-  const caderno = useQuery({ queryKey: chaveDoCaderno(id), queryFn: () => abrirCaderno(id) })
+  const caderno = useQuery({ queryKey: chaveDoCaderno({ ficha: id }), queryFn: () => abrirCaderno({ ficha: id }) })
   if (caderno.data) return <CadernoAberto ficha={id} caderno={caderno.data} />
   return <MesaDaFicha titulo="Anotações" livre>
     <Consulta consulta={caderno} procurando="Abrindo anotações…" falha="Não foi possível abrir as anotações"
@@ -19,7 +19,7 @@ export function Anotacoes() {
 }
 
 function CadernoAberto({ ficha, caderno }: { ficha: string; caderno: Caderno }) {
-  const { fichario, aviso } = useAnotacoes(ficha, caderno)
+  const { fichario, aviso } = useAnotacoes({ ficha }, caderno)
   return <MesaDaFicha titulo="Anotações" livre aviso={aviso}>
     <div className="anotacoes"><Fichario {...fichario} /></div>
   </MesaDaFicha>

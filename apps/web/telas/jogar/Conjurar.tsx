@@ -4,6 +4,8 @@ import { mao } from '../../traducao/cartas'
 import { alternarCarta, desfechoDaRegra, fichaDeConjuracao, motivoDaFicha, motivoDaManifestacao } from '../../traducao/essencia'
 import { DESFECHOS } from '../../traducao/vocabulario'
 import { nomeDaFicha } from '../rolagem/partes'
+import { useSoLeitura } from '../../app/_rotas/ficha'
+import { ConjuracaoLida } from './ConjuracaoLida'
 import { useJogo } from './contexto'
 import { MesaRitual } from './MesaRitual'
 import { useConjuracao } from './useConjuracao'
@@ -11,8 +13,10 @@ import { useConjuracao } from './useConjuracao'
 /** A mão de cartas, a mesa ritual e a ficha de conjuração. O teste, os dados e a cobrança são do painel de rolagem. */
 export function Conjurar() {
   const { s, rolar } = useJogo()
+  const lendo = useSoLeitura()
   const { tecnica, form, feita, mudar, abrir, semRolar } = useConjuracao()
   const usadas = feita?.cartas ?? [], conta = fichaDeConjuracao(s, tecnica, feita ? { ...form, cards: [...usadas], outcome: feita.desfecho } : form)
+  if (lendo) return <ConjuracaoLida tecnica={tecnica} conta={conta} />
   const { cartas, motivo } = mao(s, feita ? [] : form.cards, form.awake)
   const desfecho = feita ? DESFECHOS.para(feita.desfecho) : null
   return <section className="jogar-conjurar" aria-label="Conjurar">

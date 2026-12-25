@@ -2,7 +2,7 @@
 import type { Sheet } from '@rpg/schemas'
 import { Botao, BotaoExcluir, BotaoMetal, BotaoPlaca, Campo, Janela } from '@rpg/ui/src/dossie'
 import { dadosDoItem, efeitoDaMudanca, excluirItem, faltaProficiencia, mudarItem, usarItem } from '../../traducao/mochila'
-import { useFichaAberta } from '../../app/_rotas/ficha'
+import { useFichaAberta, useSoLeitura } from '../../app/_rotas/ficha'
 import { useAbrirRolagem, type PedidoDeRolagem } from '../rolagem'
 import { Efeito } from './Efeito'
 import { useAgir } from './useAgir'
@@ -18,7 +18,7 @@ function Rolar({ pedido, aoFechar, children }: { pedido: PedidoDeRolagem; aoFech
 /** O item tocado: o que ele tem, quantos são, onde está e o uso dele. */
 export function SobreOItem({ ficha, id, aoFechar, aoEditar }: Props) {
   const agir = useAgir()
-  const emJogo = useFichaAberta().estado.personagem?.active
+  const lendo = useSoLeitura(), emJogo = useFichaAberta().estado.personagem?.active && !lendo
   const item = ficha.items.find(x => x.id === id)
   const nome = item?.name.trim() || 'Sem nome'
   if (!item) return <Janela aberta={false} titulo="" aoFechar={aoFechar}>{null}</Janela>
@@ -34,14 +34,14 @@ export function SobreOItem({ ficha, id, aoFechar, aoEditar }: Props) {
   return <Janela aberta titulo={nome} largura="media" aoFechar={aoFechar} acoes={<>
     {emJogo && item.kind === 'weapon' && equipped && <Rolar pedido={{ tipo: 'ataque', id: item.id }} aoFechar={aoFechar}>Atacar</Rolar>}
     {emJogo && socorre && <Rolar pedido={{ tipo: 'habilidade', id: 'primeiro-socorros' }} aoFechar={aoFechar}>Primeiro Socorros</Rolar>}
-    <BotaoPlaca onClick={() => aoEditar(item.id)}>Editar</BotaoPlaca>
+    {!lendo && <BotaoPlaca onClick={() => aoEditar(item.id)}>Editar</BotaoPlaca>}
     <BotaoPlaca onClick={aoFechar}>Fechar</BotaoPlaca>
   </>}>
     <div className="mochila-sobre">
       <dl className="dv-campos">{dadosDoItem(ficha, item).map(({ rotulo, valor }) => <Campo key={rotulo} rotulo={rotulo}>{valor}</Campo>)}</dl>
       {semProficiencia && <p className="mochila-alerta">{semProficiencia}</p>}
       <p className="mochila-texto">{item.description.trim() || 'Sem descrição.'}</p>
-      <div className="mochila-acoes">
+      {!lendo && <><div className="mochila-acoes">
         <Botao aria-pressed={equipped} onClick={() => void agir((equipped ? 'Guardar ' : 'Equipar ') + nome, s => usarItem(s, item.id, !equipped))}>{equipped ? 'Guardar' : 'Pôr em uso'}</Botao>
         <Botao onClick={() => void agir((prepared ? 'Levar na mochila: ' : 'Preparar ') + nome, s => mudarItem(s, item.id, { prepared: !prepared }))}>{prepared ? 'Levar na mochila' : 'Preparar'}</Botao>
         <div className="mochila-quantidade" role="group" aria-label="Quantidade">
@@ -51,7 +51,7 @@ export function SobreOItem({ ficha, id, aoFechar, aoEditar }: Props) {
         </div>
       </div>
       <Efeito titulo={equipped ? 'Ao guardar' : 'Em uso'} mudancas={efeitoDaMudanca(ficha, trocarUso)} />
-      <BotaoExcluir nome="item" aoExcluir={() => { aoFechar(); void agir('Excluir item: ' + nome, s => excluirItem(s, item.id)) }} />
+      <BotaoExcluir nome="item" aoExcluir={() => { aoFechar(); void agir('Excluir item: ' + nome, s => excluirItem(s, item.id)) }} /></>}
     </div>
   </Janela>
 }

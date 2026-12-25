@@ -10,7 +10,8 @@ import { destinos, prepararReacao, testeDoPedido, type Destino, type PedidoDeRol
 import { LIVRE, RolagemLivre } from './RolagemLivre'
 import './rolagem.css'
 
-const Contexto = createContext<((pedido: PedidoDeRolagem) => void) | null>(null)
+/** Só a leitura da ficha usa por fora: nela, tocar explica em vez de rolar. */
+export const ContextoDeRolagem = createContext<((pedido: PedidoDeRolagem) => void) | null>(null)
 
 /**
  * Abre o painel de rolagem de qualquer parte da ficha:
@@ -26,7 +27,7 @@ const Contexto = createContext<((pedido: PedidoDeRolagem) => void) | null>(null)
  * O painel cuida do resto: dados, custo, cobrança e histórico. Fechar não perde dados já jogados: o mesmo pedido os traz de volta.
  */
 export function useAbrirRolagem() {
-  const abrir = useContext(Contexto)
+  const abrir = useContext(ContextoDeRolagem)
   if (!abrir) throw new Error('useAbrirRolagem fora da ficha.')
   return abrir
 }
@@ -83,7 +84,7 @@ export function Rolagens({ children }: { children: ReactNode }) {
     const alvo = testeDoPedido(ficha, pedido)
     return alvo && <PainelDoTeste key={key} {...resto} alvo={alvo} />
   }, [atual, ficha, livre, fechar, ir])
-  return <Contexto value={abrirRolagem}><Ocupada value={aberto || saindo}>{children}</Ocupada>{painel}</Contexto>
+  return <ContextoDeRolagem value={abrirRolagem}><Ocupada value={aberto || saindo}>{children}</Ocupada>{painel}</ContextoDeRolagem>
 }
 
 /** O botão "Dados" do alto da ficha: abre a rolagem livre em qualquer aba. */

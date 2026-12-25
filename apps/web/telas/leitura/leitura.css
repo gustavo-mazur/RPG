@@ -1,0 +1,19 @@
+.ficha-lida-marca { font: 700 var(--dv-letra-rotulo)/1.2 var(--dv-fonte-rotulo); white-space: nowrap }
+
+/* Sem teclas, a rodada ocupa só o nome e o número. */
+.ficha-lida .dv-rodada { width: 210px }
+/* Sem a vaga de adicionar, "Ver todas" desce para baixo das condições. */
+.ficha-lida .jogar-condicoes > .dv-botao { position: relative; margin-top: 4px }
+
+.jogar-lida { margin-block: 20px 0 }
+/* A altura da ficha de conjuração, que ela substitui: o texto comprido rola por dentro. */
+@media (min-width: 761px) { .jogar-lida { height: 242px } }
+.jogar-lida > .dv-painel-miolo { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: -10px }
+.jogar-lida .dv-campos-rola { min-height: 0; overflow: hidden auto; padding: 0 2px 4px }
+.jogar-lida h3 { margin: 0 0 8px; font: 800 24px/1.05 var(--dv-fonte-titulo); overflow-wrap: anywhere }
+.jogar-lida p { margin: 10px 0 0; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere }
+
+.mestre-fichas { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none }
+.mestre-fichas li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--dv-tinta) }
+.mestre-fichas div { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0 }
+.mestre-fichas b { font: 800 24px/1.1 var(--dv-fonte-titulo); overflow-wrap: anywhere }

@@ -1,18 +1,17 @@
 'use client'
-import { Consulta, Folha, MolduraDeLeitura } from '../moldura'
+import { FichaEmLeitura } from '../leitura/FichaEmLeitura'
+import { Consulta, MolduraDeLeitura } from '../moldura'
 import { LinkSemFicha } from './LinkSemFicha'
 import { useLeitura } from './useLeitura'
 
 /** A ficha aberta pelo link de leitura, sem conta e sem nada para editar. */
 export function Ler() {
-  const { ficha, semFicha, titulo, resumo, aviso, sair } = useLeitura()
-  return <MolduraDeLeitura titulo={titulo} resumo={resumo} aviso={aviso}>
+  const { ficha, semFicha, lida, aviso, sair } = useLeitura()
+  if (lida) return <FichaEmLeitura lida={lida} aviso={aviso} esquerda={<span className="conta-marca">A Convergência</span>} />
+  return <MolduraDeLeitura titulo="Leitura da ficha">
     {semFicha
       ? <LinkSemFicha motivo={semFicha} aoSair={sair} />
       : <Consulta consulta={ficha} procurando="Abrindo ficha…" falha="Não foi possível abrir a ficha"
-        semConexao="Reconecte o aparelho para ler a ficha.">
-        {/* Provisório: aqui entram, só para ler, as abas Jogar, Personagem, Essência, Mochila e Perfil. */}
-        {() => <div className="conta-estado"><Folha titulo="Ficha em montagem"><p>As abas da ficha ainda não estão prontas.</p></Folha></div>}
-      </Consulta>}
+        semConexao="Reconecte o aparelho para ler a ficha.">{() => null}</Consulta>}
   </MolduraDeLeitura>
 }

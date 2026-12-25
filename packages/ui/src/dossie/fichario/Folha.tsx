@@ -12,6 +12,7 @@ export type PropsFolha = {
   nota?: NotaDoFichario
   areas: readonly AreaDoFichario[]
   somenteLeitura?: boolean
+  dono?: 'jogador' | 'mestre'
   /** "Texto salvo", "Gravando o texto…". */
   situacao?: string
   confirmando: boolean
@@ -23,8 +24,9 @@ export type PropsFolha = {
   aoVoltar: () => void
 }
 
-export function Folha({ nota, areas, somenteLeitura, situacao, confirmando, aoMudar, aoFixar, aoPedirExclusao, aoCancelar, aoExcluir, aoVoltar, ref }:
+export function Folha({ nota, areas, somenteLeitura, dono = 'jogador', situacao, confirmando, aoMudar, aoFixar, aoPedirExclusao, aoCancelar, aoExcluir, aoVoltar, ref }:
   PropsFolha & { ref?: Ref<HTMLDivElement> }) {
+  const [area, semArea, privado] = dono === 'mestre' ? ['Sobre', 'Ninguém em especial', 'Os jogadores não têm acesso.'] : ['Área', 'Sem área', 'O mestre não tem acesso.']
   const titulo = useRef<HTMLTextAreaElement>(null)
   const rodape = useRef<HTMLDivElement>(null)
   const devolver = useRef(false)
@@ -62,10 +64,10 @@ export function Folha({ nota, areas, somenteLeitura, situacao, confirmando, aoMu
     </> : <p className="dv-fichario-sem">Nenhuma nota aberta.</p>}
     <div ref={rodape} className="dv-fichario-pe" onKeyDown={e => { if (confirmando && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelar() } }}>
       {nota && !confirmando && (somenteLeitura
-        ? <p className="dv-fichario-area">Área <b>{areas.find(a => a.id === nota.areaId)?.nome ?? 'Sem área'}</b></p>
-        : <label className="dv-fichario-area">Área
+        ? <p className="dv-fichario-area">{area} <b>{areas.find(a => a.id === nota.areaId)?.nome ?? semArea}</b></p>
+        : <label className="dv-fichario-area">{area}
             <select value={nota.areaId ?? ''} onChange={e => aoMudar({ areaId: e.target.value || null })}>
-              <option value="">Sem área</option>
+              <option value="">{semArea}</option>
               {areas.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}
             </select>
           </label>)}
@@ -79,9 +81,9 @@ export function Folha({ nota, areas, somenteLeitura, situacao, confirmando, aoMu
             <BotaoDaFolha aria-pressed={!!nota.fixada} onClick={aoFixar}>{nota.fixada ? 'Soltar' : 'Fixar'}</BotaoDaFolha>
             <BotaoDaFolha className="dv-fichario-excluir" onClick={aoPedirExclusao}>Excluir</BotaoDaFolha>
           </span>)}
-      {!confirmando && <p className="dv-fichario-privado" title="O mestre não tem acesso.">
+      {!confirmando && <p className="dv-fichario-privado" title={privado}>
         <Moldura desenho={PLAQUETA} /><ParafusoForte tipo="cruz" tamanho={14} giro={40} /><Desenho nome="cadeado" tamanho={24} />
-        <span>Só você vê</span><span className="dv-oculto"> estas anotações. O mestre não tem acesso.</span><ParafusoForte tipo="cruz" tamanho={14} giro={-20} />
+        <span>Só você vê</span><span className="dv-oculto"> estas anotações. {privado}</span><ParafusoForte tipo="cruz" tamanho={14} giro={-20} />
       </p>}
     </div>
   </div>

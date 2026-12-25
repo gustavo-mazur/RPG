@@ -447,7 +447,8 @@ test('compartilhar: criar, copiar, abrir, avisar no Perfil e revogar', async ({ 
   // Voltar à ficha não perde o endereço: ele vale enquanto a ficha está aberta.
   await expect(page.getByLabel('Link de leitura', { exact: true })).toHaveValue(url)
   const [leitura] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Abrir a leitura' }).click()])
-  await expect(leitura.getByRole('heading', { level: 1, name: 'Nivaldo' })).toBeVisible({ timeout: 40_000 })
+  await expect(leitura.getByRole('heading', { level: 1, name: 'Jogar' })).toBeVisible({ timeout: 40_000 })
+  await expect(leitura.getByText('Nivaldo').filter({ visible: true }).first()).toBeVisible()
   await leitura.close()
   await page.getByRole('button', { name: /^Revogar/ }).click()
   await page.getByRole('button', { name: /^Confirmar: revogar/ }).click()

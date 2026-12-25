@@ -4,7 +4,7 @@ import { CaixaPlana } from '@rpg/ui/src/caixa-dados/CaixaPlana'
 import { pesosDe } from '@rpg/ui/src/caixa-dados/selo'
 import { useBandejaOcupada } from '../rolagem'
 
-type Props = { custo: number; motivo: string; inscricao: string; conjuracao: Conjuracao; aoAbrir: () => void; rotulo: string }
+type Props = { custo: number; motivo: string; inscricao: string; conjuracao: Conjuracao; /** Sem ela, a mesa só mostra o selo. */ aoAbrir?: () => void; rotulo?: string }
 /** A cor do selo na `CaixaDeDados`. */
 const COR = '#D9A6F0'
 
@@ -16,6 +16,6 @@ export function MesaRitual({ aoAbrir, rotulo, ...selo }: Props) {
   const ocupada = useBandejaOcupada()
   return <div className="jogar-ritual">
     {ocupada ? <CaixaPlana conjunto="circuito" dados={[]} custo={selo.custo} motivo={selo.motivo} inscricao={selo.inscricao} cor={COR} pesos={pesosDe(selo.conjuracao)} /> : <CaixaDeDados {...selo} />}
-    <button type="button" className="dv-nativo" aria-label={rotulo} title={rotulo} onClick={aoAbrir} />
+    {aoAbrir && <button type="button" className="dv-nativo" aria-label={rotulo} title={rotulo} onClick={aoAbrir} />}
   </div>
 }

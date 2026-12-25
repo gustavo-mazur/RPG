@@ -16,8 +16,9 @@ export type AcoesDoLugar = {
   escolhido?: string
   aoEscolher: (lugarId: string | undefined) => void
   /** Lugar vazio ou "Trocar": a tela abre a escolha. */
-  aoTrocar: (lugarId: string) => void
-  aoGuardar: (lugarId: string) => void
+  aoTrocar?: (lugarId: string) => void
+  /** Sem trocar nem guardar, o suporte é só leitura: tocar só escolhe, e o lugar vazio não responde. */
+  aoGuardar?: (lugarId: string) => void
 }
 
 export function Lugar({ lugar, escolhido, aoEscolher, aoTrocar, aoGuardar }: { lugar: LugarEquipado } & AcoesDoLugar) {
@@ -48,9 +49,9 @@ export function Lugar({ lugar, escolhido, aoEscolher, aoTrocar, aoGuardar }: { l
     <Moldura desenho={CELULA} />
     <h3>{rotulo}</h3>
     <i className="dv-suporte-furos" aria-hidden />
-    <button ref={botao} type="button" className="dv-nativo dv-suporte-alvo" disabled={!!desligado}
+    <button ref={botao} type="button" className="dv-nativo dv-suporte-alvo" disabled={!!desligado || (!item && !aoTrocar)}
       aria-pressed={item ? marcado : undefined} aria-label={descreverLugar(lugar)} title={item && nome}
-      onClick={() => item ? aoEscolher(marcado ? undefined : id) : aoTrocar(id)} />
+      onClick={() => item ? aoEscolher(marcado ? undefined : id) : aoTrocar?.(id)} />
     <span className="dv-suporte-palco" aria-hidden>
       <span className="dv-suporte-cena">
         <Ganchos tipo={tipo} camada="tras" />
@@ -65,7 +66,7 @@ export function Lugar({ lugar, escolhido, aoEscolher, aoTrocar, aoGuardar }: { l
       </span>
     </span>
     <div className="dv-suporte-base">
-      {!desligado && <div className="dv-suporte-acoes" data-aberto={marcado || undefined}>
+      {!desligado && aoTrocar && aoGuardar && <div className="dv-suporte-acoes" data-aberto={marcado || undefined}>
         <Botao tipo="pequeno" aria-label={`Trocar ${rotulo.toLowerCase()}: ${nome}`} onClick={() => aoTrocar(id)}>Trocar</Botao>
         <Botao tipo="pequeno" aria-label={`Guardar ${nome}`} onClick={() => { botao.current?.focus(); aoEscolher(undefined); aoGuardar(id) }}>Guardar</Botao>
       </div>}
@@ -79,7 +80,7 @@ export function Lugar({ lugar, escolhido, aoEscolher, aoTrocar, aoGuardar }: { l
       </span> : <span className="dv-suporte-vaga" aria-hidden>
         <Moldura desenho={TECLA_VAGA} />
         <svg><rect x="1.5" y="1.5" rx="10" /></svg>
-        <b>+ {rotulo}</b>
+        <b>{aoTrocar ? `+ ${rotulo}` : 'Vazio'}</b>
         {desligado && <span>{desligado}</span>}
       </span>}
     </div>

@@ -1,12 +1,20 @@
 'use client'
 import { useSearchParams } from 'next/navigation'
-import { createContext, useContext, useEffect, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { criarLeitura } from '../../ficha/leitura'
 import { useFicha } from '../../ficha/usar-ficha'
+import type { Character } from '../client'
 import { useConta } from './conta'
 import { ABAS, ETAPAS, type Aba } from './enderecos'
 import { useIr } from './Ir'
 
-type Aberta = ReturnType<typeof useFicha> & { id: string }
+/** A ficha de outra pessoa, como a API a entregou. */
+export type Lida = {
+  personagem: Character
+  /** Endereço da imagem baixada à parte, no link. Nulo enquanto ela não chega. Sem ele, a imagem vem com o login. */
+  foto?: string | null
+}
+type Aberta = ReturnType<typeof useFicha> & { id: string; /** Só quando a ficha é para ler. */ lida?: Lida }
 const Ficha = createContext<Aberta | null>(null)
 
 /**
@@ -17,6 +25,19 @@ export function FichaAberta({ id, children }: { id: string; children: ReactNode 
   const aberta = useFicha(useConta().id, id)
   return <Ficha value={{ ...aberta, id }}>{children}</Ficha>
 }
+/**
+ * **O modo de leitura.** Entrega às mesmas abas uma ficha que só se lê: a sessão daqui não grava nem fala com a rede.
+ * Troque a `key` ao trocar de ficha.
+ */
+export function FichaLida({ lida, children }: { lida: Lida; children: ReactNode }) {
+  const { personagem } = lida
+  const [sessao] = useState(() => criarLeitura(personagem))
+  const estado = useSyncExternalStore(sessao.assinar, sessao.estado, sessao.estado)
+  useEffect(() => sessao.receber(personagem), [sessao, personagem])
+  return <Ficha value={{ sessao, estado, id: personagem.id, lida }}>{children}</Ficha>
+}
+/** A ficha em volta é só para ler: some tudo que edita, usa ou gasta. */
+export const useSoLeitura = () => !!useFichaAberta().lida
 /** `{ sessao, estado, id }` da ficha em volta. */
 export function useFichaAberta() {
   const aberta = useContext(Ficha)
@@ -41,7 +62,8 @@ function trocarNoEndereco(mudancas: Record<string, string | null>) {
   const busca = new URLSearchParams(location.search), antes = busca.toString()
   for (const [nome, valor] of Object.entries(mudancas)) if (valor === null) busca.delete(nome); else busca.set(nome, valor)
   if (busca.toString() === antes) return
-  history.pushState(null, '', '?' + busca)
+  // O `#` guarda o segredo do link de leitura.
+  history.pushState(null, '', '?' + busca + location.hash)
 }
 
 /** A aba em `?aba=` e como trocá-la. Voltar no navegador volta à aba anterior. */

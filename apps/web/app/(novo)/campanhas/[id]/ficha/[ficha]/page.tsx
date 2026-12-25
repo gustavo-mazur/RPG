@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Tela } from '../../../../../_rotas/Tela'
+import { FichaDoJogador } from '../../../../../../telas/mestre/FichaDoJogador'
 
 export const metadata: Metadata = { title: 'Ficha do jogador' }
 
@@ -7,6 +8,6 @@ export const metadata: Metadata = { title: 'Ficha do jogador' }
 export default async function Pagina({ params }: { params: Promise<{ id: string; ficha: string }> }) {
   const { id, ficha } = await params
   return <Tela lugar={{ tela: 'mestre', campanha: id, ficha }}>
-    <main><h1>Ficha do jogador</h1></main>
+    <FichaDoJogador campanha={id} ficha={ficha} />
   </Tela>
 }

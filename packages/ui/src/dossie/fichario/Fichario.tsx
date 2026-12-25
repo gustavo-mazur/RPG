@@ -32,12 +32,14 @@ export type PropsFichario = {
   aoFixar?: (id: string, fixada: boolean) => void
   aoExcluir?: (id: string) => void
   somenteLeitura?: boolean
+  /** No caderno do mestre, cada área é um personagem, e quem não vê são os jogadores. */
+  dono?: 'jogador' | 'mestre'
   situacao?: string
   /** Por que não dá para criar outra nota (limite atingido, por exemplo). */
   motivoSemNova?: string
 }
 
-export function Fichario({ areas, notas, area, nota, somenteLeitura, situacao, motivoSemNova, ...p }: PropsFichario) {
+export function Fichario({ areas, notas, area, nota, somenteLeitura, dono = 'jogador', situacao, motivoSemNova, ...p }: PropsFichario) {
   const [busca, setBusca] = useState('')
   const [passo, setPasso] = useState<'lista' | 'folha'>('lista')
   const [perguntando, setPerguntando] = useState<string | null>(null)
@@ -85,7 +87,7 @@ export function Fichario({ areas, notas, area, nota, somenteLeitura, situacao, m
     }))
   }
 
-  const vazio = !notas.length ? 'Nenhuma anotação ainda.' : busca.trim() ? 'Nenhuma anotação encontrada.' : 'Esta área está vazia.'
+  const vazio = !notas.length ? 'Nenhuma anotação ainda.' : busca.trim() ? 'Nenhuma anotação encontrada.' : dono === 'mestre' && area ? 'Nenhuma anotação deste personagem.' : 'Esta área está vazia.'
   return <div className="dv-fichario" data-passo={passo}>
     <section className="dv-fichario-capa" aria-label="Anotações">
       <Moldura desenho={CHASSI} />
@@ -111,7 +113,7 @@ export function Fichario({ areas, notas, area, nota, somenteLeitura, situacao, m
         {motivoSemNova && <p className="dv-fichario-motivo">{motivoSemNova}</p>}
       </div>
       <section ref={pagina} className="dv-fichario-pagina" aria-label="Nota aberta">
-        <Folha ref={folha} areas={areas} nota={aberta} somenteLeitura={somenteLeitura} situacao={situacao} confirmando={!!aberta && perguntando === aberta.id}
+        <Folha ref={folha} areas={areas} nota={aberta} somenteLeitura={somenteLeitura} dono={dono} situacao={situacao} confirmando={!!aberta && perguntando === aberta.id}
           aoMudar={m => aberta && p.aoMudarNota?.(aberta.id, m)}
           aoFixar={() => { if (aberta) { arrumar(); p.aoFixar?.(aberta.id, !aberta.fixada) } }}
           aoPedirExclusao={() => aberta && setPerguntando(aberta.id)} aoCancelar={() => setPerguntando(null)}

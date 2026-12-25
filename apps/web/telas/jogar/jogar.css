@@ -32,6 +32,8 @@
 .jogar-meio { position: relative; z-index: 1; display: grid; grid-template-columns: 430px 424px minmax(0, 1fr); gap: 0 14px; min-height: 0 }
 .jogar-meio > .dv-painel { min-height: 0 }
 .jogar-combate { display: grid; grid-template-rows: 200px 58px minmax(0, 1fr); gap: 8px; min-width: 0; min-height: 0 }
+/* O nome inteiro está no painel que ela abre. */
+.jogar-combate > :not(dialog) .dv-ataque .dv-golpe-texto b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
 .jogar-condicoes { position: relative; align-self: start; min-width: 0; min-height: 0 }
 .jogar-condicoes > .dv-botao { position: absolute; right: 0; bottom: 0 }
 .jogar-condicoes:has(> .dv-botao) .dv-vaga { width: calc(100% - 112px) }

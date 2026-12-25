@@ -62,8 +62,8 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 
 | Página | Situação |
 | --- | --- |
-| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação, telas da Campanha | Montadas |
-| Leitura da ficha (link e mestre), notas do mestre, Entrar | Por montar, nesta ordem |
+| Personagens, Campanhas, Convite, Perfil, Anotações, Compartilhar, painel de rolagem, Personagem, Jogar, Essência, Mochila, Criação, telas da Campanha, leitura da ficha (link e mestre), notas do mestre | Montadas |
+| Entrar e Nova senha | Por montar |
 
 | Assunto | Decidido sem o dono |
 | --- | --- |
@@ -83,3 +83,7 @@ O dono pediu, em 25/12/2026, para seguir sem perguntas. As decisões abaixo segu
 | Criação, etapa 7 | "Concluir" carimba e abre a ficha em Jogar. Cada pendência leva à sua etapa |
 | Campanha do jogador | Retirar a ficha pede confirmação. Ao trocar, a nova entra antes de a antiga sair |
 | Painel do mestre | Atualiza sozinho a cada 30 s, só com a aba visível |
+| Ficha em leitura | Link e mestre usam a mesma tela. Tocar em perícia, reação ou arma abre a explicação, sem gravar nada. Só o mestre tem "Dados" |
+| Dinheiro em leitura | Mostra saldo e capacidade; extrato e lista de ajustes não aparecem |
+| Notas do mestre | Coluna à direita no painel da campanha. Cada nota pode ser ligada a um personagem |
+| Muitas fichas no painel do mestre | Duas colunas de cartões, com rolagem dentro da área |

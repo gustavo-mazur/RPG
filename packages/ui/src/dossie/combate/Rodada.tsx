@@ -56,8 +56,9 @@ const BotaoRodada = ({ aoAcionar, children, disabled, ...resto }: Tecla) =>
 /** Contador de rodadas, folha 10. O número aparece na hora; a roda só percorre o caminho até ele. */
 export function Rodada({ valor, aoNovaRodada, aoNovaCena, disabled = false, 'data-estado': estado }: {
   valor: number
-  aoNovaRodada: () => void
-  aoNovaCena: () => void
+  /** Sem as duas ações, a peça é só leitura e não mostra teclas. */
+  aoNovaRodada?: () => void
+  aoNovaCena?: () => void
   disabled?: boolean
   /** Só para a galeria: `apertado` ou `foco` em "Nova rodada". */
   'data-estado'?: string
@@ -75,10 +76,10 @@ export function Rodada({ valor, aoNovaRodada, aoNovaCena, disabled = false, 'dat
         <i className="dv-recartilha" /><span className="dv-visor-janela"><Moldura desenho={ABERTURA} /><Rolete valor={valor} casas={2} /></span><i className="dv-recartilha" />
       </span>
       <span role="status" className="dv-oculto">Rodada {valor}</span>
-      <span className="dv-rodada-teclas">
+      {aoNovaRodada && aoNovaCena && <span className="dv-rodada-teclas">
         <BotaoRodada aoAcionar={aoNovaRodada} disabled={disabled} data-estado={estado}>Nova rodada</BotaoRodada>
         <BotaoRodada aoAcionar={aoNovaCena} disabled={disabled}>Nova cena</BotaoRodada>
-      </span>
+      </span>}
     </div>
   </div>
 }

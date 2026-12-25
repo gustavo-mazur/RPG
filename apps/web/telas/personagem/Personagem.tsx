@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { Botao } from '@rpg/ui/src/dossie'
-import { useFichaAberta } from '../../app/_rotas/ficha'
+import { useFichaAberta, useSoLeitura } from '../../app/_rotas/ficha'
 import { totaisDaEdicao } from '../../traducao/personagem'
 import { MesaDaFicha } from '../ficha/MesaDaFicha'
 import { Contas } from './Contas'
@@ -12,7 +12,7 @@ import './personagem.css'
 
 /** Quem o personagem é nas regras: atributos, aspectos, perícias e habilidades. Editar abre a aba inteira. */
 export function Personagem() {
-  const { estado } = useFichaAberta()
+  const { estado } = useFichaAberta(), lendo = useSoLeitura()
   const { previa, erros, mudar, abrir, cancelar, salvar } = useEdicao()
   const [contas, verContas] = useState(false)
   const ficha = estado.ficha!, editando = !!previa
@@ -36,7 +36,7 @@ export function Personagem() {
       </div>
       : <div className="personagem-acoes" key="leitura">
         {verConta}
-        <span ref={editar}><Botao disabled={estado.ocupada} onClick={abrir}>Editar personagem</Botao></span>
+        {!lendo && <span ref={editar}><Botao disabled={estado.ocupada} onClick={abrir}>Editar personagem</Botao></span>}
       </div>}>
     {previa
       ? <div ref={inicio} tabIndex={-1} role="region" aria-label="Editando personagem" className="personagem-edicao"><Edicao ficha={previa.ficha} mudar={mudar} /></div>

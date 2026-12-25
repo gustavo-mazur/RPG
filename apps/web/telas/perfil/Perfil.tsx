@@ -1,18 +1,21 @@
 'use client'
 import { useQuery } from '@tanstack/react-query'
-import { useCompartilhando, useFichaAberta } from '../../app/_rotas/ficha'
+import { useCompartilhando, useFichaAberta, useSoLeitura } from '../../app/_rotas/ficha'
 import { abrirPerfil, type Perfil as DadosDoPerfil } from '../../rede/perfil'
 import { MesaDaFicha } from '../ficha/MesaDaFicha'
 import { Consulta } from '../moldura'
 import { CredencialDoPerfil } from './CredencialDoPerfil'
 import { LinkAtivo } from './LinkAtivo'
+import { PerfilLido } from './PerfilLido'
 import { chaveDoPerfil, usePerfil } from './usePerfil'
 import './perfil.css'
 
 const QUEM_VE = ['O mestre vê tudo', 'Jogadores veem imagem e nomes']
 
 /** Quem é o personagem: a credencial com imagem, identificação, descrição e história. */
-export function Perfil() {
+export const Perfil = () => useSoLeitura() ? <PerfilLido /> : <PerfilDaConta />
+
+function PerfilDaConta() {
   const { id } = useFichaAberta()
   const perfil = useQuery({ queryKey: chaveDoPerfil(id), queryFn: () => abrirPerfil(id) })
   if (perfil.data) return <PerfilAberto perfil={perfil.data} />

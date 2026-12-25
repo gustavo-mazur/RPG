@@ -26,9 +26,11 @@ export type PropsBaiaDeImplantes = Pick<PropsModuloDeImplante, 'semEspaco' | 'di
   /** Por que a baia está desligada. */
   motivo?: string
   aoExplicarLimite?: () => void
+  /** Só leitura: sem a vaga de adicionar. */
+  semVaga?: boolean
 }
 
-export function BaiaDeImplantes({ implantes, limite, usada, removendo, motivo, aoExplicarLimite, semEspaco, disabled, ...acoes }: PropsBaiaDeImplantes) {
+export function BaiaDeImplantes({ implantes, limite, usada, removendo, motivo, aoExplicarLimite, semEspaco, semVaga = false, disabled, ...acoes }: PropsBaiaDeImplantes) {
   const [iniciais] = useState(() => new Set(implantes.map(i => i.id)))
   // Célula que sai ou entra muda o lugar das vizinhas: elas deslizam até lá em vez de pular.
   const raiz = useRef<HTMLElement>(null)
@@ -74,7 +76,7 @@ export function BaiaDeImplantes({ implantes, limite, usada, removendo, motivo, a
     {motivo && <p className="dv-implantes-motivo">{motivo}</p>}
     <Camada.Provider value={camada}><ul className="dv-implantes-grade">
       {implantes.map(i => <li key={i.id} data-lugar={i.id}><ModuloDeImplante {...acoes} disabled={disabled} implante={i} removendo={removendo === i.id} chegou={!iniciais.has(i.id)} /></li>)}
-      <li data-lugar="+"><ModuloDeImplante {...acoes} disabled={disabled} semEspaco={semEspaco} /></li>
+      {!semVaga && <li data-lugar="+"><ModuloDeImplante {...acoes} disabled={disabled} semEspaco={semEspaco} /></li>}
     </ul></Camada.Provider>
     <Fita implantes={implantes} limite={limite} usada={usada} removendo={removendo} iniciais={iniciais} />
     <div ref={setCamada} className="dv-implantes-camada" />

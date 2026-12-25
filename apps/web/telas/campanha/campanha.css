@@ -9,7 +9,19 @@
 :where(.campanha-cartoes, .campanha-suas > ul, .campanha-grupo > ul, .campanha-jogadores .dv-painel-miolo) { margin: 0; padding: 0; list-style: none; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--dv-chassi) transparent }
 
 /* Mestre */
-.campanha-mestre { grid-template-columns: minmax(0, 1fr) 440px }
+.campanha-mestre { grid-template-columns: minmax(0, 1fr) 400px 500px }
+.campanha-notas { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; --dv-fichario-altura: 100% }
+.campanha-notas > h2 { margin: 0; font: 850 34px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra); transform-origin: left }
+.campanha-notas > .dv-fichario { flex: 1; min-height: 0; width: 100%; max-width: none }
+.campanha-notas > .conta-aviso { flex: none; margin: 0 }
+/* Estreito, o fichário mostra a lista ou a folha: a que estiver aberta ocupa a altura toda. */
+@media (min-width: 761px) {
+  .campanha-notas > .dv-fichario { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) }
+  .campanha-notas .dv-fichario-capa { height: 100% }
+  .campanha-notas .dv-fichario-areas { max-height: 214px }
+  .campanha-notas .dv-fichario-lista { padding-top: 34px }
+  .campanha-notas :is(.dv-fichario-meio, .dv-fichario-pagina) { flex: 1; height: auto; min-height: 0 }
+}
 /* O respiro de baixo é das condições, penduradas na borda do cartão. */
 .campanha-mestre > .campanha-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); grid-auto-rows: max-content; gap: 38px 16px; padding: 10px 8px 34px }
 .campanha-cartoes > li { display: grid; min-width: 0 }
@@ -55,7 +67,8 @@
 [data-varias] .campanha-quem { align-content: center; border-top: 0 }
 
 @media (min-width: 761px) and (max-width: 1300px) {
-  .campanha-mestre { grid-template-columns: minmax(0, 1fr) 360px }
+  .campanha-mestre { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 640px; height: auto }
+  .campanha-notas { grid-column: 1 / -1 }
   .campanha-jogador { grid-template-columns: 360px minmax(0, 1fr) }
   .campanha-grupo > ul[data-quantos] { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); grid-template-rows: none; grid-auto-rows: 320px }
 }

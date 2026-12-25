@@ -25,7 +25,7 @@ export function PartesDaMochila({ ficha, edicao, children }: { ficha: Sheet; edi
       </div>
       <Itens ficha={ficha} vendo={vendo} aoVer={ver} aoCriar={preparado => edicao.novoItem({ prepared: preparado })} />
       <Implantes ficha={ficha} edicao={edicao} />
-      <EmUso ficha={ficha} aoCriar={edicao.novoItem} />
+      <EmUso ficha={ficha} aoCriar={edicao.novoItem} aoVer={ver} />
     </div>
     <SobreOItem ficha={ficha} id={vendo} aoFechar={() => ver(null)} aoEditar={id => { ver(null); edicao.editarItem(id) }} />
     <Edicoes ficha={ficha} edicao={edicao} />

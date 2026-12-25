@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Botao, Janela, Manifestacao, Manifestacoes } from '@rpg/ui/src/dossie'
-import { useAba } from '../../app/_rotas/ficha'
+import { useAba, useSoLeitura } from '../../app/_rotas/ficha'
 import type { ManifestacaoDaFicha } from '../../traducao/essencia'
 import { useConjuracao } from './useConjuracao'
 
@@ -12,13 +12,13 @@ const LARGO = 28
 
 export function Tecnicas() {
   const { lista, id, feita, escolher } = useConjuracao()
-  const [, irPara] = useAba()
+  const [, irPara] = useAba(), lendo = useSoLeitura()
   const [todas, verTodas] = useState(false)
   const peca = ({ id: qual, erros: _, ...m }: ManifestacaoDaFicha, compacta = false) => <li key={qual} data-apertada={!compacta && (m.campos ?? []).reduce((n, c) => n + c.valor.length, 0) > LARGO || undefined}>
     <Manifestacao {...m} compacta={compacta} escolhida={qual === id} usada={feita?.id === qual} aoEscolher={() => { verTodas(false); escolher(qual) }} />
   </li>
   if (!lista.length) return <section className="jogar-tecnicas" data-vazia aria-label="Manifestações">
-    <p>Nenhuma manifestação.</p><Botao tipo="pequeno" onClick={() => irPara('essencia')}>Criar em Essência</Botao>
+    <p>Nenhuma manifestação.</p>{!lendo && <Botao tipo="pequeno" onClick={() => irPara('essencia')}>Criar em Essência</Botao>}
   </section>
   if (lista.length <= INTEIRAS) return <section className="jogar-tecnicas" aria-label="Manifestações"><Manifestacoes rotulo="Manifestações">{lista.map(m => peca(m))}</Manifestacoes></section>
   const escolhida = lista.find(m => m.id === id), sobram = lista.length > COMPACTAS

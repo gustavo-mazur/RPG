@@ -9,7 +9,7 @@ export const ETAPAS = 7
 export type Lugar =
   | { tela: 'personagens' | 'campanhas' }
   | { tela: 'campanha'; id: string }
-  | { tela: 'mestre'; campanha: string; ficha: string }
+  | { tela: 'mestre'; campanha: string; ficha: string; aba?: Aba }
   | { tela: 'convite'; codigo: string }
   | { tela: 'ficha'; id: string; aba?: Aba; etapa?: number }
   | { tela: 'entrar'; volta?: string }
@@ -24,7 +24,7 @@ export function enderecoNovo(lugar: Lugar): string {
   switch (lugar.tela) {
     case 'personagens': case 'campanhas': return '/' + lugar.tela
     case 'campanha': return '/campanhas/' + parte(lugar.id)
-    case 'mestre': return '/campanhas/' + parte(lugar.campanha) + '/ficha/' + parte(lugar.ficha)
+    case 'mestre': return '/campanhas/' + parte(lugar.campanha) + '/ficha/' + parte(lugar.ficha) + (lugar.aba ? '?aba=' + lugar.aba : '')
     case 'convite': return '/convite/' + parte(lugar.codigo)
     case 'ficha': return '/ficha/' + parte(lugar.id)
       + (lugar.etapa ? '/criacao?etapa=' + lugar.etapa : lugar.aba ? '?aba=' + lugar.aba : '')

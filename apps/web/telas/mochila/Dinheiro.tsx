@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Botao, CaixaDeDinheiro, Janela } from '@rpg/ui/src/dossie'
 import { useDinheiro } from './useDinheiro'
 
-const dinheiro = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
+export const dinheiro = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
 
 /** O saldo sempre à vista no alto. A caixa e o extrato abrem em popup. */
 export function Dinheiro() {

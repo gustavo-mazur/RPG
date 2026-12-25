@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { Sheet } from '@rpg/schemas'
 import { Botao, Busca, Item, Janela, Painel, VagaDeItem } from '@rpg/ui/src/dossie'
+import { useSoLeitura } from '../../app/_rotas/ficha'
 import { itens, procurarItens } from '../../traducao/mochila'
 
 type Lista = ReturnType<typeof itens>
@@ -15,6 +16,7 @@ const cartoes = (lista: Lista, vendo: string | null, aoVer: (id: string) => void
 
 /** Os itens em dois grupos, com busca. Tocar em um abre o que ele tem e o que dá para fazer com ele. */
 export function Itens({ ficha, vendo, aoVer, aoCriar }: { ficha: Sheet; vendo: string | null; aoVer: (id: string) => void; aoCriar: (preparado: boolean) => void }) {
+  const lendo = useSoLeitura()
   const [busca, buscar] = useState('')
   const [todos, verTodos] = useState(false)
   const tudo = itens(ficha), achados = procurarItens(ficha, busca)
@@ -29,13 +31,13 @@ export function Itens({ ficha, vendo, aoVer, aoCriar }: { ficha: Sheet; vendo: s
           <header>
             <h3>{nome}</h3>
             {preparado && sobra && <Botao tipo="pequeno" onClick={() => verTodos(true)}>{`Ver todos (${tudo.length})`}</Botao>}
-            <Botao tipo="pequeno" aria-label={novo} onClick={() => aoCriar(preparado)}>Novo</Botao>
+            {!lendo && <Botao tipo="pequeno" aria-label={novo} onClick={() => aoCriar(preparado)}>Novo</Botao>}
           </header>
           <ul className="dv-campos-rola">
             {cartoes(lista, vendo, aoVer)}
             {!lista.length && (busca.trim()
               ? <li className="mochila-nada">Nada encontrado aqui.</li>
-              : <li><VagaDeItem rotulo={preparado ? 'Item preparado' : 'Item carregado'} onClick={() => aoCriar(preparado)} /></li>)}
+              : lendo ? <li className="mochila-nada">Nenhum item.</li> : <li><VagaDeItem rotulo={preparado ? 'Item preparado' : 'Item carregado'} onClick={() => aoCriar(preparado)} /></li>)}
           </ul>
         </section>
       })}
