@@ -42,15 +42,30 @@ type Ouvinte = {
   /** A conexão abriu, ou voltou depois de cair. */
   aoAbrir?: () => void
 }
-/** Ouve a campanha até chamar a função devolvida. O navegador refaz a conexão sozinho. */
+const DE_NOVO = 5_000
+/**
+ * Ouve a campanha até chamar a função devolvida. O navegador refaz sozinho a conexão que cai, mas desiste quando a
+ * resposta é um erro, como a do site enquanto a API reinicia: daí a nova tentativa daqui.
+ */
 export function ouvirRolagens(campanha: string, { aoRolar, aoMestre, aoSuspense, aoAbrir }: Ouvinte) {
-  const conexao = new EventSource(ondeOuvir(campanha)), ler = (e: Event) => JSON.parse((e as MessageEvent<string>).data)
-  // Eventos com nome próprio: uma página aberta antes desta versão os ignora.
-  conexao.onmessage = e => aoRolar?.(ler(e))
-  conexao.addEventListener('master', e => aoMestre?.(ler(e)))
-  conexao.addEventListener('suspense', e => aoSuspense?.(ler(e).age))
-  conexao.onopen = () => aoAbrir?.()
-  return () => conexao.close()
+  const ler = (e: Event) => JSON.parse((e as MessageEvent<string>).data)
+  let conexao: EventSource, espera: ReturnType<typeof setTimeout> | undefined, demora = DE_NOVO
+  const abrir = () => {
+    const esta = conexao = new EventSource(ondeOuvir(campanha))
+    // Eventos com nome próprio: uma página aberta antes desta versão os ignora.
+    esta.onmessage = e => aoRolar?.(ler(e))
+    esta.addEventListener('master', e => aoMestre?.(ler(e)))
+    esta.addEventListener('suspense', e => aoSuspense?.(ler(e).age))
+    esta.onopen = () => { demora = DE_NOVO; aoAbrir?.() }
+    esta.onerror = () => {
+      if (esta.readyState !== EventSource.CLOSED) return
+      // Cada vez mais espaçado, até um minuto: quem saiu da campanha não gasta os acessos do mês.
+      espera = setTimeout(abrir, demora)
+      demora = Math.min(60_000, demora * 2)
+    }
+  }
+  abrir()
+  return () => { clearTimeout(espera); conexao.close() }
 }
 /** Onde ouvir as rolagens da campanha, com `EventSource`. */
 export const ondeOuvir = (campanha: string) => '/api' + caminho('campaigns', campanha, 'rolls')

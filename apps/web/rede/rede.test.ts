@@ -64,6 +64,8 @@ it('há uma função para cada rota da API, e nenhuma para rota que não existe'
     campanhas.excluirCampanha(':'), campanhas.trocarConvite(':'), campanhas.removerJogador(':', ':'), campanhas.lerFichaDoJogador(':', ':'),
     leitura.lerPeloLink('s'), leitura.lerImagemPeloLink('s', 'v'),
     rolagens.abrirDados(':'), rolagens.pintarDados(':', 'azul'), rolagens.enviarRolagem(':', {} as never),
+    rolagens.abrirDadosDoMestre(':'), rolagens.pintarDadosDoMestre(':', 'azul'), rolagens.listarRolagensDoDia(':'),
+    rolagens.rolarComoMestre(':', {} as never), rolagens.revelarRolagem(':', ':'), rolagens.fazerSuspense(':'),
   ])
   const feitas = new Set(pedidos.map(pedido => pedido.rota.replace(/\?.*/, '')))
   feitas.add('GET ' + perfil.miniatura(':', 'v').replace(/\?.*/, ''))

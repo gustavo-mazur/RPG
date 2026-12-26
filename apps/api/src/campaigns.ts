@@ -12,6 +12,7 @@ import { view } from './characters';
 import { Database } from './db';
 import { Campaign, CampaignCharacter, CampaignDice, CampaignMember, Character, Note, User } from './entities';
 import { portraitVersions, profileOf } from './profiles';
+import { Rolls } from './rolls';
 import { Account, Attempts, parse, profile, SignedIn } from './security';
 
 export type Basic = { id: string; name: string; player: string; portrait: string | null; mine: boolean };
@@ -120,7 +121,7 @@ async function changeCode(em: EntityManager, id: string) {
 @Controller('campaigns')
 @UseGuards(SignedIn)
 export class CampaignsController {
-  constructor(private readonly db: Database, private readonly attempts: Attempts) {}
+  constructor(private readonly db: Database, private readonly attempts: Attempts, private readonly rolls: Rolls) {}
 
   @Get()
   list(@Account() owner: Owner) {
@@ -194,12 +195,13 @@ export class CampaignsController {
   }
 
   @Delete(':id')
-  remove(@Account() owner: Owner, @Param('id') id: string) {
-    return this.db.write(async em => {
+  async remove(@Account() owner: Owner, @Param('id') id: string) {
+    await this.db.write(async em => {
       await participantAs(em, owner.id, id, 'master');
       await em.delete(Campaign, { id });
-      return { ok: true };
     });
+    this.rolls.forget(id);
+    return { ok: true };
   }
 
   @Post(':id/code')
