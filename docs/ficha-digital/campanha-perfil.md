@@ -14,7 +14,7 @@ Renomear uma campanha tem rota na API e ainda não tem botão na tela.
 | Q49 · Convite | Um convite por campanha, em link e em código curto, com entrada direta. O mestre pode trocá-lo e remover participantes. Remover alguém também troca o convite. |
 | Q50 · Fichas levadas | O jogador escolhe quais fichas levar, uma ou mais, inclusive rascunhos. Cada ficha fica em uma campanha por vez. As demais continuam invisíveis para o mestre. |
 | Q51 · Acesso do mestre | Leitura da ficha enquanto ela estiver na campanha, sem editar. O jogador pode retirá-la quando quiser, e o acesso acaba na hora. Um aviso explica isso antes da entrada. |
-| Q52 · Entre jogadores | Só imagem, nome do personagem e nome do jogador. |
+| Q52 · Entre jogadores | Só imagem, nome do personagem e nome do jogador. Desde 25/12/2026, também as [rolagens](rolagem-da-campanha.md) que não são ocultas. |
 | Q53 · Painel do mestre | Um cartão por personagem com imagem, nome, jogador, PV, PE, Sobrecarga, Defesa e condições ativas. O toque abre a ficha completa em leitura, com o Perfil e sem o histórico. Atualiza a cada 30 segundos com a aba visível. |
 | Q54 · Tela inicial | Duas áreas, Personagens e Campanhas. Campanhas oferece "Criar campanha" e "Entrar com código" e mostra se a conta é mestre ou jogador em cada uma. Quem abre o convite sem conta se cadastra e volta ao convite. |
 

@@ -6,6 +6,7 @@ import { useFichaAberta } from '../../app/_rotas/ficha'
 import { motivoDaFicha } from '../../traducao/essencia'
 import { faltaPe } from '../../traducao/texto'
 import { prontos } from './andamento'
+import { QuemVe, useMostrar } from './campanha'
 import { nomeDaFicha, primeiro, TRAVA, Tres, type PropsDoPainel } from './partes'
 import { sobrecarga } from './PainelDoTeste'
 import { chaveDaHabilidade, dadosDoUso, destinos, type Destino } from './pedido'
@@ -31,8 +32,10 @@ export function PainelDaHabilidade({ s, id, aberto, aoFechar, aoIr }: PropsDoPai
   const testes = destinos(s, id, opcao), destino = testes[uso.destino] ?? testes[0]
   const naRolagem = !!p.roll || id === 'forcar-limites'
   const faces = naRolagem ? [] : dadosDoUso(id, opcao)
-  const { mesa, rolando, correr } = useMesa({ vez: uso.vez, dados: uso.valores.map((valor, i) => ({ faces: faces[i], valor, mantido: true })) })
+  const naMesa = uso.valores.map((valor, i) => ({ faces: faces[i], valor, mantido: true }))
+  const { mesa, rolando, correr } = useMesa({ vez: uso.vez, dados: naMesa })
   const rolou = uso.valores.length > 0, total = uso.valores.reduce((a, b) => a + b, 0)
+  useMostrar({ chave, titulo: habilidade.name, dados: naMesa, total, rolando, so: null })
   const digitados = digitando && prontos(digitando, faces)
 
   const jogar = (valores: number[]) => { if (correr()) mudar({ valores, digitando: null, vez: uso.vez + 1 }) }
@@ -49,6 +52,7 @@ export function PainelDaHabilidade({ s, id, aberto, aoFechar, aoIr }: PropsDoPai
   return <PainelDeRolagem aberto={aberto} aoFechar={aoFechar} titulo={habilidade.name} quem={nomeDaFicha(s)} detalhe="Usar habilidade"
     trava={rolou || rolando ? TRAVA : digitando ? 'Volte para mudar as opções.' : undefined}
     opcoes={<>
+      {faces.length > 0 && <QuemVe chave={chave} jogada={rolou} />}
       {id !== 'forcar-limites' && <GrupoDaRolagem titulo="Uso">
         <OpcoesDaRolagem rotulo="Uso" valor={p.preset ? form.pick : DA_MESA} aoMudar={pick => mudar({ destino: 0, form: { ...form, pick } })}
           opcoes={naRolagem ? usos : [...usos, { id: DA_MESA, nome: 'Outro, com a mesa' }]} />

@@ -105,10 +105,13 @@ A migração `areas` (24/12/2026, ainda não publicada) cria `note_areas`, acres
 | `POST /campaigns/:id/leave` | Sair da campanha. |
 | `POST /campaigns/:id/characters`, `DELETE /campaigns/:id/characters/:characterId` | Levar e retirar uma ficha própria. |
 | `GET /campaigns/:id/characters/:characterId` | Ficha e Perfil em leitura, só para o mestre. |
+| `GET`, `PATCH /characters/:id/dice` | A campanha da ficha, a cor dos dados da conta nela e as cores em uso. Só o dono. Cor de outra pessoa recebe 409 enquanto houver uma livre. Fora de campanha, tudo nulo. |
+| `POST /characters/:id/rolls` | Mostrar uma rolagem à campanha. Só o dono, até 90 por minuto. Nada é gravado. O sorteio é do aparelho, e a API só confere se os valores existem nos dados. |
+| `GET /campaigns/:id/rolls` | As rolagens em tempo real, em `text/event-stream`, para os participantes. As ocultas vão só ao mestre. Quem sai da campanha deixa de receber na próxima rolagem. |
 | `GET`, `POST /campaigns/:id/notes`, `PATCH`, `DELETE /campaigns/:id/notes/:noteId` | Anotações do mestre. Aceitam `pinned`, sem áreas. |
 
 - **Acesso** · `apps/api/src/access.ts` decide quem lê uma ficha: o dono e o mestre da campanha em que ela está. Quem não tem permissão recebe 404. As rotas de anotações do jogador exigem o dono, então nem o mestre nem o link as recebem.
-- **Respostas** · o jogador recebe dos outros só imagem, nome do personagem e nome do jogador. O painel do mestre traz todos os cartões em uma requisição, a cada 30 segundos com a aba visível. A tela do jogador não se atualiza sozinha.
+- **Respostas** · o jogador recebe dos outros só imagem, nome do personagem, nome do jogador e, na hora, as [rolagens que não são ocultas](rolagem-da-campanha.md). O painel do mestre traz todos os cartões em uma requisição, a cada 30 segundos com a aba visível. A tela do jogador não se atualiza sozinha.
 - **Imagem** · o aparelho reduz e recorta antes do envio (`apps/web/app/image.ts`). O corpo das requisições vai até 1 MB. O proxy do Next.js repassa `image/jpeg` com cache privado de um dia e trata o resto como JSON sem cache. A versão no endereço muda a cada envio.
 - **Texto** · `apps/web/app/autosave.ts` grava o Perfil e as anotações 800 ms após a última tecla e guarda o rascunho no IndexedDB. Sem conexão, o texto espera no aparelho. Se outro aparelho salvou antes, a tela avisa e oferece copiar o texto ou usar a versão salva.
 

@@ -23,6 +23,8 @@ export function useTeste(s: Sheet, chave: string, teste: RollTest) {
   const mudar = (como: (a: Andamento) => Andamento) => sessao.esperar(chave, a => como(andamentoAtual(teste, a)))
 
   return {
+    /** O que os outros da campanha veem. */
+    jogada: { dados: r.values.map((valor, i) => ({ faces: faces[i], valor, mantido: r.selected.includes(i) })), total: r.total, rolando, so },
     andamento, r, mesa, rolando, so, rolou, digitando, mudar,
     /** Com dados na mesa, as opções não mudam: a rolagem já feita se perderia. */
     travado: rolou || rolando || !!digitando,

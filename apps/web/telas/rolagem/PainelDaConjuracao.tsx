@@ -7,6 +7,7 @@ import { mao } from '../../traducao/cartas'
 import { alternarCarta, motivoDaManifestacao } from '../../traducao/essencia'
 import { faltaPe } from '../../traducao/texto'
 import { andamentoAtual } from './andamento'
+import { QuemVe, useMostrar } from './campanha'
 import { danoDaManifestacao } from './dano'
 import { conjurada, FEITA } from './feita'
 import { FORCAR } from './forcar'
@@ -35,7 +36,9 @@ export function PainelDaConjuracao({ s, tecnica, aberto, aoFechar }: PropsDoPain
   const form = t.andamento.conjuracao, c = prepareCast(s, tecnica, form)
   const mudar = (mudanca: Partial<CastForm>) => t.mudar(a => ({ ...a, conjuracao: { ...a.conjuracao, ...mudanca } }))
 
-  const nome = tecnica.name.trim() || 'Sem nome', alvo = ALVOS[tecnica.resolution], passiva = tecnica.resolution === 'passive'
+  const nome = tecnica.name.trim() || 'Sem nome'
+  useMostrar({ chave: chaveDaManifestacao(tecnica.id), titulo: 'Conjurar ' + nome, ...t.jogada })
+  const alvo = ALVOS[tecnica.resolution], passiva = tecnica.resolution === 'passive'
   const valorDoAlvo = passiva ? c.dt : t.andamento.rolagem.target
   const passou = r.total === null || valorDoAlvo === null ? null : succeeds(tecnica.resolution, r.total, valorDoAlvo)
   // Interrompida antes do fim, não há teste: o que estava marcado para ele não é cobrado.
@@ -75,6 +78,7 @@ export function PainelDaConjuracao({ s, tecnica, aberto, aoFechar }: PropsDoPain
     icone={<span className="rolagem-magia"><Selo custo={c.total} motivo={motivoDaManifestacao(tecnica)} tamanho={54} /></span>}
     trava={t.travado ? t.digitando ? 'Volte para mudar as opções.' : TRAVA : undefined}
     opcoes={<>
+      <QuemVe chave={chaveDaManifestacao(tecnica.id)} jogada={t.rolou || !!etapa} />
       <AtributoDoTeste t={t} />
       <GrupoDaRolagem titulo="Cartas" nota={cartas.length ? Object.values(impedimentos)[0] : 'Nenhuma carta transportada.'}>
         {cartas.length > 0 && <div className="dv-rolagem-cartas"><MaoDeCartas cartas={cartas} motivo={motivo} aoEscolher={id => mudar(alternarCarta({ ...form, cards: c.cards }, id))} /></div>}

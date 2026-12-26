@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { DadoDaRolagem, DadosDaRolagem, FormulaDaRolagem, GrupoDaRolagem, type Faces, type PropsPainelDeRolagem } from '@rpg/ui/src/dossie'
 import { useFichaAberta } from '../../app/_rotas/ficha'
 import { prontos } from './andamento'
+import { AindaEmSegredo, useMostrar } from './campanha'
 import { chaveDoDano, contaDoDano, danoNaMesa, facesDoDano, formulaDoDano, origemDoDado, totalDoDano, type Dano, type DanoNaMesa } from './dano'
 import { Tres } from './partes'
 import { nomeDaHabilidade } from './pedido'
@@ -24,7 +25,9 @@ export function useDano(chave: string, aoFechar: () => void) {
   const nome = chaveDoDano(chave), guardado = estado.espera[nome] as DanoNaMesa | undefined
   const { valores, digitando, fisicos, vez } = guardado ?? NENHUM
   const dano = guardado?.dano, faces = dano ? facesDoDano(dano) : []
-  const { mesa, rolando, correr } = useMesa({ vez: 'dano' + vez, dados: valores.map((valor, i) => ({ faces: faces[i], valor, mantido: true })) })
+  const naMesa = valores.map((valor, i) => ({ faces: faces[i], valor, mantido: true }))
+  const { mesa, rolando, correr } = useMesa({ vez: 'dano' + vez, dados: naMesa })
+  useMostrar({ chave, titulo: 'Dano: ' + (dano?.de ?? ''), dados: naMesa, total: dano && valores.length ? totalDoDano(dano, valores) : null, rolando, so: null })
   const chegou = useRef(0)
   useEffect(() => { chegou.current = dano ? performance.now() : 0 }, [dano])
 
@@ -46,6 +49,7 @@ export function useDano(chave: string, aoFechar: () => void) {
       <GrupoDaRolagem titulo="Dano" nota={[texto, tipo?.toLowerCase()].filter(Boolean).join(' ')} />
       {dano.rolagem.dice.some(d => d.source === 'power') && <GrupoDaRolagem titulo={nomeDaHabilidade('golpe-poderoso')} nota="+1 dado do mesmo tipo" />}
       {critico && <GrupoDaRolagem titulo="Crítico" nota={`${critico}. O livro não traz a conta: combine com o mestre.`} />}
+      <AindaEmSegredo chave={chave} />
     </>,
     espera: 'Role o dano',
     resultado: rolou ? {

@@ -25,7 +25,7 @@ export function esmalte(gravacao:Texture,vencedora:Vector3){
   const c=CORES_DO_DADO,uniformes={
     uArcano:{value:false},uGravacao:{value:gravacao},
     uCorpo:cor(c.corpo),uTinta:cor(c.gravacao),uRealce:cor(c.realce),uRecuo:cor(c.recuo),uFora:cor(c.fora),uFio:cor(c.fio),uMeia:cor(c.meia),uSombra:cor(c.sombra),
-    uMatiz:{value:new Matrix3()},uVeu:{value:NEUTRO.clone()},
+    uMatiz:{value:new Matrix3()},uVeu:{value:NEUTRO.clone()},uCorDaPessoa:cor('#FFFFFF'),uForca:{value:0},
     uVencedora:{value:vencedora},uFoco:{value:0},uApagado:{value:0},
   }
   const material=new ShaderMaterial({uniforms:uniformes,
@@ -74,6 +74,7 @@ export function esmalte(gravacao:Texture,vencedora:Vector3){
     const qual=corOuOrigem(conjunto,cor),t=tintasDe(qual),u=uniformes,{r,g,b}=new Color(PALETA[qual])
     u.uArcano.value=conjunto==='astrolabio'
     for(const [alvo,tom] of [[u.uCorpo,t.corpo],[u.uTinta,t.gravacao],[u.uRealce,t.realce],[u.uRecuo,t.recuo],[u.uFora,t.fora],[u.uFio,t.fio],[u.uMeia,t.meia],[u.uSombra,t.sombra]] as const)alvo.value.set(tom)
+    u.uCorDaPessoa.value.set(PALETA[qual]);u.uForca.value=cor?.85:0
     u.uMatiz.value=matizDe(qual)
     u.uVeu.value.copy(NEUTRO).lerp(new Vector3(r,g,b),.4)
   }

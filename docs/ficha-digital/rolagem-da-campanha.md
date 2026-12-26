@@ -4,6 +4,8 @@
 
 Decisões do dono em 25/12/2026. Os dados de quem joga junto caem na caixa da tela Jogar, em tempo real. A entrega tem três partes: caixa e cores, tela do mestre, rolagem em conjunto.
 
+**Estado em 25/12/2026** — a parte 1 está pronta e testada no código, ainda fora do site publicado. As partes 2 e 3 não foram começadas.
+
 ## Caixa e cores (parte 1)
 
 | Assunto | Decisão |
@@ -15,7 +17,7 @@ Decisões do dono em 25/12/2026. Os dados de quem joga junto caem na caixa da te
 | Duração | 10 segundos depois de parar. A nova rolagem do mesmo personagem troca a antiga. Com a caixa vazia, o selo volta |
 | Rerrolagem e dano | Na rerrolagem só aquele dado cai de novo. O dano é uma rolagem nova, no lugar da anterior |
 | Rolagem oculta | "Rolar em segredo": só o mestre vê, marcada. Os amigos não recebem nem aviso. A rerrolagem e o dano de uma oculta também são ocultos |
-| Cores | Oito, para o Circuito e o Astrolábio. Cada participante escolhe a sua, o mestre também, sem repetir na campanha. Quem não escolhe recebe uma livre. Com mais de oito pessoas, as cores podem repetir. O dado que não conta fica apagado, num tom da mesma cor |
+| Cores | Oito, para o Circuito e o Astrolábio, ao lado da escolha do conjunto. No Astrolábio a cor vai na gema e nas arestas. Cada participante escolhe a sua, o mestre também, sem repetir na campanha. Quem não escolhe recebe uma livre. Com mais de oito pessoas, as cores podem repetir. O dado que não conta fica apagado, num tom da mesma cor |
 | Depois | Virão mais conjuntos de dados: conjunto e cor são listas, fáceis de ampliar |
 
 ## Tela do mestre (parte 2)
@@ -42,4 +44,6 @@ Decisões do dono em 25/12/2026. Os dados de quem joga junto caem na caixa da te
 
 - **Conexão** · uma conexão aberta por tela Jogar (`text/event-stream`), e não consultas repetidas: o ngrok gratuito dá 20 mil requisições por mês. A API guarda as rolagens só na memória e reenvia as dos últimos segundos a quem acaba de abrir a tela.
 - **Espaço na caixa** · cada lance é calculado sozinho, como se tivesse a caixa inteira, e depois encolhido para um círculo só dele. Medido em 25/12/2026: jogar 20 dados juntos leva 3 s e 30 não assentam; separados, cada jogador leva centésimos de segundo.
+- **Aparelho lento** · o total aparece em no máximo 4 segundos, mesmo com os dados ainda caindo.
+- **Fora de campanha** · a cor fica no aparelho, e quem não escolheu vê os dados originais.
 - **Tamanho** · numa caixa de 545 × 262, com 5 dados cada, o d20 tem perto de 34 px com 2 jogadores, 28 px com 4 e 23 px com 6.

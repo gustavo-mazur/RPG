@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { AcaoTopo, ContextoDoConjunto, IconeDado } from '@rpg/ui/src/dossie'
 import { useFichaAberta } from '../../app/_rotas/ficha'
 import { andamentoAtual } from './andamento'
+import { ContextoDaCampanha, useDadosDaCampanha } from './campanha'
 import { PainelDaConjuracao } from './PainelDaConjuracao'
 import { PainelDaHabilidade } from './PainelDaHabilidade'
 import { PainelDoTeste } from './PainelDoTeste'
@@ -44,7 +45,8 @@ export function Rolagens({ children }: { children: ReactNode }) {
   const { sessao, estado: { ficha } } = useFichaAberta()
   const [atual, mudar] = useState<{ pedido: PedidoDeRolagem; vez: number; aberto: boolean } | null>(null)
   const [livre, mudarLivre] = useState(LIVRE)
-  const conjunto = useConjunto()
+  const { conjunto, aoTrocar } = useConjunto(), campanha = useDadosDaCampanha(), { cor, usadas, pintar } = campanha
+  const dados = useMemo(() => ({ conjunto, cor, aoTrocar, usadas, aoPintar: pintar }), [conjunto, cor, aoTrocar, usadas, pintar])
   const mostrar = useCallback((pedido: PedidoDeRolagem) => mudar(a => ({ pedido, vez: (a?.vez ?? 0) + 1, aberto: true })), [])
   const fechar = useCallback(() => mudar(a => a && { ...a, aberto: false }), [])
 
@@ -86,7 +88,7 @@ export function Rolagens({ children }: { children: ReactNode }) {
     const alvo = testeDoPedido(ficha, pedido)
     return alvo && <PainelDoTeste key={key} {...resto} alvo={alvo} />
   }, [atual, ficha, livre, fechar, ir])
-  return <ContextoDeRolagem value={abrirRolagem}><Ocupada value={aberto || saindo}>{children}</Ocupada><ContextoDoConjunto value={conjunto}>{painel}</ContextoDoConjunto></ContextoDeRolagem>
+  return <ContextoDaCampanha value={campanha}><ContextoDeRolagem value={abrirRolagem}><Ocupada value={aberto || saindo}>{children}</Ocupada><ContextoDoConjunto value={dados}>{painel}</ContextoDoConjunto></ContextoDeRolagem></ContextoDaCampanha>
 }
 
 /** O botão "Dados" do alto da ficha: abre a rolagem livre em qualquer aba. */

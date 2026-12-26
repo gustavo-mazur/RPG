@@ -6,7 +6,7 @@ export type Lugar={x:number,z:number,raio:number}
 export const INTEIRO:Lugar={x:0,z:0,raio:1}
 /** Um respiro entre os vizinhos. */
 const FOLGA=.97
-const PARTIDA:Record<number,number>={2:Math.PI,4:-Math.PI*.75,6:Math.PI}
+const PARTIDA:Record<number,number>={2:Math.PI,4:-Math.PI*.75}
 
 /** Onde cabem os dados de cada pessoa: em roda e, a partir de sete, com uma no meio. Os círculos não se tocam. */
 export function lugares(n:number):Lugar[]{
@@ -16,11 +16,25 @@ export function lugares(n:number):Lugar[]{
   return n<7?roda:[{x:0,z:0,raio:raio*FOLGA},...roda]
 }
 
-/** Onde escrever embaixo de cada lugar, em porcentagem da caixa. */
-export function rotulos(aspecto:number,n:number){
-  const {camera,arena}=enquadrar(aspecto),p=new Vector3()
-  return lugares(n).map(l=>{
-    const x=l.x*arena.x,z=l.z*arena.z,meio=p.set(x,0,z+l.raio*arena.z*(n<2?.9:.8)).project(camera),em={esquerda:(meio.x+1)*50,topo:(1-meio.y)*50}
-    return {...em,largura:(p.set(x+l.raio*arena.x,0,z).project(camera).x+1)*100-em.esquerda*2}
-  })
+/** Meio da borda clara, a partir do espaço dos dados. */
+const BORDA=.55
+/** O canto direito de cima é do botão de ampliar. */
+const EM_CIMA=88
+
+export type Rotulo={esquerda:number,topo:number,/** Quanto cabe na faixa. */largura:number}
+/**
+ * Onde escrever o nome de cada um, em porcentagem da caixa. São duas faixas, na borda de cima e na de baixo, onde não há
+ * dados: cada etiqueta fica na faixa mais perto dos dados dela e na mesma ordem. Quem está no meio, embaixo dos seus.
+ */
+export function rotulos(aspecto:number,n:number):Rotulo[]{
+  const {camera,arena}=enquadrar(aspecto),p=new Vector3(),altura=(z:number)=>(1-p.set(0,0,z).project(camera).y)*50
+  const nos=lugares(n).map((l,i)=>({...l,i})),saida:Rotulo[]=[]
+  const meio=n>=7?nos.shift():undefined
+  if(meio)saida[0]={esquerda:50,topo:altura(meio.raio*arena.z*.85),largura:30}
+  const cima=nos.filter(l=>l.z<-1e-6),baixo=nos.filter(l=>l.z>=-1e-6)
+  for(const [faixa,z,total] of [[cima,-1,EM_CIMA],[baixo,1,100]] as const)
+    faixa.toSorted((a,b)=>a.x-b.x).forEach((l,k)=>{
+      saida[l.i]={esquerda:(k+.5)/faixa.length*total,topo:altura(z*(arena.z+BORDA)),largura:Math.min(46,total/faixa.length-1.5)}
+    })
+  return saida
 }

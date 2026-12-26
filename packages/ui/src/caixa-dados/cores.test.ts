@@ -24,6 +24,11 @@ it('de 1 a 12 pessoas, cada lugar fica dentro da caixa e longe dos outros',()=>{
       expect(Math.hypot(a.x,a.z)+a.raio).toBeLessThan(1+1e-9)
       l.forEach((b,k)=>{if(k>i)expect(Math.hypot(a.x-b.x,a.z-b.z)).toBeGreaterThan(a.raio+b.raio)})
     })
-    for(const r of rotulos(545/262,n)){expect(r.esquerda).toBeGreaterThan(5);expect(r.esquerda).toBeLessThan(95);expect(r.topo).toBeLessThan(97);expect(r.largura).toBeGreaterThan(12)}
+    const t=rotulos(545/262,n)
+    t.forEach((a,i)=>{
+      expect(a.esquerda-a.largura/2).toBeGreaterThanOrEqual(0);expect(a.esquerda+a.largura/2).toBeLessThanOrEqual(100)
+      expect(a.topo).toBeGreaterThan(4);expect(a.topo).toBeLessThan(96)
+      t.forEach((b,k)=>{if(k>i&&Math.abs(a.topo-b.topo)<8)expect(Math.abs(a.esquerda-b.esquerda)).toBeGreaterThanOrEqual((a.largura+b.largura)/2)})
+    })
   }
 })

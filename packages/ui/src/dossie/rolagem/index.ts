@@ -4,6 +4,7 @@ import '../campos/campos.css'
 import './rolagem.css'
 
 export { PainelDeRolagem, type MesaDaRolagem, type PropsPainelDeRolagem } from './PainelDeRolagem'
+export { CaixaDaCampanha, type PessoaNaCaixa } from './CaixaDaCampanha'
 export { CONJUNTOS, ContextoDoConjunto, type Conjunto } from './ConjuntoDeDados'
 export type { ResultadoDaRolagem } from './PlacaDoResultado'
 export { DadoDaRolagem, DadosDaRolagem, type PropsDadoDaRolagem } from './DadosDaRolagem'

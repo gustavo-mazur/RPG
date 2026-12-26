@@ -9,6 +9,7 @@ import * as leitura from './leitura'
 import * as operacoes from './operacoes'
 import * as perfil from './perfil'
 import * as personagens from './personagens'
+import * as rolagens from './rolagens'
 
 const pedidos: { rota: string; corpo?: unknown; autorizacao: string | null }[] = []
 let resposta = () => new Response('{}')
@@ -62,9 +63,12 @@ it('há uma função para cada rota da API, e nenhuma para rota que não existe'
     campanhas.sairDaCampanha(':'), campanhas.levarFicha(':', 'f'), campanhas.retirarFicha(':', ':'), campanhas.renomearCampanha(':', 'D'),
     campanhas.excluirCampanha(':'), campanhas.trocarConvite(':'), campanhas.removerJogador(':', ':'), campanhas.lerFichaDoJogador(':', ':'),
     leitura.lerPeloLink('s'), leitura.lerImagemPeloLink('s', 'v'),
+    rolagens.abrirDados(':'), rolagens.pintarDados(':', 'azul'), rolagens.enviarRolagem(':', {} as never),
   ])
   const feitas = new Set(pedidos.map(pedido => pedido.rota.replace(/\?.*/, '')))
   feitas.add('GET ' + perfil.miniatura(':', 'v').replace(/\?.*/, ''))
+  // Quem abre esta é o `EventSource`.
+  feitas.add('GET ' + rolagens.ondeOuvir(':'))
   const api = rotasDaApi()
   api.delete('GET /api/health')
   expect(api.size).toBeGreaterThan(40)

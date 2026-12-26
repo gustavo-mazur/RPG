@@ -3,6 +3,7 @@ import {
   AlvoDaRolagem, ContadorDeDado, DadoDaRolagem, DadosDaRolagem, FormulaDaRolagem, GrupoDaRolagem, PainelDeRolagem, UltimasRolagens,
 } from '@rpg/ui/src/dossie'
 import { motivoDaFicha } from '../../traducao/essencia'
+import { QuemVe, useMostrar } from './campanha'
 import { comDados, FACES, formula, LIMITE, naMesa, NENHUM, quantosDados, rolagemFeita, SOMA_MAXIMA, type Escolha, type RolagemFeita } from './livre'
 import { nomeDaFicha, Tres, type PropsDoPainel } from './partes'
 import { sortearTodos } from './sorteio'
@@ -17,7 +18,9 @@ const GUARDADAS = 3
 /** Quaisquer dados, sem ação por trás: não gasta recurso nem muda a ficha. */
 export function RolagemLivre({ s, livre, mudar, aberto, aoFechar }: PropsDoPainel & { livre: Livre; mudar: (como: (l: Livre) => Livre) => void }) {
   const { escolha, feita, vez } = livre
-  const { mesa, rolando, correr } = useMesa({ vez, dados: feita?.dados.map(d => ({ ...d, mantido: true })) ?? [] })
+  const caidos = feita?.dados.map(d => ({ ...d, mantido: true })) ?? []
+  const { mesa, rolando, correr } = useMesa({ vez, dados: caidos })
+  useMostrar({ chave: 'livre', titulo: 'Rolagem livre', dados: caidos, total: feita?.total ?? null, rolando, so: null })
   const dados = naMesa(escolha), quantos = quantosDados(escolha), cheia = quantos >= LIMITE
   const escolher = (nova: Escolha) => mudar(l => ({ ...l, escolha: nova, feita: null }))
   const rolar = () => {
@@ -47,6 +50,7 @@ export function RolagemLivre({ s, livre, mudar, aberto, aoFechar }: PropsDoPaine
     </DadosDaRolagem>}
     lado={<>
       <AlvoDaRolagem titulo="Somar ao total" sinal valor={escolha.soma} minimo={-SOMA_MAXIMA} maximo={SOMA_MAXIMA} partida={0} disabled={rolando} aoMudar={soma => escolher({ ...escolha, soma: soma ?? 0 })} />
+      <QuemVe chave="livre" jogada={!!feita} />
       <FormulaDaRolagem>{formula(escolha) || 'Nenhum dado'}</FormulaDaRolagem>
     </>}
     acoes={<Tres principal={[rolando ? 'Rolando…' : feita ? 'Rolar de novo' : 'Rolar', quantos && !rolando ? rolar : undefined]}

@@ -55,6 +55,9 @@
 .jogar-mao { min-width: 0 }
 .jogar-ritual { position: relative; height: 262px; min-width: 0 }
 .jogar-ritual > button { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100% }
+.jogar-ritual > .jogar-ampliar { inset: 2px 2px auto auto; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--dv-tinta); background: var(--dv-folha-luz); color: var(--dv-tinta) }
+@media (pointer: coarse) { .jogar-ritual > .jogar-ampliar { width: 44px; height: 44px } }
+.jogar-ampliada { height: min(62dvh, 460px) }
 .jogar-ritual > button:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: -4px }
 
 /* Janelas */

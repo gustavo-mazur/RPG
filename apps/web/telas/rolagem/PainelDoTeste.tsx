@@ -5,6 +5,7 @@ import { AlvoDaRolagem, Botao, CaixaDeMarcar, CustoDaRolagem, GrupoDaRolagem, Ic
 import { useFichaAberta } from '../../app/_rotas/ficha'
 import { motivoDaFicha } from '../../traducao/essencia'
 import { faltaPe } from '../../traducao/texto'
+import { QuemVe, useMostrar } from './campanha'
 import { danoDoAtaque } from './dano'
 import { FORCAR } from './forcar'
 import { AcoesDoTeste, AtributoDoTeste, FichasDoTeste, nomeDaFicha, OpcoesDeSobrecarga, primeiro, TRAVA, type PropsDoPainel } from './partes'
@@ -23,6 +24,7 @@ export function PainelDoTeste({ s, alvo, aberto, aoFechar }: PropsDoPainel & { a
   const { sessao } = useFichaAberta()
   const { pagar, recusa, ocupada } = usePagar(aoFechar)
   const { comecar, etapa } = useDano(chave, aoFechar)
+  useMostrar({ chave, titulo: alvo.titulo, ...t.jogada })
   const ataque = alvo.tipo === 'ataque', defende = r.can.activeDefense && !!t.andamento.rolagem.opts.activeDefense
   const semRolar = defesaSemRolar(s, teste.id)
 
@@ -42,6 +44,7 @@ export function PainelDoTeste({ s, alvo, aberto, aoFechar }: PropsDoPainel & { a
     icone={ataque ? <Icone nome={teste.weapon ? 'combate' : 'desarmado'} tamanho={44} /> : alvo.reacao && <span className="rolagem-pe"><IconeCombate nome={REACOES[alvo.reacao]} tamanho={42} /></span>}
     trava={t.travado ? t.digitando ? 'Volte para mudar as opções.' : TRAVA : undefined}
     opcoes={<>
+      <QuemVe chave={chave} jogada={t.rolou || !!etapa} />
       <AtributoDoTeste t={t} />
       <OpcoesDaPericia t={t} />
       {ataque && <OpcoesDoAtaque t={t} />}

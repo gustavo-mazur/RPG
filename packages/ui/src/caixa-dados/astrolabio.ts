@@ -6,6 +6,10 @@ export const astrolabio=`
   // Os rosas da gema passam por aqui para chegar à cor da pessoa.
   uniform mat3 uMatiz;
   uniform vec3 uVeu;
+  // A cor da pessoa nas arestas e na beira. Com força zero, o dado é o original.
+  uniform vec3 uCorDaPessoa;
+  uniform float uForca;
+  vec3 daPessoa(vec3 cor,float ganho){return mix(cor,uCorDaPessoa*dot(cor,vec3(.3,.45,.25))*ganho,uForca);}
   varying vec3 vInicio,vFim;
   varying float vFaixa;
 
@@ -77,7 +81,7 @@ export const astrolabio=`
     float r=length(p);
     float brilho=pow(1.-clamp(dot(n,olho),0.,1.),3.);
     vec3 cor=mix(vec3(.012,.005,.065),vec3(.014,.018,.125),max(0.,luz));
-    cor+=vec3(.23,.02,.46)*brilho+uMatiz*vec3(.19,.0,.12)*exp(-4.*r);
+    cor+=daPessoa(vec3(.23,.02,.46),3.2)*brilho+uMatiz*vec3(.19,.0,.12)*exp(-4.*r);
 
     // Lapidação em duas coroas, com reflexos que mudam durante o lance.
     vec3 lado=normalize(cross(olho,abs(olho.y)>.98?vec3(1,0,0):vec3(0,1,0)));
@@ -103,7 +107,7 @@ export const astrolabio=`
     vec3 prata=mix(vec3(.055,.19,.72),vec3(.78,.59,1.),smoothstep(.1,.9,luz));
     if(aresta){
       float reflexo=pow(max(0.,dot(n,normalize(vec3(.3,.8,.4)))),12.);
-      cor=tranca(prata,luz)+reflexo*vec3(.16,.19,.28);
+      cor=daPessoa(tranca(prata,luz),1.9)+reflexo*vec3(.16,.19,.28);
     }
     else{
       // A borda escura acompanha a escala da tela, mesmo na face pequena do d4.
