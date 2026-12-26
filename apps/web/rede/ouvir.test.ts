@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { ouvirRolagens } from './rolagens'
+import { idDaRolagem, ouvirRolagens } from './rolagens'
 
 class Falsa extends EventTarget {
   static CLOSED = 2
@@ -11,27 +11,59 @@ class Falsa extends EventTarget {
   close() { this.readyState = 2 }
   cair(estado: number) { this.readyState = estado; this.onerror?.() }
 }
-beforeEach(() => { Falsa.todas = []; vi.useFakeTimers(); vi.stubGlobal('EventSource', Falsa) })
+let status: number, pedidos: number
+const pagina = Object.assign(new EventTarget(), { hidden: false })
+beforeEach(() => {
+  Falsa.todas = []; status = 200; pedidos = 0; pagina.hidden = false
+  vi.useFakeTimers(); vi.stubGlobal('EventSource', Falsa); vi.stubGlobal('document', pagina)
+  vi.stubGlobal('fetch', async () => { pedidos++; return new Response('{}', { status }) })
+})
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
+const passar = (ms: number) => vi.advanceTimersByTimeAsync(ms)
 
-it('volta a ouvir depois de um erro da API, cada vez mais espaçado, e para quando a tela fecha', () => {
-  const abriu = vi.fn(), fechar = ouvirRolagens('c', { aoAbrir: abriu })
+it('volta a ouvir depois de um erro da API, cada vez mais espaçado, e para quando a tela fecha', async () => {
+  const abriu = vi.fn(), caiu = vi.fn(), fechar = ouvirRolagens('c', { aoAbrir: abriu, aoCair: caiu })
   // Uma queda comum é do navegador.
   Falsa.todas[0].cair(0)
-  vi.advanceTimersByTime(120_000)
+  await passar(120_000)
   expect(Falsa.todas).toHaveLength(1)
+  expect(caiu).toHaveBeenCalledOnce()
+  status = 502
   Falsa.todas[0].cair(2)
-  vi.advanceTimersByTime(5_000)
-  expect(Falsa.todas).toHaveLength(2)
-  Falsa.todas[1].cair(2)
-  vi.advanceTimersByTime(5_000)
-  expect(Falsa.todas).toHaveLength(2)
-  vi.advanceTimersByTime(5_000)
-  expect(Falsa.todas).toHaveLength(3)
-  Falsa.todas[2].onopen!()
+  await passar(5_000)
+  expect([pedidos, Falsa.todas.length]).toEqual([1, 1])
+  status = 200
+  await passar(9_900)
+  expect(pedidos).toBe(1)
+  await passar(200)
+  expect([pedidos, Falsa.todas.length]).toEqual([2, 2])
+  Falsa.todas[1].onopen!()
   expect(abriu).toHaveBeenCalledOnce()
-  Falsa.todas[2].cair(2)
+  Falsa.todas[1].cair(2)
   fechar()
-  vi.advanceTimersByTime(120_000)
-  expect(Falsa.todas).toHaveLength(3)
+  await passar(120_000)
+  expect([pedidos, Falsa.todas.length]).toEqual([2, 2])
+})
+it('desiste de vez quando a pessoa não participa mais', async () => {
+  ouvirRolagens('c', {})
+  status = 404
+  Falsa.todas[0].cair(2)
+  await passar(86_400_000)
+  expect([pedidos, Falsa.todas.length]).toEqual([1, 1])
+})
+it('com a aba escondida não gasta pedidos, e volta quando ela aparece', async () => {
+  ouvirRolagens('c', {})
+  pagina.hidden = true
+  Falsa.todas[0].cair(2)
+  await passar(86_400_000)
+  expect(pedidos).toBe(0)
+  pagina.hidden = false
+  pagina.dispatchEvent(new Event('visibilitychange'))
+  await passar(0)
+  expect(Falsa.todas).toHaveLength(2)
+})
+it('o identificador não tem ordem, e serve em um endereço', () => {
+  const ids = Array.from({ length: 200 }, idDaRolagem)
+  expect(new Set(ids).size).toBe(200)
+  for (const id of ids) expect(id).toMatch(/^\w{3,30}$/)
 })

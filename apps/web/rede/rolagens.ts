@@ -1,6 +1,10 @@
 import type { DiceColor, DiceSet } from '@rpg/schemas'
-import { request } from '../app/client'
+import { ApiError, request } from '../app/client'
+import { abrirCampanha } from './campanhas'
 import { caminho, type Ok } from './caminho'
+
+/** Sem ordem: por um número pulado, um jogador saberia que houve uma rolagem em segredo. */
+export const idDaRolagem = () => Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join('')
 
 /** A campanha em que a ficha está e as cores dos dados nela. Fora de campanha, tudo nulo. */
 export type DadosDaCampanha = { campaignId: string | null; color: DiceColor | null; taken: DiceColor[] }
@@ -41,15 +45,18 @@ type Ouvinte = {
   aoSuspense?: (age: number) => void
   /** A conexão abriu, ou voltou depois de cair. */
   aoAbrir?: () => void
+  /** A conexão caiu. Ela pode voltar em instantes. */
+  aoCair?: () => void
 }
 const DE_NOVO = 5_000
 /**
  * Ouve a campanha até chamar a função devolvida. O navegador refaz sozinho a conexão que cai, mas desiste quando a
- * resposta é um erro, como a do site enquanto a API reinicia: daí a nova tentativa daqui.
+ * resposta é um erro, como a do site enquanto a API reinicia: daí a nova tentativa daqui. Ela para se a pessoa não
+ * participa mais ou saiu da conta, e espera com a aba escondida: o túnel gratuito limita os acessos do mês.
  */
-export function ouvirRolagens(campanha: string, { aoRolar, aoMestre, aoSuspense, aoAbrir }: Ouvinte) {
+export function ouvirRolagens(campanha: string, { aoRolar, aoMestre, aoSuspense, aoAbrir, aoCair }: Ouvinte) {
   const ler = (e: Event) => JSON.parse((e as MessageEvent<string>).data)
-  let conexao: EventSource, espera: ReturnType<typeof setTimeout> | undefined, demora = DE_NOVO
+  let conexao: EventSource, espera: ReturnType<typeof setTimeout> | undefined, demora = DE_NOVO, fechada = false
   const abrir = () => {
     const esta = conexao = new EventSource(ondeOuvir(campanha))
     // Eventos com nome próprio: uma página aberta antes desta versão os ignora.
@@ -58,14 +65,21 @@ export function ouvirRolagens(campanha: string, { aoRolar, aoMestre, aoSuspense,
     esta.addEventListener('suspense', e => aoSuspense?.(ler(e).age))
     esta.onopen = () => { demora = DE_NOVO; aoAbrir?.() }
     esta.onerror = () => {
-      if (esta.readyState !== EventSource.CLOSED) return
-      // Cada vez mais espaçado, até um minuto: quem saiu da campanha não gasta os acessos do mês.
-      espera = setTimeout(abrir, demora)
-      demora = Math.min(60_000, demora * 2)
+      if (fechada) return
+      aoCair?.()
+      if (esta.readyState === EventSource.CLOSED) insistir()
     }
   }
+  const insistir = () => { espera = setTimeout(tentar, demora); demora = Math.min(60_000, demora * 2) }
+  const tentar = async () => {
+    if (document.hidden) return document.addEventListener('visibilitychange', tentar, { once: true })
+    // O `EventSource` não conta qual foi o erro; um pedido comum conta.
+    const erro = await abrirCampanha(campanha).then(() => null, e => e)
+    if (fechada || erro instanceof ApiError && [401, 403, 404].includes(erro.status)) return
+    if (erro) insistir(); else abrir()
+  }
   abrir()
-  return () => { clearTimeout(espera); conexao.close() }
+  return () => { fechada = true; clearTimeout(espera); document.removeEventListener('visibilitychange', tentar); conexao.close() }
 }
 /** Onde ouvir as rolagens da campanha, com `EventSource`. */
 export const ondeOuvir = (campanha: string) => '/api' + caminho('campaigns', campanha, 'rolls')

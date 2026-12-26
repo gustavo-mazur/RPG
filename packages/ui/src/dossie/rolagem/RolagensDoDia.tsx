@@ -31,19 +31,19 @@ export type LinhaDoDia = {
 export function RolagensDoDia({ itens, aoRevelar, ocupado, vazio = 'Nenhuma rolagem ainda', className = '' }: {
   itens: readonly LinhaDoDia[]
   aoRevelar: (id: string) => void
-  /** A que está sendo revelada: o botão dela fica parado. */
+  /** A que está sendo revelada: uma por vez, e os outros botões esperam. */
   ocupado?: string | null
   /** A frase da lista vazia. */
   vazio?: string
   className?: string
 }) {
   return <div className={`dv-dia dv-rola ${className}`} role="region" aria-label="Rolagens do dia" tabIndex={0}>
-    {itens.length ? <ol>{itens.map(l => <Linha key={l.id} {...l} aoRevelar={aoRevelar} ocupado={l.id === ocupado} />)}</ol>
+    {itens.length ? <ol>{itens.map(l => <Linha key={l.id} {...l} aoRevelar={aoRevelar} ocupado={l.id === ocupado} parado={!!ocupado} />)}</ol>
       : <p className="dv-dia-vazio">{vazio}</p>}
   </div>
 }
 
-function Linha({ id, nome, teste, hora, cor, conjunto, oculta, revelada, podeRevelar, grupos, aoRevelar, ocupado }: LinhaDoDia & { aoRevelar: (id: string) => void; ocupado: boolean }) {
+function Linha({ id, nome, teste, hora, cor, conjunto, oculta, revelada, podeRevelar, grupos, aoRevelar, ocupado, parado }: LinhaDoDia & { aoRevelar: (id: string) => void; ocupado: boolean; parado: boolean }) {
   return <li className="dv-dia-linha" style={{ '--cor': corDosIcones(conjunto, cor) } as CSSProperties}>
     <Moldura desenho={REGISTRO} /><i className="dv-dia-cor" aria-hidden />
     <header><b title={nome}>{nome}</b><time>{hora}</time></header>
@@ -57,7 +57,7 @@ function Linha({ id, nome, teste, hora, cor, conjunto, oculta, revelada, podeRev
     </div>)}
     {(oculta || revelada || podeRevelar) && <footer>
       {oculta ? <span className="dv-dia-marca" data-oculta><Segredo />Em segredo</span> : revelada && <span className="dv-dia-marca"><Segredo aberto />Revelada</span>}
-      {podeRevelar && <Botao tipo="pequeno" disabled={ocupado} aria-label={`${ocupado ? 'Revelando' : 'Revelar'}: ${teste}`} onClick={() => aoRevelar(id)}>{ocupado ? 'Revelando…' : 'Revelar'}</Botao>}
+      {podeRevelar && <Botao tipo="pequeno" disabled={parado} aria-label={`${ocupado ? 'Revelando' : 'Revelar'}: ${teste}`} onClick={() => aoRevelar(id)}>{ocupado ? 'Revelando…' : 'Revelar'}</Botao>}
     </footer>}
   </li>
 }

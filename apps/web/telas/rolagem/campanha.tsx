@@ -4,7 +4,7 @@ import type { DiceColor } from '@rpg/schemas'
 import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import { CaixaDeMarcar, ContextoDoConjunto, GrupoDaRolagem } from '@rpg/ui/src/dossie'
 import { useFichaAberta } from '../../app/_rotas/ficha'
-import { abrirDados, enviarRolagem, pintarDados, type DadosDaCampanha } from '../../rede/rolagens'
+import { abrirDados, enviarRolagem, idDaRolagem, pintarDados, type DadosDaCampanha } from '../../rede/rolagens'
 import { useConjunto } from './useConjunto'
 
 type Campanha = {
@@ -50,9 +50,6 @@ type Jogada = {
   /** O dado rerrolado, ou nulo na jogada inteira. */
   so: number | null
 }
-// Cada queda tem um nome só dela, mesmo depois de recarregar a página.
-let quantas = 0
-const PAGINA = Math.random().toString(36).slice(2, 10)
 
 /**
  * Mostra a jogada a quem está na campanha, no instante em que os dados saem da mão. Trocar o dado que conta, depois,
@@ -66,7 +63,7 @@ export function useMostrar({ chave, titulo, dados, total, rolando, so }: Jogada)
   const mesa = JSON.stringify([dados.map(d => ({ faces: d.faces, value: d.valor, kept: d.mantido })), total])
   useEffect(() => {
     const q = queda.current
-    if (rolando && !q.rolando) { q.id = PAGINA + ':' + ++quantas; q.so = so }
+    if (rolando && !q.rolando) { q.id = idDaRolagem(); q.so = so }
     q.rolando = rolando
     const [dice, soma] = JSON.parse(mesa) as [{ faces: number; value: number; kept: boolean }[], number | null]
     if (!q.id || !campanha || !dice.length || q.enviada === q.id + mesa) return

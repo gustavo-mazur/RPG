@@ -53,9 +53,9 @@ describe('rolagens do dia', () => {
     expect(html).not.toContain('Em segredo')
     expect(html).not.toContain('<button')
   })
-  it('só o botão da que está sendo revelada fica parado', () => {
+  it('enquanto uma é revelada, os outros botões esperam', () => {
     const html = lista([LINHA, { ...LINHA, id: 'b', teste: 'Outra' }], { ocupado: 'a' })
-    expect(html.match(/disabled=""/g)).toHaveLength(1)
+    expect(html.match(/disabled=""/g)).toHaveLength(2)
     expect(html).toContain('aria-label="Revelando: Guarda · Ataque"')
     expect(html).toContain('aria-label="Revelar: Outra"')
   })
