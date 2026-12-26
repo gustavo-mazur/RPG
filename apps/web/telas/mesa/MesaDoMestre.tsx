@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useRef, useState, type CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Botao, CaixaDaCampanha, ContextoDoConjunto, Painel, RolagensDoDia } from '@rpg/ui/src/dossie'
 import { corDosIcones } from '@rpg/ui/src/caixa-dados/cores'
@@ -8,6 +8,7 @@ import { useConta } from '../../app/_rotas/conta'
 import { useIr } from '../../app/_rotas/Ir'
 import { abrirCampanha } from '../../rede/campanhas'
 import { Consulta, Folha, MolduraDaConta } from '../moldura'
+import { Rodape, type Fichas } from './Rodape'
 import { Montar } from './Montar'
 import { VAZIA } from './montagem'
 import { useCorDoMestre } from './useCorDoMestre'
@@ -19,9 +20,10 @@ const TITULO = 'Mesa de rolagens'
 /** Quem decide se a mesa abre é o papel que a API devolve. A outra pessoa vê o motivo e por onde voltar. */
 export function MesaDoMestre({ id }: { id: string }) {
   const ir = useIr(), conta = useConta()
-  const campanha = useQuery({ queryKey: ['campanha', conta.id, id], queryFn: () => abrirCampanha(id) })
+  const campanha = useQuery({ queryKey: ['campanha', conta.id, id], queryFn: () => abrirCampanha(id) }), { refetch } = campanha
+  const atualizar = useCallback(() => void refetch(), [refetch])
   const sumiu = campanha.error instanceof ApiError && campanha.error.status === 404, c = sumiu ? undefined : campanha.data
-  if (c?.role === 'master') return <Mesa id={id} nome={c.name} />
+  if (c?.role === 'master') return <Mesa id={id} nome={c.name} fichas={{ lista: c.characters, atualizar, velhas: !!campanha.error }} />
   return <MolduraDaConta area="campanhas" titulo={TITULO}>
     {sumiu ? <div className="conta-estado"><Folha titulo="Campanha indisponível">
       <p role="alert">Ela foi excluída, ou você não participa dela.</p>
@@ -36,13 +38,14 @@ export function MesaDoMestre({ id }: { id: string }) {
   </MolduraDaConta>
 }
 
-function Mesa({ id, nome }: { id: string; nome: string }) {
-  const ir = useIr(), mesa = useMesaDoMestre(id), { dados, falha, limpar } = useCorDoMestre(id)
+function Mesa({ id, nome, fichas }: { id: string; nome: string; fichas: Fichas }) {
+  const ir = useIr(), mesa = useMesaDoMestre(id, fichas.atualizar), { dados, falha, limpar } = useCorDoMestre(id)
   const [montagem, montar] = useState(VAZIA)
   const bandeja = useRef<HTMLDivElement>(null)
+  // No celular a bandeja pode estar fora da tela, e fora dela os dados não correm.
+  const verBandeja = () => bandeja.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   const rolar = (emSegredo: boolean) => {
-    // No celular a bandeja pode estar fora da tela, e fora dela os dados não correm.
-    bandeja.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    verBandeja()
     mesa.rolar(montagem, dados.conjunto, emSegredo)
   }
   return <MolduraDaConta area="campanhas" titulo={TITULO} resumo={[nome]} aviso={mesa.aviso ?? (falha ? { texto: falha, aoFechar: limpar } : null)}
@@ -50,11 +53,7 @@ function Mesa({ id, nome }: { id: string; nome: string }) {
     <div className="mesa-do-mestre" style={{ '--r-dado': corDosIcones(dados.conjunto, dados.cor) } as CSSProperties}>
       <section className="mesa-centro" aria-label="Bandeja">
         <div ref={bandeja} className="mesa-bandeja"><CaixaDaCampanha inscricao={nome} pessoas={mesa.pessoas} aoPararGrupo={mesa.aoParar} /></div>
-        <div className="mesa-suspense">
-          <Botao disabled={mesa.ocupada} onClick={mesa.criarSuspense}>Fazer suspense</Botao>
-          <p>{!mesa.suspense && 'Os jogadores veem só “O mestre rolou em segredo...”, com ou sem rolagem.'}
-            <b role="status">{mesa.suspense && 'Pronto: o aviso apareceu para quem está na aba Jogar.'}</b></p>
-        </div>
+        <Rodape mesa={mesa} fichas={fichas} aoSoltar={verBandeja} />
       </section>
       <ContextoDoConjunto value={dados}><Montar montagem={montagem} mudar={montar} rolando={mesa.rolando} aoRolar={rolar} /></ContextoDoConjunto>
       <Painel titulo="Rolagens do dia" className="mesa-dia">

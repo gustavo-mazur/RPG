@@ -4,10 +4,17 @@ import type { Sheet } from '@rpg/schemas'
 import {
   ATRIBUTOS, BotaoPlaca, CaixaDeMarcar, DadoDaRolagem, DadosDaRolagem, GrupoDaRolagem, Seletor, type Faces, type NomeAtributo,
 } from '@rpg/ui/src/dossie'
+import type { NoConjunto } from './campanha'
 import { faltaEscolher, oQueMantem } from './texto'
 import type { Teste } from './useTeste'
 
 export const TRAVA = 'Descarte os dados para mudar as opções.'
+export const NO_LUGAR = '“Pronto” joga novos dados no lugar destes.'
+/** O que o chamado diz antes de qualquer outra frase. */
+export const travaDoConjunto = (c: NoConjunto | null) => c?.pronto ? 'Você está pronto. Volte a preparar para mudar.' : c?.ocupado ? 'Enviando…' : undefined
+export const travaDoTeste = (t: Teste) => travaDoConjunto(t.conjunta)
+  ?? (t.digitando ? 'Volte para mudar as opções.' : t.conjunta && t.rolou && !t.rolando ? NO_LUGAR : t.travado ? TRAVA : undefined)
+export const esperaDoTeste = (c: NoConjunto | null) => c?.pronto ? 'Esperando os outros' : 'O resultado aparece aqui'
 export const nomeDoAtributo = (id: string) => attributes.find(a => a.id === id)!.name
 type Passos = '0' | '1' | '2'
 
@@ -44,7 +51,7 @@ export function FichasDoTeste({ t, semTeste }: { t: Teste; /** Não há dados a 
     {r.plan.dice.map((d, i) => {
       const noAr = rolando && (so === null || so === i), valor = rolou && !noAr ? r.values[i] : null
       const digita = digitando && (digitando.so === null || digitando.so === i)
-      const livre = rolou && !rolando && !digitando
+      const livre = rolou && !rolando && !digitando && !t.conjunta?.parado
       const doAtributo = d.source === 'Atributo', podeRerrolar = livre && (doAtributo ? r.can.rerollAttribute : d.source === 'Perícia' && r.can.rerollSkill)
       return <DadoDaRolagem key={i} faces={d.faces as Faces} origem={doAtributo ? atributo : d.source} valor={valor} mantido={r.selected.includes(i)}
         digitar={digita ? { valor: digitando.valores[i], aoMudar: v => t.escrever(i, v), primeiro: i === primeiro } : undefined}
@@ -53,6 +60,10 @@ export function FichasDoTeste({ t, semTeste }: { t: Teste; /** Não há dados a 
     })}
   </DadosDaRolagem>
 }
+
+/** Quem está pronto só volta atrás pelo segundo botão: um toque repetido no lugar de "Pronto" não desfaz nada. */
+export const AcoesDeQuemEspera = ({ conjunta: { pronto, ocupado, voltar }, aoFechar }: { conjunta: NoConjunto; aoFechar: () => void }) =>
+  <Tres principal={['Pronto']} segundo={['Voltar a preparar', pronto && !ocupado ? voltar : undefined]} terceiro={['Fechar', ocupado ? undefined : aoFechar]} />
 
 /** Os três botões. Os lugares não mudam, só os nomes; com os dados no ar, nenhum responde. */
 export function AcoesDoTeste({ t, pode, confirmar, podeConfirmar, aoConfirmar, aoFechar }: {
@@ -64,12 +75,17 @@ export function AcoesDoTeste({ t, pode, confirmar, podeConfirmar, aoConfirmar, a
   aoConfirmar: () => void
   aoFechar: () => void
 }) {
-  const { rolando, rolou, digitando } = t
+  const { rolando, rolou, digitando, conjunta } = t
+  // Só a jogada inteira vira "Pronto": digitar uma rerrolagem ainda é da jogada que já estava na mesa.
+  const aprontar: Acao | false = !!conjunta && digitando?.so == null && ['Pronto', pode && (!digitando || t.digitados) ? t.aprontar : undefined]
   if (rolando) return <Tres principal={['Rolando…']} segundo={['Rolar de novo']} terceiro={['Descartar']} />
-  if (digitando) return <Tres principal={['Pôr na mesa', t.digitados ? t.usarDigitados : undefined]} segundo={['Voltar', t.pararDeDigitar]} terceiro={['Cancelar', aoFechar]} />
+  if (conjunta?.parado) return <AcoesDeQuemEspera conjunta={conjunta} aoFechar={aoFechar} />
+  if (digitando) return <Tres principal={aprontar || ['Pôr na mesa', t.digitados ? t.usarDigitados : undefined]} segundo={['Voltar', t.pararDeDigitar]} terceiro={['Cancelar', aoFechar]} />
+  // O botão grande é o que se desfaz: "Confirmar", que cobra, fica no segundo lugar.
+  if (rolou && aprontar) return <Tres principal={aprontar} segundo={[confirmar, podeConfirmar ? aoConfirmar : undefined]} terceiro={['Descartar', t.descartar]} />
   if (rolou) return <Tres principal={[confirmar, podeConfirmar ? aoConfirmar : undefined]}
     segundo={t.andamento.rolagem.physical ? ['Digitar de novo', t.digitar] : ['Rolar de novo', t.rolar]} terceiro={['Descartar', t.descartar]} />
-  return <Tres principal={['Rolar', pode ? t.rolar : undefined]} segundo={['Digitar dados', pode ? t.digitar : undefined]} terceiro={['Cancelar', aoFechar]} />
+  return <Tres principal={aprontar || ['Rolar', pode ? t.rolar : undefined]} segundo={['Digitar dados', pode ? t.digitar : undefined]} terceiro={['Cancelar', aoFechar]} />
 }
 type Acao = [nome: string, fazer?: () => void]
 /** Sem ação, o botão fica desligado no mesmo lugar. */

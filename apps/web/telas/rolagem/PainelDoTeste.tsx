@@ -8,23 +8,25 @@ import { faltaPe } from '../../traducao/texto'
 import { QuemVe, useMostrar } from './campanha'
 import { danoDoAtaque } from './dano'
 import { FORCAR } from './forcar'
-import { AcoesDoTeste, AtributoDoTeste, FichasDoTeste, nomeDaFicha, OpcoesDeSobrecarga, primeiro, TRAVA, type PropsDoPainel } from './partes'
-import { defesaSemRolar, nomeDaHabilidade, periciaEGrau, type TesteDaMesa } from './pedido'
+import { AcoesDoTeste, AtributoDoTeste, esperaDoTeste, FichasDoTeste, nomeDaFicha, OpcoesDeSobrecarga, primeiro, travaDoTeste, type PropsDoPainel } from './partes'
+import { defesaSemRolar, nomeDaHabilidade, periciaEGrau, type PedidoDeRolagem, type TesteDaMesa } from './pedido'
 import { conta, faltaEscolher, fraseDosDados } from './texto'
 import { useDano } from './useDano'
 import { usePagar } from './usePagar'
 import { useTeste, type Teste } from './useTeste'
 
 const REACOES = { reflexos: 'esquivar', resistencia: 'bloquear' } as const
+const pedidoDo = ({ tipo, teste, arma, reacao }: TesteDaMesa): PedidoDeRolagem =>
+  reacao ? { tipo: 'reacao', id: reacao } : { tipo, id: tipo === 'ataque' ? arma?.id ?? 'desarmado' : teste.id }
 
 /** Teste de perícia, ataque ou defesa ativa. Um acerto confirmado leva ao dano, no mesmo painel. */
 export function PainelDoTeste({ s, alvo, aberto, aoFechar }: PropsDoPainel & { alvo: TesteDaMesa }) {
   const { teste, chave } = alvo
-  const t = useTeste(s, chave, teste), { r } = t
+  const t = useTeste(s, { chave, teste, titulo: alvo.titulo, pedido: pedidoDo(alvo) }), { r } = t
   const { sessao } = useFichaAberta()
   const { pagar, recusa, ocupada } = usePagar(aoFechar)
   const { comecar, etapa } = useDano(chave, aoFechar)
-  useMostrar({ chave, titulo: alvo.titulo, ...t.jogada })
+  useMostrar(t.jogada)
   const ataque = alvo.tipo === 'ataque', defende = r.can.activeDefense && !!t.andamento.rolagem.opts.activeDefense
   const semRolar = defesaSemRolar(s, teste.id)
 
@@ -42,9 +44,9 @@ export function PainelDoTeste({ s, alvo, aberto, aoFechar }: PropsDoPainel & { a
   const lugar = { custo: Math.max(1, r.pe), motivo: motivoDaFicha(s), inscricao: nomeDaFicha(s) }
   return <PainelDeRolagem aberto={aberto} aoFechar={aoFechar} titulo={alvo.titulo} quem={nomeDaFicha(s)} detalhe={periciaEGrau(s, teste.id)}
     icone={ataque ? <Icone nome={teste.weapon ? 'combate' : 'desarmado'} tamanho={44} /> : alvo.reacao && <span className="rolagem-pe"><IconeCombate nome={REACOES[alvo.reacao]} tamanho={42} /></span>}
-    trava={t.travado ? t.digitando ? 'Volte para mudar as opções.' : TRAVA : undefined}
+    trava={travaDoTeste(t)}
     opcoes={<>
-      <QuemVe chave={chave} jogada={t.rolou || !!etapa} />
+      <QuemVe chave={chave} jogada={t.jogado || !!etapa} conjunta={!!t.conjunta} />
       <AtributoDoTeste t={t} />
       <OpcoesDaPericia t={t} />
       {ataque && <OpcoesDoAtaque t={t} />}
@@ -55,13 +57,13 @@ export function PainelDoTeste({ s, alvo, aberto, aoFechar }: PropsDoPainel & { a
       {!ataque && <GrupoDaRolagem titulo="No livro" nota={skills.find(x => x.id === teste.id)!.description} />}
     </>}
     mesa={{ ...t.mesa, ...lugar }}
-    espera="O resultado aparece aqui" resultado={resultadoDoTeste(t, alvo, defende)}
+    espera={esperaDoTeste(t.conjunta)} resultado={resultadoDoTeste(t, alvo, defende)}
     dados={<FichasDoTeste t={t} />}
     lado={<>
       {ataque ? <AlvoDaRolagem titulo="Defesa do alvo" valor={t.andamento.rolagem.target} aoMudar={t.alvo} nota="Alcançar já acerta" />
         : <GrupoDaRolagem titulo="Alvo" nota={defende ? 'O mestre compara o total com o ataque.' : 'O mestre diz se o total basta.'} />}
       <CustoDaRolagem total={r.pe} pe={{ antes: s.pe, depois: r.affordable ? s.pe - r.pe : null }} sobrecarga={sobrecarga(s, r.overload)}
-        falta={primeiro(recusa, !r.affordable && faltaPe(r.pe - s.pe), t.rolou && ocupada)} />
+        falta={primeiro(t.conjunta?.falha, recusa, !r.affordable && faltaPe(r.pe - s.pe), t.rolou && ocupada)} />
     </>}
     acoes={<AcoesDoTeste t={t} pode={r.affordable} confirmar={ataque ? 'Confirmar ataque' : 'Confirmar'} podeConfirmar={r.ready && !ocupada} aoConfirmar={confirmar} aoFechar={aoFechar} />}
     {...etapa && { ...etapa, mesa: { ...etapa.mesa, ...lugar } }} />

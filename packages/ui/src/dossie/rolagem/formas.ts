@@ -69,3 +69,11 @@ const aviso = recortar({ corte: 14, lados: noCentro(22, 5) })
 export const AVISO = desenhar(aviso, [...chassiForte({ espessura: 7 }), { cor: 'var(--dv-metal)', margem: [0, 0, 7, 0], recuo: 11, espessura: TRACO.fio }])
 /** O mesmo aviso em uma linha, embaixo da caixa com dados. */
 export const AVISO_BAIXO = desenhar(recortar({ corte: 7 }), chassiForte({ traco: TRACO.plano, espessura: 3 }))
+
+/** Uma pessoa chamada para a rolagem em conjunto. O quadro escuro da ponta guarda o dado na cor dela. */
+export const CHAMADA = desenhar(recortar({ corte: 8 }), [
+  { cor: TINTA }, ...folhaForte({ margem: [0, 0, 5, 0] }),
+  { cor: 'linear-gradient(90deg, var(--dv-chassi) 0 40px, var(--dv-tinta) 0 42px, transparent 0)', recuo: 2, margem: [0, 0, 5, 0] },
+])
+/** "Pronto" ou "Preparando". As cores mudam no CSS. */
+export const SITUACAO = desenhar(recortar({ corte: 5 }), [{ cor: TINTA }, { cor: 'var(--r-face)', recuo: TRACO.fio }])

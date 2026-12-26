@@ -1,33 +1,48 @@
 'use client'
-import { prepareRoll, toggleDie, type RollOptions, type RollState, type RollTest } from '@rpg/rules'
+import { prepareRoll, resetRoll, toggleDie, type RollOptions, type RollState, type RollTest } from '@rpg/rules'
 import type { Sheet } from '@rpg/schemas'
 import { useFichaAberta } from '../../app/_rotas/ficha'
-import { andamentoAtual, digitar, jogar, porNaMesa, prontos, recomecar, trocarDado, type Andamento } from './andamento'
+import { andamentoAtual, cair, dadosNaMesa, digitar, jogadaPreparada, jogar, porNaMesa, prontos, recomecar, trocarDado, type Andamento } from './andamento'
+import { useNoConjunto } from './campanha'
 import { usadaEmOutro, ultimoUso } from './forcar'
+import type { PedidoDeRolagem } from './pedido'
 import { sortear, sortearTodos } from './sorteio'
 import { useMesa } from './useMesa'
 
 /** Um teste com os dados na mesa: o de perícia, o de ataque e o da conjuração. Nada aqui muda a ficha. */
-export function useTeste(s: Sheet, chave: string, teste: RollTest) {
+export function useTeste(s: Sheet, { chave, teste, titulo, pedido }: { chave: string; teste: RollTest; titulo: string; pedido: PedidoDeRolagem }) {
   const { sessao, estado } = useFichaAberta()
-  const andamento = andamentoAtual(teste, estado.espera[chave])
+  const conjunta = useNoConjunto(pedido), pronto = !!conjunta?.pronto
+  const guardado = andamentoAtual(teste, estado.espera[chave])
+  // Quem está pronto não vê os dados de antes, que pareceriam o resultado. Ao voltar a preparar, eles reaparecem.
+  const andamento = pronto ? { ...guardado, digitando: null, rolagem: resetRoll(guardado.rolagem, guardado.rolagem.shape) } : guardado
   // Forçar Limites vale uma vez por rodada (p. 33), contando o teste que ainda está na mesa.
   const forcado = usadaEmOutro(estado.espera, chave) ? { round: s.round, overload: s.overload } : ultimoUso(estado.espera)
   const r = prepareRoll(s, teste, andamento.rolagem, forcado)
   const faces = r.plan.dice.map(d => d.faces)
-  const { mesa, rolando, so, correr } = useMesa({
-    vez: andamento.vez, dados: r.values.map((valor, i) => ({ faces: faces[i], valor, mantido: r.selected.includes(i) })),
-  })
+  const dados = dadosNaMesa(r)
+  const { mesa, rolando, so, correr } = useMesa({ vez: andamento.vez, dados })
   const digitando = andamento.digitando?.valores.length === faces.length ? andamento.digitando : null
   const rolou = r.values.length > 0
   const mudar = (como: (a: Andamento) => Andamento) => sessao.esperar(chave, a => como(andamentoAtual(teste, a)))
 
   return {
     /** O que os outros da campanha veem. */
-    jogada: { dados: r.values.map((valor, i) => ({ faces: faces[i], valor, mantido: r.selected.includes(i) })), total: r.total, rolando, so },
+    jogada: { chave, titulo, dados, total: r.total, rolando, so, conjunta: andamento.conjunta },
+    /** Nulo fora do teste do chamado. */
+    conjunta,
+    /** Há dados jogados, mesmo os que quem está pronto não vê. */
+    jogado: pronto ? guardado.rolagem.values.length > 0 : rolou,
+    /** Sorteia, ou usa os digitados, e espera os outros. A mesa e os custos ficam como estão. */
+    aprontar() {
+      const valores = digitando ? prontos(digitando.valores, faces) : sortearTodos(faces)
+      if (!conjunta || conjunta.parado || rolando || !valores) return
+      const { andamento: preparado, ...feita } = jogadaPreparada(s, teste, andamento, r, valores, !!digitando)
+      conjunta.aprontar({ chave, titulo, ...feita }, queda => mudar(a => cair(a, preparado, queda)))
+    },
     andamento, r, mesa, rolando, so, rolou, digitando, mudar,
     /** Com dados na mesa, as opções não mudam: a rolagem já feita se perderia. */
-    travado: rolou || rolando || !!digitando,
+    travado: rolou || rolando || !!digitando || !!conjunta?.parado,
     opcoes: (mudanca: Partial<RollState>) => mudar(a => recomecar(a, r, mudanca)),
     regras: (mudanca: RollOptions) => mudar(a => recomecar(a, r, { opts: { ...a.rolagem.opts, ...mudanca } })),
     alvo: (target: number | null) => mudar(a => ({ ...a, rolagem: { ...a.rolagem, target } })),

@@ -28,16 +28,18 @@ export type LinhaDoDia = {
 }
 
 /** O registro do dia, na ordem recebida: da rolagem mais nova para a mais antiga. A altura vem de quem usa, e a lista rola por dentro. */
-export function RolagensDoDia({ itens, aoRevelar, ocupado, vazio = 'Nenhuma rolagem ainda', className = '' }: {
+export function RolagensDoDia({ itens, aoRevelar, ocupado, rotulo = 'Rolagens do dia', vazio = 'Nenhuma rolagem ainda', className = '' }: {
   itens: readonly LinhaDoDia[]
   aoRevelar: (id: string) => void
   /** A que está sendo revelada: uma por vez, e os outros botões esperam. */
   ocupado?: string | null
+  /** O nome da lista para o leitor de tela. */
+  rotulo?: string
   /** A frase da lista vazia. */
   vazio?: string
   className?: string
 }) {
-  return <div className={`dv-dia dv-rola ${className}`} role="region" aria-label="Rolagens do dia" tabIndex={0}>
+  return <div className={`dv-dia dv-rola ${className}`} role="region" aria-label={rotulo} tabIndex={0}>
     {itens.length ? <ol>{itens.map(l => <Linha key={l.id} {...l} aoRevelar={aoRevelar} ocupado={l.id === ocupado} parado={!!ocupado} />)}</ol>
       : <p className="dv-dia-vazio">{vazio}</p>}
   </div>

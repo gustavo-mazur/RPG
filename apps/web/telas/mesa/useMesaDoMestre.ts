@@ -3,10 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DiceSet } from '@rpg/schemas'
 import { ApiError, message } from '../../app/client'
 import {
-  fazerSuspense, idDaRolagem, listarRolagensDoDia, ouvirRolagens, revelarRolagem, rolarComoMestre, type RolagemDoMestre,
+  cancelarConjunto, chamarConjunto, fazerSuspense, idDaRolagem, listarRolagensDoDia, ouvirRolagens, revelarRolagem, rolarComoMestre, soltarConjunto, type RolagemDoMestre,
 } from '../../rede/rolagens'
 import { chegou, chegouDoMestre, noPrazo, parou, pessoa, proximoPrazo, type NaCaixa } from '../jogar/amigos'
 import { useAcao, type PropsAviso } from '../moldura'
+import { acabou, chegouChamado, daResposta, naBandeja, naLista, SEM_CHAMADO, type Andamento } from './conjunto'
 import { aVista, juntar, linhaDoDia, recebeu, semVelhas, type Linha } from './doDia'
 import { prontaParaEnviar, reenvio, type Montagem, type Presa } from './montagem'
 
@@ -23,18 +24,23 @@ async function explicar<T>(tarefa: Promise<T>, frase: (e: unknown) => string | f
 }
 
 /** A bandeja com os dados de todos, a lista do dia e o que o mestre faz com elas. */
-export function useMesaDoMestre(campanha: string) {
+export function useMesaDoMestre(campanha: string, aoSumirFicha: () => void) {
   const [linhas, mudarLinhas] = useState<readonly Linha[]>([]), [caixa, mudarCaixa] = useState<readonly NaCaixa[]>([])
   const [leitura, ler] = useState<{ pronta: boolean; erro: string }>({ pronta: false, erro: '' })
   const [suspense, mudarSuspense] = useState(0)
-  // Rolar, revelar e fazer suspense não esperam um pelo outro.
-  const jogada = useAcao(), revelacao = useAcao(), doSuspense = useAcao(), { fazer } = jogada, { fazer: fazerRevelar } = revelacao, { fazer: fazerAviso } = doSuspense
+  // Rolar, revelar, fazer suspense e cuidar do chamado não esperam um pelo outro. Soltar e cancelar, sim.
+  const jogada = useAcao(), revelacao = useAcao(), doSuspense = useAcao(), chamada = useAcao(), encerramento = useAcao(), { fazer } = jogada, { fazer: fazerRevelar } = revelacao, { fazer: fazerAviso } = doSuspense
+  const { fazer: fazerChamar } = chamada, { fazer: encerrar } = encerramento
   const [ouvindo, ouvir] = useState(true)
   const [revelando, marcar] = useState<string | null>(null)
 
   const presa = useRef<Presa | null>(null)
   /** A resposta se perdeu, mas a rolagem saiu: o próximo toque já é outra. */
   const saiu = (id: string) => { if (presa.current && id.endsWith(presa.current.rolagem.id)) presa.current = null }
+
+  // Na referência, para quem espera uma resposta saber o que os eventos já contaram.
+  const andamento = useRef(SEM_CHAMADO), [conjunto, mostrar] = useState(SEM_CHAMADO.aberto)
+  const andar = useCallback((passo: (a: Andamento) => Andamento) => { andamento.current = passo(andamento.current); mostrar(andamento.current.aberto) }, [])
 
   const pedido = useRef(0)
   const atualizar = useCallback(async () => {
@@ -70,9 +76,16 @@ export function useMesaDoMestre(campanha: string) {
         mudarLinhas(l => recebeu(l, { kind: 'player', roll: rolagem }, agora))
         mudarCaixa(c => chegou(c, rolagem, instante))
       },
+      aoConjunto: c => andar(a => chegouChamado(a, c)),
+      aoSoltar(soltura) {
+        const agora = Date.now(), instante = performance.now()
+        andar(a => acabou(a, soltura.id))
+        mudarLinhas(l => naLista(l, soltura, agora))
+        mudarCaixa(c => naBandeja(c, soltura, instante))
+      },
     })
     return () => { parar(); clearTimeout(queda); pedido.current++ }
-  }, [campanha, atualizar, chegouMinha])
+  }, [campanha, atualizar, chegouMinha, andar])
   useEffect(() => {
     const t = setInterval(() => mudarLinhas(l => semVelhas(l, Date.now())), MINUTO)
     return () => clearInterval(t)
@@ -113,13 +126,46 @@ export function useMesaDoMestre(campanha: string) {
     mudarSuspense(v => v + 1)
   }), [campanha, fazerAviso])
 
+  const chamar = useCallback((skill: string | null, characters: string[]) => void fazerChamar('Chamando…', async () => {
+    if (andamento.current.aberto) return
+    try {
+      const novo = await chamarConjunto(campanha, { skill, characters })
+      andar(a => daResposta(a, novo))
+    } catch (e) {
+      const status = e instanceof ApiError ? e.status : null
+      if (status === 409) throw new Error('Já há uma rolagem em conjunto aberta, talvez em outra aba. Solte os dados ou cancele antes de chamar de novo.')
+      if (semResposta(e)) {
+        // O evento trouxe o chamado: só a resposta se perdeu.
+        if (andamento.current.aberto) return
+        throw new Error('O chamado não teve resposta. Se ele não aparecer aqui, tente de novo.')
+      }
+      if (status === 400 || status === 404) { aoSumirFicha(); throw new Error('O chamado não saiu: alguma ficha pode ter deixado a campanha. Confira quem está marcado e tente de novo.') }
+      throw e
+    }
+  }), [campanha, fazerChamar, andar, aoSumirFicha])
+  const encerrarCom = useCallback((frase: string, id: string, pedir: (campanha: string) => Promise<unknown>, falha: string) => void encerrar(frase, async () => {
+    try { await pedir(campanha) } catch (e) {
+      // Outra aba, ou o último que faltava, chegou antes: não há o que avisar.
+      if (andamento.current.aberto?.id !== id) return
+      if (e instanceof ApiError && e.status === 404) throw new Error('A rolagem em conjunto não está mais disponível. Recarregue a página para conferir.')
+      throw semResposta(e) ? new Error(falha) : e
+    }
+    andar(a => acabou(a, id))
+  }), [campanha, encerrar, andar])
+  // A falha de soltar ou cancelar só interessa enquanto o mesmo chamado está aberto.
+  const aberto = conjunto?.id, { limpar: esquecer } = encerramento
+  useEffect(() => esquecer, [aberto, esquecer])
+  const soltar = useCallback((id: string) => encerrarCom('Soltando…', id, soltarConjunto, 'O pedido de soltar os dados não teve resposta. Se eles não caírem, tente de novo.'), [encerrarCom])
+  const cancelar = useCallback((id: string) => encerrarCom('Cancelando…', id, cancelarConjunto, 'O cancelamento não teve resposta. Tente de novo.'), [encerrarCom])
+
   const aoParar = useCallback((id: string, vez: string | number) => mudarCaixa(c => parou(c, id, vez)), [])
-  const falhou = [jogada, revelacao, doSuspense].find(a => a.erro)
+  const falhou = [jogada, revelacao, doSuspense, chamada, encerramento].find(a => a.erro)
   const aviso: PropsAviso | null = falhou ? { texto: falhou.erro, aoFechar: falhou.limpar }
     : !ouvindo ? { texto: 'A mesa parou de receber as rolagens. Ela tenta voltar sozinha.' }
     : leitura.erro ? { texto: 'A lista do dia pode estar incompleta. ' + leitura.erro, aoTentar: () => void atualizar() } : null
   return {
     pessoas: useMemo(() => caixa.map(pessoa), [caixa]), itens: useMemo(() => aVista(linhas, caixa).map(linhaDoDia), [linhas, caixa]),
     procurando: !leitura.pronta && !leitura.erro, aviso, rolando: !!jogada.ocupado, ocupada: !!doSuspense.ocupado, revelando, suspense: suspense > 0, rolar, revelar, criarSuspense, aoParar,
+    conjunto, chamada, encerrando: !!encerramento.ocupado, chamar, soltar, cancelar,
   }
 }

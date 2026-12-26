@@ -11,7 +11,7 @@ import { QuemVe, useMostrar } from './campanha'
 import { danoDaManifestacao } from './dano'
 import { conjurada, FEITA } from './feita'
 import { FORCAR } from './forcar'
-import { AcoesDoTeste, AtributoDoTeste, FichasDoTeste, nomeDaFicha, OpcoesDeSobrecarga, primeiro, TRAVA, Tres, type PropsDoPainel } from './partes'
+import { AcoesDoTeste, AtributoDoTeste, esperaDoTeste, FichasDoTeste, nomeDaFicha, OpcoesDeSobrecarga, primeiro, travaDoTeste, Tres, type PropsDoPainel } from './partes'
 import { sobrecarga } from './PainelDoTeste'
 import { chaveDaManifestacao, periciaEGrau, TESTE_DA_CONJURACAO } from './pedido'
 import { conta, faltaEscolher, fraseDosDados } from './texto'
@@ -29,15 +29,17 @@ const INTERROMPIDA = 'Interrupção'
 
 /** Conjurar com cartas: o teste e o custo na mesma confirmação. Se deu certo e há dano em dados, ele vem a seguir. */
 export function PainelDaConjuracao({ s, tecnica, aberto, aoFechar }: PropsDoPainel & { tecnica: Manifestation }) {
-  const t = useTeste(s, chaveDaManifestacao(tecnica.id), TESTE_DA_CONJURACAO), { r } = t
+  const nome = tecnica.name.trim() || 'Sem nome'
+  const t = useTeste(s, {
+    chave: chaveDaManifestacao(tecnica.id), teste: TESTE_DA_CONJURACAO, titulo: 'Conjurar ' + nome, pedido: { tipo: 'manifestacao', id: tecnica.id },
+  }), { r } = t
   const { sessao } = useFichaAberta()
   const { pagar, recusa, ocupada } = usePagar(aoFechar)
   const { comecar, etapa } = useDano(chaveDaManifestacao(tecnica.id), aoFechar)
   const form = t.andamento.conjuracao, c = prepareCast(s, tecnica, form)
   const mudar = (mudanca: Partial<CastForm>) => t.mudar(a => ({ ...a, conjuracao: { ...a.conjuracao, ...mudanca } }))
 
-  const nome = tecnica.name.trim() || 'Sem nome'
-  useMostrar({ chave: chaveDaManifestacao(tecnica.id), titulo: 'Conjurar ' + nome, ...t.jogada })
+  useMostrar(t.jogada)
   const alvo = ALVOS[tecnica.resolution], passiva = tecnica.resolution === 'passive'
   const valorDoAlvo = passiva ? c.dt : t.andamento.rolagem.target
   const passou = r.total === null || valorDoAlvo === null ? null : succeeds(tecnica.resolution, r.total, valorDoAlvo)
@@ -76,9 +78,9 @@ export function PainelDaConjuracao({ s, tecnica, aberto, aoFechar }: PropsDoPain
   const lugar = { custo: Math.min(12, Math.max(1, c.total ?? 1)), motivo: motivoDaManifestacao(tecnica), inscricao: nome }
   return <PainelDeRolagem aberto={aberto} aoFechar={aoFechar} titulo={'Conjurar ' + nome} quem={nomeDaFicha(s)} detalhe={periciaEGrau(s, 'conjuracao')}
     icone={<span className="rolagem-magia"><Selo custo={c.total} motivo={motivoDaManifestacao(tecnica)} tamanho={54} /></span>}
-    trava={t.travado ? t.digitando ? 'Volte para mudar as opções.' : TRAVA : undefined}
+    trava={travaDoTeste(t)}
     opcoes={<>
-      <QuemVe chave={chaveDaManifestacao(tecnica.id)} jogada={t.rolou || !!etapa} />
+      <QuemVe chave={chaveDaManifestacao(tecnica.id)} jogada={t.jogado || !!etapa} conjunta={!!t.conjunta} />
       <AtributoDoTeste t={t} />
       <GrupoDaRolagem titulo="Cartas" nota={cartas.length ? Object.values(impedimentos)[0] : 'Nenhuma carta transportada.'}>
         {cartas.length > 0 && <div className="dv-rolagem-cartas"><MaoDeCartas cartas={cartas} motivo={motivo} aoEscolher={id => mudar(alternarCarta({ ...form, cards: c.cards }, id))} /></div>}
@@ -96,17 +98,17 @@ export function PainelDaConjuracao({ s, tecnica, aberto, aoFechar }: PropsDoPain
       ...t.mesa, ...lugar,
       conjuracao: c.interrupted ? 'interrupcao' : t.rolando || passou === null ? 'pronto' : passou ? 'sucesso' : 'falha',
     }}
-    espera={c.interrupted ? 'Interrompida: não há teste' : 'O resultado aparece aqui'} resultado={resultado}
+    espera={c.interrupted ? 'Interrompida: não há teste' : esperaDoTeste(t.conjunta)} resultado={resultado}
     dados={<FichasDoTeste t={t} semTeste={c.interrupted ? 'Nenhum dado a rolar' : undefined} />}
     lado={<>
       <AlvoDaRolagem titulo={alvo.titulo} nota={alvo.nota} valor={valorDoAlvo} aoMudar={passiva ? undefined : t.alvo} />
       <CustoDaRolagem total={c.spend} parcelas={parcelas(s, c.total, c.cardCost, c.cards, form.awake)}
         pe={{ antes: s.pe, depois: c.ready ? s.pe - c.spend! : null }} sobrecarga={sobrecarga(s, c.overload + doTeste)}
-        falta={primeiro(recusa, c.errors[0], !c.affordable && faltaPe(c.total! - s.pe), (t.rolou || c.interrupted) && ocupada)} />
+        falta={primeiro(t.conjunta?.falha, recusa, c.errors[0], !c.affordable && faltaPe(c.total! - s.pe), (t.rolou || c.interrupted) && ocupada)} />
     </>}
     acoes={c.interrupted && !t.travado
       ? <Tres principal={['Confirmar', podeConfirmar ? confirmar : undefined]} segundo={['Digitar dados']} terceiro={['Cancelar', aoFechar]} />
-      : <AcoesDoTeste t={t} pode={c.ready} confirmar="Conjurar" podeConfirmar={podeConfirmar} aoConfirmar={confirmar} aoFechar={aoFechar} />}
+      : <AcoesDoTeste t={t} pode={c.ready && !(t.conjunta && c.interrupted)} confirmar="Conjurar" podeConfirmar={podeConfirmar} aoConfirmar={confirmar} aoFechar={aoFechar} />}
     {...etapa && { ...etapa, mesa: { ...etapa.mesa, ...lugar, conjuracao: 'sucesso' as const } }} />
 }
 

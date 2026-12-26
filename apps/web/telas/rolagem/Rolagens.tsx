@@ -1,7 +1,8 @@
 'use client'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { AcaoTopo, ContextoDoConjunto, IconeDado } from '@rpg/ui/src/dossie'
 import { useFichaAberta } from '../../app/_rotas/ficha'
+import { RolagemEmConjunto, useNaTela } from '../conjunto'
 import { andamentoAtual } from './andamento'
 import { ContextoDaCampanha, useDadosDaCampanha } from './campanha'
 import { PainelDaConjuracao } from './PainelDaConjuracao'
@@ -34,20 +35,14 @@ export function useAbrirRolagem() {
   return abrir
 }
 
-/** Quanto o painel ainda fica na tela depois de fechado, com folga. */
-const SAINDO = 360
-const Ocupada = createContext(false)
-/** O painel está na tela, com a bandeja 3D dele. Quem mostra outra bandeja deve largá-la: basta uma cena 3D por vez. */
-export const useBandejaOcupada = () => useContext(Ocupada)
-
-/** Envolve a ficha aberta e guarda o painel e a rolagem livre. */
+/** Envolve a ficha aberta e guarda o painel, a rolagem livre e a rolagem em conjunto. */
 export function Rolagens({ children }: { children: ReactNode }) {
   const { sessao, estado: { ficha } } = useFichaAberta()
-  const [atual, mudar] = useState<{ pedido: PedidoDeRolagem; vez: number; aberto: boolean } | null>(null)
+  const [atual, mudar] = useState<{ pedido: PedidoDeRolagem; doChamado: boolean; vez: number; aberto: boolean } | null>(null)
   const [livre, mudarLivre] = useState(LIVRE)
   const { conjunto, aoTrocar } = useConjunto(), campanha = useDadosDaCampanha(), { cor, usadas, pintar } = campanha
   const dados = useMemo(() => ({ conjunto, cor, aoTrocar, usadas, aoPintar: pintar }), [conjunto, cor, aoTrocar, usadas, pintar])
-  const mostrar = useCallback((pedido: PedidoDeRolagem) => mudar(a => ({ pedido, vez: (a?.vez ?? 0) + 1, aberto: true })), [])
+  const mostrar = useCallback((pedido: PedidoDeRolagem, doChamado = false) => mudar(a => ({ pedido, doChamado, vez: (a?.vez ?? 0) + 1, aberto: true })), [])
   const fechar = useCallback(() => mudar(a => a && { ...a, aberto: false }), [])
 
   const ir = useCallback(({ pedido, preparar }: Pick<Destino, 'pedido' | 'preparar'>) => {
@@ -68,13 +63,8 @@ export function Rolagens({ children }: { children: ReactNode }) {
     ir({ pedido })
   }, [sessao, ir])
 
-  const aberto = !!atual?.aberto, [saindo, sair] = useState(false)
-  useEffect(() => {
-    if (aberto) { sair(true); return }
-    const t = setTimeout(() => sair(false), SAINDO)
-    return () => clearTimeout(t)
-  }, [aberto, saindo])
-
+  const aberto = !!atual?.aberto, naTela = useNaTela(aberto), doChamado = atual?.doChamado ? atual.pedido : null
+  const doConjunto = useMemo(() => ({ pedido: doChamado, aberto, naTela, abrir: mostrar, fechar }), [doChamado, aberto, naTela, mostrar, fechar])
   const painel = useMemo(() => {
     if (!atual || !ficha) return null
     const comum = { key: atual.vez, s: ficha, aberto: atual.aberto, aoFechar: fechar }, { pedido } = atual
@@ -88,7 +78,9 @@ export function Rolagens({ children }: { children: ReactNode }) {
     const alvo = testeDoPedido(ficha, pedido)
     return alvo && <PainelDoTeste key={key} {...resto} alvo={alvo} />
   }, [atual, ficha, livre, fechar, ir])
-  return <ContextoDaCampanha value={campanha}><ContextoDeRolagem value={abrirRolagem}><Ocupada value={aberto || saindo}>{children}</Ocupada><ContextoDoConjunto value={dados}>{painel}</ContextoDoConjunto></ContextoDeRolagem></ContextoDaCampanha>
+  return <ContextoDaCampanha value={campanha}><ContextoDeRolagem value={abrirRolagem}><RolagemEmConjunto painel={doConjunto}>
+    {children}<ContextoDoConjunto value={dados}>{painel}</ContextoDoConjunto>
+  </RolagemEmConjunto></ContextoDeRolagem></ContextoDaCampanha>
 }
 
 /** O botão "Dados" do alto da ficha: abre a rolagem livre em qualquer aba. */

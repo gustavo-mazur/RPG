@@ -5,9 +5,43 @@
 .mesa-do-mestre { box-sizing: border-box; display: grid; grid-template: "montar centro lista" minmax(0, 1fr) / 470px minmax(0, 1fr) 430px; gap: 18px; height: 100%; min-height: 0 }
 .mesa-centro { grid-area: centro; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; min-width: 0; min-height: 0; padding-top: 6px }
 .mesa-bandeja { position: relative; min-width: 0; min-height: 0; scroll-margin-top: 8px }
-.mesa-suspense { display: flex; align-items: center; justify-content: center; gap: 8px 16px; min-height: 52px }
+/* O lugar é o do chamado, mesmo sem ele: se a bandeja mudasse de tamanho, os dados cairiam de novo. */
+.mesa-rodape { container: mesa-rodape / inline-size; min-width: 0 }
+.mesa-lugar { height: 98px; outline: none }
+.mesa-lugar[data-muitas] { height: 142px }
+.mesa-suspense { box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 8px 16px; height: 100% }
 .mesa-suspense > .dv-botao { flex: none }
 .mesa-suspense > p { flex: 0 1 400px; min-width: 0; min-height: 2.5em; display: grid; align-content: center; margin: 0; font: 400 15px/1.25 var(--dv-fonte-texto) }
+
+.mesa-chamado { box-sizing: border-box; display: grid; grid-template: "texto acoes" 52px "prontos prontos" minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 6px 16px; height: 100% }
+.mesa-chamado-texto { grid-area: texto; align-self: center; min-width: 0 }
+.mesa-chamado-texto b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 850 25px/1 var(--dv-fonte-titulo) }
+.mesa-chamado-texto p { margin: 0; font: 400 15px/1.25 var(--dv-fonte-texto) }
+.mesa-chamado-acoes { grid-area: acoes; display: flex; align-items: center; gap: 10px }
+.mesa-chamado-acoes > .dv-botao { flex: none }
+.mesa-chamado-prontos { grid-area: prontos; min-height: 0; overflow: hidden auto }
+/* Uma linha por nome, para oito pessoas caberem em duas filas. O nome inteiro fica no título. */
+.mesa-chamado .dv-prontos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px }
+.mesa-chamado .dv-prontos li { gap: 7px; min-height: 39px; padding: 3px 7px 7px 9px }
+.mesa-chamado .dv-prontos b { display: block; white-space: nowrap; text-overflow: ellipsis; font-size: 18px }
+.mesa-chamado .dv-prontos-situacao { width: 80px; padding: 3px 3px 4px; font-size: 13px }
+@container mesa-rodape (max-width: 880px) {
+  .mesa-lugar { height: 182px }
+  .mesa-lugar[data-muitas] { height: 262px }
+  .mesa-chamado { grid-template: "texto" 40px "prontos" minmax(0, 1fr) "acoes" 52px / minmax(0, 1fr) }
+  .mesa-chamado-texto { display: flex; align-items: center; gap: 12px }
+  .mesa-chamado-texto b { flex: 0 1 auto; min-width: 0 }
+  .mesa-chamado-texto p { flex: 0 1 auto; min-width: 55% }
+  .mesa-chamado-acoes { justify-content: center }
+  .mesa-chamado .dv-prontos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px }
+  .mesa-chamado .dv-prontos li { min-height: 36px; padding-block: 2px 6px }
+}
+
+.mesa-chamar { display: grid; gap: 14px }
+.mesa-chamar p { margin: 0 }
+.mesa-chamar-quem > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 8px }
+.mesa-chamar-quem > header > b { flex: 1; font: 850 24px/1 var(--dv-fonte-titulo); white-space: nowrap }
+.mesa-chamar-quem > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 6px 10px }
 
 .mesa-montar { grid-area: montar; min-height: 0 }
 .mesa-montar > .dv-painel-miolo { display: flex; flex-direction: column; gap: 8px }
@@ -64,10 +98,10 @@
 /* Janela estreita: a bandeja toma a largura, e as duas folhas ficam embaixo. A página rola. */
 @media (min-width: 761px) and (max-width: 1300px) {
   .conta:has(.mesa-do-mestre) { height: auto; min-height: 100dvh }
-  .mesa-do-mestre { grid-template: "centro centro" 460px "montar lista" 700px / minmax(0, 1fr) minmax(0, 1fr); gap: 14px; height: auto }
+  .mesa-do-mestre { grid-template: "centro centro" 540px "montar lista" 700px / minmax(0, 1fr) minmax(0, 1fr); gap: 14px; height: auto }
 }
 @media (min-width: 761px) and (max-width: 960px) {
-  .mesa-do-mestre { grid-template: "centro" 420px "montar" auto "lista" 520px / minmax(0, 1fr) }
+  .mesa-do-mestre { grid-template: "centro" 580px "montar" auto "lista" 520px / minmax(0, 1fr) }
   .mesa-escolhas { overflow: visible }
 }
 /* No toque, as teclas crescem e tomam o lugar do ícone. */
@@ -84,7 +118,13 @@
   .mesa-do-mestre { display: flex; flex-direction: column; gap: 12px; height: auto }
   .mesa-centro { grid-template-rows: clamp(230px, 34dvh, 320px) auto; padding-top: 0 }
   .mesa-suspense { justify-content: flex-start }
-  .mesa-suspense > p { flex: 1 1 0; font-size: 14px }
+  .mesa-suspense > p { flex: 1 1 100%; font-size: 14px }
+  /* A página rola, e a bandeja tem altura própria: aqui o lugar cresce com o chamado. */
+  .mesa-rodape .mesa-lugar.mesa-lugar { height: auto }
+  .mesa-rodape .mesa-chamado { grid-template: "texto" auto "acoes" auto "prontos" auto / minmax(0, 1fr); gap: 10px }
+  .mesa-rodape .mesa-chamado-texto { display: block }
+  .mesa-rodape .mesa-chamado-acoes { flex-wrap: wrap; justify-content: flex-start }
+  .mesa-rodape .mesa-chamado .dv-prontos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)) }
   .mesa-escolhas { flex: none; overflow: visible; gap: 14px }
   .mesa-dados { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 52px }
   .mesa-dados .dv-rolagem-contador { gap: 12px }

@@ -1,0 +1,51 @@
+/* Rolagem em conjunto: a janela do chamado, a caixa ampliada e a faixa que leva a elas. */
+.conjunto-chamado { display: grid; gap: 16px; min-width: 0 }
+.conjunto-chamado .dv-rolagem-grupo { display: grid; gap: 9px; min-width: 0; padding: 0; border: 0 }
+.conjunto-chamado h3 { margin: 0; font: 850 25px/1.1 var(--dv-fonte-titulo) }
+.conjunto-chamado .dv-rolagem-grupo p { margin: 0 }
+.conjunto-chamado .dv-rolagem-grupo p:empty { display: none }
+.conjunto-chamado .dv-rolagem-lista { grid-template-columns: repeat(auto-fill, minmax(min(100%, 165px), 1fr)) }
+.conjunto-chamado .dv-rolagem-opcao { min-width: 0; overflow-wrap: anywhere }
+.conjunto-pericia { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; padding-bottom: 12px; border-bottom: 2px solid var(--dv-tinta) }
+.conjunto-pericia b { font: 900 46px/1 var(--dv-fonte-titulo) }
+
+/* A caixa ocupa a janela quase toda. A altura vem da tela, e não do conteúdo: se mudasse, os dados cairiam de novo. */
+.dv-janela[data-largura]:has(.conjunto-caixa) { --largura: 1880px; --topo: 16px; height: calc(100dvh - 24px); max-height: none }
+.dv-janela:has(.conjunto-caixa) > .dv-janela-quadro { flex: 1 }
+.dv-janela:has(.conjunto-caixa) .dv-janela-folha { flex: 1 1 0 }
+.dv-janela-conteudo:has(> .conjunto-caixa) { flex: 1; display: grid; padding: 10px; overflow: hidden }
+.conjunto-caixa { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 330px; gap: 12px; min-width: 0; min-height: 0 }
+.conjunto-bandeja { min-width: 0; min-height: 0 }
+.conjunto-lado { min-width: 0; min-height: 0 }
+.conjunto-prontos { box-sizing: border-box; height: 100%; padding: 4px; overflow: hidden auto; overscroll-behavior: contain }
+.conjunto-prontos:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: -3px }
+.conjunto-prontos > p { margin: 0 0 8px; font-weight: 700 }
+
+.conjunto-faixa { position: fixed; isolation: isolate; z-index: 40; bottom: 2px; left: 50%; display: flex; align-items: center; gap: 9px; box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); min-height: 36px; padding: 4px 11px 7px 12px; translate: -50% 0; color: var(--dv-tinta) }
+.conjunto-faixa > svg { flex: none }
+.conjunto-faixa p { min-width: 0; margin: 0; font: 750 15px/17px var(--dv-fonte-texto) }
+.conjunto-faixa button { flex: none; min-width: 58px; min-height: 26px; padding: 0 12px; background: var(--dv-chassi); color: var(--dv-folha-luz); font: 800 19px/1 var(--dv-fonte-titulo); text-align: center; white-space: nowrap }
+.conjunto-faixa button:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: 2px }
+@media (hover: hover) { .conjunto-faixa button:hover { background: var(--dv-chassi-aresta) } }
+@media (prefers-reduced-motion: no-preference) {
+  .conjunto-faixa { animation: conjunto-faixa .28s var(--dv-curva-assentar) backwards }
+  @keyframes conjunto-faixa { from { translate: -50% 110% } }
+}
+@media (pointer: coarse), (max-width: 760px) { .conjunto-faixa { min-height: 50px } .conjunto-faixa button { min-height: 44px } }
+
+@media (max-width: 1060px) {
+  /* Embaixo ficam os botões do painel: a faixa vai para o alto, e a página abre espaço para ela. */
+  .dv-rolagem > .conjunto-faixa { top: 2px; bottom: auto; animation: none }
+  .dv-rolagem:has(> .conjunto-faixa) { padding-top: 54px }
+}
+@media (max-width: 760px) {
+  body > .conjunto-faixa { top: 2px; bottom: auto; width: calc(100vw - 12px); animation: none }
+  .conjunto-faixa p { flex: 1 }
+  body:has(> .conjunto-faixa) .conta.ficha { padding-top: 54px }
+  .conjunto-pericia b { font-size: 36px }
+  /* Em duas linhas, a letra esticada passaria da placa. */
+  .dv-janela[data-largura]:has(.conjunto-chamado) > .dv-janela-quadro > .dv-janela-titulo h2 { font-size: 23px; line-height: 1.05; scale: none }
+  .dv-janela[data-largura]:has(.conjunto-caixa) { height: calc(100dvh - 16px) }
+  .conjunto-caixa { grid-template: minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr); gap: 8px }
+  .dv-janela-conteudo:has(> .conjunto-caixa) { padding: 6px }
+}

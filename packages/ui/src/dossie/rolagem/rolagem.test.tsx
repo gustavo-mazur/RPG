@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { AlvoDaRolagem, CaixaDaCampanha, ContextoDoConjunto, CustoDaRolagem, DadoDaRolagem, EscolhaDoConjunto, RolagensDoDia, UltimasRolagens, type LinhaDoDia, type PessoaNaCaixa } from '.'
+import { AlvoDaRolagem, CaixaDaCampanha, ContextoDoConjunto, CustoDaRolagem, DadoDaRolagem, EscolhaDoConjunto, ProntosDaRolagem, RolagensDoDia, UltimasRolagens, type LinhaDoDia, type PessoaNaCaixa } from '.'
 import { PlacaDoResultado } from './PlacaDoResultado'
 
 const nada = () => {}
@@ -89,6 +89,15 @@ describe('caixa da campanha', () => {
     expect(caixa([ana], frase)).toContain('data-embaixo')
     expect(caixa([ana])).not.toContain('dv-caixa-aviso')
   })
+})
+
+it('quem foi chamado aparece com o nome inteiro e a situação em texto, na ordem recebida', () => {
+  const nome = 'Anastácia Cavalcanti de Albuquerque e Vasconcelos'
+  const html = renderToStaticMarkup(<ProntosDaRolagem pessoas={[{ id: 'a', nome, cor: 'azul', pronto: true }, { id: 'b', nome: 'Bia', cor: 'verde', pronto: false }]} />)
+  expect(html).toContain(`title="${nome}"`)
+  expect(html.match(/Pronto|Preparando/g)).toEqual(['Pronto', 'Preparando'])
+  expect(html.match(/data-pronto/g)).toHaveLength(1)
+  expect(html).toContain('--cor:#4C93FF')
 })
 
 it('a escolha dos dados funciona fora do painel', () => {

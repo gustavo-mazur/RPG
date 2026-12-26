@@ -1,3 +1,4 @@
+import type { QuedaConjunta } from './andamento'
 import { separado } from './texto'
 
 export const FACES = [4, 6, 8, 10, 12, 20] as const
@@ -12,7 +13,11 @@ export const SOMA_MAXIMA = 99
 
 export type Escolha = { quantos: Record<FacesDoDado, number>; soma: number }
 export const NENHUM: Escolha = { quantos: { 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 0 }, soma: 0 }
-export type RolagemFeita = { id: number; formula: string; dados: { faces: FacesDoDado; valor: number }[]; soma: number; total: number }
+export type RolagemFeita = { id: number; formula: string; dados: { faces: FacesDoDado; valor: number }[]; soma: number; total: number; conjunta?: QuedaConjunta }
+/** O que a rolagem livre lembra enquanto a ficha está aberta. Nada disto vai para a ficha. */
+export type Livre = { escolha: Escolha; feita: RolagemFeita | null; ultimas: RolagemFeita[]; vez: number }
+export const LIVRE: Livre = { escolha: NENHUM, feita: null, ultimas: [], vez: 0 }
+export const GUARDADAS = 3
 
 /** Os dados na mesa, do maior para o menor. */
 export const naMesa = ({ quantos }: Escolha): FacesDoDado[] => FACES.toReversed().flatMap(f => Array<FacesDoDado>(quantos[f]).fill(f))
@@ -30,4 +35,9 @@ export function comDados(e: Escolha, faces: FacesDoDado, n: number): Escolha {
 }
 export function rolagemFeita(id: number, e: Escolha, valores: readonly number[]): RolagemFeita {
   return { id, formula: formula(e), dados: naMesa(e).map((faces, i) => ({ faces, valor: valores[i] })), soma: e.soma, total: valores.reduce((a, b) => a + b, e.soma) }
+}
+/** Põe os valores na mesa e nas últimas rolagens. */
+export function comFeita(l: Livre, escolha: Escolha, valores: readonly number[], conjunta?: QuedaConjunta): Livre {
+  const nova = { ...rolagemFeita(l.vez + 1, escolha, valores), conjunta }
+  return { escolha, vez: nova.id, feita: nova, ultimas: [nova, ...l.ultimas].slice(0, GUARDADAS + 1) }
 }

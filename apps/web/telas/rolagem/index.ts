@@ -1,5 +1,6 @@
 export { conjuracaoFeita, conjurada, FEITA } from './feita'
-export { BotaoDados, Rolagens, useAbrirRolagem, useBandejaOcupada } from './Rolagens'
+export { BotaoDados, Rolagens, useAbrirRolagem } from './Rolagens'
+export { useBandejaOcupada } from '../conjunto'
 export { useCampanhaDaFicha } from './campanha'
 export { chaveDaManifestacao, TESTE_DA_CONJURACAO, testeDoPedido, type PedidoDeRolagem } from './pedido'
 export { andamentoAtual, type Andamento } from './andamento'

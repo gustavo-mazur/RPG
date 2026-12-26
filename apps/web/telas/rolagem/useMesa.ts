@@ -11,11 +11,17 @@ type NaMesa = {
 
 /**
  * Quando os dados correm e quando já pararam. Numa rerrolagem só aquele dado cai na bandeja, e depois volta para
- * junto dos outros. Dados que já estavam jogados ao abrir o painel aparecem parados.
+ * junto dos outros. Dados que já estavam jogados ao abrir o painel, ou que chegam sem correr, aparecem parados.
  */
 export function useMesa({ vez, dados }: NaMesa) {
   const [corrida, mudar] = useState<{ so: number | null } | null>(null)
   const [direto, porDireto] = useState(dados.length > 0)
+  // Os da rolagem em conjunto já caíram na caixa: se o painel está aberto, eles só aparecem.
+  const naBandeja = dados.length ? vez : null, [vista, ver] = useState(naBandeja)
+  if (vista !== naBandeja) {
+    ver(naBandeja)
+    if (naBandeja !== null && !corrida) porDireto(true)
+  }
   // O estado só muda no próximo desenho: a trava vale já, para o segundo toque não jogar de novo.
   const correndo = useRef(false)
 
