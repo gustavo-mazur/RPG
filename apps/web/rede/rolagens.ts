@@ -43,18 +43,41 @@ type Ouvinte = {
   aoMestre?: (r: RolagemDoMestre) => void
   /** Há quantos milissegundos o mestre fez suspense. */
   aoSuspense?: (age: number) => void
+  /** O chamado mudou. Vem também ao conectar; nulo quando não há nenhum, ou quando ele acabou. */
+  aoConjunto?: (c: RolagemEmConjunto | null) => void
+  /** Vem antes do `aoConjunto` nulo. */
+  aoSoltar?: (s: Soltura) => void
   /** A conexão abriu, ou voltou depois de cair. */
   aoAbrir?: () => void
   /** A conexão caiu. Ela pode voltar em instantes. */
   aoCair?: () => void
 }
+/** A rolagem em conjunto que está sendo preparada. Há no máximo uma por campanha. */
+export type RolagemEmConjunto = {
+  id: string
+  /** A perícia que o mestre pediu, ou nulo quando cada um escolhe o teste. */
+  skill: string | null
+  /** Quem foi chamado, na ordem da campanha. */
+  characters: { characterId: string; name: string; color: DiceColor; ready: boolean }[]
+}
+/** Todos os dados de uma vez. Quem não ficou pronto a tempo não está em `rolls`. */
+export type Soltura = { id: string; skill: string | null; rolls: RolagemRecebida[]; age: number }
+
+export const chamarConjunto = (campanha: string, chamado: { skill: string | null; characters: string[] }) => request<RolagemEmConjunto>(caminho('campaigns', campanha, 'joint'), 'POST', chamado)
+export const cancelarConjunto = (campanha: string) => request<Ok>(caminho('campaigns', campanha, 'joint'), 'DELETE')
+/** Solta os dados sem esperar quem demora. */
+export const soltarConjunto = (campanha: string) => request<Ok>(caminho('campaigns', campanha, 'joint', 'release'), 'POST')
+/** Os dados já sorteados ficam na API, sem ninguém ver, até todos estarem prontos. */
+export const ficarPronto = (ficha: string, joint: string, roll: RolagemEnviada) => request<Ok>(caminho('characters', ficha, 'joint'), 'POST', { joint, roll })
+export const voltarAPreparar = (ficha: string) => request<Ok>(caminho('characters', ficha, 'joint'), 'DELETE')
+
 const DE_NOVO = 5_000
 /**
  * Ouve a campanha até chamar a função devolvida. O navegador refaz sozinho a conexão que cai, mas desiste quando a
  * resposta é um erro, como a do site enquanto a API reinicia: daí a nova tentativa daqui. Ela para se a pessoa não
  * participa mais ou saiu da conta, e espera com a aba escondida: o túnel gratuito limita os acessos do mês.
  */
-export function ouvirRolagens(campanha: string, { aoRolar, aoMestre, aoSuspense, aoAbrir, aoCair }: Ouvinte) {
+export function ouvirRolagens(campanha: string, { aoRolar, aoMestre, aoSuspense, aoConjunto, aoSoltar, aoAbrir, aoCair }: Ouvinte) {
   const ler = (e: Event) => JSON.parse((e as MessageEvent<string>).data)
   let conexao: EventSource, espera: ReturnType<typeof setTimeout> | undefined, demora = DE_NOVO, fechada = false
   const abrir = () => {
@@ -63,6 +86,8 @@ export function ouvirRolagens(campanha: string, { aoRolar, aoMestre, aoSuspense,
     esta.onmessage = e => aoRolar?.(ler(e))
     esta.addEventListener('master', e => aoMestre?.(ler(e)))
     esta.addEventListener('suspense', e => aoSuspense?.(ler(e).age))
+    esta.addEventListener('joint', e => aoConjunto?.(ler(e).joint))
+    esta.addEventListener('release', e => aoSoltar?.(ler(e)))
     esta.onopen = () => { demora = DE_NOVO; aoAbrir?.() }
     esta.onerror = () => {
       if (fechada) return
