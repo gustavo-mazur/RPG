@@ -96,11 +96,12 @@
 .dv-rolagem-conjuntos span { display: grid; place-items: center; width: 24px; height: 24px; background: var(--dv-chassi) }
 .dv-rolagem-conjuntos b { font: 800 18px/1 var(--dv-fonte-titulo); scale: var(--dv-altura-letra) }
 @media (hover: hover) { .dv-rolagem-conjuntos button[aria-pressed=false]:hover { background: var(--dv-folha-sombra) } }
+/* O cabeçalho do painel é estreito. Fora dele a escolha fica inteira. */
 @media (max-width: 1500px) {
-  .dv-rolagem-conjuntos { gap: 12px }
-  .dv-rolagem-conjuntos button { justify-content: center; width: 32px; padding: 0 } .dv-rolagem-conjuntos button::after { inset-inline: -8px }
-  .dv-rolagem-conjuntos b { display: none }
-  .dv-rolagem-conjuntos [aria-pressed=false] span { background: none; color: var(--dv-tinta) !important }
+  .dv-rolagem-dados .dv-rolagem-conjuntos { gap: 12px }
+  .dv-rolagem-dados .dv-rolagem-conjuntos button { justify-content: center; width: 32px; padding: 0 } .dv-rolagem-dados .dv-rolagem-conjuntos button::after { inset-inline: -8px }
+  .dv-rolagem-dados .dv-rolagem-conjuntos b { display: none }
+  .dv-rolagem-dados .dv-rolagem-conjuntos [aria-pressed=false] span { background: none; color: var(--dv-tinta) !important }
 }
 .dv-rolagem-dados ul { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 190px)); justify-content: center; flex: 1; min-height: 0; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none }
 .dv-rolagem-dados ul[data-muitos] { gap: 6px }
@@ -247,23 +248,70 @@ button.dv-rolagem-miolo { text-align: center }
   .dv-rolagem-dados > header:has(.dv-rolagem-cores) h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   .dv-rolagem-dados > header:has(.dv-rolagem-cores) p { flex: 1 0 100%; font-size: 12px; line-height: 14px; text-align: left }
   .dv-rolagem-dados > header .dv-rolagem-conjuntos { gap: 4px; margin-right: 0 }
-  .dv-rolagem-cores { gap: 2px }
-  .dv-rolagem-cores button { width: 25px; height: 25px }
+  .dv-rolagem-dados .dv-rolagem-cores { gap: 2px }
+  .dv-rolagem-dados .dv-rolagem-cores button { width: 25px; height: 25px }
+}
+/* Fora do painel, no toque, as cores têm a altura do dedo e dividem a largura. */
+@media (pointer: coarse) {
+  .dv-rolagem-cores:not(.dv-rolagem *) { flex: 0 1 auto; min-width: 0 }
+  .dv-rolagem-cores:not(.dv-rolagem *) button { flex: 0 1 44px; height: 44px }
 }
 /* No celular elas ficam em uma linha só delas, do tamanho do dedo. */
 @media (max-width: 1060px) {
   .dv-rolagem-dados > header:has(.dv-rolagem-cores) { flex-wrap: wrap; align-content: space-between; height: 86px }
-  .dv-rolagem-cores { order: 9; flex: 1 0 100%; justify-content: space-between; margin: 0 }
-  .dv-rolagem-cores button { flex: 0 1 44px; width: auto; height: 44px }
+  .dv-rolagem-dados .dv-rolagem-cores { order: 9; flex: 1 0 100%; justify-content: space-between; margin: 0 }
+  .dv-rolagem-dados .dv-rolagem-cores button { flex: 0 1 44px; width: auto; height: 44px }
 }
 
 /* A caixa com os dados de quem está na campanha. */
 .dv-caixa-campanha { position: relative; width: 100%; height: 100% }
+.dv-caixa-tudo { position: absolute; inset: 0; transform-origin: 50% 0; transition: scale .35s var(--dv-curva-assentar) }
 .dv-caixa-pessoas { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; list-style: none; pointer-events: none; overflow: hidden }
 .dv-caixa-pessoas li { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: center; gap: 5px; box-sizing: border-box; max-width: var(--l); padding: 2px 6px 2px 0; border: 2px solid var(--dv-tinta); background: var(--dv-folha-luz); color: var(--dv-tinta); translate: -50% -50%; white-space: nowrap; font: 750 14px/16px var(--dv-fonte-texto); transition: left .35s, top .35s }
 .dv-caixa-pessoas li::before { content: ""; flex: none; align-self: stretch; width: 8px; margin: -2px 0; background: var(--cor); border-right: 2px solid var(--dv-tinta) }
 .dv-caixa-pessoas span { flex: 0 1 auto; min-width: 3ch; overflow: hidden; text-overflow: ellipsis }
 .dv-caixa-pessoas span:nth-child(2) { flex: none; max-width: 50%; font-weight: 500 }
 .dv-caixa-pessoas b { flex: none; font-size: 17px }
+.dv-caixa-pessoas i { display: grid; place-items: center; flex: none; align-self: stretch; width: 20px; margin: -2px 0; background: var(--dv-chassi); color: var(--dv-folha-luz) }
+/* Com o cadeado sobra menos lugar: o teste cede antes do nome. */
+.dv-caixa-pessoas li:has(> i) > span:nth-child(2) { flex: 0 4 auto }
+.dv-caixa-pessoas li > i:last-child { margin-right: -6px }
 .dv-caixa-pessoas[data-muitas] span:nth-child(2) { display: none }
 @media (prefers-reduced-motion: reduce) { .dv-caixa-pessoas li { transition: none } }
+
+/* O aviso não recebe clique. Com a caixa vazia ele fica sobre o selo; com dados, na faixa que a caixa deixou embaixo. */
+.dv-caixa-aviso { position: absolute; isolation: isolate; z-index: 1; top: 50%; left: 50%; display: grid; place-items: center; box-sizing: border-box; width: max-content; max-width: 80%; margin: 0; padding: max(17px, .66em) max(26px, 1.05em) max(24px, .9em); translate: -50% -50%; color: var(--dv-folha-luz); font: 850 var(--letra)/1.05 var(--dv-fonte-titulo); text-align: center; pointer-events: none; animation: dv-caixa-aviso .32s var(--dv-curva-assentar) backwards }
+.dv-caixa-aviso > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; min-width: 0; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance; animation: dv-caixa-frase .2s .2s linear backwards }
+.dv-caixa-aviso i:not(.dv-moldura > i) { font-style: normal; animation: dv-caixa-frase .12s calc(.55s + var(--i) * .3s) linear backwards }
+.dv-caixa-aviso[data-embaixo] { top: auto; bottom: 0; height: 28px; max-width: 100%; padding: 2px 18px 5px; translate: -50% 0; font-size: 19px; line-height: 21px }
+.dv-caixa-aviso[data-embaixo] > span:last-child { display: block; max-width: 100%; white-space: nowrap; text-overflow: ellipsis }
+@keyframes dv-caixa-aviso { from { scale: 1 .08 } }
+@keyframes dv-caixa-frase { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .dv-caixa-tudo { transition: none } .dv-caixa-aviso, .dv-caixa-aviso * { animation: none !important } }
+
+/* Rolagens do dia: uma placa por rolagem, com a faixa da cor da pessoa. São até centenas, e as fora da vista não são desenhadas. */
+.dv-dia { box-sizing: border-box; min-width: 0; min-height: 0; height: 100%; overflow: hidden auto; overscroll-behavior: contain; color: var(--dv-tinta) }
+.dv-dia.dv-dia:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: -3px }
+.dv-dia ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 4px; list-style: none }
+.dv-dia-linha { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; padding: 8px 10px 14px 22px; content-visibility: auto; contain-intrinsic-size: auto 92px }
+.dv-dia-cor { position: absolute; z-index: -1; inset: 3px auto 9px 3px; width: 11px; background: var(--cor); border-right: 2px solid var(--dv-tinta); clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px), 0 8px) }
+.dv-dia-linha > header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px }
+.dv-dia-linha > header b { flex: 0 1 auto; min-width: 0; font: 850 21px/1.1 var(--dv-fonte-titulo) }
+.dv-dia-linha > header b, .dv-dia-linha > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere }
+.dv-dia-linha > header time { flex: none; color: var(--dv-tinta-fraca); font: 600 14px/1.3 var(--dv-fonte-texto); font-variant-numeric: tabular-nums }
+.dv-dia-linha > p { margin: 0 0 2px; font: 400 14px/1.25 var(--dv-fonte-texto) }
+.dv-dia-grupo { display: flex; align-items: center; gap: 6px; min-width: 0 }
+.dv-dia-grupo + .dv-dia-grupo { padding-top: 5px; border-top: 1.25px solid var(--dv-tinta) }
+.dv-dia-grupo > small { flex: none; width: 12px; font: 400 13px/1 var(--dv-fonte-rotulo) }
+/* Cinco por fileira: dez dados dão duas fileiras iguais em qualquer largura. */
+.dv-dia-dados { display: grid; grid-template-columns: repeat(5, minmax(0, 42px)); flex: 1 1 0; gap: 3px; min-width: 0 }
+.dv-dia-dados > span { display: flex; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; min-width: 0; height: 25px; border: 1.5px solid var(--dv-tinta); background: var(--dv-chassi); color: var(--dv-folha-luz); font: 800 18px/1 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums }
+.dv-dia-dados svg { flex: none; color: var(--cor) }
+.dv-dia-dados > [data-fora] { border: 1.25px solid var(--dv-metal-sombra); background: none; color: var(--dv-tinta-fraca); font-weight: 600 }
+.dv-dia-dados > [data-fora] svg { color: var(--dv-metal-sombra) }
+.dv-dia-grupo > strong { flex: none; box-sizing: border-box; min-width: 48px; padding-left: 6px; border-left: 1.75px solid var(--dv-tinta); font: 900 33px/.86 var(--dv-fonte-titulo); font-variant-numeric: tabular-nums; text-align: center }
+.dv-dia-linha > footer { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.dv-dia-marca { display: flex; align-items: center; gap: 6px; padding: 2px 8px 2px 5px; border: 2px solid var(--dv-tinta); background: var(--dv-folha-luz); font: 750 14px/16px var(--dv-fonte-texto); white-space: nowrap }
+.dv-dia-marca[data-oculta] { background: var(--dv-chassi); color: var(--dv-folha-luz) }
+.dv-dia-linha > footer .dv-botao { margin-left: auto }
+.dv-dia-vazio { display: grid; place-items: center; box-sizing: border-box; min-height: min(100%, 120px); margin: 4px; padding: 20px; border: 2px dashed var(--dv-tinta-fraca); color: var(--dv-tinta-fraca); font: 750 22px/1.15 var(--dv-fonte-titulo); text-align: center; overflow-wrap: anywhere }

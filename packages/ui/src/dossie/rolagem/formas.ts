@@ -2,7 +2,7 @@
 import { entrePontas, noCentro, recortar } from '../moldura/contorno'
 import { foco } from '../moldura/materiais'
 import { desenhar } from '../moldura/Moldura'
-import { folhaForte, metalForte, poco, TRACO } from '../moldura/nanquim'
+import { chassiForte, folhaForte, metalForte, poco, TRACO } from '../moldura/nanquim'
 
 const TINTA = 'var(--dv-tinta)'
 
@@ -60,3 +60,12 @@ export const OPCAO = desenhar(opcao, [
   { cor: 'var(--r-face)', margem: [2, 0, 5, 0], recuo: 2.25 },
 ])
 export const OPCAO_FOCO = desenhar(opcao, foco)
+
+/** Uma rolagem na lista do dia. */
+export const REGISTRO = desenhar(recortar({ corte: 9, base: entrePontas(26, 3) }), [{ cor: TINTA }, ...folhaForte({ margem: [0, 0, 6, 0], contorno: recortar({ corte: 9 }) })])
+
+/** Aviso no meio da caixa vazia: placa escura com o fio claro por dentro. */
+const aviso = recortar({ corte: 14, lados: noCentro(22, 5) })
+export const AVISO = desenhar(aviso, [...chassiForte({ espessura: 7 }), { cor: 'var(--dv-metal)', margem: [0, 0, 7, 0], recuo: 11, espessura: TRACO.fio }])
+/** O mesmo aviso em uma linha, embaixo da caixa com dados. */
+export const AVISO_BAIXO = desenhar(recortar({ corte: 7 }), chassiForte({ traco: TRACO.plano, espessura: 3 }))
