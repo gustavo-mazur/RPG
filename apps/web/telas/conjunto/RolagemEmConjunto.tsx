@@ -50,18 +50,20 @@ export function RolagemEmConjunto({ painel, children }: { painel: PainelAberto; 
     return () => clearTimeout(t)
   }, [central, e])
 
+  // O painel que ficou aberto de um chamado que acabou não é do seguinte, que pode pedir outra perícia.
+  const [doQual, marcar] = useState<string>(), pedidoDoPainel = e.conjunto?.id === doQual ? painel.pedido : null
   const abrir = useRef(painel.abrir)
   useEffect(() => { abrir.current = painel.abrir })
   // A caixa fecha antes de o painel abrir, e o painel antes da caixa: cada um tem a sua cena 3D.
   const [aSeguir, seguir] = useState<{ pedido: PedidoDeRolagem; doChamado: boolean } | null>(null)
-  useEffect(() => aSeguir ? semOutraCena(() => { seguir(null); abrir.current(aSeguir.pedido, aSeguir.doChamado) }) : undefined, [aSeguir])
+  useEffect(() => aSeguir ? semOutraCena(() => { seguir(null); if (aSeguir.doChamado) marcar(central.estado().conjunto?.id); abrir.current(aSeguir.pedido, aSeguir.doChamado) }) : undefined, [aSeguir, central])
   const quer = !!e.queda || e.espera, [livre, liberar] = useState(false)
   useEffect(() => {
     if (!quer) { liberar(false); return }
     seguir(null)
     return semOutraCena(() => liberar(true))
   }, [quer])
-  const { aberto, fechar } = painel, doChamado = !!painel.pedido
+  const { aberto, fechar } = painel, doChamado = !!pedidoDoPainel
   useEffect(() => { if (aberto && (quer || aSeguir || e.pronto && doChamado)) fechar() }, [aberto, quer, aSeguir, e.pronto, doChamado, fechar])
   const caixa = quer && livre, caixaNaTela = useNaTela(quer)
 
@@ -74,7 +76,7 @@ export function RolagemEmConjunto({ painel, children }: { painel: PainelAberto; 
   }), [central, sessao])
   const { conjunto, pronto, ocupado, falha } = e
   // Pronto, o teste é do chamado por onde quer que o painel abra: rolar nele por fora perderia dados e custos na queda.
-  const doTeste = pronto ? e.enviados.at(-1)?.pedido ?? painel.pedido : painel.pedido
+  const doTeste = pronto ? e.enviados.at(-1)?.pedido ?? pedidoDoPainel : pedidoDoPainel
   const chamado = useMemo((): Chamado => ({
     conjunto, pedido: conjunto && doTeste, pronto, ocupado, falha, voltar, aprontar: p => void central.aprontar(p, sessao.estado().espera[p.chave]),
   }), [conjunto, doTeste, pronto, ocupado, falha, voltar, central, sessao])

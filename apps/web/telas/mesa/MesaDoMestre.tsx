@@ -8,7 +8,7 @@ import { useConta } from '../../app/_rotas/conta'
 import { useIr } from '../../app/_rotas/Ir'
 import { abrirCampanha } from '../../rede/campanhas'
 import { Consulta, Folha, MolduraDaConta } from '../moldura'
-import { Rodape, type Fichas } from './Rodape'
+import { Chamados, Rodape, type Fichas } from './Rodape'
 import { Montar } from './Montar'
 import { VAZIA } from './montagem'
 import { useCorDoMestre } from './useCorDoMestre'
@@ -56,9 +56,12 @@ function Mesa({ id, nome, fichas }: { id: string; nome: string; fichas: Fichas }
         <Rodape mesa={mesa} fichas={fichas} aoSoltar={verBandeja} />
       </section>
       <ContextoDoConjunto value={dados}><Montar montagem={montagem} mudar={montar} rolando={mesa.rolando} aoRolar={rolar} /></ContextoDoConjunto>
-      <Painel titulo="Rolagens do dia" className="mesa-dia">
-        <RolagensDoDia itens={mesa.itens} aoRevelar={mesa.revelar} ocupado={mesa.revelando} vazio={mesa.procurando ? 'Procurando rolagens…' : 'Nenhuma rolagem nas últimas 12 horas.'} />
-      </Painel>
+      <div className="mesa-lado">
+        {mesa.conjunto && <Chamados conjunto={mesa.conjunto} />}
+        <Painel titulo="Rolagens do dia" className="mesa-dia">
+          <RolagensDoDia itens={mesa.itens} aoRevelar={mesa.revelar} ocupado={mesa.revelando} vazio={mesa.procurando ? 'Procurando rolagens…' : 'Nenhuma rolagem nas últimas 12 horas.'} />
+        </Painel>
+      </div>
     </div>
   </MolduraDaConta>
 }

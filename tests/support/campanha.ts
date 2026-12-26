@@ -45,3 +45,13 @@ export async function foto(page: Page, projeto: string, nome: string, so?: strin
   const pasta = process.env.E2E_CAPTURAS
   if (pasta) await (so ? page.locator(so).first() : page).screenshot({ path: join(pasta, `${projeto}-${nome}.png`) })
 }
+/** O que o servidor manda à conta, sem o site no meio: o que chega aqui, um jogador curioso consegue ler. */
+export async function escutar(baseURL: string, conta: Account, id: string) {
+  const parar = new AbortController(), ouvido = { cru: '', parar: () => parar.abort() }
+  const cookie = conta.state.cookies.map(c => `${c.name}=${c.value}`).join('; ')
+  const resposta = await fetch(`${baseURL}/api/campaigns/${id}/rolls`, { headers: { cookie }, signal: parar.signal })
+  expect(resposta.status).toBe(200)
+  void (async () => { for await (const parte of resposta.body!.pipeThrough(new TextDecoderStream())) ouvido.cru += parte })().catch(() => {})
+  await expect.poll(() => ouvido.cru).toContain('retry:')
+  return ouvido
+}

@@ -1,6 +1,6 @@
 'use client'
 import { useRef, useState } from 'react'
-import { Botao, BotaoPlaca, CaixaDeMarcar, CampoDeEscolha, Janela, JanelaDeEscolha, ProntosDaRolagem } from '@rpg/ui/src/dossie'
+import { Botao, BotaoPlaca, CaixaDeMarcar, CampoDeEscolha, Janela, JanelaDeEscolha, Painel, ProntosDaRolagem } from '@rpg/ui/src/dossie'
 import type { Basic } from '../../app/client'
 import type { RolagemEmConjunto } from '../../rede/rolagens'
 import { LIVRE, nomeDoTeste, PERICIAS, periciaPedida, resumo } from './conjunto'
@@ -10,17 +10,15 @@ export type Fichas = { lista: readonly Basic[]; atualizar: () => void; /** A úl
 type Props = { mesa: ReturnType<typeof useMesaDoMestre>; fichas: Fichas; aoSoltar: () => void }
 
 const nomeDe = (nome: string) => nome.trim() || 'Sem nome'
-/** Quantas pessoas cabem em uma fila embaixo da bandeja. */
-const FILA = 4
 
-/** Embaixo da bandeja: o suspense e a rolagem em conjunto. A altura é a mesma com e sem chamado, porque mudar o tamanho da bandeja joga os dados de novo. */
+/** Embaixo da bandeja: o suspense e a rolagem em conjunto. Quem foi chamado fica na coluna da lista, que tem espaço de sobra. A altura é a mesma com e sem chamado, porque mudar o tamanho da bandeja joga os dados de novo. */
 export function Rodape({ mesa, fichas, aoSoltar }: Props) {
   const { conjunto, chamada } = mesa, lugar = useRef<HTMLDivElement>(null)
   const [aberta, abrir] = useState(false)
   // O chamado saiu, daqui ou de outra aba.
   if (aberta && conjunto) abrir(false)
   return <div className="mesa-rodape">
-    <div ref={lugar} tabIndex={-1} className="mesa-lugar" data-muitas={Math.max(fichas.lista.length, conjunto?.characters.length ?? 0) > FILA || undefined}>
+    <div ref={lugar} tabIndex={-1} className="mesa-lugar">
       {conjunto ? <EmAndamento conjunto={conjunto} mesa={mesa} aoSoltar={aoSoltar} /> : <div className="mesa-suspense">
         <Botao disabled={mesa.ocupada} onClick={mesa.criarSuspense}>Fazer suspense</Botao>
         <Botao aria-haspopup="dialog" onClick={() => { chamada.limpar(); fichas.atualizar(); abrir(true) }}>Rolagem em conjunto</Botao>
@@ -43,10 +41,16 @@ function EmAndamento({ conjunto, mesa, aoSoltar }: { conjunto: RolagemEmConjunto
       <Botao tipo="pequeno" aria-label="Cancelar a rolagem em conjunto" disabled={mesa.encerrando} onClick={() => mesa.cancelar(conjunto.id)}>Cancelar</Botao>
       <Botao tipo="pequeno" disabled={mesa.ocupada} onClick={mesa.criarSuspense}>Fazer suspense</Botao>
     </div>
-    <div className="mesa-chamado-prontos dv-campos-rola">
+  </section>
+}
+
+/** Quem foi chamado e quem já está pronto. */
+export function Chamados({ conjunto }: { conjunto: RolagemEmConjunto }) {
+  return <Painel titulo="Quem foi chamado" className="mesa-chamados">
+    <div className="mesa-chamados-lista dv-campos-rola">
       <ProntosDaRolagem pessoas={conjunto.characters.map(c => ({ id: c.characterId, nome: nomeDe(c.name), cor: c.color, pronto: c.ready }))} />
     </div>
-  </section>
+  </Painel>
 }
 
 type PropsChamar = {

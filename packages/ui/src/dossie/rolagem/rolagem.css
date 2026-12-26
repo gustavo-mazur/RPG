@@ -259,6 +259,8 @@ button.dv-rolagem-miolo { text-align: center }
 /* No celular elas ficam em uma linha só delas, do tamanho do dedo. */
 @media (max-width: 1060px) {
   .dv-rolagem-dados > header:has(.dv-rolagem-cores) { flex-wrap: wrap; align-content: space-between; height: 86px }
+  /* Ao lado do título, em até três linhas: embaixo dele, empurraria as cores para cima dos dados. */
+  .dv-rolagem-dados > header:has(.dv-rolagem-cores) p { flex: 1 1 0; min-width: 0; font-size: 12px; line-height: 14px }
   .dv-rolagem-dados .dv-rolagem-cores { order: 9; flex: 1 0 100%; justify-content: space-between; margin: 0 }
   .dv-rolagem-dados .dv-rolagem-cores button { flex: 0 1 44px; width: auto; height: 44px }
 }
@@ -270,7 +272,9 @@ button.dv-rolagem-miolo { text-align: center }
 .dv-caixa-pessoas li { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: center; gap: 5px; box-sizing: border-box; max-width: var(--l); padding: 2px 6px 2px 0; border: 2px solid var(--dv-tinta); background: var(--dv-folha-luz); color: var(--dv-tinta); translate: -50% -50%; white-space: nowrap; font: 750 14px/16px var(--dv-fonte-texto); transition: left .35s, top .35s }
 .dv-caixa-pessoas li::before { content: ""; flex: none; align-self: stretch; width: 8px; margin: -2px 0; background: var(--cor); border-right: 2px solid var(--dv-tinta) }
 .dv-caixa-pessoas span { flex: 0 1 auto; min-width: 3ch; overflow: hidden; text-overflow: ellipsis }
-.dv-caixa-pessoas span:nth-child(2) { flex: none; max-width: calc(var(--l) / 2); font-weight: 500 }
+.dv-caixa-pessoas span:nth-child(2) { max-width: calc(var(--l) / 2); font-weight: 500 }
+/* O nome cede antes do teste, e o teste antes de o total sair da etiqueta. */
+.dv-caixa-pessoas li:not(:has(> :is(i, small))) > span:first-child { flex-shrink: 100 }
 /* O número do grupo nunca é cortado: é só por ele que se sabe de quem é o total. */
 .dv-caixa-pessoas small { flex: none; font-size: inherit }
 .dv-caixa-pessoas small ~ b { padding-left: 5px; border-left: 1.75px solid }

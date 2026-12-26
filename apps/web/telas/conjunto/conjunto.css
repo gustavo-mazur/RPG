@@ -12,7 +12,7 @@
 /* A caixa ocupa a janela quase toda. A altura vem da tela, e não do conteúdo: se mudasse, os dados cairiam de novo. */
 .dv-janela[data-largura]:has(.conjunto-caixa) { --largura: 1880px; --topo: 16px; height: calc(100dvh - 24px); max-height: none }
 .dv-janela:has(.conjunto-caixa) > .dv-janela-quadro { flex: 1 }
-.dv-janela:has(.conjunto-caixa) .dv-janela-folha { flex: 1 1 0 }
+.dv-janela[data-largura]:has(.conjunto-caixa) > .dv-janela-quadro > .dv-janela-folha { flex: 1 1 0 }
 .dv-janela-conteudo:has(> .conjunto-caixa) { flex: 1; display: grid; padding: 10px; overflow: hidden }
 .conjunto-caixa { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 330px; gap: 12px; min-width: 0; min-height: 0 }
 .conjunto-bandeja { min-width: 0; min-height: 0 }
@@ -41,8 +41,14 @@
 @media (max-width: 760px) {
   body > .conjunto-faixa { top: 2px; bottom: auto; width: calc(100vw - 12px); animation: none }
   .conjunto-faixa p { flex: 1 }
+  /* Sobre a caixa do resultado, sem encostar nos botões dela. */
+  .dv-janela > .conjunto-faixa { bottom: 0; min-height: 0; padding-block: 1px 3px }
   body:has(> .conjunto-faixa) .conta.ficha { padding-top: 54px }
   .conjunto-pericia b { font-size: 36px }
+  /* Com a janela cheia, a placa do título encolheria e cortaria a segunda linha. */
+  .dv-janela[data-largura]:has(.conjunto-chamado) > .dv-janela-quadro > .dv-janela-titulo { flex: none; padding-block: 11px 17px }
+  .conjunto-chamado .dv-segmentos .dv-segmento.dv-segmento.dv-segmento { font-size: 12.5px }
+  .conjunto-chamado .dv-rolagem-lista { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   /* Em duas linhas, a letra esticada passaria da placa. */
   .dv-janela[data-largura]:has(.conjunto-chamado) > .dv-janela-quadro > .dv-janela-titulo h2 { font-size: 23px; line-height: 1.05; scale: none }
   .dv-janela[data-largura]:has(.conjunto-caixa) { height: calc(100dvh - 16px) }

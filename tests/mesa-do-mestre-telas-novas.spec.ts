@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import type { Browser, Page } from '@playwright/test'
-import { abrirJogar, campanha, foto, pessoas, rolar, tamanho } from './support/campanha'
+import { abrirJogar, campanha, escutar, foto, pessoas, rolar, tamanho } from './support/campanha'
 import { expect, test, type Account } from './support/fixtures'
 import { sobra } from './support/medida'
 
@@ -31,16 +31,6 @@ async function montar(page: Page, { d20 = 0, d6 = 0, nome = '', vezes = 1 }) {
   for (let i = 0; i < d6; i++) await page.getByRole('button', { name: 'Pôr um d6' }).click()
   if (nome) await page.getByLabel('Nome (opcional)').fill(nome)
   if (vezes > 1) await quantasVezes(page, vezes)
-}
-/** O que o servidor manda à conta, sem o site no meio: o que chega aqui, um jogador curioso consegue ler. */
-async function escutar(baseURL: string, conta: Account, id: string) {
-  const parar = new AbortController(), ouvido = { cru: '', parar: () => parar.abort() }
-  const cookie = conta.state.cookies.map(c => `${c.name}=${c.value}`).join('; ')
-  const resposta = await fetch(`${baseURL}/api/campaigns/${id}/rolls`, { headers: { cookie }, signal: parar.signal })
-  expect(resposta.status).toBe(200)
-  void (async () => { for await (const parte of resposta.body!.pipeThrough(new TextDecoderStream())) ouvido.cru += parte })().catch(() => {})
-  await expect.poll(() => ouvido.cru).toContain('retry:')
-  return ouvido
 }
 /** O total e o número do grupo cabem dentro da etiqueta. */
 const etiquetasInteiras = async (caixa: ReturnType<typeof naBandeja>, onde: string) =>
@@ -115,7 +105,9 @@ test('a secreta não chega a quem joga, e revelar mostra a mesma rolagem', async
   await foto(page, name, 'em-segredo')
   await foto(page, name, 'em-segredo-bandeja', '.mesa-bandeja')
   await page.waitForTimeout(1_000)
-  for (const { cru } of [antes, depois]) { expect(cru).not.toMatch(/data:|event:/); expect(cru).not.toContain('Emboscada') }
+  // Ao conectar vem só a situação da rolagem em conjunto: não há nenhuma.
+  const SEM_CONJUNTO = 'event: joint\ndata: {"joint":null}\n\n'
+  for (const { cru } of [antes, depois]) { expect(cru.replace(SEM_CONJUNTO, '')).not.toMatch(/data:|event:/); expect(cru).not.toContain('Emboscada') }
   expect(await pessoas(jogadora).count()).toBe(0)
   await expect(suspense(jogadora)).toHaveCount(0)
 
