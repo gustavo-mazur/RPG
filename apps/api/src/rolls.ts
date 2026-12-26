@@ -16,7 +16,7 @@ type Owner = ReturnType<typeof profile>;
 const die = z.strictObject({
   faces: z.union([4, 6, 8, 10, 12, 20].map(n => z.literal(n))), value: z.int().min(1).max(20), kept: z.boolean(),
 }).refine(d => d.value <= d.faces);
-const rolled = z.strictObject({
+export const rolled = z.strictObject({
   id: z.string().min(1).max(100), test: z.string().trim().min(1).max(120), set: z.enum(diceSets),
   dice: z.array(die).min(1).max(30), total: z.int().min(-100_000).max(100_000).nullable(),
   only: z.int().min(0).max(29).nullable(), // o único dado que caiu, numa rerrolagem
@@ -31,12 +31,14 @@ const rolledByMaster = z.strictObject({
 });
 const painted = z.strictObject({ color: z.enum(diceColors) });
 
-export type Roll = z.infer<typeof rolled> & { characterId: string; name: string; color: DiceColor };
+export type Rolled = z.infer<typeof rolled>;
+export type Roll = Rolled & { characterId: string; name: string; color: DiceColor };
 export type MasterRoll = z.infer<typeof rolledByMaster> & { color: DiceColor; revealed: boolean };
 export type DiceView = { campaignId: string | null; color: DiceColor | null; taken: DiceColor[] };
 
 // O bastante para quem volta à tela Jogar achar os dados que ainda estão na caixa dos outros.
 const RECENT = 12_000;
+const RELEASED = 5 * 60_000; // quem perdeu a conexão esperando os outros ainda vê os dados caírem
 const HEARTBEAT = 25_000; // o túnel e os navegadores derrubam conexões mudas
 const LIFETIME = 30 * 60_000; // o navegador reconecta sozinho, e o login é conferido de novo
 const PER_USER = 6;
@@ -46,17 +48,30 @@ const PER_DAY = 500;
 const SWEEP = 10 * 60_000;
 
 type Listener = { userId: string; campaignId: string; res: Response; timers: NodeJS.Timeout[] };
-type Audience = { masterId: string; players: Set<string> };
+export type Audience = { masterId: string; players: Set<string> };
 /** `name` nulo é a rolagem de jogador: sem nome de evento, como as páginas já abertas esperam. */
-type Sent = { key: string; name: 'master' | 'suspense' | null; data: object; hidden: boolean };
+type Sent = {
+  key: string; name: 'master' | 'suspense' | 'joint' | 'release' | null; data: (age: number) => object; hidden: boolean;
+  /** As de uma soltura, que a troca de um dado ainda atualiza. */
+  rolls?: Roll[];
+};
 type Line = { at: number } & DayRoll;
 type DayRoll = { kind: 'player'; roll: Roll } | { kind: 'master'; roll: MasterRoll; shown: number };
+
+const aged = (data: object) => (age: number) => ({ ...data, age });
+const lasts = (sent: Sent) => sent.name === 'release' ? RELEASED : RECENT;
+
+// O identificador vem do aparelho: com a ficha junto, ninguém troca a rolagem de outra pessoa.
+export const signed = (roll: Rolled, { characterId, name, color }: Pick<Roll, 'characterId' | 'name' | 'color'>): Roll => ({
+  ...roll, id: characterId + ':' + roll.id, characterId, name: name.trim() || 'Sem nome', color,
+});
 
 // Rolagens da instância única do playtest. Nada vai para o banco nem para o histórico da ficha.
 @Injectable()
 export class Rolls implements OnModuleDestroy {
   private listeners = new Set<Listener>();
   private recent: (Sent & { at: number; campaignId: string })[] = [];
+  private joints = new Map<string, object>(); // só a parte pública do chamado aberto: os valores ficam em `Joints`
   private day = new Map<string, Line[]>();
   private sent = new Map<string, number[]>();
   // A campanha que parou de jogar também libera a memória.
@@ -78,10 +93,11 @@ export class Rolls implements OnModuleDestroy {
     res.write('retry: 3000\n\n');
     const now = Date.now();
     for (const sent of this.recent) {
-      if (sent.campaignId === campaignId && now - sent.at < RECENT && (!sent.hidden || role === 'master')) {
+      if (sent.campaignId === campaignId && now - sent.at < lasts(sent) && (!sent.hidden || role === 'master')) {
         this.write(res, sent, now - sent.at);
       }
     }
+    this.write(res, this.joint(campaignId), 0);
   }
 
   allow(userId: string) {
@@ -92,12 +108,40 @@ export class Rolls implements OnModuleDestroy {
     this.sent.set(userId, [...times, now]);
   }
 
-  // O mesmo identificador é a troca de um dado: a linha muda no lugar e guarda a hora em que foi feita.
   play(campaignId: string, roll: Roll, audience: Audience) {
+    this.record(campaignId, roll);
+    // Sem isto, quem conecta depois receberia da soltura o valor antigo. A troca em segredo fica fora dela.
+    if (!roll.hidden) for (const sent of this.recent) if (sent.campaignId === campaignId) {
+      sent.rolls = sent.rolls?.map(r => r.id === roll.id ? { ...roll, only: null } : r);
+    }
+    this.publish(campaignId, { key: roll.id, name: null, data: aged(roll), hidden: roll.hidden }, audience);
+  }
+
+  /** Os dados de uma rolagem em conjunto, todos em um evento só. */
+  release(campaignId: string, { id, skill }: { id: string; skill: string | null }, rolls: Roll[], audience: Audience) {
+    for (const roll of rolls) this.record(campaignId, roll);
+    const sent: Sent = {
+      key: id, name: 'release', hidden: false, rolls,
+      data: age => ({ id, skill, rolls: sent.rolls!.map(roll => ({ ...roll, age })), age }),
+    };
+    this.publish(campaignId, sent, audience);
+  }
+
+  /** O chamado mudou, ou acabou. Quem conecta depois recebe o último. */
+  showJoint(campaignId: string, joint: object | null, audience: Audience) {
+    if (joint) this.joints.set(campaignId, joint); else this.joints.delete(campaignId);
+    this.send(campaignId, this.joint(campaignId), audience);
+  }
+
+  private joint(campaignId: string): Sent {
+    return { key: 'joint', name: 'joint', data: () => ({ joint: this.joints.get(campaignId) ?? null }), hidden: false };
+  }
+
+  // O mesmo identificador é a troca de um dado: a linha muda no lugar e guarda a hora em que foi feita.
+  private record(campaignId: string, roll: Roll) {
     const old = this.lines(campaignId).find(line => line.kind === 'player' && line.roll.id === roll.id);
     if (old) old.roll = roll;
     else this.add(campaignId, { at: Date.now(), kind: 'player', roll });
-    this.publish(campaignId, { key: roll.id, name: null, data: roll, hidden: roll.hidden }, audience);
   }
 
   // Um id repetido é o reenvio de quem perdeu a resposta: devolve a que já existe, pois só revelar muda uma secreta.
@@ -106,7 +150,7 @@ export class Rolls implements OnModuleDestroy {
     if (old) return { ...old.roll, age: Date.now() - old.shown };
     const now = Date.now();
     this.add(campaignId, { at: now, kind: 'master', roll, shown: now });
-    this.publish(campaignId, { key: roll.id, name: 'master', data: roll, hidden: roll.hidden }, audience);
+    this.publish(campaignId, { key: roll.id, name: 'master', data: aged(roll), hidden: roll.hidden }, audience);
     return { ...roll, age: 0 };
   }
 
@@ -116,12 +160,12 @@ export class Rolls implements OnModuleDestroy {
     if (line.roll.revealed) return { ...line.roll, age: Date.now() - line.shown };
     line.roll = { ...line.roll, hidden: false, revealed: true };
     line.shown = Date.now();
-    this.publish(campaignId, { key: rollId, name: 'master', data: line.roll, hidden: false }, audience);
+    this.publish(campaignId, { key: rollId, name: 'master', data: aged(line.roll), hidden: false }, audience);
     return { ...line.roll, age: 0 };
   }
 
   suspense(campaignId: string, audience: Audience) {
-    this.publish(campaignId, { key: 'suspense', name: 'suspense', data: {}, hidden: false }, audience);
+    this.publish(campaignId, { key: 'suspense', name: 'suspense', data: aged({}), hidden: false }, audience);
   }
 
   today(campaignId: string) {
@@ -132,6 +176,7 @@ export class Rolls implements OnModuleDestroy {
   /** A campanha foi excluída. */
   forget(campaignId: string) {
     this.day.delete(campaignId);
+    this.joints.delete(campaignId);
     this.recent = this.recent.filter(r => r.campaignId !== campaignId);
     for (const listener of [...this.listeners]) if (listener.campaignId === campaignId) this.close(listener);
   }
@@ -150,11 +195,15 @@ export class Rolls implements OnModuleDestroy {
     return this.lines(campaignId).find(line => line.kind === 'master' && line.roll.id === rollId) as Extract<Line, { kind: 'master' }> | undefined;
   }
 
-  // `audience` vem do banco a cada envio: quem saiu da campanha deixa de receber mesmo com a conexão aberta.
   private publish(campaignId: string, sent: Sent, audience: Audience) {
     const now = Date.now();
-    this.recent = this.recent.filter(r => now - r.at < RECENT && (r.campaignId !== campaignId || r.key !== sent.key));
-    this.recent.push({ ...sent, at: now, campaignId });
+    this.recent = this.recent.filter(r => now - r.at < lasts(r) && (r.campaignId !== campaignId || r.key !== sent.key));
+    this.recent.push(Object.assign(sent, { at: now, campaignId }));
+    this.send(campaignId, sent, audience);
+  }
+
+  // `audience` vem do banco a cada envio: quem saiu da campanha deixa de receber mesmo com a conexão aberta.
+  private send(campaignId: string, sent: Sent, audience: Audience) {
     for (const listener of [...this.listeners]) {
       if (listener.campaignId !== campaignId) continue;
       if (listener.userId === audience.masterId) this.write(listener.res, sent, 0);
@@ -164,7 +213,7 @@ export class Rolls implements OnModuleDestroy {
   }
 
   private write(res: Response, { name, data }: Sent, age: number) {
-    res.write((name ? `event: ${name}\n` : '') + 'data: ' + JSON.stringify({ ...data, age }) + '\n\n');
+    res.write((name ? `event: ${name}\n` : '') + 'data: ' + JSON.stringify(data(age)) + '\n\n');
   }
 
   private close(listener: Listener) {
@@ -181,7 +230,7 @@ export class Rolls implements OnModuleDestroy {
 }
 
 // As cores em uso e a da conta. Quem ainda não escolheu recebe uma livre; com todas em uso, a menos repetida.
-async function diceOf(em: EntityManager, campaignId: string, userId: string) {
+export async function diceOf(em: EntityManager, campaignId: string, userId: string) {
   const rows = await em.findBy(CampaignDice, { campaignId });
   const taken = rows.filter(row => row.userId !== userId).map(row => row.color);
   let color = rows.find(row => row.userId === userId)?.color;
@@ -202,7 +251,7 @@ async function paint(em: EntityManager, campaignId: string, userId: string, colo
   return { color, taken };
 }
 
-async function audienceOf(em: EntityManager, { id, masterId }: Campaign): Promise<Audience> {
+export async function audienceOf(em: EntityManager, { id, masterId }: Campaign): Promise<Audience> {
   const members = await em.findBy(CampaignMember, { campaignId: id });
   return { masterId, players: new Set(members.map(member => member.userId)) };
 }
@@ -250,10 +299,7 @@ export class RollsController {
       };
     });
     if (sent) {
-      // O identificador vem do aparelho: com a ficha junto, ninguém troca a rolagem de outra pessoa.
-      this.rolls.play(sent.campaignId, {
-        ...roll, id: id + ':' + roll.id, characterId: id, name: sent.name.trim() || 'Sem nome', color: sent.color,
-      }, sent.audience);
+      this.rolls.play(sent.campaignId, signed(roll, { characterId: id, name: sent.name, color: sent.color }), sent.audience);
     }
     return { ok: true };
   }

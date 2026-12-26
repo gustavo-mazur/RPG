@@ -11,6 +11,7 @@ import { owned, participant, participantAs, readable } from './access';
 import { view } from './characters';
 import { Database } from './db';
 import { Campaign, CampaignCharacter, CampaignDice, CampaignMember, Character, Note, User } from './entities';
+import { Joints } from './joint';
 import { portraitVersions, profileOf } from './profiles';
 import { Rolls } from './rolls';
 import { Account, Attempts, parse, profile, SignedIn } from './security';
@@ -121,7 +122,10 @@ async function changeCode(em: EntityManager, id: string) {
 @Controller('campaigns')
 @UseGuards(SignedIn)
 export class CampaignsController {
-  constructor(private readonly db: Database, private readonly attempts: Attempts, private readonly rolls: Rolls) {}
+  constructor(
+    private readonly db: Database, private readonly attempts: Attempts, private readonly rolls: Rolls,
+    private readonly joints: Joints,
+  ) {}
 
   @Get()
   list(@Account() owner: Owner) {
@@ -200,6 +204,7 @@ export class CampaignsController {
       await participantAs(em, owner.id, id, 'master');
       await em.delete(Campaign, { id });
     });
+    this.joints.forget(id);
     this.rolls.forget(id);
     return { ok: true };
   }
@@ -215,8 +220,8 @@ export class CampaignsController {
 
   // Na mesma transação: sai o jogador, saem as fichas dele e o convite muda.
   @Delete(':id/members/:userId')
-  expel(@Account() owner: Owner, @Param('id') id: string, @Param('userId') userId: string) {
-    return this.db.write(async em => {
+  async expel(@Account() owner: Owner, @Param('id') id: string, @Param('userId') userId: string) {
+    const code = await this.db.write(async em => {
       await participantAs(em, owner.id, id, 'master');
       if (!await em.existsBy(CampaignMember, { campaignId: id, userId })) {
         throw new NotFoundException('Jogador não encontrado.');
@@ -224,16 +229,19 @@ export class CampaignsController {
       await withdraw(em, id, userId);
       return changeCode(em, id);
     });
+    await this.joints.sync(id);
+    return code;
   }
 
   @Post(':id/leave')
   @HttpCode(200)
-  leave(@Account() owner: Owner, @Param('id') id: string) {
-    return this.db.write(async em => {
+  async leave(@Account() owner: Owner, @Param('id') id: string) {
+    await this.db.write(async em => {
       await participantAs(em, owner.id, id, 'player');
       await withdraw(em, id, owner.id);
-      return { ok: true };
     });
+    await this.joints.sync(id);
+    return { ok: true };
   }
 
   @Post(':id/characters')
@@ -256,15 +264,16 @@ export class CampaignsController {
   }
 
   @Delete(':id/characters/:characterId')
-  take(@Account() owner: Owner, @Param('id') id: string, @Param('characterId') characterId: string) {
-    return this.db.write(async em => {
+  async take(@Account() owner: Owner, @Param('id') id: string, @Param('characterId') characterId: string) {
+    await this.db.write(async em => {
       await participant(em, owner.id, id);
       await owned(em, owner.id, characterId);
       const taken = await em.delete(CampaignCharacter, { characterId, campaignId: id });
       if (!taken.affected) throw new NotFoundException('Personagem não encontrado.');
       await unlink(em, id, [characterId]);
-      return { ok: true };
     });
+    await this.joints.sync(id);
+    return { ok: true };
   }
 
   // Leitura do mestre: a ficha precisa estar nesta campanha, e quem decide o acesso é `readable`.

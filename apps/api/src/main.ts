@@ -6,6 +6,7 @@ import { AuthController } from './auth';
 import { CampaignsController } from './campaigns';
 import { CharactersController, SharedController } from './characters';
 import { Database } from './db';
+import { Joints, JointsController } from './joint';
 import { AreasController, MasterNotesController, NotesController } from './notes';
 import { ProfilesController } from './profiles';
 import { Rolls, RollsController } from './rolls';
@@ -22,9 +23,9 @@ class HealthController {
 @Module({
   controllers: [
     AuthController, CharactersController, ProfilesController, NotesController, AreasController, MasterNotesController,
-    CampaignsController, SharedController, RollsController, HealthController,
+    CampaignsController, SharedController, RollsController, JointsController, HealthController,
   ],
-  providers: [Database, Attempts, SignedIn, Rolls],
+  providers: [Database, Attempts, SignedIn, Rolls, Joints],
 })
 class ApiModule {}
 

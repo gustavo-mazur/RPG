@@ -31,24 +31,27 @@ const master = (change: object = {}) => ({
   ], ...change,
 });
 
-/** Uma conexão aberta, com as rolagens que já chegaram: as de jogador em `got`, os eventos com nome em `named`. */
+/** Uma conexão aberta: as rolagens de jogador em `got`, os eventos com nome em `named`, o chamado em `joints` e tudo, cru, em `raw`. */
 async function listen(t: TestContext, url: string, cookie: string) {
   const stop = new AbortController();
   t.after(() => stop.abort());
   const response = await fetch(url, { headers: { Cookie: cookie, Accept: 'text/event-stream' }, signal: stop.signal });
   const got: any[] = [];
   const named: { event: string; data: any }[] = [];
-  const state = { ended: false, got, named, response };
+  const joints: any[] = [];
+  const state = { ended: false, got, named, joints, raw: '', response };
   if (response.ok) void (async () => {
     let text = '';
     try {
       for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
+        state.raw += Buffer.from(chunk).toString();
         text += Buffer.from(chunk).toString();
         const parts = text.split('\n\n');
         text = parts.pop()!;
         for (const part of parts) {
           const [, event, data] = /^(?:event: (\w+)\n)?data: (.*)$/.exec(part) ?? [];
-          if (event) named.push({ event, data: JSON.parse(data) });
+          if (event === 'joint') joints.push(JSON.parse(data).joint);
+          else if (event) named.push({ event, data: JSON.parse(data) });
           else if (data) got.push(JSON.parse(data));
         }
       }
@@ -283,4 +286,224 @@ test('Excluir a campanha encerra as conexões dela', async t => {
   const b = await listen(t, `${url}/campaigns/${id}/rolls`, bia.cookie);
   await call(`/campaigns/${id}`, 'DELETE', undefined, mestre);
   await until(() => b.ended);
+});
+
+const D20 = [{ faces: 20, value: 19, kept: true }];
+const prepared = (joint: string, change: object = {}) => ({ joint, roll: roll({ id: 'segredo1', test: 'Teste-guardado', total: 98765, dice: D20, ...change }) });
+const LOST = 'Esta rolagem em conjunto já acabou ou não chamou esta ficha.';
+
+/** Um chamado aberto para as duas fichas, com o mestre e a Bia ouvindo. */
+async function called(t: TestContext, skill: string | null = 'luta') {
+  const s = await setup(t);
+  const path = `${s.url}/campaigns/${s.id}/rolls`, base = `/campaigns/${s.id}/joint`;
+  const m = await listen(t, path, s.mestre.cookie), b = await listen(t, path, s.bia.cookie);
+  await until(() => m.joints.length === 1 && b.joints.length === 1);
+  const joint = (await s.call(base, 'POST', { skill, characters: [s.brasa, s.vento] }, { ...s.mestre, status: 200 })).content;
+  const ready = (who: { cookie: string }, sheet: string, change: object = {}, status = 200) =>
+    s.call(`/characters/${sheet}/joint`, 'POST', prepared(joint.id, change), { ...who, status });
+  const today = async () => (await s.call(`/campaigns/${s.id}/rolls/today`, 'GET', undefined, s.mestre)).content;
+  const releases = (l: typeof m) => l.named.filter(e => e.event === 'release').map(e => e.data);
+  return { ...s, path, base, m, b, joint, ready, today, releases };
+}
+
+test('O chamado chega a todos, os valores esperam escondidos, e os dados caem juntos com o último pronto', async t => {
+  const { call, id, mestre, ana, bia, vento, brasa, m, b, joint, ready, today, releases, path } = await called(t);
+  const color = async (sheet: string, who: { cookie: string }) => (await call(`/characters/${sheet}/dice`, 'GET', undefined, who)).content.color;
+  const [av, ab] = [await color(vento, ana), await color(brasa, bia)];
+  const people = (v: boolean, b: boolean) => [
+    { characterId: vento, name: 'Vento', color: av, ready: v }, { characterId: brasa, name: 'Brasa', color: ab, ready: b },
+  ];
+  assert.deepEqual(joint, { id: joint.id, skill: 'luta', characters: people(false, false) });
+
+  const answer = await ready(ana, vento);
+  assert.deepEqual(answer.content, { ok: true });
+  await until(() => m.joints.length === 3 && b.joints.length === 3);
+  const late = await listen(t, path, ana.cookie), again = await listen(t, path, mestre.cookie);
+  await until(() => late.joints.length === 1 && again.joints.length === 1);
+  for (const l of [m, b]) assert.deepEqual(l.joints, [null, joint, { ...joint, characters: people(true, false) }]);
+  assert.deepEqual([late.joints[0], again.joints[0]], [m.joints[2], m.joints[2]]);
+  const list = await today();
+  assert.deepEqual(list, []);
+  const seen = [m.raw, b.raw, late.raw, again.raw, answer.bytes.toString(), JSON.stringify(list),
+    (await call(`/campaigns/${id}`, 'GET', undefined, mestre)).bytes.toString()].join();
+  for (const secret of ['98765', 'segredo1', 'Teste-guardado', '"value"', '"faces"']) assert.ok(!seen.includes(secret), secret);
+
+  await ready(bia, brasa, { id: 'outro', total: 7 });
+  await until(() => [m, b, late, again].every(l => l.joints.at(-1) === null && releases(l).length === 1));
+  const mine = { ...prepared('').roll, id: vento + ':segredo1', characterId: vento, name: 'Vento', color: av, age: 0 };
+  const other = { ...mine, id: brasa + ':outro', total: 7, characterId: brasa, name: 'Brasa', color: ab };
+  for (const l of [m, b, late, again]) {
+    assert.deepEqual(releases(l), [{ id: joint.id, skill: 'luta', rolls: [mine, other], age: 0 }]);
+    assert.ok(l.raw.indexOf('event: release') < l.raw.lastIndexOf('event: joint'));
+    assert.deepEqual(l.got, []);
+  }
+  assert.deepEqual((await today()).map((l: any) => [l.kind, l.roll.id]).sort(), [['player', mine.id], ['player', other.id]].sort());
+
+  // A troca do dado que conta é uma rolagem comum: atualiza a linha, e quem conecta depois recebe o valor novo.
+  await call(`/characters/${vento}/rolls`, 'POST', roll({ id: 'segredo1', total: 55, only: 0, dice: D20 }), ana);
+  await until(() => b.got.length === 1);
+  assert.deepEqual([b.got[0].id, b.got[0].total], [mine.id, 55]);
+  assert.equal((await today()).length, 2);
+  const after = await listen(t, path, ana.cookie);
+  await until(() => after.joints.length === 1);
+  assert.deepEqual(releases(after)[0].rolls.map((r: any) => [r.total, r.only]), [[55, null], [7, null]]);
+  // Já a troca em segredo não entra no reenvio.
+  await call(`/characters/${vento}/rolls`, 'POST', roll({ id: 'segredo1', total: 44444, hidden: true, dice: D20 }), ana);
+  const last = await listen(t, path, bia.cookie);
+  await until(() => last.joints.length === 1);
+  assert.ok(!last.raw.includes('44444'));
+});
+
+test('O mestre solta sem quem demora, com o nome e a cor da hora, e o reenvio não é erro', async t => {
+  const { call, db, base, mestre, ana, bia, vento, brasa, m, joint, ready, today, releases } = await called(t, null);
+  assert.equal(joint.skill, null);
+  const early = await call(base + '/release', 'POST', undefined, { ...mestre, status: 409 });
+  assert.equal(early.content.message, 'Ninguém está pronto ainda.');
+  await ready(ana, vento, { total: 1 });
+  await ready(ana, vento); // de novo, troca o preparo
+  const taken = (await call(`/characters/${vento}/dice`, 'GET', undefined, ana)).content;
+  const color = diceColors.find(c => c !== taken.color && !taken.taken.includes(c))!;
+  await call(`/characters/${vento}/dice`, 'PATCH', { color }, ana);
+  await db.write(async em => {
+    const { sheet } = await em.findOneByOrFail(Character, { id: vento });
+    await em.update(Character, { id: vento }, { sheet: { ...sheet, name: 'Ventania' } });
+  });
+  assert.deepEqual((await call(base + '/release', 'POST', undefined, { ...mestre, status: 200 })).content, { ok: true });
+  await until(() => m.joints.at(-1) === null && m.joints.length > 1);
+  assert.deepEqual(releases(m)[0].rolls.map((r: any) => [r.characterId, r.total, r.name, r.color]), [[vento, 98765, 'Ventania', color]]);
+
+  assert.deepEqual((await ready(ana, vento)).content, { ok: true });
+  assert.equal((await ready(ana, vento, { id: 'novo' }, 409)).content.message, LOST);
+  assert.equal((await ready(bia, brasa, {}, 409)).content.message, LOST);
+  assert.equal((await call(base + '/release', 'POST', undefined, { ...mestre, status: 409 })).content.message, 'Esta rolagem em conjunto já acabou.');
+  assert.equal((await today()).length, 1);
+  assert.equal(releases(m).length, 1);
+});
+
+test('Voltar a preparar e cancelar desfazem o pronto, e só cabe um chamado por vez', async t => {
+  const { call, base, mestre, ana, bia, vento, brasa, m, joint, ready, today, releases } = await called(t);
+  const again = { skill: null, characters: [vento] };
+  await call(base, 'POST', again, { ...mestre, status: 409 });
+  await ready(ana, vento);
+  for (let i = 0; i < 2; i++) await call(`/characters/${vento}/joint`, 'DELETE', undefined, { ...ana, status: 200 });
+  await ready(bia, brasa);
+  await until(() => m.joints.length === 5);
+  assert.deepEqual(m.joints.slice(2).map(j => j.characters.map((c: any) => c.ready)), [[true, false], [false, false], [false, true]]);
+  for (let i = 0; i < 2; i++) assert.deepEqual((await call(base, 'DELETE', undefined, { ...mestre, status: 200 })).content, { ok: true });
+  await ready(bia, brasa, {}, 409);
+  const next = (await call(base, 'POST', again, mestre)).content;
+  assert.notEqual(next.id, joint.id);
+  await call(`/characters/${brasa}/joint`, 'POST', prepared(next.id), { ...bia, status: 409 });
+  await until(() => m.joints.length === 7);
+  assert.equal(m.joints[5], null);
+  assert.deepEqual([releases(m), await today()], [[], []]);
+});
+
+test('Soltar, cancelar e ficar pronto no mesmo instante dão no máximo uma soltura', async t => {
+  const { call, base, mestre, ana, bia, vento, brasa, m, joint, ready, today, releases } = await called(t);
+  await ready(ana, vento);
+  const send = (path: string, method: string, who: { cookie: string }, body?: object) => call(path, method, body, who).then(() => 1, () => 0);
+  await Promise.all([
+    send(base + '/release', 'POST', mestre), send(`/characters/${brasa}/joint`, 'POST', bia, prepared(joint.id)),
+    send(base + '/release', 'POST', mestre), send(base, 'DELETE', mestre), send(`/characters/${vento}/joint`, 'POST', ana, prepared(joint.id)),
+  ]);
+  const next = (await call(base, 'POST', { skill: null, characters: [vento] }, mestre)).content;
+  await until(() => m.joints.at(-1)?.id === next.id);
+  assert.ok(releases(m).length <= 1);
+  assert.equal(m.joints.filter(j => j === null).length, 2);
+  assert.equal((await today()).length, releases(m)[0]?.rolls.length ?? 0);
+});
+
+test('Quem reconecta em até 5 minutos recebe a soltura com a idade certa', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const { url, id, ana, bia, vento, brasa, ready, releases, path } = await called(t);
+  await ready(ana, vento);
+  await ready(bia, brasa);
+  t.mock.timers.setTime(Date.now() + 299_000);
+  const late = await listen(t, path, ana.cookie);
+  await until(() => late.joints.length === 1);
+  const [{ age, rolls }] = releases(late);
+  assert.deepEqual([age, rolls.map((r: any) => r.age), late.got, late.joints], [299_000, [299_000, 299_000], [], [null]]);
+  t.mock.timers.setTime(Date.now() + 1_000);
+  const last = await listen(t, `${url}/campaigns/${id}/rolls`, bia.cookie);
+  await until(() => last.joints.length === 1);
+  assert.deepEqual([last.named, last.got], [[], []]);
+});
+
+test('O chamado esquecido vence em 30 minutos e avisa quem está conectado', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: Date.now() });
+  const { call, base, mestre, ana, bia, vento, brasa, m, b, ready, today, releases } = await called(t);
+  await ready(ana, vento);
+  await until(() => m.joints.length === 3);
+  t.mock.timers.tick(29 * 60_000);
+  await call(base, 'POST', { skill: null, characters: [vento] }, { ...mestre, status: 409 });
+  assert.equal(m.joints.length, 3);
+  t.mock.timers.tick(2 * 60_000);
+  await until(() => m.joints.length === 4 && b.joints.length === 4);
+  assert.deepEqual([m.joints[3], b.joints[3]], [null, null]);
+  await ready(bia, brasa, {}, 409);
+  assert.deepEqual([releases(m), await today()], [[], []]);
+  await call(base, 'POST', { skill: null, characters: [vento] }, { ...mestre, status: 200 });
+});
+
+test('A ficha que sai da campanha sai do chamado: solta se só sobram prontos, cancela se não sobra ninguém', async t => {
+  const { call, id, base, mestre, ana, bia, vento, brasa, m, joint, ready, releases } = await called(t);
+  await ready(ana, vento);
+  await call(`/campaigns/${id}/characters/${brasa}`, 'DELETE', undefined, bia);
+  await until(() => releases(m).length === 1);
+  assert.deepEqual(releases(m)[0].rolls.map((r: any) => r.characterId), [vento]);
+  await ready(bia, brasa, {}, 409);
+
+  const bring = () => call(`/campaigns/${id}/characters`, 'POST', { characterId: brasa }, bia);
+  const open = async (...characters: string[]) => (await call(base, 'POST', { skill: null, characters }, mestre)).content;
+  await bring();
+  await open(vento, brasa);
+  await call(`/campaigns/${id}/members/${bia.id}`, 'DELETE', undefined, mestre); // jogador removido
+  await until(() => m.joints.at(-1)?.characters.length === 1);
+  await call(`/characters/${vento}`, 'DELETE', undefined, ana); // ficha excluída, a última
+  await until(() => m.joints.at(-1) === null && m.joints.length > 4);
+  assert.equal(releases(m).length, 1);
+
+  const { code } = (await call(`/campaigns/${id}`, 'GET', undefined, mestre)).content;
+  await call('/campaigns/join', 'POST', { code }, bia);
+  await bring();
+  assert.notEqual((await open(brasa)).id, joint.id);
+  const count = m.joints.length;
+  await call(`/campaigns/${id}/leave`, 'POST', undefined, bia);
+  await until(() => m.joints.length > count && m.joints.at(-1) === null);
+  await call(base + '/release', 'POST', undefined, { ...mestre, status: 409 });
+});
+
+test('Excluir a campanha leva o chamado junto', async t => {
+  const { call, id, mestre, ana, vento, m, ready } = await called(t);
+  await call(`/campaigns/${id}`, 'DELETE', undefined, mestre);
+  await until(() => m.ended);
+  await ready(ana, vento, {}, 409);
+});
+
+test('Só o mestre chama e só o dono fica pronto, com fichas, perícias e dados possíveis', async t => {
+  const { call, id, base, mestre, ana, bia, fora, vento, brasa, joint, ready } = await called(t);
+  for (const who of [ana, fora]) {
+    await call(base, 'POST', { skill: null, characters: [vento] }, { ...who, status: 404 });
+    await call(base, 'DELETE', undefined, { ...who, status: 404 });
+    await call(base + '/release', 'POST', undefined, { ...who, status: 404 });
+  }
+  for (const who of [bia, mestre, fora]) {
+    await ready(who, vento, {}, 404);
+    await call(`/characters/${vento}/joint`, 'DELETE', undefined, { ...who, status: 404 });
+  }
+  for (const wrong of [{ hidden: true }, { only: 0 }, { dice: [] }, { extra: 1 }, { dice: [{ faces: 6, value: 7, kept: true }] }]) {
+    await ready(ana, vento, wrong, 400);
+  }
+  await call(`/characters/${vento}/joint`, 'POST', { joint: joint.id }, { ...ana, status: 400 });
+  await call(base, 'DELETE', undefined, mestre);
+  const alone = (await call('/characters', 'POST', {}, ana)).content.id;
+  await call(`/characters/${alone}/joint`, 'POST', prepared(joint.id), { ...ana, status: 409 });
+  for (const [body, message] of [
+    [{ skill: 'voar', characters: [vento] }, 'Escolha uma perícia da lista, ou deixe livre.'],
+    [{ skill: null, characters: [] }, 'Escolha pelo menos uma ficha.'],
+    [{ skill: null, characters: [vento, vento] }, 'Cada ficha entra uma vez só.'],
+    [{ skill: null, characters: [vento, alone] }, 'Escolha só fichas que estão na campanha.'],
+  ] as const) assert.match(JSON.stringify((await call(`/campaigns/${id}/joint`, 'POST', body, { ...mestre, status: 400 })).content), new RegExp(message));
+  await call(base, 'POST', { skill: null, characters: [brasa] }, { ...mestre, status: 200 });
 });

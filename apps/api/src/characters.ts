@@ -15,6 +15,7 @@ import { sheetSchema, type Sheet } from '@rpg/schemas';
 import { owned } from './access';
 import { Database } from './db';
 import { Campaign, CampaignCharacter, Character, CharacterView, Operation, Share } from './entities';
+import { Joints } from './joint';
 import { startAreas } from './notes';
 import { copyProfile, portraitFile, portraitVersions, profileOf } from './profiles';
 import { Account, digest, parse, profile, secret, SignedIn } from './security';
@@ -225,7 +226,7 @@ async function createCharacter(em: EntityManager, owner: string, sheet: Sheet, a
 @Controller('characters')
 @UseGuards(SignedIn)
 export class CharactersController {
-  constructor(private readonly db: Database) {}
+  constructor(private readonly db: Database, private readonly joints: Joints) {}
 
   @Get()
   list(@Account() owner: Owner) {
@@ -283,12 +284,15 @@ export class CharactersController {
   }
 
   @Delete(':id')
-  remove(@Account() owner: Owner, @Param('id') id: string) {
-    return this.db.write(async em => {
+  async remove(@Account() owner: Owner, @Param('id') id: string) {
+    const entry = await this.db.write(async em => {
+      const entry = await em.findOneBy(CampaignCharacter, { characterId: id });
       const deleted = await em.delete(Character, { owner: owner.id, id });
       if (!deleted.affected) throw new NotFoundException('Personagem não encontrado.');
-      return { ok: true };
+      return entry;
     });
+    if (entry) await this.joints.sync(entry.campaignId);
+    return { ok: true };
   }
 
   @Patch(':id')
