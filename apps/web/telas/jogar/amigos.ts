@@ -1,10 +1,12 @@
 import type { PessoaNaCaixa } from '@rpg/ui/src/dossie'
-import type { RolagemRecebida } from '../../rede/rolagens'
+import type { RolagemDoMestre, RolagemRecebida } from '../../rede/rolagens'
 
 /** Os dados caem em perto de dois segundos e ficam mais dez. */
 export const QUEDA = 2_000, NA_CAIXA = QUEDA + 10_000
 /** Num aparelho lento, ou com a caixa fora da tela, os dados demoram a parar. O total não espera mais do que isto. */
 export const PACIENCIA = 4_000
+/** Quanto fica o aviso de que o mestre rolou em segredo. */
+export const SUSPENSE = 10_000
 
 /** A rolagem de uma pessoa na caixa. `fase` é a do dado sozinho, numa rerrolagem, e a de todos. */
 export type NaCaixa = { rolagem: RolagemRecebida; desde: number; fase: 'so' | 'todos'; parou: boolean }
@@ -17,6 +19,24 @@ export function chegou(antes: readonly NaCaixa[], rolagem: RolagemRecebida, agor
   }
   return atual ? antes.with(i, nova) : [...antes, nova]
 }
+
+const DO_MESTRE = 'mestre:', REVELADA = ':revelada'
+/** Cada grupo do mestre ocupa um lugar, como se fosse uma pessoa. A rolagem nova dele tira todos os grupos da anterior. */
+export function chegouDoMestre(antes: readonly NaCaixa[], rolagem: RolagemDoMestre, agora: number): NaCaixa[] {
+  const { groups, revealed, ...r } = rolagem, doMestre = (a: NaCaixa) => a.rolagem.characterId.startsWith(DO_MESTRE)
+  // A revelada joga de novo, mesmo para quem já tinha visto a secreta: por isso o id muda.
+  const id = r.id + (revealed ? REVELADA : ''), atual = antes.find(doMestre), revelou = revealed && atual?.rolagem.id === r.id
+  const repetida = atual?.rolagem.id === id || atual?.rolagem.id === r.id + REVELADA, velha = !!atual && !revelou && agora - r.age < atual.desde
+  if (r.age >= NA_CAIXA || repetida || velha) return [...antes]
+  // Quem continua fica no mesmo índice: é ele que dá o lugar na caixa.
+  const ficam = antes.filter(a => !doMestre(a) || Number(a.rolagem.characterId.slice(DO_MESTRE.length)) < groups.length)
+  return groups.reduce<NaCaixa[]>((l, g, i) => chegou(l, {
+    ...r, ...g, id, characterId: DO_MESTRE + i, name: 'Mestre', test: groups.length > 1 ? `${r.test} ${i + 1}` : r.test, only: null,
+  }, agora), ficam)
+}
+/** Até quando fica o aviso do suspense. Um reenvio antigo não encurta o prazo nem traz o aviso de volta. */
+export const suspenseAte = (antes: number, age: number, agora: number) => age < SUSPENSE ? Math.max(antes, agora - age + SUSPENSE) : antes
+
 const atrasada = (a: NaCaixa, agora: number) => !a.parou && agora - a.desde >= PACIENCIA
 /** Tira quem passou do prazo e mostra o total de quem demorou a parar. */
 export const noPrazo = (lista: readonly NaCaixa[], agora: number): readonly NaCaixa[] =>
@@ -35,7 +55,7 @@ export function parou(lista: readonly NaCaixa[], ficha: string, vez: string | nu
 export function pessoa(a: NaCaixa): PessoaNaCaixa {
   const { rolagem: r } = a, dados = r.dice.map(d => ({ faces: d.faces as 20, valor: d.value, mantido: d.kept }))
   return {
-    id: r.characterId, vez: vezDe(a), conjunto: r.set, cor: r.color, nome: r.name, teste: r.test, parado: a.parou,
+    id: r.characterId, vez: vezDe(a), conjunto: r.set, cor: r.color, nome: r.name, teste: r.test, parado: a.parou, oculta: r.hidden,
     dados: a.fase === 'so' ? [{ ...dados[r.only!], mantido: true }] : dados, total: a.parou ? r.total : null,
   }
 }

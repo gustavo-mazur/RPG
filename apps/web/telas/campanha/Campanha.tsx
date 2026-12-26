@@ -20,6 +20,7 @@ export function Campanha({ id }: { id: string }) {
   const resumo = !c ? [] : c.role === 'player' ? ['Mestre ' + c.masterName]
     : ['Você é o mestre', ...contar([c.members.length, 'jogador', 'jogadores'])]
   const acoes = c && (c.role === 'master' ? <>
+    <Botao onClick={() => ir({ tela: 'rolagens', id })}>Mesa de rolagens</Botao>
     <span className="campanha-atalho"><Botao tipo="pequeno" onClick={() => document.getElementById('convite-da-campanha')?.scrollIntoView()}>Convidar</Botao></span>
     <Renomear id={id} nome={c.name} ocupado={parado} aoRenomear={recarregar} />
     <Confirmar acao="Excluir campanha" pergunta="Excluir a campanha?" confirma="Excluir" ocupado={parado}

@@ -3,6 +3,7 @@
 .conta-topo:has(~ .conta-area > :is(.campanha-mestre, .campanha-jogador)) h1 { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere }
 .conta-topo:has(~ .conta-area > [data-nome=longo]) h1 { font-size: 44px; line-height: .9 }
 .conta-topo:has(~ .conta-area > :is(.campanha-mestre, .campanha-jogador)) :is(.conta-resumo, .conta-acoes) { flex: none }
+.conta-topo:has(~ .conta-area > .campanha-mestre) .conta-acoes { align-items: center }
 .campanha-atalho { display: none }
 .campanha-botoes { display: flex; flex-wrap: wrap; gap: 8px }
 .campanha-mestre, .campanha-jogador { display: grid; gap: 22px; height: 100%; min-height: 0 }

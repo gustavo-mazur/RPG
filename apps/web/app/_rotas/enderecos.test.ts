@@ -40,6 +40,9 @@ describe('endereços', () => {
     expect(endereco({ tela: 'ficha', id: 'f', aba: 'mochila' })).toBe('/ficha/f?aba=mochila')
     expect(endereco({ tela: 'ficha', id: 'f', etapa: 3 })).toBe('/ficha/f/criacao?etapa=3')
   })
+  it('a mesa de rolagens fica dentro da campanha', () => {
+    expect(endereco({ tela: 'rolagens', id: 'c-1' })).toBe('/campanhas/c-1/rolagens')
+  })
   it('a volta sobrevive à codificação', () => {
     const volta = '/ficha/f?aba=mochila&x=1'
     const url = new URL(endereco({ tela: 'entrar', volta }), 'https://mesa.invalid')

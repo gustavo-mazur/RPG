@@ -12,15 +12,15 @@ type Props = { custo: number; motivo: string; inscricao: string; conjuracao: Con
 const COR = '#D9A6F0'
 
 /**
- * A mesa ritual da Tela A: mostra o selo da manifestação escolhida e, quando alguém da campanha rola, os dados dessa
- * pessoa. Tocar nela abre o painel, que tem a bandeja dos próprios dados. Enquanto ele ou a caixa ampliada está na
- * tela, aqui fica o desenho plano: só uma cena 3D existe por vez.
+ * A mesa ritual da Tela A: mostra o selo da manifestação escolhida e, quando alguém da campanha ou o mestre rola, os
+ * dados dessa pessoa. Tocar nela abre o painel, que tem a bandeja dos próprios dados. Enquanto ele ou a caixa
+ * ampliada está na tela, aqui fica o desenho plano: só uma cena 3D existe por vez.
  */
 export function MesaRitual({ aoAbrir, rotulo, ...selo }: Props) {
   const ocupada = useBandejaOcupada()
-  const { pessoas, aoParar } = useAmigos()
+  const { pessoas, aoParar, suspense } = useAmigos()
   const [ampliada, ampliar] = useState(false)
-  const caixa = <CaixaDaCampanha {...selo} pessoas={pessoas} aoPararGrupo={aoParar} />
+  const caixa = <CaixaDaCampanha {...selo} pessoas={pessoas} aoPararGrupo={aoParar} aviso={suspense ? 'O mestre rolou em segredo...' : undefined} />
   return <div className="jogar-ritual">
     {ocupada || ampliada ? <CaixaPlana conjunto="circuito" dados={[]} custo={selo.custo} motivo={selo.motivo} inscricao={selo.inscricao} cor={COR} pesos={pesosDe(selo.conjuracao)} /> : caixa}
     {aoAbrir && <button type="button" className="dv-nativo" aria-label={rotulo} title={rotulo} onClick={aoAbrir} />}
