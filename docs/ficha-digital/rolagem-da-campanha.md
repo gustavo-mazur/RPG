@@ -4,7 +4,7 @@
 
 Decisões do dono em 25/12/2026. Os dados de quem joga junto caem na caixa da tela Jogar, em tempo real. A entrega tem três partes: caixa e cores, tela do mestre, rolagem em conjunto.
 
-**Estado em 25/12/2026** — a parte 1 está no ar. Para voltar, as imagens antigas têm a etiqueta `antes-rolagens`, e o backup é `*-antes-rolagens.sqlite`. Falta conferir numa mesa de verdade, pelo link do ngrok e em celular real. A parte 2 está pronta e testada desde 26/12/2026, só em commits locais: falta o dono aprovar para publicar. A parte 3 não foi começada.
+**Estado em 25/12/2026** — a parte 1 está no ar. Para voltar, as imagens antigas têm a etiqueta `antes-rolagens`, e o backup é `*-antes-rolagens.sqlite`. Falta conferir numa mesa de verdade, pelo link do ngrok e em celular real. A parte 2 está no ar desde 26/12/2026; para voltar, etiqueta `antes-mesa-do-mestre` e backup `*-antes-mesa-do-mestre.sqlite`. A parte 3 está sendo feita, conforme o [plano](../superpowers/plans/2026-12-26-rolagem-em-conjunto.md).
 
 ## Caixa e cores (parte 1)
 
