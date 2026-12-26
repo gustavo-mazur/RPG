@@ -4,7 +4,7 @@
 
 Decisões do dono em 25/12/2026. Os dados de quem joga junto caem na caixa da tela Jogar, em tempo real. A entrega tem três partes: caixa e cores, tela do mestre, rolagem em conjunto.
 
-**Estado em 25/12/2026** — a parte 1 está pronta e testada no código, ainda fora do site publicado. As partes 2 e 3 não foram começadas.
+**Estado em 25/12/2026** — a parte 1 está no ar. Para voltar, as imagens antigas têm a etiqueta `antes-rolagens`, e o backup é `*-antes-rolagens.sqlite`. Falta conferir numa mesa de verdade, pelo link do ngrok e em celular real. As partes 2 e 3 não foram começadas.
 
 ## Caixa e cores (parte 1)
 
