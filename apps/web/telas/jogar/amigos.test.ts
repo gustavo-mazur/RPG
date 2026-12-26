@@ -59,7 +59,7 @@ it('cada grupo do mestre tem o seu lugar, e o número só aparece com mais de um
   expect(chegouDoMestre([], doMestre(), 0).map(pessoa)).toMatchObject([{ id: 'mestre:0', nome: 'Mestre', teste: 'Guarda · Ataque', cor: 'vermelho', conjunto: 'astrolabio' }])
   const l = noPrazo(chegouDoMestre([], doMestre({ groups: [11, 12, 13, 14, 15, 16].map(grupo) }), 0), PACIENCIA).map(pessoa)
   expect(l.map(p => p.id)).toEqual([0, 1, 2, 3, 4, 5].map(i => 'mestre:' + i))
-  expect(l[1]).toMatchObject({ teste: 'Guarda · Ataque 2', dados: [{ faces: 20, valor: 12, mantido: true }], total: 14 })
+  expect(l[1]).toMatchObject({ teste: 'Guarda · Ataque', grupo: 2, dados: [{ faces: 20, valor: 12, mantido: true }], total: 14 })
 })
 it('a rolagem nova do mestre tira todos os grupos da anterior e deixa os jogadores no lugar', () => {
   let l = chegouDoMestre([], doMestre({ groups: [grupo(1), grupo(2), grupo(3)] }), 0)

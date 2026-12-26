@@ -266,17 +266,30 @@ button.dv-rolagem-miolo { text-align: center }
 /* A caixa com os dados de quem está na campanha. */
 .dv-caixa-campanha { position: relative; width: 100%; height: 100% }
 .dv-caixa-tudo { position: absolute; inset: 0; transform-origin: 50% 0; transition: scale .35s var(--dv-curva-assentar) }
-.dv-caixa-pessoas { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; list-style: none; pointer-events: none; overflow: hidden }
+.dv-caixa-pessoas { container-type: inline-size; position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; list-style: none; pointer-events: none; overflow: hidden }
 .dv-caixa-pessoas li { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: center; gap: 5px; box-sizing: border-box; max-width: var(--l); padding: 2px 6px 2px 0; border: 2px solid var(--dv-tinta); background: var(--dv-folha-luz); color: var(--dv-tinta); translate: -50% -50%; white-space: nowrap; font: 750 14px/16px var(--dv-fonte-texto); transition: left .35s, top .35s }
 .dv-caixa-pessoas li::before { content: ""; flex: none; align-self: stretch; width: 8px; margin: -2px 0; background: var(--cor); border-right: 2px solid var(--dv-tinta) }
 .dv-caixa-pessoas span { flex: 0 1 auto; min-width: 3ch; overflow: hidden; text-overflow: ellipsis }
-.dv-caixa-pessoas span:nth-child(2) { flex: none; max-width: 50%; font-weight: 500 }
+.dv-caixa-pessoas span:nth-child(2) { flex: none; max-width: calc(var(--l) / 2); font-weight: 500 }
+/* O número do grupo nunca é cortado: é só por ele que se sabe de quem é o total. */
+.dv-caixa-pessoas small { flex: none; font-size: inherit }
+.dv-caixa-pessoas small ~ b { padding-left: 5px; border-left: 1.75px solid }
 .dv-caixa-pessoas b { flex: none; font-size: 17px }
 .dv-caixa-pessoas i { display: grid; place-items: center; flex: none; align-self: stretch; width: 20px; margin: -2px 0; background: var(--dv-chassi); color: var(--dv-folha-luz) }
-/* Com o cadeado sobra menos lugar: o teste cede antes do nome. */
-.dv-caixa-pessoas li:has(> i) > span:nth-child(2) { flex: 0 4 auto }
+/* Com o cadeado ou o número sobra menos lugar: o teste cede antes do nome. */
+.dv-caixa-pessoas li:has(> :is(i, small)) > span:nth-child(2) { flex: 0 4 auto }
 .dv-caixa-pessoas li > i:last-child { margin-right: -6px }
 .dv-caixa-pessoas[data-muitas] span:nth-child(2) { display: none }
+/* No celular, com muita gente: a cor e o número dizem o grupo, e a etiqueta escura, sem o cadeado, diz que é segredo. */
+.dv-caixa-pessoas li[data-apertada] { gap: 3px; padding-right: 3px }
+/* A quebra em qualquer letra mostra só letras inteiras: as que não cabem vão para a linha de baixo, escondida. */
+.dv-caixa-pessoas li[data-apertada] > span { min-width: 0; height: 16px; font-size: 13px; white-space: normal; word-break: break-all }
+.dv-caixa-pessoas li[data-apertada]:has(> small) > span, .dv-caixa-pessoas li[data-sem-nome] > span:first-child { display: none }
+.dv-caixa-pessoas li[data-sem-nome] > span { max-width: none }
+.dv-caixa-pessoas li[data-apertada] > small ~ b { padding-left: 3px }
+.dv-caixa-pessoas li[data-apertada] > b { font-size: 16px }
+.dv-caixa-pessoas li[data-apertada]:has(> i) { background: var(--dv-chassi); color: var(--dv-folha-luz) }
+.dv-caixa-pessoas li[data-apertada] > i { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%) }
 @media (prefers-reduced-motion: reduce) { .dv-caixa-pessoas li { transition: none } }
 
 /* O aviso não recebe clique. Com a caixa vazia ele fica sobre o selo; com dados, na faixa que a caixa deixou embaixo. */
@@ -293,6 +306,7 @@ button.dv-rolagem-miolo { text-align: center }
 .dv-dia { box-sizing: border-box; min-width: 0; min-height: 0; height: 100%; overflow: hidden auto; overscroll-behavior: contain; color: var(--dv-tinta) }
 .dv-dia.dv-dia:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: -3px }
 .dv-dia ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 4px; list-style: none }
+.dv-dia-linha.dv-dia-linha:focus-visible { outline: 3px solid var(--dv-tinta); outline-offset: -1px }
 .dv-dia-linha { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; padding: 8px 10px 14px 22px; content-visibility: auto; contain-intrinsic-size: auto 92px }
 .dv-dia-cor { position: absolute; z-index: -1; inset: 3px auto 9px 3px; width: 11px; background: var(--cor); border-right: 2px solid var(--dv-tinta); clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px), 0 8px) }
 .dv-dia-linha > header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px }

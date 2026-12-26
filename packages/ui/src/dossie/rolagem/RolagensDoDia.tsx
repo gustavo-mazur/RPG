@@ -44,7 +44,7 @@ export function RolagensDoDia({ itens, aoRevelar, ocupado, vazio = 'Nenhuma rola
 }
 
 function Linha({ id, nome, teste, hora, cor, conjunto, oculta, revelada, podeRevelar, grupos, aoRevelar, ocupado, parado }: LinhaDoDia & { aoRevelar: (id: string) => void; ocupado: boolean; parado: boolean }) {
-  return <li className="dv-dia-linha" style={{ '--cor': corDosIcones(conjunto, cor) } as CSSProperties}>
+  return <li className="dv-dia-linha" tabIndex={-1} style={{ '--cor': corDosIcones(conjunto, cor) } as CSSProperties}>
     <Moldura desenho={REGISTRO} /><i className="dv-dia-cor" aria-hidden />
     <header><b title={nome}>{nome}</b><time>{hora}</time></header>
     <p title={teste}>{teste}</p>
@@ -57,7 +57,11 @@ function Linha({ id, nome, teste, hora, cor, conjunto, oculta, revelada, podeRev
     </div>)}
     {(oculta || revelada || podeRevelar) && <footer>
       {oculta ? <span className="dv-dia-marca" data-oculta><Segredo />Em segredo</span> : revelada && <span className="dv-dia-marca"><Segredo aberto />Revelada</span>}
-      {podeRevelar && <Botao tipo="pequeno" disabled={parado} aria-label={`${ocupado ? 'Revelando' : 'Revelar'}: ${teste}`} onClick={() => aoRevelar(id)}>{ocupado ? 'Revelando…' : 'Revelar'}</Botao>}
+      {podeRevelar && <Botao tipo="pequeno" disabled={parado} aria-label={`${ocupado ? 'Revelando' : 'Revelar'}: ${teste}`} onClick={e => {
+        // O botão some ao revelar: o foco fica na linha, e não volta ao começo da página.
+        e.currentTarget.closest('li')!.focus({ preventScroll: true })
+        aoRevelar(id)
+      }}>{ocupado ? 'Revelando…' : 'Revelar'}</Botao>}
     </footer>}
   </li>
 }

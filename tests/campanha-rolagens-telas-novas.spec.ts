@@ -1,52 +1,13 @@
-import { join } from 'node:path'
-import type { Browser, Page, PlaywrightWorkerArgs } from '@playwright/test'
-import { Api, createAccount, expect, test, type Account } from './support/fixtures'
+import type { Page } from '@playwright/test'
+import { abrirJogar as abrir, campanha, foto, pessoas, rolar, tamanho, type Jogador } from './support/campanha'
+import { expect, test } from './support/fixtures'
 import { sobra } from './support/medida'
-import { recruit } from './support/sheets'
 
 /**
  * Os dados de quem joga junto, na caixa da aba Jogar. No computador (1919 × 909) e no celular (390 × 844).
  * Com `E2E_CAPTURAS=<pasta>`, guarda uma imagem de cada situação.
  */
-const tamanho = (nome: string) => nome === 'celular' ? { width: 390, height: 844 } : { width: 1919, height: 909 }
-type Jogador = { api: Api; ficha: string; conta: Account }
-type Pw = PlaywrightWorkerArgs['playwright']
-
-async function campanha(playwright: Pw, baseURL: string, nomes: string[]) {
-  const novo = async (conta: Account) => new Api(await playwright.request.newContext({ baseURL, storageState: conta.state }))
-  const conta = await createAccount(playwright, baseURL, 'mestre'), mestre = await novo(conta)
-  const { id } = await mestre.call<{ id: string }>('POST', '/campaigns', { name: 'Porto Cinza' })
-  const { code } = await mestre.call<{ code: string }>('GET', '/campaigns/' + id)
-  const jogadores: Jogador[] = []
-  for (const nome of nomes) {
-    const conta = await createAccount(playwright, baseURL, 'jogador'), api = await novo(conta)
-    await api.call('POST', '/campaigns/join', { code })
-    const { id: ficha } = await api.ready(recruit(nome))
-    await api.call('POST', `/campaigns/${id}/characters`, { characterId: ficha })
-    jogadores.push({ api, ficha, conta })
-  }
-  return { id, mestre, jogadores }
-}
-const rolar = (j: Jogador, id: string, mudanca: object = {}) => j.api.call('POST', `/characters/${j.ficha}/rolls`, {
-  id, test: 'Luta', set: 'circuito', total: 21, only: null, hidden: false,
-  dice: [{ faces: 20, value: 17, kept: true }, { faces: 6, value: 4, kept: true }, { faces: 8, value: 1, kept: false }, { faces: 4, value: 3, kept: false }], ...mudanca,
-})
-async function abrir(browser: Browser, j: Jogador, projeto: string) {
-  const contexto = await browser.newContext({ storageState: j.conta.state, viewport: tamanho(projeto) })
-  const page = await contexto.newPage()
-  const ouvindo = page.waitForResponse(r => r.url().endsWith('/rolls') && r.request().method() === 'GET', { timeout: 40_000 })
-  await page.goto(`/ficha/${j.ficha}?aba=jogar`, { timeout: 60_000 })
-  expect((await ouvindo).status()).toBe(200)
-  await page.locator('.jogar-ritual').scrollIntoViewIfNeeded()
-  await expect(page.locator('.jogar-ritual canvas')).toBeVisible({ timeout: 20_000 })
-  return page
-}
-const pessoas = (page: Page) => page.locator('.jogar-ritual > .dv-caixa-campanha .dv-caixa-pessoas li')
 const painel = (page: Page) => page.locator('dialog.dv-rolagem[open]')
-async function foto(page: Page, projeto: string, nome: string, so?: string) {
-  const pasta = process.env.E2E_CAPTURAS
-  if (pasta) await (so ? page.locator(so).first() : page).screenshot({ path: join(pasta, `${projeto}-${nome}.png`) })
-}
 
 test('o amigo rola no painel, e os dados caem na minha caixa com o nome e o total', async ({ browser, playwright, baseURL }, { project: { name } }) => {
   test.setTimeout(150_000)

@@ -79,6 +79,8 @@
 @media (max-width: 760px) {
   .conta-topo:has(~ .conta-area > .mesa-do-mestre) .conta-resumo { max-width: 100% }
   .conta-topo:has(~ .conta-area > .mesa-do-mestre) h1 { flex: 1 1 100% }
+  /* Embaixo ele cobriria os botões de rolar. */
+  .conta-topo:has(~ .conta-area > .mesa-do-mestre) .conta-aviso { inset: 10px 10px auto }
   .mesa-do-mestre { display: flex; flex-direction: column; gap: 12px; height: auto }
   .mesa-centro { grid-template-rows: clamp(230px, 34dvh, 320px) auto; padding-top: 0 }
   .mesa-suspense { justify-content: flex-start }
@@ -88,8 +90,10 @@
   .mesa-dados .dv-rolagem-contador { gap: 12px }
   .mesa-dados .dv-rolagem-contador output { min-width: 46px }
   .mesa-par { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .mesa-par .dv-rolagem-alvo .dv-metalico .dv-tampa { width: 44px; height: 44px }
   /* Presos embaixo enquanto a folha está na tela: rolar não pede ir até o fim dela. */
   .mesa-acoes { position: sticky; z-index: 4; bottom: 0; margin: 0 -8px; padding: 8px 8px 10px; background: var(--dv-folha) }
+  .mesa-escolhas :is(button, input) { scroll-margin-bottom: 200px }
   .mesa-acoes .dv-campos-face { padding-inline: 6px; font-size: 22px; justify-content: center }
   .mesa-acoes .dv-campos-face > .dv-parafuso { display: none }
   .mesa-dia > .dv-painel-miolo { height: min(70dvh, 560px); flex: none }

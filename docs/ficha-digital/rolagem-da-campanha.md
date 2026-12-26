@@ -4,7 +4,7 @@
 
 Decisões do dono em 25/12/2026. Os dados de quem joga junto caem na caixa da tela Jogar, em tempo real. A entrega tem três partes: caixa e cores, tela do mestre, rolagem em conjunto.
 
-**Estado em 25/12/2026** — a parte 1 está no ar. Para voltar, as imagens antigas têm a etiqueta `antes-rolagens`, e o backup é `*-antes-rolagens.sqlite`. Falta conferir numa mesa de verdade, pelo link do ngrok e em celular real. As partes 2 e 3 não foram começadas.
+**Estado em 25/12/2026** — a parte 1 está no ar. Para voltar, as imagens antigas têm a etiqueta `antes-rolagens`, e o backup é `*-antes-rolagens.sqlite`. Falta conferir numa mesa de verdade, pelo link do ngrok e em celular real. A parte 2 está pronta e testada desde 26/12/2026, só em commits locais: falta o dono aprovar para publicar. A parte 3 não foi começada.
 
 ## Caixa e cores (parte 1)
 
@@ -29,6 +29,9 @@ Decisões do dono em 25/12/2026. Os dados de quem joga junto caem na caixa da te
 | Secreta ou pública | Dois botões lado a lado, "Rolar em segredo", em destaque, e "Rolar para todos" |
 | Suspense | Os jogadores não sabem que houve uma secreta. "Fazer suspense" mostra a eles só "O mestre rolou em segredo...", mesmo sem rolagem nenhuma |
 | Revelar | Cada secreta da lista tem "Revelar": os dados caem na caixa de todos com o mesmo resultado. Não dá para esconder de novo |
+| Quem revela o quê | O mestre só revela as próprias secretas. A oculta de um jogador fica entre os dois |
+| "Do dia" | As últimas 12 horas, para a sessão que passa da meia-noite não perder a lista. Fica na memória da API: reiniciá-la esvazia a lista |
+| Endereço | `/campanhas/:id/rolagens`, pelo botão "Mesa de rolagens" da campanha |
 
 ## Rolagem em conjunto (parte 3)
 

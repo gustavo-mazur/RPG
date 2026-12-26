@@ -9,10 +9,10 @@ export const PACIENCIA = 4_000
 export const SUSPENSE = 10_000
 
 /** A rolagem de uma pessoa na caixa. `fase` é a do dado sozinho, numa rerrolagem, e a de todos. */
-export type NaCaixa = { rolagem: RolagemRecebida; desde: number; fase: 'so' | 'todos'; parou: boolean }
+export type NaCaixa = { rolagem: RolagemRecebida & { grupo?: number }; desde: number; fase: 'so' | 'todos'; parou: boolean }
 
 /** Uma pessoa tem uma rolagem na caixa: a nova tira a anterior. A mesma rolagem de novo só muda o que conta. */
-export function chegou(antes: readonly NaCaixa[], rolagem: RolagemRecebida, agora: number): NaCaixa[] {
+export function chegou(antes: readonly NaCaixa[], rolagem: NaCaixa['rolagem'], agora: number): NaCaixa[] {
   const i = antes.findIndex(a => a.rolagem.characterId === rolagem.characterId), atual = antes[i]
   const nova: NaCaixa = atual?.rolagem.id === rolagem.id ? { ...atual, rolagem } : {
     rolagem, desde: agora - rolagem.age, fase: rolagem.only === null || rolagem.age >= QUEDA ? 'todos' : 'so', parou: rolagem.age >= QUEDA,
@@ -31,7 +31,7 @@ export function chegouDoMestre(antes: readonly NaCaixa[], rolagem: RolagemDoMest
   // Quem continua fica no mesmo índice: é ele que dá o lugar na caixa.
   const ficam = antes.filter(a => !doMestre(a) || Number(a.rolagem.characterId.slice(DO_MESTRE.length)) < groups.length)
   return groups.reduce<NaCaixa[]>((l, g, i) => chegou(l, {
-    ...r, ...g, id, characterId: DO_MESTRE + i, name: 'Mestre', test: groups.length > 1 ? `${r.test} ${i + 1}` : r.test, only: null,
+    ...r, ...g, id, characterId: DO_MESTRE + i, name: 'Mestre', grupo: groups.length > 1 ? i + 1 : undefined, only: null,
   }, agora), ficam)
 }
 /** Até quando fica o aviso do suspense. Um reenvio antigo não encurta o prazo nem traz o aviso de volta. */
@@ -55,7 +55,7 @@ export function parou(lista: readonly NaCaixa[], ficha: string, vez: string | nu
 export function pessoa(a: NaCaixa): PessoaNaCaixa {
   const { rolagem: r } = a, dados = r.dice.map(d => ({ faces: d.faces as 20, valor: d.value, mantido: d.kept }))
   return {
-    id: r.characterId, vez: vezDe(a), conjunto: r.set, cor: r.color, nome: r.name, teste: r.test, parado: a.parou, oculta: r.hidden,
+    id: r.characterId, vez: vezDe(a), conjunto: r.set, cor: r.color, nome: r.name, teste: r.test, grupo: r.grupo, parado: a.parou, oculta: r.hidden,
     dados: a.fase === 'so' ? [{ ...dados[r.only!], mantido: true }] : dados, total: a.parou ? r.total : null,
   }
 }

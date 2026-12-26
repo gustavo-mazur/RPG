@@ -24,17 +24,18 @@ const EM_CIMA=88
 export type Rotulo={esquerda:number,topo:number,/** Quanto cabe na faixa. */largura:number}
 /**
  * Onde escrever o nome de cada um, em porcentagem da caixa. São duas faixas, na borda de cima e na de baixo, onde não há
- * dados: cada etiqueta fica na faixa mais perto dos dados dela e na mesma ordem. Quem está no meio, embaixo dos seus.
+ * dados: cada etiqueta fica na faixa mais perto dos dados dela e na mesma ordem. A de quem está no meio fica no vão entre
+ * os dados dele e os da roda.
  */
 export function rotulos(aspecto:number,n:number):Rotulo[]{
   const {camera,arena}=enquadrar(aspecto),p=new Vector3(),altura=(z:number)=>(1-p.set(0,0,z).project(camera).y)*50
   const nos=lugares(n).map((l,i)=>({...l,i})),saida:Rotulo[]=[]
   const meio=n>=7?nos.shift():undefined
-  if(meio)saida[0]={esquerda:50,topo:altura(meio.raio*arena.z*.85),largura:30}
+  if(meio)saida[0]={esquerda:50,topo:altura((1-meio.raio/FOLGA)/2*arena.z),largura:34}
   const cima=nos.filter(l=>l.z<-1e-6),baixo=nos.filter(l=>l.z>=-1e-6)
   for(const [faixa,z,total] of [[cima,-1,EM_CIMA],[baixo,1,100]] as const)
     faixa.toSorted((a,b)=>a.x-b.x).forEach((l,k)=>{
-      saida[l.i]={esquerda:(k+.5)/faixa.length*total,topo:altura(z*(arena.z+BORDA)),largura:Math.min(46,total/faixa.length-1.5)}
+      saida[l.i]={esquerda:(k+.5)/faixa.length*total,topo:altura(z*(arena.z+BORDA)),largura:Math.min(faixa.length<2?70:46,total/faixa.length-1.5)}
     })
   return saida
 }
