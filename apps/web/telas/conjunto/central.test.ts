@@ -4,7 +4,7 @@ import type { RolagemEmConjunto, RolagemEnviada, RolagemRecebida, Soltura } from
 import { NA_CAIXA, PACIENCIA, pessoa } from '../jogar/amigos'
 import type { Preparado } from '../rolagem/chamado'
 import { criarCentral } from './central'
-import { CANCELOU, NO_AVISO, SEM_VOCE } from './estado'
+import { ACABOU, NO_AVISO, SEM_VOCE } from './estado'
 
 const enviada = (id: string, m: Partial<RolagemEnviada> = {}): RolagemEnviada => ({
   id, test: 'Luta', set: 'circuito', total: 21, only: null, hidden: false, dice: [{ faces: 20, value: 17, kept: true }, { faces: 6, value: 4, kept: true }], ...m,
@@ -62,7 +62,7 @@ describe('o chamado', () => {
     const { c, e, ouvir, relogio } = montar()
     ouvir.aoConjunto(chamado())
     ouvir.aoConjunto(null)
-    expect(e()).toMatchObject({ conjunto: null, janela: false, aviso: { texto: CANCELOU } })
+    expect(e()).toMatchObject({ conjunto: null, janela: false, aviso: { texto: ACABOU } })
     relogio.agora += NO_AVISO
     c.passar()
     expect(e().aviso).toBeNull()
@@ -199,7 +199,7 @@ describe('os dados caem', () => {
   it('a ordem trocada, com o fim antes dos dados, ainda abre a caixa', async () => {
     const { e, ouvir, p } = await comAnaPronta()
     ouvir.aoConjunto(null)
-    expect(e().aviso?.texto).toBe(CANCELOU)
+    expect(e().aviso?.texto).toBe(ACABOU)
     ouvir.aoSoltar(soltura(['ana', 'bia']))
     expect(e().aviso).toBeNull()
     expect(e().queda!.pessoas).toHaveLength(2)

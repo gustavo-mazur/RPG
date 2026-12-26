@@ -14,7 +14,8 @@ export const NO_LUGAR = '“Pronto” joga novos dados no lugar destes.'
 export const travaDoConjunto = (c: NoConjunto | null) => c?.pronto ? 'Você está pronto. Volte a preparar para mudar.' : c?.ocupado ? 'Enviando…' : undefined
 export const travaDoTeste = (t: Teste) => travaDoConjunto(t.conjunta)
   ?? (t.digitando ? 'Volte para mudar as opções.' : t.conjunta && t.rolou && !t.rolando ? NO_LUGAR : t.travado ? TRAVA : undefined)
-export const esperaDoTeste = (c: NoConjunto | null) => c?.pronto ? 'Esperando os outros' : 'O resultado aparece aqui'
+/** `perdeu`: os dados caíram em conjunto, mas a ficha mudou na espera e o teste já pede outros. */
+export const esperaDoTeste = (c: NoConjunto | null, perdeu = false) => c?.pronto ? 'Esperando os outros' : perdeu ? 'A ficha mudou. Digite os dados que caíram.' : 'O resultado aparece aqui'
 export const nomeDoAtributo = (id: string) => attributes.find(a => a.id === id)!.name
 type Passos = '0' | '1' | '2'
 

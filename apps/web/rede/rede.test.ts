@@ -66,7 +66,7 @@ it('há uma função para cada rota da API, e nenhuma para rota que não existe'
     rolagens.abrirDados(':'), rolagens.pintarDados(':', 'azul'), rolagens.enviarRolagem(':', {} as never),
     rolagens.abrirDadosDoMestre(':'), rolagens.pintarDadosDoMestre(':', 'azul'), rolagens.listarRolagensDoDia(':'),
     rolagens.rolarComoMestre(':', {} as never), rolagens.revelarRolagem(':', ':'), rolagens.fazerSuspense(':'),
-    rolagens.chamarConjunto(':', {} as never), rolagens.cancelarConjunto(':'), rolagens.soltarConjunto(':'),
+    rolagens.chamarConjunto(':', {} as never), rolagens.cancelarConjunto(':', ':'), rolagens.soltarConjunto(':', ':'),
     rolagens.ficarPronto(':', 'j', {} as never), rolagens.voltarAPreparar(':'),
   ])
   const feitas = new Set(pedidos.map(pedido => pedido.rota.replace(/\?.*/, '')))

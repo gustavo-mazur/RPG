@@ -98,7 +98,7 @@ export function PainelDaConjuracao({ s, tecnica, aberto, aoFechar }: PropsDoPain
       ...t.mesa, ...lugar,
       conjuracao: c.interrupted ? 'interrupcao' : t.rolando || passou === null ? 'pronto' : passou ? 'sucesso' : 'falha',
     }}
-    espera={c.interrupted ? 'Interrompida: não há teste' : esperaDoTeste(t.conjunta)} resultado={resultado}
+    espera={c.interrupted ? 'Interrompida: não há teste' : esperaDoTeste(t.conjunta, !!t.andamento.conjunta && !t.rolou)} resultado={resultado}
     dados={<FichasDoTeste t={t} semTeste={c.interrupted ? 'Nenhum dado a rolar' : undefined} />}
     lado={<>
       <AlvoDaRolagem titulo={alvo.titulo} nota={alvo.nota} valor={valorDoAlvo} aoMudar={passiva ? undefined : t.alvo} />

@@ -57,7 +57,7 @@ export function PainelDoTeste({ s, alvo, aberto, aoFechar }: PropsDoPainel & { a
       {!ataque && <GrupoDaRolagem titulo="No livro" nota={skills.find(x => x.id === teste.id)!.description} />}
     </>}
     mesa={{ ...t.mesa, ...lugar }}
-    espera={esperaDoTeste(t.conjunta)} resultado={resultadoDoTeste(t, alvo, defende)}
+    espera={esperaDoTeste(t.conjunta, !!t.andamento.conjunta && !t.rolou)} resultado={resultadoDoTeste(t, alvo, defende)}
     dados={<FichasDoTeste t={t} />}
     lado={<>
       {ataque ? <AlvoDaRolagem titulo="Defesa do alvo" valor={t.andamento.rolagem.target} aoMudar={t.alvo} nota="Alcançar já acerta" />

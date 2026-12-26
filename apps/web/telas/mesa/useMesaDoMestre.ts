@@ -143,8 +143,8 @@ export function useMesaDoMestre(campanha: string, aoSumirFicha: () => void) {
       throw e
     }
   }), [campanha, fazerChamar, andar, aoSumirFicha])
-  const encerrarCom = useCallback((frase: string, id: string, pedir: (campanha: string) => Promise<unknown>, falha: string) => void encerrar(frase, async () => {
-    try { await pedir(campanha) } catch (e) {
+  const encerrarCom = useCallback((frase: string, id: string, pedir: (campanha: string, id: string) => Promise<unknown>, falha: string) => void encerrar(frase, async () => {
+    try { await pedir(campanha, id) } catch (e) {
       // Outra aba, ou o último que faltava, chegou antes: não há o que avisar.
       if (andamento.current.aberto?.id !== id) return
       if (e instanceof ApiError && e.status === 404) throw new Error('A rolagem em conjunto não está mais disponível. Recarregue a página para conferir.')

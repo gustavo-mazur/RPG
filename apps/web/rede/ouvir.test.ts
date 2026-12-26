@@ -62,6 +62,16 @@ it('com a aba escondida não gasta pedidos, e volta quando ela aparece', async (
   await passar(0)
   expect(Falsa.todas).toHaveLength(2)
 })
+it('quem cedeu o lugar a outra aba só volta quando a pessoa volta a ela', async () => {
+  const caiu = vi.fn()
+  ouvirRolagens('c', { aoCair: caiu })
+  Falsa.todas[0].dispatchEvent(new Event('replaced'))
+  await passar(86_400_000)
+  expect([pedidos, Falsa.todas.length, Falsa.todas[0].readyState, caiu.mock.calls.length]).toEqual([0, 1, 2, 1])
+  pagina.dispatchEvent(new Event('visibilitychange'))
+  await passar(0)
+  expect(Falsa.todas).toHaveLength(2)
+})
 it('o identificador não tem ordem, e serve em um endereço', () => {
   const ids = Array.from({ length: 200 }, idDaRolagem)
   expect(new Set(ids).size).toBe(200)

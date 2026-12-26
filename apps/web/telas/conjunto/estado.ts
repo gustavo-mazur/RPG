@@ -3,7 +3,7 @@ import { chegou, chegouDoMestre, NA_CAIXA, noPrazo, PACIENCIA, parou, proximoPra
 import type { Preparado } from '../rolagem/chamado'
 import type { PedidoDeRolagem } from '../rolagem/pedido'
 
-export const SEM_VOCE = 'O mestre soltou os dados sem você.', CANCELOU = 'O mestre cancelou a rolagem em conjunto.'
+export const SEM_VOCE = 'O mestre soltou os dados sem você.', ACABOU = 'A rolagem em conjunto acabou.'
 /** Quanto fica o aviso de que o chamado acabou. */
 export const NO_AVISO = 10_000
 
@@ -41,7 +41,8 @@ export const prontoNaApi = (e: Estado, ficha: string) => !!eu(e.conjunto, ficha)
 /** O chamado mudou. `podeAbrir`: a pessoa não digita nem tem outra janela aberta. */
 export function mudou(e: Estado, ficha: string, c: RolagemEmConjunto | null, podeAbrir: boolean, agora: number): Estado {
   const pessoa = eu(c, ficha)
-  if (!c || !pessoa) return e.conjunto ? { ...e, ...SEM_CONJUNTO, aviso: { texto: CANCELOU, ate: agora + NO_AVISO } } : e
+  // O nulo não diz por quê: o mestre cancelou, o prazo venceu ou a API reiniciou.
+  if (!c || !pessoa) return e.conjunto ? { ...e, ...SEM_CONJUNTO, aviso: { texto: ACABOU, ate: agora + NO_AVISO } } : e
   if (c.id !== e.conjunto?.id) {
     return { ...e, ...SEM_CONJUNTO, conjunto: c, pronto: pessoa.ready, enviados: [], janela: podeAbrir && !pessoa.ready, espera: podeAbrir && pessoa.ready, aviso: null }
   }

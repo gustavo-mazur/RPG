@@ -41,7 +41,7 @@ const RECENT = 12_000;
 const RELEASED = 5 * 60_000; // quem perdeu a conexão esperando os outros ainda vê os dados caírem
 const HEARTBEAT = 25_000; // o túnel e os navegadores derrubam conexões mudas
 const LIFETIME = 30 * 60_000; // o navegador reconecta sozinho, e o login é conferido de novo
-const PER_USER = 6;
+const PER_USER = 10;
 const PER_MINUTE = 90;
 const DAY = 12 * 3_600_000; // e não a data: a sessão que passa da meia-noite não perde a lista
 const PER_DAY = 500;
@@ -79,7 +79,10 @@ export class Rolls implements OnModuleDestroy {
 
   open(campaignId: string, userId: string, role: 'master' | 'player', res: Response) {
     const mine = [...this.listeners].filter(l => l.userId === userId);
-    if (mine.length >= PER_USER) this.close(mine[0]);
+    if (mine.length >= PER_USER) {
+      mine[0].res.write('event: replaced\ndata: {}\n\n'); // sem isto, as abas a mais se derrubariam em rodízio
+      this.close(mine[0]);
+    }
     res.set({
       'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no',
       'Cache-Control': 'private, no-store, no-transform',

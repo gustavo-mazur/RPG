@@ -5,7 +5,7 @@ import { ficarPronto, ouvirRolagens, voltarAPreparar } from '../../rede/rolagens
 import { pessoa } from '../jogar/amigos'
 import { useCampanhaDaFicha } from '../rolagem/campanha'
 import { ContextoDoChamado, type Chamado } from '../rolagem/chamado'
-import type { PedidoDeRolagem } from '../rolagem/pedido'
+import { testeDoPedido, type PedidoDeRolagem } from '../rolagem/pedido'
 import { CaixaEmConjunto } from './CaixaEmConjunto'
 import { ContextoDaBandeja, semOutraCena, useNaTela } from './cena'
 import { criarCentral } from './central'
@@ -25,8 +25,9 @@ export type PainelAberto = {
   fechar: () => void
 }
 const CHAVE = 'rpg:conjunto-visto:'
-const ler = (ficha: string) => { try { return sessionStorage.getItem(CHAVE + ficha) } catch { return null } }
-const guardar = (ficha: string, id: string) => { try { sessionStorage.setItem(CHAVE + ficha, id) } catch { /* Sem armazenamento, recarregar a página mostra os dados mais uma vez. */ } }
+// Várias, porque a API reenvia todas as dos últimos minutos a quem volta à ficha.
+const ler = (ficha: string) => { try { return sessionStorage.getItem(CHAVE + ficha)?.split(' ') ?? [] } catch { return [] } }
+const guardar = (ficha: string, id: string) => { try { sessionStorage.setItem(CHAVE + ficha, [...ler(ficha), id].slice(-9).join(' ')) } catch { /* Sem armazenamento, recarregar a página mostra os dados mais uma vez. */ } }
 const podeAbrir = () => !document.querySelector('dialog[open]') && !document.activeElement?.matches('input, textarea, select, [contenteditable]')
 
 /**
@@ -37,7 +38,7 @@ export function RolagemEmConjunto({ painel, children }: { painel: PainelAberto; 
   const { id: ficha, sessao, estado: { ficha: s } } = useFichaAberta(), { id: campanha } = useCampanhaDaFicha()
   const central = useMemo(() => criarCentral({
     ficha, agora: () => performance.now(), podeAbrir, enviar: (joint, rolagem) => ficarPronto(ficha, joint, rolagem), desistir: () => voltarAPreparar(ficha),
-    vista: id => ler(ficha) === id, lembrar: id => guardar(ficha, id),
+    vista: id => ler(ficha).includes(id), lembrar: id => guardar(ficha, id),
     // Outra campanha começa do zero.
   }), [ficha, campanha])
   const e = useSyncExternalStore(central.assinar, central.estado, central.estado)
@@ -64,11 +65,19 @@ export function RolagemEmConjunto({ painel, children }: { painel: PainelAberto; 
   useEffect(() => { if (aberto && (quer || aSeguir || e.pronto && doChamado)) fechar() }, [aberto, quer, aSeguir, e.pronto, doChamado, fechar])
   const caixa = quer && livre, caixaNaTela = useNaTela(quer)
 
-  const voltar = useCallback(() => void central.voltar().then(pedido => { if (pedido) seguir({ pedido, doChamado: true }) }), [central])
+  const voltar = useCallback(() => void central.voltar().then(pedido => {
+    const atual = sessao.estado().ficha
+    if (!pedido || !atual) return
+    // A arma ou a manifestação pode ter saído da ficha durante a espera.
+    if (pedido.tipo === 'manifestacao' ? atual.manifestations.some(m => m.id === pedido.id) : pedido.tipo === 'livre' || testeDoPedido(atual, pedido)) seguir({ pedido, doChamado: true })
+    else central.abrirJanela()
+  }), [central, sessao])
   const { conjunto, pronto, ocupado, falha } = e
+  // Pronto, o teste é do chamado por onde quer que o painel abra: rolar nele por fora perderia dados e custos na queda.
+  const doTeste = pronto ? e.enviados.at(-1)?.pedido ?? painel.pedido : painel.pedido
   const chamado = useMemo((): Chamado => ({
-    conjunto, pedido: conjunto && painel.pedido, pronto, ocupado, falha, voltar, aprontar: p => void central.aprontar(p, sessao.estado().espera[p.chave]),
-  }), [conjunto, painel.pedido, pronto, ocupado, falha, voltar, central, sessao])
+    conjunto, pedido: conjunto && doTeste, pronto, ocupado, falha, voltar, aprontar: p => void central.aprontar(p, sessao.estado().espera[p.chave]),
+  }), [conjunto, doTeste, pronto, ocupado, falha, voltar, central, sessao])
   const pessoas = useMemo(() => e.jogar.map(pessoa), [e.jogar]), suspense = e.suspense > 0
   const jogar = useMemo(() => ({ pessoas, aoParar: central.pararNaJogar, suspense }), [pessoas, central, suspense])
 
@@ -81,9 +90,9 @@ export function RolagemEmConjunto({ painel, children }: { painel: PainelAberto; 
       <CaixaEmConjunto s={s} conjunto={conjunto} queda={e.queda} aberta={caixa} ocupado={ocupado} falha={falha}
         aoParar={central.parar} aoPreparar={voltar} aoTeste={aoTeste} aoFechar={() => { central.fecharCaixa(); focarFaixa() }} />
       {e.aviso ? <Faixa texto={e.aviso.texto} botao="Fechar" aoTocar={central.fecharAviso} />
-        : !conjunto || quer || e.janela || aSeguir || aberto && doChamado ? null
+        : !conjunto || e.espera || e.janela || aSeguir || aberto && doChamado ? null
         : pronto ? <Faixa texto="Você está pronto. Os dados caem com os dos outros." botao="Ver a caixa" aoTocar={central.abrirCaixa} />
-        : <Faixa texto="O mestre chamou uma rolagem em conjunto" botao="Ver" aoTocar={central.abrirJanela} />}
+        : <Faixa texto="O mestre chamou uma rolagem em conjunto" botao="Ver" aoTocar={() => { if (e.queda) central.fecharCaixa(); central.abrirJanela() }} />}
     </>}
   </ContextoDaBandeja></ContextoDoChamado></ContextoDaJogar>
 }

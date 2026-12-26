@@ -64,19 +64,20 @@ export class Joints implements OnModuleDestroy {
     });
   }
 
-  cancel(userId: string, id: string) {
+  cancel(userId: string, id: string, jointId: string) {
     return this.db.read(async em => {
       const audience = await audienceOf(em, await participantAs(em, userId, id, 'master'));
-      if (this.current(id, audience)) this.end(id, audience);
+      // Outra aba do mestre pode estar atrasada: o chamado seguinte não é o dela.
+      if (this.current(id, audience)?.id === jointId) this.end(id, audience);
     });
   }
 
-  release(userId: string, id: string) {
+  release(userId: string, id: string, jointId: string) {
     return this.db.write(async em => {
       const audience = await audienceOf(em, await participantAs(em, userId, id, 'master'));
       const joint = this.current(id, audience);
-      if (joint && await this.settle(em, id, joint, audience, { force: true })) return;
-      throw new ConflictException(this.open.has(id) ? 'Ninguém está pronto ainda.' : 'Esta rolagem em conjunto já acabou.');
+      if (joint?.id === jointId && await this.settle(em, id, joint, audience, { force: true })) return;
+      throw new ConflictException(this.open.get(id)?.id === jointId ? 'Ninguém está pronto ainda.' : 'Esta rolagem em conjunto já acabou.');
     });
   }
 
@@ -182,17 +183,17 @@ export class JointsController {
     return this.joints.call(owner.id, id, skill, characters);
   }
 
-  @Delete('campaigns/:id/joint')
-  async cancel(@Account() owner: Owner, @Param('id') id: string) {
-    await this.joints.cancel(owner.id, id);
+  @Delete('campaigns/:id/joint/:joint')
+  async cancel(@Account() owner: Owner, @Param('id') id: string, @Param('joint') joint: string) {
+    await this.joints.cancel(owner.id, id, joint);
     return { ok: true };
   }
 
-  @Post('campaigns/:id/joint/release')
+  @Post('campaigns/:id/joint/:joint/release')
   @HttpCode(200)
-  async release(@Account() owner: Owner, @Param('id') id: string) {
+  async release(@Account() owner: Owner, @Param('id') id: string, @Param('joint') joint: string) {
     this.rolls.allow(owner.id);
-    await this.joints.release(owner.id, id);
+    await this.joints.release(owner.id, id, joint);
     return { ok: true };
   }
 

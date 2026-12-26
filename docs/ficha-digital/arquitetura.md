@@ -113,8 +113,8 @@ A migração `areas` (24/12/2026, ainda não publicada) cria `note_areas`, acres
 | `POST /campaigns/:id/rolls/:rollId/reveal` | Mostrar a todos uma secreta do mestre. Repetir não a joga de novo. Fora da lista do dia, ou oculta de um jogador, recebe 404. Só o mestre. |
 | `POST /campaigns/:id/suspense` | Avisar os participantes de que o mestre rolou em segredo, mesmo sem rolagem. Só o mestre. |
 | `GET /campaigns/:id/rolls/today` | As rolagens das últimas 12 horas, com as ocultas, da mais nova para a mais antiga. Até 500 por campanha, só na memória: reiniciar a API esvazia a lista. Só o mestre. |
-| `POST`, `DELETE /campaigns/:id/joint` | Chamar fichas da campanha para uma [rolagem em conjunto](rolagem-da-campanha.md), com uma perícia ou `skill` nulo, e cancelar. Uma por campanha: outro chamado recebe 409. Vence em 30 minutos e fica só na memória. A ficha que sai da campanha sai dele. Só o mestre. |
-| `POST /campaigns/:id/joint/release` | Soltar os dados de quem está pronto, sem esperar os outros. Sem ninguém pronto, ou com o chamado encerrado, 409. Só o mestre. |
+| `POST /campaigns/:id/joint`, `DELETE /campaigns/:id/joint/:joint` | Chamar fichas da campanha para uma [rolagem em conjunto](rolagem-da-campanha.md), com uma perícia ou `skill` nulo, e cancelar. Uma por campanha: outro chamado recebe 409. Vence em 30 minutos e fica só na memória. A ficha que sai da campanha sai dele. Só o mestre. |
+| `POST /campaigns/:id/joint/:joint/release` | Soltar os dados de quem está pronto, sem esperar os outros. Sem ninguém pronto, ou com o chamado encerrado, 409. Só o mestre. |
 | `POST`, `DELETE /characters/:id/joint` | Ficar pronto, com os dados já sorteados (`{joint, roll}`), e voltar a preparar. A API não mostra os valores a ninguém, nem ao mestre, e solta tudo quando o último fica pronto. Reenviar o mesmo preparo depois da soltura não é erro. Só o dono. Chamar, soltar e ficar pronto entram no limite de 90 por minuto. |
 | `GET`, `POST /campaigns/:id/notes`, `PATCH`, `DELETE /campaigns/:id/notes/:noteId` | Anotações do mestre. Aceitam `pinned`, sem áreas. |
 

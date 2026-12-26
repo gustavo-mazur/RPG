@@ -64,9 +64,9 @@ export type RolagemEmConjunto = {
 export type Soltura = { id: string; skill: string | null; rolls: RolagemRecebida[]; age: number }
 
 export const chamarConjunto = (campanha: string, chamado: { skill: string | null; characters: string[] }) => request<RolagemEmConjunto>(caminho('campaigns', campanha, 'joint'), 'POST', chamado)
-export const cancelarConjunto = (campanha: string) => request<Ok>(caminho('campaigns', campanha, 'joint'), 'DELETE')
+export const cancelarConjunto = (campanha: string, joint: string) => request<Ok>(caminho('campaigns', campanha, 'joint', joint), 'DELETE')
 /** Solta os dados sem esperar quem demora. */
-export const soltarConjunto = (campanha: string) => request<Ok>(caminho('campaigns', campanha, 'joint', 'release'), 'POST')
+export const soltarConjunto = (campanha: string, joint: string) => request<Ok>(caminho('campaigns', campanha, 'joint', joint, 'release'), 'POST')
 /** Os dados já sorteados ficam na API, sem ninguém ver, até todos estarem prontos. */
 export const ficarPronto = (ficha: string, joint: string, roll: RolagemEnviada) => request<Ok>(caminho('characters', ficha, 'joint'), 'POST', { joint, roll })
 export const voltarAPreparar = (ficha: string) => request<Ok>(caminho('characters', ficha, 'joint'), 'DELETE')
@@ -88,6 +88,8 @@ export function ouvirRolagens(campanha: string, { aoRolar, aoMestre, aoSuspense,
     esta.addEventListener('suspense', e => aoSuspense?.(ler(e).age))
     esta.addEventListener('joint', e => aoConjunto?.(ler(e).joint))
     esta.addEventListener('release', e => aoSoltar?.(ler(e)))
+    // Abas demais da mesma conta: a mais antiga cede o lugar até alguém voltar a ela, em vez de disputar sem fim.
+    esta.addEventListener('replaced', () => { esta.close(); aoCair?.(); document.addEventListener('visibilitychange', tentar, { once: true }) })
     esta.onopen = () => { demora = DE_NOVO; aoAbrir?.() }
     esta.onerror = () => {
       if (fechada) return

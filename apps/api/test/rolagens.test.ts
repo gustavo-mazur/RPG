@@ -303,7 +303,7 @@ async function called(t: TestContext, skill: string | null = 'luta') {
     s.call(`/characters/${sheet}/joint`, 'POST', prepared(joint.id, change), { ...who, status });
   const today = async () => (await s.call(`/campaigns/${s.id}/rolls/today`, 'GET', undefined, s.mestre)).content;
   const releases = (l: typeof m) => l.named.filter(e => e.event === 'release').map(e => e.data);
-  return { ...s, path, base, m, b, joint, ready, today, releases };
+  return { ...s, path, base, one: `${base}/${joint.id}`, m, b, joint, ready, today, releases };
 }
 
 test('O chamado chega a todos, os valores esperam escondidos, e os dados caem juntos com o último pronto', async t => {
@@ -355,9 +355,9 @@ test('O chamado chega a todos, os valores esperam escondidos, e os dados caem ju
 });
 
 test('O mestre solta sem quem demora, com o nome e a cor da hora, e o reenvio não é erro', async t => {
-  const { call, db, base, mestre, ana, bia, vento, brasa, m, joint, ready, today, releases } = await called(t, null);
+  const { call, db, base, one, mestre, ana, bia, vento, brasa, m, joint, ready, today, releases } = await called(t, null);
   assert.equal(joint.skill, null);
-  const early = await call(base + '/release', 'POST', undefined, { ...mestre, status: 409 });
+  const early = await call(one + '/release', 'POST', undefined, { ...mestre, status: 409 });
   assert.equal(early.content.message, 'Ninguém está pronto ainda.');
   await ready(ana, vento, { total: 1 });
   await ready(ana, vento); // de novo, troca o preparo
@@ -368,20 +368,20 @@ test('O mestre solta sem quem demora, com o nome e a cor da hora, e o reenvio n�
     const { sheet } = await em.findOneByOrFail(Character, { id: vento });
     await em.update(Character, { id: vento }, { sheet: { ...sheet, name: 'Ventania' } });
   });
-  assert.deepEqual((await call(base + '/release', 'POST', undefined, { ...mestre, status: 200 })).content, { ok: true });
+  assert.deepEqual((await call(one + '/release', 'POST', undefined, { ...mestre, status: 200 })).content, { ok: true });
   await until(() => m.joints.at(-1) === null && m.joints.length > 1);
   assert.deepEqual(releases(m)[0].rolls.map((r: any) => [r.characterId, r.total, r.name, r.color]), [[vento, 98765, 'Ventania', color]]);
 
   assert.deepEqual((await ready(ana, vento)).content, { ok: true });
   assert.equal((await ready(ana, vento, { id: 'novo' }, 409)).content.message, LOST);
   assert.equal((await ready(bia, brasa, {}, 409)).content.message, LOST);
-  assert.equal((await call(base + '/release', 'POST', undefined, { ...mestre, status: 409 })).content.message, 'Esta rolagem em conjunto já acabou.');
+  assert.equal((await call(one + '/release', 'POST', undefined, { ...mestre, status: 409 })).content.message, 'Esta rolagem em conjunto já acabou.');
   assert.equal((await today()).length, 1);
   assert.equal(releases(m).length, 1);
 });
 
 test('Voltar a preparar e cancelar desfazem o pronto, e só cabe um chamado por vez', async t => {
-  const { call, base, mestre, ana, bia, vento, brasa, m, joint, ready, today, releases } = await called(t);
+  const { call, base, one, mestre, ana, bia, vento, brasa, m, joint, ready, today, releases } = await called(t);
   const again = { skill: null, characters: [vento] };
   await call(base, 'POST', again, { ...mestre, status: 409 });
   await ready(ana, vento);
@@ -389,7 +389,7 @@ test('Voltar a preparar e cancelar desfazem o pronto, e só cabe um chamado por 
   await ready(bia, brasa);
   await until(() => m.joints.length === 5);
   assert.deepEqual(m.joints.slice(2).map(j => j.characters.map((c: any) => c.ready)), [[true, false], [false, false], [false, true]]);
-  for (let i = 0; i < 2; i++) assert.deepEqual((await call(base, 'DELETE', undefined, { ...mestre, status: 200 })).content, { ok: true });
+  for (let i = 0; i < 2; i++) assert.deepEqual((await call(one, 'DELETE', undefined, { ...mestre, status: 200 })).content, { ok: true });
   await ready(bia, brasa, {}, 409);
   const next = (await call(base, 'POST', again, mestre)).content;
   assert.notEqual(next.id, joint.id);
@@ -400,12 +400,12 @@ test('Voltar a preparar e cancelar desfazem o pronto, e só cabe um chamado por 
 });
 
 test('Soltar, cancelar e ficar pronto no mesmo instante dão no máximo uma soltura', async t => {
-  const { call, base, mestre, ana, bia, vento, brasa, m, joint, ready, today, releases } = await called(t);
+  const { call, base, one, mestre, ana, bia, vento, brasa, m, joint, ready, today, releases } = await called(t);
   await ready(ana, vento);
   const send = (path: string, method: string, who: { cookie: string }, body?: object) => call(path, method, body, who).then(() => 1, () => 0);
   await Promise.all([
-    send(base + '/release', 'POST', mestre), send(`/characters/${brasa}/joint`, 'POST', bia, prepared(joint.id)),
-    send(base + '/release', 'POST', mestre), send(base, 'DELETE', mestre), send(`/characters/${vento}/joint`, 'POST', ana, prepared(joint.id)),
+    send(one + '/release', 'POST', mestre), send(`/characters/${brasa}/joint`, 'POST', bia, prepared(joint.id)),
+    send(one + '/release', 'POST', mestre), send(one, 'DELETE', mestre), send(`/characters/${vento}/joint`, 'POST', ana, prepared(joint.id)),
   ]);
   const next = (await call(base, 'POST', { skill: null, characters: [vento] }, mestre)).content;
   await until(() => m.joints.at(-1)?.id === next.id);
@@ -432,7 +432,7 @@ test('Quem reconecta em até 5 minutos recebe a soltura com a idade certa', asyn
 
 test('O chamado esquecido vence em 30 minutos e avisa quem está conectado', async t => {
   t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: Date.now() });
-  const { call, base, mestre, ana, bia, vento, brasa, m, b, ready, today, releases } = await called(t);
+  const { call, base, one, mestre, ana, bia, vento, brasa, m, b, ready, today, releases } = await called(t);
   await ready(ana, vento);
   await until(() => m.joints.length === 3);
   t.mock.timers.tick(29 * 60_000);
@@ -447,7 +447,7 @@ test('O chamado esquecido vence em 30 minutos e avisa quem está conectado', asy
 });
 
 test('A ficha que sai da campanha sai do chamado: solta se só sobram prontos, cancela se não sobra ninguém', async t => {
-  const { call, id, base, mestre, ana, bia, vento, brasa, m, joint, ready, releases } = await called(t);
+  const { call, id, base, one, mestre, ana, bia, vento, brasa, m, joint, ready, releases } = await called(t);
   await ready(ana, vento);
   await call(`/campaigns/${id}/characters/${brasa}`, 'DELETE', undefined, bia);
   await until(() => releases(m).length === 1);
@@ -471,7 +471,7 @@ test('A ficha que sai da campanha sai do chamado: solta se só sobram prontos, c
   const count = m.joints.length;
   await call(`/campaigns/${id}/leave`, 'POST', undefined, bia);
   await until(() => m.joints.length > count && m.joints.at(-1) === null);
-  await call(base + '/release', 'POST', undefined, { ...mestre, status: 409 });
+  await call(one + '/release', 'POST', undefined, { ...mestre, status: 409 });
 });
 
 test('Excluir a campanha leva o chamado junto', async t => {
@@ -482,11 +482,11 @@ test('Excluir a campanha leva o chamado junto', async t => {
 });
 
 test('Só o mestre chama e só o dono fica pronto, com fichas, perícias e dados possíveis', async t => {
-  const { call, id, base, mestre, ana, bia, fora, vento, brasa, joint, ready } = await called(t);
+  const { call, id, base, one, mestre, ana, bia, fora, vento, brasa, joint, ready } = await called(t);
   for (const who of [ana, fora]) {
     await call(base, 'POST', { skill: null, characters: [vento] }, { ...who, status: 404 });
-    await call(base, 'DELETE', undefined, { ...who, status: 404 });
-    await call(base + '/release', 'POST', undefined, { ...who, status: 404 });
+    await call(one, 'DELETE', undefined, { ...who, status: 404 });
+    await call(one + '/release', 'POST', undefined, { ...who, status: 404 });
   }
   for (const who of [bia, mestre, fora]) {
     await ready(who, vento, {}, 404);
@@ -496,7 +496,7 @@ test('Só o mestre chama e só o dono fica pronto, com fichas, perícias e dados
     await ready(ana, vento, wrong, 400);
   }
   await call(`/characters/${vento}/joint`, 'POST', { joint: joint.id }, { ...ana, status: 400 });
-  await call(base, 'DELETE', undefined, mestre);
+  await call(one, 'DELETE', undefined, mestre);
   const alone = (await call('/characters', 'POST', {}, ana)).content.id;
   await call(`/characters/${alone}/joint`, 'POST', prepared(joint.id), { ...ana, status: 409 });
   for (const [body, message] of [
@@ -506,4 +506,24 @@ test('Só o mestre chama e só o dono fica pronto, com fichas, perícias e dados
     [{ skill: null, characters: [vento, alone] }, 'Escolha só fichas que estão na campanha.'],
   ] as const) assert.match(JSON.stringify((await call(`/campaigns/${id}/joint`, 'POST', body, { ...mestre, status: 400 })).content), new RegExp(message));
   await call(base, 'POST', { skill: null, characters: [brasa] }, { ...mestre, status: 200 });
+});
+
+test('Uma aba atrasada do mestre não encerra o chamado seguinte', async t => {
+  const { call, base, one, mestre, vento, ana, m, releases } = await called(t);
+  await call(one, 'DELETE', undefined, mestre);
+  const next = (await call(base, 'POST', { skill: null, characters: [vento] }, mestre)).content;
+  await call(one, 'DELETE', undefined, { ...mestre, status: 200 });
+  await call(one + '/release', 'POST', undefined, { ...mestre, status: 409 });
+  assert.equal(releases(m).length, 0);
+  // O seguinte continua aberto: a única pessoa chamada fica pronta e os dados caem.
+  await call(`/characters/${vento}/joint`, 'POST', prepared(next.id), { ...ana, status: 200 });
+  await until(() => releases(m).length === 1);
+});
+
+test('Com abas demais, a mais antiga é avisada de que cedeu o lugar', async t => {
+  const { url, id, ana } = await setup(t);
+  const tabs: Awaited<ReturnType<typeof listen>>[] = [];
+  for (let i = 0; i < 11; i++) tabs.push(await listen(t, `${url}/campaigns/${id}/rolls`, ana.cookie));
+  await until(() => tabs[0].ended);
+  assert.deepEqual(tabs.map(l => l.named.filter(e => e.event === 'replaced').length), [1, ...Array(10).fill(0)]);
 });
